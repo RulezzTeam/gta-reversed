@@ -1,4 +1,5 @@
 #include "StdInc.h"
+#include "Cover.h"
 #include "CoverPoint.h"
 
 // notsa
@@ -25,9 +26,8 @@ bool CCoverPoint::CanAccommodateAnotherPed() const noexcept {
     case CCoverPoint::eType::NONE:
         return false;
     case CCoverPoint::eType::VEHICLE:
-        return notsa::IsFixBugs()
-            ? rng::all_of(GetCoveredPeds(), notsa::IsNull{})
-            : !m_CoveredPeds[0] || m_CoveredPeds[1];
+        // Two slots; Android intent is “at least one free” (decompiler often flips the second test)
+        return !m_CoveredPeds[0] || !m_CoveredPeds[1];
     default:
         return !m_CoveredPeds[0];
     }
@@ -35,14 +35,25 @@ bool CCoverPoint::CanAccommodateAnotherPed() const noexcept {
 
 // 0x698EF0
 void CCoverPoint::ReleaseCoverPointForPed(CPed* ped) {
-    rng::fill(m_CoveredPeds, nullptr);
+    for (auto& ref : m_CoveredPeds) {
+        if (ref.Get() == ped) {
+            ref = nullptr;
+        }
+    }
 }
 
 // 0x698EB0
 void CCoverPoint::ReserveCoverPointForPed(CPed* ped) {
-    const auto it = rng::find(m_CoveredPeds, nullptr);
-    if (it != m_CoveredPeds.end()) {
-        *it = ped;
+    if (!ped) {
+        return;
+    }
+    if (m_CoveredPeds[0].Get() == ped || m_CoveredPeds[1].Get() == ped) {
+        return;
+    }
+    if (!m_CoveredPeds[0]) {
+        m_CoveredPeds[0] = ped;
+    } else if (!m_CoveredPeds[1]) {
+        m_CoveredPeds[1] = ped;
     }
 }
 
@@ -97,6 +108,10 @@ void CCoverPoint::Remove() {
 
 // notsa, code from 0x699800 - 0x699892
 void CCoverPoint::Update() {
+    CCover::RemoveCoverPointIfEntityLost(*this);
+    if (GetType() == eType::NONE) {
+        return;
+    }
     if (CanBeRemoved()) {
         Remove();
     }
@@ -105,8 +120,12 @@ void CCoverPoint::Update() {
 // notsa, code part of `CCoverPoint::Update`
 bool CCoverPoint::CanBeRemoved() const {
     switch (GetType()) {
-    case CCoverPoint::eType::OBJECT: { // 0x699850
-        if (!GetCoverEntity() || GetCoverEntity()->GetUp().z < 0.9f) {
+    case CCoverPoint::eType::OBJECT: { // 0x699850 — match Android: need matrix zz >= 0.9
+        const auto* const entity = GetCoverEntity();
+        if (!entity || !entity->m_matrix) {
+            return true;
+        }
+        if (entity->GetUp().z < 0.9f) {
             return true;
         }
         return false;

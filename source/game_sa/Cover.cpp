@@ -83,7 +83,8 @@ void CCover::Update() {
             if (!veh.IsAutomobile()) {
                 continue;
             }
-            if (veh.GetMoveSpeed().SquaredMagnitude() > sq(0.05f)) {
+            // Android: magnitude of move speed < 0.005 (libGTASA CCover::Update)
+            if (veh.GetMoveSpeed().SquaredMagnitude() >= sq(0.005f)) {
                 continue;
             }
             if (!veh.vehicleFlags.bDoesProvideCover) {
@@ -99,6 +100,9 @@ void CCover::Update() {
     }
     case 28: { // 0x6999B5
         for (auto& obj : GetObjectPool()->GetAllValid()) {
+            if (!obj.m_matrix) {
+                continue;
+            }
             if (obj.GetUp().z <= 0.95f) {
                 continue;
             }
@@ -278,6 +282,10 @@ void CCover::Find2HighestPoints(CColTriangle* triangle, CVector* vertPositions, 
 
 // 0x6992B0
 CCoverPoint* CCover::FindAndReserveCoverPoint(CPed* ped, const CVector& targetPos, bool isForAttack) {
+    if (!ped) {
+        return nullptr;
+    }
+
     rng::for_each(m_Points, RemoveCoverPointIfEntityLost);
 
     auto points = m_Points |
@@ -289,19 +297,30 @@ CCoverPoint* CCover::FindAndReserveCoverPoint(CPed* ped, const CVector& targetPo
         rng::views::transform([&](CCoverPoint& cpt) -> std::pair<CCoverPoint*, CVector> { // 0x699316
             return { &cpt, cpt.GetPos() };
         }) |
-        rng::views::filter([&](auto&& pair) { // 0x6994A1
-            return !isForAttack || CVector2D::Dist(ped->GetPosition2D(), pair.second) < CVector2D::Dist(ped->GetPosition2D(), targetPos) + 4.f;
+        rng::views::filter([&](auto&& pair) {
+            // Android FindAndReserveCoverPoint: |dz| < 4, 2D distance ped–point < 15
+            if (std::abs(ped->GetPosition().z - pair.second.z) >= 4.f) {
+                return false;
+            }
+            if (CVector2D::Dist(ped->GetPosition2D(), CVector2D{ pair.second }) >= 15.f) {
+                return false;
+            }
+            if (!isForAttack) {
+                return true;
+            }
+            const float pedToTarget2D = CVector2D::Dist(ped->GetPosition2D(), CVector2D{ targetPos });
+            const float pointToTarget2D = CVector2D::Dist(CVector2D{ pair.second }, CVector2D{ targetPos });
+            return pedToTarget2D + 4.f > pointToTarget2D;
         }) |
-        rng::views::transform([&](auto&& pair) -> std::pair<CCoverPoint*, float> { 
+        rng::views::transform([&](auto&& pair) -> std::pair<CCoverPoint*, float> {
             return { pair.first, CVector2D::DistSqr(ped->GetPosition2D(), pair.second) };
         });
     if (points.empty()) {
         return nullptr;
     }
-    const auto [cpt, dist] = *rng::max_element(points, [](auto&& a, auto&& b) { return a.second < b.second; });;
-    if (!rng::contains(cpt->GetCoveredPeds(), ped)) {
-        return nullptr;
-    }
+    // Android picks the closest cover point (minimal 2D distance to ped), not the farthest
+    const auto best = rng::min_element(points, {}, &std::pair<CCoverPoint*, float>::second);
+    CCoverPoint* const cpt = (*best).first;
     cpt->ReserveCoverPointForPed(ped);
     return cpt;
 }
