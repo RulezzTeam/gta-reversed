@@ -17,7 +17,7 @@ void CGarages::InjectHooks() {
     RH_ScopedInstall(AllRespraysCloseOrOpen, 0x448B30);
     RH_ScopedInstall(IsModelIndexADoor, 0x448AF0);
     RH_ScopedInstall(FindSafeHouseIndexForGarageType, 0x4489F0);
-    // RH_ScopedInstall(FindGarageForObject, 0x44A240);
+    RH_ScopedInstall(FindGarageForObject, 0x44A240);
     RH_ScopedInstall(IsPointWithinHideOutGarage, 0x448900);
     RH_ScopedInstall(IsGarageOpen, 0x447D00);
     RH_ScopedInstall(IsGarageClosed, 0x447D30);
@@ -220,9 +220,33 @@ int32 CGarages::FindSafeHouseIndexForGarageType(eGarageType type) {
     }
 }
 
-// 0x44A240
+// 0x44A240 - port of CGarages_FindGarageForObject_0x4da730 (reversed/libGTASA.so/functions/CGarages_FindGarageForObject_0x4da730/code.c)
 int16 CGarages::FindGarageForObject(CObject* obj) {
-    return plugin::CallAndReturn<int16, 0x44A240, CObject*>(obj);
+    if (NumGarages <= 0) {
+        return -1;
+    }
+    const CVector pos = obj->GetPosition();
+    int16 best = -1;
+    float bestDist = 99999.9f;
+    for (int32 i = 0; i < NumGarages; i++) {
+        CGarage& g = aGarages[i];
+        if (!g.IsPointInsideGarage(pos, 7.0f)) {
+            continue;
+        }
+        const float halfW = g.m_fWidth * 0.5f;
+        const float halfH = g.m_fHeight * 0.5f;
+        const CVector center{
+            g.m_vPosn.x + halfW * g.m_vDirectionA.x + halfH * g.m_vDirectionB.x,
+            g.m_vPosn.y + halfW * g.m_vDirectionA.y + halfH * g.m_vDirectionB.y,
+            g.m_vPosn.z
+        };
+        const float dist = DistanceBetweenPoints(pos, center);
+        if (dist < bestDist) {
+            bestDist = dist;
+            best = static_cast<int16>(i);
+        }
+    }
+    return best;
 }
 
 // 0x447680
@@ -513,12 +537,8 @@ void CGarages::StoreCarInNearestImpoundingGarage(CVehicle* vehicle) {
     plugin::Call<0x44A3C0, CVehicle*>(vehicle);
 }
 
-// unused
 // 0x448890
 void CGarages::StopCarFromBlowingUp(CAutomobile* vehicle) {
-    return plugin::Call<0x448890, CVehicle*>(vehicle);
-
-    // untested
     vehicle->m_fBurnTimer = 0.0f;
     vehicle->m_fHealth = vehicle->m_fHealth <= 300.0f ? 300.0f : vehicle->m_fHealth;
 
