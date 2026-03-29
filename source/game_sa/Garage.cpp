@@ -11,17 +11,18 @@ void CGarage::InjectHooks() {
     RH_ScopedInstall(TidyUpGarage, 0x449C50, { .reversed = true });
     RH_ScopedInstall(StoreAndRemoveCarsForThisHideOut, 0x449900);
     RH_ScopedInstall(EntityHasASphereWayOutsideGarage, 0x449050);
-    // RH_ScopedInstall(RemoveCarsBlockingDoorNotInside, 0x449690);
+    RH_ScopedInstall(RemoveCarsBlockingDoorNotInside, 0x449690);
     RH_ScopedInstall(IsEntityTouching3D, 0x448EE0);
     RH_ScopedInstall(IsEntityEntirelyOutside, 0x448D30);
-    // RH_ScopedInstall(IsStaticPlayerCarEntirelyInside, 0x44A830);
+    RH_ScopedInstall(IsStaticPlayerCarEntirelyInside, 0x44A830);
     RH_ScopedInstall(IsEntityEntirelyInside3D, 0x448BE0);
     RH_ScopedOverloadedInstall(IsPointInsideGarage, "Point", 0x448740, bool(CGarage::*)(CVector));
-    // RH_ScopedInstall(PlayerArrestedOrDied, 0x4486C0);
+    RH_ScopedInstall(PlayerArrestedOrDied, 0x4486C0);
     RH_ScopedInstall(OpenThisGarage, 0x447D50);
     RH_ScopedInstall(CloseThisGarage, 0x447D70);
-    // RH_ScopedInstall(InitDoorsAtStart, 0x447600);
+    RH_ScopedInstall(InitDoorsAtStart, 0x447600);
     RH_ScopedOverloadedInstall(IsPointInsideGarage, "PointRadius", 0x4487D0, bool(CGarage::*)(CVector, float));
+    RH_ScopedInstall(IsGarageEmpty, 0x44A9C0);
     // RH_ScopedInstall(Update, 0x44AA50);
 }
 
@@ -160,9 +161,27 @@ bool CGarage::EntityHasASphereWayOutsideGarage(CEntity* entity, float fRadius) {
     return false;
 }
 
-// 0x449690
+// 0x449690 - port of CGarage_RemoveCarsBlockingDoorNotInside_0x4d8298 (reversed/libGTASA.so/functions/CGarage_RemoveCarsBlockingDoorNotInside_0x4d8298/code.c)
 void CGarage::RemoveCarsBlockingDoorNotInside() {
-    plugin::CallMethod<0x449690, CGarage*>(this);
+    CVehiclePool* pool = GetVehiclePool();
+    for (int32 i = pool->GetSize() - 1; i >= 0; i--) {
+        CVehicle* veh = pool->GetAt(i);
+        if (!veh || !IsEntityTouching3D(veh)) {
+            continue;
+        }
+        if (IsPointInsideGarage(veh->GetPosition())) {
+            continue;
+        }
+        if (veh->IsMissionVehicle()) {
+            continue;
+        }
+        if (!veh->CanBeDeleted()) {
+            continue;
+        }
+        CWorld::Remove(veh);
+        delete veh;
+        return;
+    }
 }
 
 // 0x448EE0 - port of CGarage_IsEntityTouching3D_0x4d7d90 (reversed/libGTASA.so/functions/CGarage_IsEntityTouching3D_0x4d7d90/code.c)
@@ -226,9 +245,40 @@ bool CGarage::IsEntityEntirelyOutside(CEntity* entity, float radius) {
     return true;
 }
 
-// 0x44A830
+// 0x44A830 - port of CGarage_IsStaticPlayerCarEntirelyInside_0x4d779c (reversed/libGTASA.so/functions/CGarage_IsStaticPlayerCarEntirelyInside_0x4d779c/code.c)
 bool CGarage::IsStaticPlayerCarEntirelyInside() {
-    return plugin::CallMethodAndReturn<bool, 0x44A830, CGarage*>(this);
+    CVehicle* veh = FindPlayerVehicle(-1, false);
+    if (!veh || (!veh->IsAutomobile() && !veh->IsBike())) {
+        return false;
+    }
+    CPed* ped = FindPlayerPed(-1);
+    if (!ped) {
+        return false;
+    }
+    if (ped->GetTaskManager().FindActiveTaskByType(TASK_SIMPLE_CAR_GET_IN)) {
+        return false;
+    }
+
+    const CVector pos = veh->GetPosition();
+    if (pos.x < m_fLeftCoord || pos.x > m_fRightCoord) {
+        return false;
+    }
+    if (pos.y < m_fFrontCoord || pos.y > m_fBackCoord) {
+        return false;
+    }
+
+    const CVector& vel = veh->m_vecMoveSpeed;
+    const float ax = std::fabs(vel.x);
+    const float ay = std::fabs(vel.y);
+    const float az = std::fabs(vel.z);
+    if (ax > 0.01f || ay > 0.01f || az > 0.01f) {
+        return false;
+    }
+    if (ax * ax + ay * ay + az * az > 0.0001f) {
+        return false;
+    }
+
+    return IsEntityEntirelyInside3D(veh, 0.0f);
 }
 
 // 0x448BE0 - port of CGarage_IsEntityEntirelyInside3D_0x4d7438 (reversed/libGTASA.so/functions/CGarage_IsEntityEntirelyInside3D_0x4d7438/code.c)
@@ -287,9 +337,35 @@ bool CGarage::IsPointInsideGarage(CVector point) {
     return along2 <= m_fHeight;
 }
 
-// 0x4486C0
+// 0x4486C0 - port of CGarage_PlayerArrestedOrDied_0x4da314 (reversed/libGTASA.so/functions/CGarage_PlayerArrestedOrDied_0x4da314/code.c)
 eGarageDoorState CGarage::PlayerArrestedOrDied() {
-    return plugin::CallMethodAndReturn<eGarageDoorState, 0x4486C0, CGarage*>(this);
+    const auto t = static_cast<uint32>(m_nType);
+    if (t >= 0x2eu) {
+        return m_nDoorState;
+    }
+
+    constexpr uint64_t kMaskA = 0x3FFFFFFFDFC2ULL;
+    constexpr uint64_t kMaskB = 0x203CULL;
+    const uint64_t bit = 1ull << (t & 0x3fu);
+
+    if ((bit & kMaskA) == 0) {
+        if ((bit & kMaskB) == 0) {
+            return m_nDoorState;
+        }
+        if (m_nDoorState > GARAGE_DOOR_WAITING_PLAYER_TO_EXIT) {
+            return m_nDoorState;
+        }
+        if (m_nDoorState == GARAGE_DOOR_OPEN) {
+            return m_nDoorState;
+        }
+        m_nDoorState = GARAGE_DOOR_OPENING;
+    } else {
+        if (m_nDoorState > GARAGE_DOOR_WAITING_PLAYER_TO_EXIT) {
+            return m_nDoorState;
+        }
+        m_nDoorState = GARAGE_DOOR_CLOSING;
+    }
+    return m_nDoorState;
 }
 
 // 0x447D50
@@ -308,9 +384,31 @@ void CGarage::CloseThisGarage() {
         m_nDoorState = GARAGE_DOOR_CLOSING;
 }
 
-// 0x447600
+// 0x447600 - port of CGarage_InitDoorsAtStart_0x4d40c0 (reversed/libGTASA.so/functions/CGarage_InitDoorsAtStart_0x4d40c0/code.c)
 void CGarage::InitDoorsAtStart() {
-    plugin::CallMethod<0x447600, CGarage*>(this);
+    m_nDoorState = GARAGE_DOOR_CLOSED;
+    m_nTimeToOpen = 0;
+    m_nFlags = static_cast<uint8>((m_nFlags & 0x39u) | 0x40u);
+
+    const auto t = static_cast<uint32>(m_nType);
+    if (t >= 0x2eu) {
+        return;
+    }
+
+    constexpr uint64_t kMaskA = 0x3FFFFFFFDFC2ULL;
+    constexpr uint64_t kMaskB = 0x3CULL;
+    const uint64_t bit = 1ull << (t & 0x3fu);
+
+    if ((bit & kMaskA) == 0) {
+        if ((bit & kMaskB) == 0) {
+            return;
+        }
+        m_nDoorState = GARAGE_DOOR_OPEN;
+        m_fDoorPosition = 1.0f;
+    } else {
+        m_nDoorState = GARAGE_DOOR_CLOSED;
+        m_fDoorPosition = 0.0f;
+    }
 }
 
 // 0x4487D0 - port of CGarage_IsPointInsideGarage_0x4d8f00 (reversed/libGTASA.so/functions/CGarage_IsPointInsideGarage_0x4d8f00/code.c)
@@ -368,26 +466,35 @@ bool CGarage::IsHideOut() const {
     }
 }
 
-// 0x44A9C0
+// 0x44A9C0 - port of CGarage_IsGarageEmpty_0x4d7f54 (reversed/libGTASA.so/functions/CGarage_IsGarageEmpty_0x4d7f54/code.c)
 bool CGarage::IsGarageEmpty() {
-    return plugin::CallMethodAndReturn<bool, 0x44A9C0, CGarage*>(this);
+    const CVector cornerA{ m_fLeftCoord, m_fFrontCoord, m_vPosn.z };
+    const CVector cornerB{ m_fRightCoord, m_fBackCoord, m_fTopZ };
 
-    CVector cornerA = { m_fLeftCoord, m_fFrontCoord, m_vPosn.z };
-    CVector cornerB = { m_fRightCoord, m_fBackCoord, m_fTopZ   };
+    int16 outCount[2]{};
+    CEntity* outEntities[16]{};
+    CWorld::FindObjectsIntersectingCube(
+        cornerA,
+        cornerB,
+        outCount,
+        static_cast<int16>(std::size(outEntities)),
+        outEntities,
+        false,
+        true,
+        true,
+        false,
+        false);
 
-    int16 outCount[2];
-    CEntity* outEntities[16];
-    CWorld::FindObjectsIntersectingCube(cornerA, cornerB, outCount, static_cast<int16>(std::size(outEntities)), outEntities, false, true, true, false, false);
-    if (outCount[0] <= 0)
+    if (outCount[0] <= 0) {
         return true;
-
-    int16 entityIndex = 0;
-
-    while (!IsEntityTouching3D(outEntities[entityIndex])) {
-        if (++entityIndex >= outCount[0])
-            return true;
     }
-    return false;
+
+    for (int16 i = 0; i < outCount[0]; i++) {
+        if (IsEntityTouching3D(outEntities[i])) {
+            return false;
+        }
+    }
+    return true;
 }
 
 /*

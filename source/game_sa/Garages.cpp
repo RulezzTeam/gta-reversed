@@ -16,7 +16,7 @@ void CGarages::InjectHooks() {
     RH_ScopedInstall(PlayerArrestedOrDied, 0x449E60);
     RH_ScopedInstall(AllRespraysCloseOrOpen, 0x448B30);
     RH_ScopedInstall(IsModelIndexADoor, 0x448AF0);
-    // RH_ScopedInstall(FindSafeHouseIndexForGarageType, 0x4489F0);
+    RH_ScopedInstall(FindSafeHouseIndexForGarageType, 0x4489F0);
     // RH_ScopedInstall(FindGarageForObject, 0x44A240);
     RH_ScopedInstall(IsPointWithinHideOutGarage, 0x448900);
     RH_ScopedInstall(IsGarageOpen, 0x447D00);
@@ -31,7 +31,7 @@ void CGarages::InjectHooks() {
     RH_ScopedInstall(PrintMessages, 0x447790);
     RH_ScopedInstall(ChangeGarageType, 0x4476D0);
     RH_ScopedInstall(GetGarageNumberByName, 0x447680);
-    // RH_ScopedInstall(CountCarsInHideoutGarage, 0x44A210);
+    RH_ScopedInstall(CountCarsInHideoutGarage, 0x44A210);
     RH_ScopedInstall(Load, 0x5D3270);
     RH_ScopedInstall(Save, 0x5D3160);
 }
@@ -194,11 +194,8 @@ bool CGarages::IsModelIndexADoor(int32 model) {
     return false;
 }
 
-// wrong
-// 0x4489F0
+// 0x4489F0 - port of CGarages_FindSafeHouseIndexForGarageType_0x4d8650 (reversed/libGTASA.so/functions/CGarages_FindSafeHouseIndexForGarageType_0x4d8650/code.c)
 int32 CGarages::FindSafeHouseIndexForGarageType(eGarageType type) {
-    return plugin::CallAndReturn<int32, 0x4489F0, eGarageType>(type);
-
     switch (type) {
     case SAFEHOUSE_SANTAMARIA:     return 1;
     case SAGEHOUSE_ROCKSHORE:      return 2;
@@ -542,7 +539,14 @@ bool CGarages::HasResprayHappened(int16 garageId) {
     return resprayed;
 }
 
-// 0x44A210
+// 0x44A210 - port of CGarages_CountCarsInHideoutGarage_0x4d8674 (reversed/libGTASA.so/functions/CGarages_CountCarsInHideoutGarage_0x4d8674/code.c)
 int32 CGarages::CountCarsInHideoutGarage(eGarageType type) {
-    return plugin::CallAndReturn<int32, 0x44A210, eGarageType>(type);
+    const int32 idx = FindSafeHouseIndexForGarageType(type);
+    int32 count = 0;
+    for (auto i = 0; i < MAX_CARS_IN_SAFEHOUSE; i++) {
+        if (aCarsInSafeHouse[idx][i].HasCar()) {
+            count++;
+        }
+    }
+    return count;
 }
