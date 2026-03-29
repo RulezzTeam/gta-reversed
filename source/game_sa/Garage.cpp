@@ -10,9 +10,9 @@ void CGarage::InjectHooks() {
     RH_ScopedInstall(TidyUpGarageClose, 0x449D10);
     RH_ScopedInstall(TidyUpGarage, 0x449C50, { .reversed = true });
     RH_ScopedInstall(StoreAndRemoveCarsForThisHideOut, 0x449900);
-    // RH_ScopedInstall(EntityHasASphereWayOutsideGarage, 0x449050);
+    RH_ScopedInstall(EntityHasASphereWayOutsideGarage, 0x449050);
     // RH_ScopedInstall(RemoveCarsBlockingDoorNotInside, 0x449690);
-    // RH_ScopedInstall(IsEntityTouching3D, 0x448EE0);
+    RH_ScopedInstall(IsEntityTouching3D, 0x448EE0);
     // RH_ScopedInstall(IsEntityEntirelyOutside, 0x448D30);
     // RH_ScopedInstall(IsStaticPlayerCarEntirelyInside, 0x44A830);
     // RH_ScopedInstall(IsEntityEntirelyInside3D, 0x448BE0);
@@ -141,9 +141,23 @@ void CGarage::StoreAndRemoveCarsForThisHideOut(CStoredCar* storedCars, int32 max
         storedCars[i].Clear();
 }
 
-// 0x449050
+// 0x449050 - port of CGarage_EntityHasASphereWayOutsideGarage_0x4d8ff4 (reversed/libGTASA.so/functions/CGarage_EntityHasASphereWayOutsideGarage_0x4d8ff4/code.c)
 bool CGarage::EntityHasASphereWayOutsideGarage(CEntity* entity, float fRadius) {
-    return plugin::CallMethodAndReturn<bool, 0x449050, CGarage*, CEntity*, float>(this, entity, fRadius);
+    const CColModel* colModel = entity->GetColModel();
+    const CCollisionData* colData = colModel ? colModel->m_pColData : nullptr;
+    if (!colData || colData->m_nNumSpheres <= 0) {
+        return false;
+    }
+
+    CMatrix& mat = entity->GetMatrix();
+    for (uint32 i = 0; i < colData->m_nNumSpheres; i++) {
+        const CColSphere& sphere = colData->m_pSpheres[i];
+        const CVector center = mat.TransformPoint(sphere.m_vecCenter);
+        if (!IsPointInsideGarage(center, sphere.m_fRadius + fRadius)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // 0x449690
@@ -151,9 +165,36 @@ void CGarage::RemoveCarsBlockingDoorNotInside() {
     plugin::CallMethod<0x449690, CGarage*>(this);
 }
 
-// 0x448EE0
+// 0x448EE0 - port of CGarage_IsEntityTouching3D_0x4d7d90 (reversed/libGTASA.so/functions/CGarage_IsEntityTouching3D_0x4d7d90/code.c)
 bool CGarage::IsEntityTouching3D(CEntity* entity) {
-    return plugin::CallMethodAndReturn<bool, 0x448EE0, CGarage*, CEntity*>(this, entity);
+    const float boundR = entity->GetBoundRadius();
+    const CVector pos = entity->GetPosition();
+
+    if (pos.x < m_fLeftCoord - boundR || pos.x > m_fRightCoord + boundR) {
+        return false;
+    }
+    if (pos.y < m_fFrontCoord - boundR || pos.y > m_fBackCoord + boundR) {
+        return false;
+    }
+    if (pos.z < m_vPosn.z - boundR || pos.z > m_fTopZ + boundR) {
+        return false;
+    }
+
+    const CColModel* colModel = entity->GetColModel();
+    const CCollisionData* colData = colModel ? colModel->m_pColData : nullptr;
+    if (!colData || colData->m_nNumSpheres <= 0) {
+        return false;
+    }
+
+    CMatrix& mat = entity->GetMatrix();
+    for (uint32 i = 0; i < colData->m_nNumSpheres; i++) {
+        const CColSphere& sphere = colData->m_pSpheres[i];
+        const CVector center = mat.TransformPoint(sphere.m_vecCenter);
+        if (IsPointInsideGarage(center, sphere.m_fRadius)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // 0x448D30
