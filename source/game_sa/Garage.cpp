@@ -16,12 +16,12 @@ void CGarage::InjectHooks() {
     // RH_ScopedInstall(IsEntityEntirelyOutside, 0x448D30);
     // RH_ScopedInstall(IsStaticPlayerCarEntirelyInside, 0x44A830);
     // RH_ScopedInstall(IsEntityEntirelyInside3D, 0x448BE0);
-    RH_ScopedInstall(IsPointInsideGarage, 0x448740);
+    RH_ScopedOverloadedInstall(IsPointInsideGarage, "Point", 0x448740, bool(CGarage::*)(CVector));
     // RH_ScopedInstall(PlayerArrestedOrDied, 0x4486C0);
     RH_ScopedInstall(OpenThisGarage, 0x447D50);
     RH_ScopedInstall(CloseThisGarage, 0x447D70);
     // RH_ScopedInstall(InitDoorsAtStart, 0x447600);
-    RH_ScopedInstall(IsPointInsideGarage, 0x4487D0);
+    RH_ScopedOverloadedInstall(IsPointInsideGarage, "PointRadius", 0x4487D0, bool(CGarage::*)(CVector, float));
     // RH_ScopedInstall(Update, 0x44AA50);
 }
 
