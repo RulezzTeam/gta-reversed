@@ -7,7 +7,7 @@ void CGarage::InjectHooks() {
     RH_ScopedCategoryGlobal();
 
     RH_ScopedInstall(BuildRotatedDoorMatrix, 0x4479F0);
-    // RH_ScopedInstall(TidyUpGarageClose, 0x449D10);
+    RH_ScopedInstall(TidyUpGarageClose, 0x449D10);
     RH_ScopedInstall(TidyUpGarage, 0x449C50, { .reversed = true });
     RH_ScopedInstall(StoreAndRemoveCarsForThisHideOut, 0x449900);
     // RH_ScopedInstall(EntityHasASphereWayOutsideGarage, 0x449050);
@@ -37,9 +37,54 @@ void CGarage::BuildRotatedDoorMatrix(CEntity* entity, float fDoorPosition) {
     matrix.GetRight() = CrossProduct(vecForward, matrix.GetUp());
 }
 
-// 0x449D10
+// 0x449D10 - port of CGarage_TidyUpGarageClose_0x4d6cb4 (reversed/libGTASA.so/functions/CGarage_TidyUpGarageClose_0x4d6cb4/code.c)
 void CGarage::TidyUpGarageClose() {
-    plugin::CallMethod<0x449D10, CGarage*>(this);
+    CVehiclePool* pool = GetVehiclePool();
+    for (int32 i = pool->GetSize() - 1; i >= 0; i--) {
+        CVehicle* veh = pool->GetAt(i);
+        if (!veh) {
+            continue;
+        }
+
+        if (!veh->IsAutomobile() && !veh->IsBike()) {
+            continue;
+        }
+
+        if (veh->GetStatus() != STATUS_WRECKED) {
+            continue;
+        }
+
+        if (!IsEntityTouching3D(veh)) {
+            continue;
+        }
+
+        if (m_nDoorState == GARAGE_DOOR_CLOSED) {
+            CWorld::Remove(veh);
+            delete veh;
+            continue;
+        }
+
+        const CColModel* colModel = veh->GetColModel();
+        const CCollisionData* colData = colModel ? colModel->m_pColData : nullptr;
+        if (!colData || colData->m_nNumSpheres <= 0) {
+            continue;
+        }
+
+        bool anySphereOutside = false;
+        for (uint32 s = 0; s < colData->m_nNumSpheres; s++) {
+            const CColSphere& sphere = colData->m_pSpheres[s];
+            const CVector center = veh->GetMatrix().TransformPoint(sphere.m_vecCenter);
+            if (!IsPointInsideGarage(center, sphere.m_fRadius)) {
+                anySphereOutside = true;
+                break;
+            }
+        }
+
+        if (anySphereOutside) {
+            CWorld::Remove(veh);
+            delete veh;
+        }
+    }
 }
 
 // 0x449C50 — port of `CGarage_TidyUpGarage_0x4d6b60` (reversed/libGTASA.so/functions/CGarage_TidyUpGarage_0x4d6b60/code.c)
