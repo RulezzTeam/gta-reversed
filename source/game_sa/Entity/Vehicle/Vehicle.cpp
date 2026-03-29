@@ -2663,7 +2663,7 @@ void CVehicle::SetFiringRateMultiplier(float multiplier) {
         AsPlane()->m_nFiringMultiplier = uint8(multiplier * 16.0f);
         break;
     case VEHICLE_TYPE_HELI:
-        AsHeli()->m_nFiringMultiplier = uint8(multiplier * 16.0f);
+        AsHeli()->m_nFiringRateMultiplier = uint8(multiplier * 16.0f);
         break;
     }
 }
@@ -2674,7 +2674,7 @@ float CVehicle::GetFiringRateMultiplier() {
     case VEHICLE_TYPE_PLANE:
         return float(AsPlane()->m_nFiringMultiplier) / 16.0f;
     case VEHICLE_TYPE_HELI:
-        return float(AsHeli()->m_nFiringMultiplier) / 16.0f;
+        return float(AsHeli()->m_nFiringRateMultiplier) / 16.0f;
     default:
         return 1.0f;
     }

@@ -61,6 +61,5 @@ private:
 
     CBmx* Constructor(int32 modelIndex, eVehicleCreatedBy createdBy) { this->CBmx::CBmx(modelIndex, createdBy); return this; }
     CBmx* Destructor() { this->CBmx::~CBmx(); return this; }
-
-                                };
+};
 VALIDATE_SIZE(CBmx, 0x838);

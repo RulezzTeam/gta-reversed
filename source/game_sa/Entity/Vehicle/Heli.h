@@ -57,38 +57,43 @@ VALIDATE_SIZE(tHeliLight, 0x4C);
 
 class FxSystem_c;
 
+// Offsets are from start of CHeli (base CAutomobile ends at 0x988 on Win32).
+// Android DWARF names from reversed/libGTASA.so/types/structs/CHeli — use when reading code.c.
+
 class NOTSA_EXPORT_VTABLE CHeli : public CAutomobile {
 public:
-    uint8        m_nHeliFlags;
-    float        m_fLeftRightSkid;
-    float        m_fSteeringUpDown;
-    float        m_fSteeringLeftRight;
-    float        m_fAccelerationBreakStatus;
-    int32        field_99C;
-    int32        m_fRotorZ;
-    int32        m_fSecondRotorZ;
-    float        m_fMaxAltitude;
-    float        field_9AC;
-    float        m_fMinAltitude;
-    float        field_9B4; // m_fHeading related
-    char         field_9B8;
-    int8         m_nNumSwatOccupants;
-    std::array<uint8, 4> m_aSwatState;
-    CVector      field_9C0;
-    int32        f9CC; // unused?
-    int32        f9D0; // unused?
-    FxSystem_c** m_pParticlesList;
-    std::array<float, 3> m_aSearchLightHistoryX;
-    std::array<float, 3> m_aSearchLightHistoryY;
-    uint32       m_nSearchLightTimer;
-    CVector      m_vecSearchLightTarget;
-    float        m_fSearchLightIntensity;
-    uint32       m_nShootTimer;
-    uint32       m_nPoliceShoutTimer;
-    FxSystem_c** m_ppGunflashFx;
-    uint8        m_nFiringMultiplier;
-    bool         m_bSearchLightEnabled;
-    float        field_A14;
+    uint8        m_nHeliFlags; // +0x988 — Android: m_nHeliFlags (CHeliFlags)
+    float        m_fLeftRightSkid; // +0x98C — Android: m_fYawControl
+    float        m_fSteeringUpDown; // +0x990 — Android: m_fPitchControl
+    float        m_fSteeringLeftRight; // +0x994 — Android: m_fRollControl
+    float        m_fAccelerationBreakStatus; // +0x998 — Android: m_fThrottleControl
+    float        m_fEngineSpeed; // +0x99C — Android: m_fEngineSpeed (was int32 field_99C; same 4-byte layout as float 0.f)
+    float        m_fMainRotorAngle; // +0x9A0 — Android: m_fMainRotorAngle (was int32 m_fRotorZ)
+    float        m_fRearRotorAngle; // +0x9A4 — Android: m_fRearRotorAngle (was int32 m_fSecondRotorZ)
+    float        m_fMaxAltitude; // +0x9A8 — Android: m_LowestFlightHeight
+    float        m_DesiredHeight; // +0x9AC — Android: m_DesiredHeight (was field_9AC)
+    float        m_fMinAltitude; // +0x9B0 — Android: m_MinHeightAboveTerrain
+    float        m_FlightDirection; // +0x9B4 — Android: m_FlightDirection (was field_9B4)
+    bool         m_bStopFlyingForAWhile; // +0x9B8 — Android: m_bStopFlyingForAWhile (was char field_9B8; pad follows to align swat fields)
+    int8         m_nNumSwatOccupants; // +0x9B9 — Android: m_nSwatOnBoard
+    std::array<uint8, 4> m_aSwatState; // +0x9BA — Android: m_SwatRopeActive[4]
+    uint8        _pad9BE[2]{};
+    CVector      m_vecSearchLightScratch; // +0x9C0 — Android: region before OldSearchLight (scratch / padding in DWARF)
+    int32        m_searchLightUnused9CC; // +0x9CC
+    int32        m_searchLightUnused9D0; // +0x9D0
+    FxSystem_c** m_pParticlesList; // +0x9D4 — gun FX (DoPlaneGunFireFX); Android: m_GunflashFxPtrs at other offset
+    std::array<float, 6> m_aOldSearchLightX; // +0x9D8 — Android: m_OldSearchLightX[6]
+    std::array<float, 6> m_aOldSearchLightY; // +0x9F0
+    uint32       m_nLastSearchLightSample; // +0xA08 — Android: m_LastSearchLightSample
+    CVector      m_vecSearchLightTarget; // +0xA0C — Android: m_SearchLightX/Y/Z
+    float        m_fLightBrightness; // +0xA18 — Android: m_LightBrightness
+    uint32       m_nLastTimeSearchLightWasTooFarAwayToShoot; // +0xA1C
+    uint32       m_nNextTalkTimer; // +0xA20
+    FxSystem_c** m_ppGunflashFx; // +0xA24
+    uint8        m_nFiringRateMultiplier; // +0xA28
+    bool         m_bSearchLightOn; // +0xA29
+    uint8        _padA2A[2]{};
+    float        m_crashAndBurnTurnSpeed; // +0xA2C
 
     static inline auto& bPoliceHelisAllowed = StaticRef<bool>(0x8D338C); // 1
     static inline auto& TestForNewRandomHelisTimer = StaticRef<uint32>(0xC1C960);
@@ -153,4 +158,4 @@ private:
     CHeli* Constructor(int32 modelIndex, eVehicleCreatedBy createdBy) { this->CHeli::CHeli(modelIndex, createdBy); return this;}
 };
 
-VALIDATE_SIZE(CHeli, 0xA18);
+VALIDATE_SIZE(CHeli, 0xA30);

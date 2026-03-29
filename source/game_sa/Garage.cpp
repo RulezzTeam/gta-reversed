@@ -8,7 +8,7 @@ void CGarage::InjectHooks() {
 
     RH_ScopedInstall(BuildRotatedDoorMatrix, 0x4479F0);
     // RH_ScopedInstall(TidyUpGarageClose, 0x449D10);
-    // RH_ScopedInstall(TidyUpGarage, 0x449C50);
+    RH_ScopedInstall(TidyUpGarage, 0x449C50, { .reversed = true });
     RH_ScopedInstall(StoreAndRemoveCarsForThisHideOut, 0x449900);
     // RH_ScopedInstall(EntityHasASphereWayOutsideGarage, 0x449050);
     // RH_ScopedInstall(RemoveCarsBlockingDoorNotInside, 0x449690);
@@ -42,9 +42,30 @@ void CGarage::TidyUpGarageClose() {
     plugin::CallMethod<0x449D10, CGarage*>(this);
 }
 
-// 0x449C50
+// 0x449C50 — port of `CGarage_TidyUpGarage_0x4d6b60` (reversed/libGTASA.so/functions/CGarage_TidyUpGarage_0x4d6b60/code.c)
 void CGarage::TidyUpGarage() {
-    plugin::CallMethod<0x449C50, CGarage*>(this);
+    CVehiclePool* pool = GetVehiclePool();
+    for (int32 i = pool->GetSize() - 1; i >= 0; i--) {
+        CVehicle* veh = pool->GetAt(i);
+        if (!veh) {
+            continue;
+        }
+
+        if (!veh->IsAutomobile() && !veh->IsBike()) {
+            continue;
+        }
+
+        if (!IsPointInsideGarage(veh->GetPosition())) {
+            continue;
+        }
+
+        const bool wrecked = veh->GetStatus() == STATUS_WRECKED;
+        const bool tippedOver = veh->GetUpVector().z < 0.5f;
+        if (wrecked || tippedOver) {
+            CWorld::Remove(veh);
+            delete veh;
+        }
+    }
 }
 
 // 0x449900
