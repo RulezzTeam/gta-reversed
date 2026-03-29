@@ -16,12 +16,12 @@ void CGarage::InjectHooks() {
     // RH_ScopedInstall(IsEntityEntirelyOutside, 0x448D30);
     // RH_ScopedInstall(IsStaticPlayerCarEntirelyInside, 0x44A830);
     // RH_ScopedInstall(IsEntityEntirelyInside3D, 0x448BE0);
-    // RH_ScopedInstall(IsPointInsideGarage, 0x448740);
+    RH_ScopedInstall(IsPointInsideGarage, 0x448740);
     // RH_ScopedInstall(PlayerArrestedOrDied, 0x4486C0);
     RH_ScopedInstall(OpenThisGarage, 0x447D50);
     RH_ScopedInstall(CloseThisGarage, 0x447D70);
     // RH_ScopedInstall(InitDoorsAtStart, 0x447600);
-    // RH_ScopedInstall(IsPointInsideGarage, 0x4487D0);
+    RH_ScopedInstall(IsPointInsideGarage, 0x4487D0);
     // RH_ScopedInstall(Update, 0x44AA50);
 }
 
@@ -126,9 +126,29 @@ bool CGarage::IsEntityEntirelyInside3D(CEntity* entity, float radius) {
     return plugin::CallMethodAndReturn<bool, 0x448BE0, CGarage*, CEntity*, float>(this, entity, radius);
 }
 
-// 0x448740
+// 0x448740 - port of CGarage_IsPointInsideGarage_0x4d929c (reversed/libGTASA.so/functions/CGarage_IsPointInsideGarage_0x4d929c/code.c)
 bool CGarage::IsPointInsideGarage(CVector point) {
-    return plugin::CallMethodAndReturn<bool, 0x448740, CGarage*, CVector>(this, point);
+    if (point.z < m_vPosn.z) {
+        return false;
+    }
+    if (m_fTopZ < point.z) {
+        return false;
+    }
+
+    const float dx = point.x - m_vPosn.x;
+    const float dy = point.y - m_vPosn.y;
+
+    const float along1 = dy * m_vDirectionA.y + m_vDirectionA.x * dx;
+    if (along1 < 0.0f || m_fWidth < along1) {
+        return false;
+    }
+
+    const float along2 = dy * m_vDirectionB.y + m_vDirectionB.x * dx;
+    if (along2 < 0.0f) {
+        return false;
+    }
+
+    return along2 <= m_fHeight;
 }
 
 // 0x4486C0
@@ -157,9 +177,29 @@ void CGarage::InitDoorsAtStart() {
     plugin::CallMethod<0x447600, CGarage*>(this);
 }
 
-// 0x4487D0
+// 0x4487D0 - port of CGarage_IsPointInsideGarage_0x4d8f00 (reversed/libGTASA.so/functions/CGarage_IsPointInsideGarage_0x4d8f00/code.c)
 bool CGarage::IsPointInsideGarage(CVector point, float radius) {
-    return plugin::CallMethodAndReturn<bool, 0x4487D0, CGarage*, CVector, float>(this, point, radius);
+    if (point.z < m_vPosn.z - radius) {
+        return false;
+    }
+    if (m_fTopZ + radius < point.z) {
+        return false;
+    }
+
+    const float dx = point.x - m_vPosn.x;
+    const float dy = point.y - m_vPosn.y;
+
+    const float along1 = dy * m_vDirectionA.y + m_vDirectionA.x * dx;
+    if (along1 < -radius || m_fWidth + radius < along1) {
+        return false;
+    }
+
+    const float along2 = dy * m_vDirectionB.y + m_vDirectionB.x * dx;
+    if (along2 < -radius) {
+        return false;
+    }
+
+    return along2 <= m_fHeight + radius;
 }
 
 // 0x44AA50
