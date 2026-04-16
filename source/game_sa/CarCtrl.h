@@ -106,6 +106,7 @@ public:
     static void RemoveDistantCars();
     static void RemoveFromInterestingVehicleList(CVehicle* vehicle);
     static void ScanForPedDanger(CVehicle* vehicle);
+    static bool MapCouldMoveInThisArea(float x, float y);
     static bool ScriptGenerateOneEmergencyServicesCar(uint32 modelId, CVector posn);
     static void SetCoordsOfScriptCar(CVehicle* vehicle, float x, float y, float z, uint8 arg5, uint8 arg6);
     static void SetUpDriverAndPassengersForVehicle(CVehicle* vehicle, int32 arg2, int32 arg3, bool arg4, bool arg5, int32 passengersNum);

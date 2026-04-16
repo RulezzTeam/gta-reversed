@@ -104,7 +104,7 @@ void CBike::InjectHooks() {
     RH_ScopedVMTInstall(Render, 0x6BDE20);
     RH_ScopedVMTInstall(PreRender, 0x6BD090);
     RH_ScopedVMTInstall(Teleport, 0x6BCFC0);
-    RH_ScopedVMTInstall(ProcessControl, 0x6B9250, { .reversed = false });
+    RH_ScopedVMTInstall(ProcessControl, 0x6B9250, { .reversed = true });
     RH_ScopedVMTInstall(VehicleDamage, 0x6B8EC0);
     RH_ScopedVMTInstall(SetupSuspensionLines, 0x6B89B0);
     RH_ScopedVMTInstall(SetModelIndex, 0x6B8970);
@@ -450,7 +450,7 @@ bool CBike::ProcessAI(uint32& extraHandlingFlags) {
 
         m_nVehicleUpperFlags &= 0xDEFFFFFFu;
         bikeFlags.bWheelieForCamera = false;
-        break;
+        return true;
     }
     case STATUS_PHYSICS:
     case STATUS_IS_SIMPLE_TOWED: {
@@ -536,7 +536,7 @@ bool CBike::ProcessAI(uint32& extraHandlingFlags) {
         break;
     }
 
-    return true;
+    return false;
 }
 
 // 0x6BF400
@@ -1274,7 +1274,7 @@ int32 CBike::ProcessEntityCollision(CEntity* entity, CColPoint* outColPoints) {
 // `(this->RideAnimData).m_fBarSteerAngle`→`m_RideAnimData.BarSteerAngle`, `super_CVehicle` fields→`CVehicle`/`CPhysical` members,
 // replace ~21 `goto` labels with structured control flow (project rule). `vecTestResistance`: anonymous namespace above @ 0x8D3238.
 void CBike::ProcessControl() {
-    plugin::CallMethod<0x6B9250, CBike*>(this);
+    notsa::bike_pc::Run(this);
 }
 
 // 0x6B6740 (Android: pitch zero, wheel state rolling, ratios 1, counts 0)

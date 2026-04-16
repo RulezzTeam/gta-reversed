@@ -161,5 +161,8 @@ public: // NOTSA
     CBike* Constructor(int32 modelIndex, eVehicleCreatedBy createdBy) { this->CBike::CBike(modelIndex, createdBy); return this; }
     CBike* Destructor() {this->CBike::~CBike(); return this; }
                                                                                     };
+
+namespace notsa::bike_pc { void Run(CBike* self); }
+
 VALIDATE_SIZE(CBike, 0x814);
 VALIDATE_OFFSET(CBike, m_GasPedalAudioRevs, 0x808);

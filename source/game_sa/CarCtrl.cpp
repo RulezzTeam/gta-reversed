@@ -728,6 +728,11 @@ void CCarCtrl::ScanForPedDanger(CVehicle* vehicle) {
     plugin::Call<0x42CE40, CVehicle*>(vehicle);
 }
 
+// 0x424100
+bool CCarCtrl::MapCouldMoveInThisArea(float x, float y) {
+    return plugin::CallAndReturn<bool, 0x424100, float, float>(x, y);
+}
+
 // 0x42FBC0
 bool CCarCtrl::ScriptGenerateOneEmergencyServicesCar(uint32 modelId, CVector posn) {
     if (CStreaming::IsModelLoaded(modelId)) {
