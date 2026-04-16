@@ -194,7 +194,7 @@ void CVehicle::InjectHooks() {
     RH_ScopedInstall(CanPedLeanOut, 0x6D5CF0);
     RH_ScopedInstall(SetVehicleCreatedBy, 0x6D5D70);
     RH_ScopedInstall(SetupRender, 0x6D64F0);
-    // RH_ScopedInstall(ProcessBikeWheel, 0x6D73B0);
+    RH_ScopedInstall(ProcessBikeWheel, 0x6D73B0, { .reversed = true });
     RH_ScopedInstall(FindTyreNearestPoint, 0x6D7BC0);
     // RH_ScopedInstall(InflictDamage, 0x6D7C90);
     RH_ScopedInstall(KillPedsGettingInVehicle, 0x6D82F0);
@@ -222,7 +222,7 @@ void CVehicle::InjectHooks() {
     RH_ScopedInstall(DoHeadLightReflectionSingle, 0x6E1440);
     RH_ScopedInstall(DoHeadLightReflectionTwin, 0x6E1600);
     RH_ScopedInstall(DoHeadLightReflection, 0x6E1720);
-    // RH_ScopedInstall(DoTailLightEffect, 0x6E1780);
+    RH_ScopedInstall(DoTailLightEffect, 0x6E1780, { .reversed = true });
     RH_ScopedInstall(DoVehicleLights, 0x6E1A60, { .reversed = true });
     RH_ScopedInstall(FillVehicleWithPeds, 0x6E2900);
     RH_ScopedInstall(DoBladeCollision, 0x6E2E50);
@@ -3456,12 +3456,203 @@ void CVehicle::ProcessWheel(CVector& wheelFwd, CVector& wheelRight,
     }
 }
 
-// 0x6D73B0
+// 0x6D73B0 — Android CVehicle::ProcessBikeWheel (0x7A6FA4); static state is per-function (see exe locals).
 void CVehicle::ProcessBikeWheel(CVector& wheelFwd, CVector& wheelRight, CVector& wheelContactSpeed, CVector& wheelContactPoint, int32 wheelsOnGround, float thrust, float brake,
                                 float adhesion, float destabTraction, int8 wheelId, float* wheelSpeed, tWheelState* wheelState, eBikeWheelSpecial special, uint16 wheelStatus) {
-    plugin::CallMethod<0x6D73B0, CVehicle*, CVector&, CVector&, CVector&, CVector&, int32, float, float, float, float, char, float*, tWheelState*, eBikeWheelSpecial, uint16>(
-        this, wheelFwd, wheelRight, wheelContactSpeed, wheelContactPoint, wheelsOnGround, thrust, brake, destabTraction, adhesion, wheelId, wheelSpeed, wheelState, special,
-        wheelStatus);
+    (void)wheelSpeed;
+
+    static bool sbAlreadySkidding{};
+    static bool sbBraking{};
+    static bool sbDriving{};
+    static bool sbReversing{};
+
+    const bool brakeReleased = brake == 0.0f;
+    sbBraking              = !brakeReleased;
+    sbReversing            = brakeReleased && thrust < 0.0f;
+    sbDriving              = brakeReleased && thrust != 0.0f;
+
+    float adhesiveLimit = CTimer::GetTimeStep() * adhesion;
+    if (*wheelState == WHEEL_STATE_NORMAL) {
+        if (sbAlreadySkidding) {
+            adhesiveLimit *= m_pHandlingData->m_fTractionLoss;
+        }
+    } else {
+        sbAlreadySkidding = true;
+        *wheelState       = WHEEL_STATE_NORMAL;
+        adhesiveLimit *= m_pHandlingData->m_fTractionLoss;
+    }
+
+    const float speedFwd = DotProduct(wheelFwd, wheelContactSpeed);
+    float       rightSlip = 0.0f;
+
+    constexpr eBikeWheelSpecial BIKE_WHEEL_R_STD  = (eBikeWheelSpecial)1;
+    constexpr eBikeWheelSpecial BIKE_WHEEL_R_SLIP = (eBikeWheelSpecial)3;
+    if ((((int32)(special | BIKE_WHEEL_R_STD) != (int32)BIKE_WHEEL_R_SLIP)) && DotProduct(wheelRight, wheelContactSpeed) != 0.0f && wheelStatus == WHEEL_STATUS_BURST) {
+        const float lat      = DotProduct(wheelRight, wheelContactSpeed);
+        const float fwdCapped = std::min(speedFwd, fBurstBikeSpeedMax);
+        const float jitter   = CGeneral::GetRandomNumberInRange(-fBurstBikeTyreMod, fBurstBikeTyreMod);
+        rightSlip              = (-lat / static_cast<float>(wheelsOnGround)) + jitter * fwdCapped;
+    }
+
+    float rightResolved = rightSlip;
+    bool  driving       = sbDriving;
+
+    if (!driving) {
+        if (speedFwd == 0.0f) {
+            thrust = 0.0f;
+            goto LAB_007a732c;
+        }
+
+        float fDecelTarget = -speedFwd / static_cast<float>(wheelsOnGround);
+        float brakeLimit   = brake;
+
+        if (sbBraking || std::fabs(m_GasPedal) >= 0.01f) {
+        LAB_007a7300:
+            if (adhesiveLimit < brakeLimit) {
+                goto LAB_007a7308;
+            }
+        LAB_007a727c:
+            if (fDecelTarget <= 0.0f) {
+                brakeLimit = -brakeLimit;
+                if (fDecelTarget < brakeLimit) {
+                    rightResolved = rightSlip;
+                    goto LAB_007a732c;
+                }
+            } else if (brakeLimit < fDecelTarget) {
+                goto LAB_007a732c;
+            }
+        } else {
+            if ((fDecelTarget >= 0.05f) || (fDecelTarget <= -0.05f) || (m_nVehicleType != VEHICLE_TYPE_BMX)) {
+                if (m_nVehicleType != VEHICLE_TYPE_BIKE) {
+                    float       friction = gHandlingDataMgr.fWheelFriction;
+                    const float mass     = m_pHandlingData->m_fMass;
+                    if (mass < 500.0f || m_nModelIndex == MODEL_RCBANDIT) {
+                        friction *= 0.2f;
+                    }
+                    brakeLimit = friction / mass;
+                    goto LAB_007a7300;
+                }
+                const float mass     = m_pHandlingData->m_fMass;
+                const float friction = gHandlingDataMgr.fWheelFriction * 0.6f;
+                brakeLimit           = friction / (mass + 200.0f);
+            } else {
+                if (m_pDriver && CPad::GetPad(0)->GetAccelerate() != 0) {
+                    goto LAB_007a7300;
+                }
+                const float mass     = m_pHandlingData->m_fMass;
+                const float friction = gHandlingDataMgr.fWheelFriction * 0.5f;
+                brakeLimit           = friction / (mass + 200.0f);
+            }
+            if (brakeLimit <= adhesiveLimit) {
+                goto LAB_007a727c;
+            }
+        LAB_007a7308:
+            if (std::fabs(speedFwd) > 0.005f) {
+                *wheelState = WHEEL_STATE_FIXED;
+            }
+        }
+        thrust = fDecelTarget;
+    } else {
+        if (rightSlip <= 0.0f) {
+            rightResolved = -adhesiveLimit;
+            if (rightSlip < -adhesiveLimit) {
+                goto LAB_007a732c;
+            }
+        } else {
+            rightResolved = adhesiveLimit;
+            if (adhesiveLimit < rightSlip) {
+                goto LAB_007a732c;
+            }
+        }
+        rightResolved = rightSlip;
+    }
+
+LAB_007a732c:
+    float magSq = thrust * thrust + rightResolved * rightResolved;
+    if (magSq <= adhesiveLimit * adhesiveLimit) {
+        if (destabTraction < 1.0f) {
+            if (!sbAlreadySkidding) {
+                destabTraction *= m_pHandlingData->m_fTractionLoss;
+            }
+            if (destabTraction * adhesiveLimit * adhesiveLimit * destabTraction < magSq) {
+                rightResolved *= (adhesiveLimit * destabTraction) / std::sqrt(magSq);
+            }
+        }
+    } else {
+        if (*wheelState != WHEEL_STATE_FIXED) {
+            bool b2 = false;
+            bool b3 = false;
+            if (sbDriving) {
+                b2 = false;
+                b3 = true;
+                if (std::isfinite(speedFwd)) {
+                    b2 = speedFwd < 0.1f;
+                    b3 = false;
+                }
+            }
+            tWheelState newState = WHEEL_STATE_SPINNING;
+            if (b2 == b3) {
+                newState = WHEEL_STATE_SKIDDING;
+            }
+            *wheelState = newState;
+        }
+        float tractionScale = 1.0f;
+        if (!sbAlreadySkidding) {
+            tractionScale = m_pHandlingData->m_fTractionLoss;
+        }
+        tractionScale = (adhesiveLimit / std::sqrt(magSq)) * tractionScale;
+        const float rScaled = rightResolved * tractionScale;
+        thrust *= tractionScale;
+        rightResolved = rScaled * destabTraction;
+        if (destabTraction >= 1.0f) {
+            rightResolved = rScaled;
+        }
+    }
+
+    bool zeroImpulse = thrust == 0.0f;
+    if (zeroImpulse && std::isfinite(rightResolved)) {
+        zeroImpulse = rightResolved == 0.0f;
+    }
+    if (zeroImpulse) {
+        return;
+    }
+
+    CVector combined = wheelFwd * thrust + wheelRight * rightResolved;
+    const float unormMag = std::sqrt(combined.x * combined.x + combined.y * combined.y + combined.z * combined.z);
+    combined.Normalise();
+
+    const float mass = m_fMass;
+    CVector     crossVec = CrossProduct(wheelContactPoint, combined);
+    const float crossSqr = crossVec.SquaredMagnitude();
+    const float moveMag  = unormMag * mass;
+    ApplyMoveForce(combined * moveMag);
+
+    const float turnScale = unormMag * (1.0f / (1.0f / mass + crossSqr / m_fTurnMass));
+    const CVector vecScaledTorqueDir{ combined.x * turnScale, combined.y * turnScale, combined.z * turnScale };
+
+    CMatrix* pMat = m_matrix;
+    if (!pMat) {
+        return;
+    }
+
+    const CVector& R = pMat->GetRight();
+    const CVector& F = pMat->GetForward();
+
+    const float f22 = DotProduct(R, vecScaledTorqueDir);
+    const float f21 = DotProduct(F, wheelContactPoint);
+
+    if (wheelId != 1 || (!sbReversing && !sbBraking)) {
+        const float   projAlongR = DotProduct(R, wheelContactPoint);
+        const CVector vecOffset00 = wheelContactPoint - R * projAlongR;
+        const CVector turnA       = fTweakBikeWheelTurnForce * (vecScaledTorqueDir - R * f22);
+        ApplyTurnForce(turnA, vecOffset00);
+        pMat = m_matrix;
+        if (!pMat) {
+            return;
+        }
+    }
+
+    ApplyTurnForce(pMat->GetRight() * f22, pMat->GetForward() * f21);
 }
 
 // 0x6D7BC0
@@ -4879,9 +5070,95 @@ void CVehicle::DoHeadLightReflection(CMatrix& matrix, uint32 flags, bool left, b
     }
 }
 
-// 0x6E1780
-bool CVehicle::DoTailLightEffect(int32 lightId, CMatrix& matrix, uint8 arg2, uint8 arg3, uint32 arg4, uint8 arg5) {
-    return ((bool(__thiscall*)(CVehicle*, int32, CMatrix&, uint8, uint8, uint32, uint8))0x6E1780)(this, lightId, matrix, arg2, arg3, arg4, arg5);
+// 0x6E1780 — Android CVehicle::DoTailLightEffect (0x7B4DB8): lightId = rear dummy pair, arg2 = isRight, arg3 = forcedOff, arg4 = nLightFlags, arg5 = lightsOn.
+bool CVehicle::DoTailLightEffect(int32 lightId, CMatrix& matrix, uint8 isRight, uint8 forcedOff, uint32 nLightFlags, uint8 lightsOn) {
+    (void)nLightFlags;
+
+    const auto* const mi = GetVehicleModelInfo();
+    const auto        dummyId = static_cast<eVehicleDummy>((lightId << 1) | 1);
+    CVector           local     = mi->GetModelDummyPosition(dummyId);
+
+    if (lightId == 1 && local.IsZero()) {
+        return false;
+    }
+
+    if ((m_nModelIndex == MODEL_SABRE || m_nModelIndex == MODEL_STALLION) && IsAutomobile()) {
+        if (AsAutomobile()->GetDamageManager().GetPanelStatus(REAR_BUMPER) != DAMSTATE_OK) {
+            return false;
+        }
+    }
+
+    if (isRight == 0u) {
+        local.x += local.x * -2.0f;
+    }
+
+    const CVector worldPos = matrix.TransformPoint(local);
+    CVector       toCam    = TheCamera.GetPosition() - worldPos;
+    const float   dist     = toCam.NormaliseAndMag();
+
+    if (forcedOff != 0u) {
+        return false;
+    }
+
+    const float facing = -(toCam.Dot(matrix.GetForward()));
+    if (facing <= 0.0f) {
+        return false;
+    }
+
+    if (CCamera::GetActiveCamera().m_nMode == eCamMode::MODE_1STPERSON && FindPlayerVehicle(-1, false) == this) {
+        return false;
+    }
+
+    float intensityMul = facing * 0.5f + 0.2f;
+    float coronaSize   = facing * 0.2f + facing * 0.2f * (dist / -150.0f);
+    bool  litCorona    = false;
+
+    if (m_nVehicleType == VEHICLE_TYPE_TRAIN && m_nModelIndex != MODEL_TRAM) {
+        intensityMul = std::min(intensityMul * 3.0f, 1.0f);
+        coronaSize *= 4.0f;
+    }
+
+    if ((m_BrakePedal <= 0.0f) || vehicleFlags.bIsHandbrakeOn || !m_pDriver) {
+        if (lightsOn != 0u) {
+            intensityMul *= 96.0f;
+            litCorona = true;
+        }
+    } else {
+        intensityMul *= 128.0f;
+        litCorona = true;
+    }
+
+    const uint8 red = static_cast<uint8>(static_cast<int32>(intensityMul));
+
+    const uint32 coronaId = static_cast<uint32>(
+        reinterpret_cast<uintptr_t>(&m_pRwObject) + static_cast<uintptr_t>(isRight) + (static_cast<uintptr_t>(lightId) << 1u)
+    );
+
+    CCoronas::RegisterCorona(
+        coronaId,
+        this,
+        red,
+        0u,
+        0u,
+        128u,
+        worldPos,
+        coronaSize,
+        TheCamera.m_fLODDistMultiplier * 150.0f,
+        CORONATYPE_HEADLIGHT,
+        FLARETYPE_NONE,
+        CORREFL_SIMPLE,
+        LOSCHECK_OFF,
+        TRAIL_OFF,
+        std::sqrt(facing),
+        false,
+        0.5f,
+        false,
+        15.0f,
+        false,
+        false
+    );
+
+    return forcedOff == 0u && litCorona;
 }
 
 // 0x6E1A60 — Android CVehicle::DoVehicleLights (0x7B50A4) with PC layout (0x428 light control byte, 0x584 render flags).
