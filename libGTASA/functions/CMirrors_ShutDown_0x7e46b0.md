@@ -1,0 +1,308 @@
+# Function: `ShutDown`
+
+> **Qualified Name:** `CMirrors::ShutDown`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x7e46b0` |
+| **Signature** | `void ShutDown(void)` |
+| **Return Type** | `void` |
+| **Namespace** | `CMirrors` |
+| **Class** | `CMirrors` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 18 |
+| **Body Range** | `0x7e46b0` .. `0x7e46f7` |
+
+## Function Metadata
+
+**Comment:**
+
+specialfx.cpp:4980
+DWARF DIE: 128efa0
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg29(x29)=???
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x7e46b0
+ * Qualified namespace: CMirrors
+ * Class / struct (namespace): CMirrors
+ * Signature: void ShutDown(void)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: RwRasterDestroy @ 0x31a780 | (global)
+ */
+
+/* specialfx.cpp:4980
+   DWARF DIE: 128efa0
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg29(x29)=??? */
+
+void CMirrors::ShutDown(void)
+
+{
+  if (pBuffer != (RwRaster *)0x0) {
+    RwRasterDestroy(pBuffer);
+    pBuffer = (RwRaster *)0x0;
+  }
+  if (pZBuffer != (RwRaster *)0x0) {
+    RwRasterDestroy(pZBuffer);
+    pZBuffer = (RwRaster *)0x0;
+  }
+  return;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x7e46c8` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(ram, 0xdfe640, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 1 | `0x7e46c8` | **CBRANCH** | `` | `(ram, 0x7e46d4, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 2 | `0x7e46cc` | **CALL** | `` | `(ram, 0x31a780, 8), (ram, 0xdfe640, 8)` | Direct function call |
+| 3 | `0x7e46cc` | **INDIRECT** | `(ram, 0xdfe640, 8)` | `(ram, 0xdfe640, 8), (const, 0x18, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 4 | `0x7e46cc` | **INDIRECT** | `(ram, 0xdfe648, 8)` | `(ram, 0xdfe648, 8), (const, 0x18, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 5 | `0x7e46d0` | **COPY** | `(ram, 0xdfe640, 8)` | `(const, 0x0, 8)` | Direct copy/assignment of a value |
+| 6 | `0x7e46d4` | **MULTIEQUAL** | `(ram, 0xdfe640, 8)` | `(ram, 0xdfe640, 8), (ram, 0xdfe640, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 7 | `0x7e46d4` | **MULTIEQUAL** | `(ram, 0xdfe648, 8)` | `(ram, 0xdfe648, 8), (ram, 0xdfe648, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 8 | `0x7e46e0` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(ram, 0xdfe648, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 9 | `0x7e46e0` | **CBRANCH** | `` | `(ram, 0x7e46ec, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 10 | `0x7e46e4` | **CALL** | `` | `(ram, 0x31a780, 8), (ram, 0xdfe648, 8)` | Direct function call |
+| 11 | `0x7e46e4` | **INDIRECT** | `(ram, 0xdfe640, 8)` | `(ram, 0xdfe640, 8), (const, 0x24, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 12 | `0x7e46e4` | **INDIRECT** | `(ram, 0xdfe648, 8)` | `(ram, 0xdfe648, 8), (const, 0x24, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 13 | `0x7e46e8` | **COPY** | `(ram, 0xdfe648, 8)` | `(const, 0x0, 8)` | Direct copy/assignment of a value |
+| 14 | `0x7e46ec` | **MULTIEQUAL** | `(ram, 0xdfe640, 8)` | `(ram, 0xdfe640, 8), (ram, 0xdfe640, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 15 | `0x7e46ec` | **MULTIEQUAL** | `(ram, 0xdfe648, 8)` | `(ram, 0xdfe648, 8), (ram, 0xdfe648, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 16 | `0x7e46f4` | **RETURN** | `` | `(const, 0x0, 8)` | Return from current function |
+| 17 | `0x7e46f4` | **COPY** | `(ram, 0xdfe640, 8)` | `(ram, 0xdfe640, 8)` | Direct copy/assignment of a value |
+| 18 | `0x7e46f4` | **COPY** | `(ram, 0xdfe648, 8)` | `(ram, 0xdfe648, 8)` | Direct copy/assignment of a value |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| INT_NOTEQUAL | Integer inequality comparison (!=) |
+| CBRANCH | Conditional branch based on boolean condition |
+| CALL | Direct function call |
+| INDIRECT | Indirect effect: value implicitly modified through pointer or call |
+| COPY | Direct copy/assignment of a value |
+| MULTIEQUAL | SSA phi-node: merge values from multiple control-flow paths |
+| RETURN | Return from current function |
+
+## Decompiler AST
+
+Nodes: 44 | Edges: 43
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x7e46b0 | — |
+| block_1 | BlockNode | B1 | 0x7e46cc | — |
+| block_2 | BlockNode | B2 | 0x7e46d4 | — |
+| block_3 | BlockNode | B3 | 0x7e46e4 | — |
+| block_4 | BlockNode | B4 | 0x7e46ec | — |
+| stmt_0 | StmtNode | assignment | 0x7e46c8 | 0 |
+| expr_1 | ExprNode | (unique, 0x31600, 1) (ram, 0xdfe640, 8), (const, 0x0, 8) | — | — |
+| stmt_2 | StmtNode | branch | 0x7e46c8 | 1 |
+| expr_3 | ExprNode | None (ram, 0x7e46d4, 1), (unique, 0x31600, 1) | — | — |
+| stmt_4 | StmtNode | call | 0x7e46cc | 2 |
+| expr_5 | ExprNode | None (ram, 0x31a780, 8), (ram, 0xdfe640, 8) | — | — |
+| stmt_6 | StmtNode | assignment | 0x7e46cc | 3 |
+| expr_7 | ExprNode | (ram, 0xdfe640, 8) (ram, 0xdfe640, 8), (const, 0x18, 4) | — | — |
+| stmt_8 | StmtNode | assignment | 0x7e46cc | 4 |
+| expr_9 | ExprNode | (ram, 0xdfe648, 8) (ram, 0xdfe648, 8), (const, 0x18, 4) | — | — |
+| stmt_10 | StmtNode | assignment | 0x7e46d0 | 5 |
+| expr_11 | ExprNode | (ram, 0xdfe640, 8) (const, 0x0, 8) | — | — |
+| stmt_12 | StmtNode | assignment | 0x7e46d4 | 6 |
+| expr_13 | ExprNode | (ram, 0xdfe640, 8) (ram, 0xdfe640, 8), (ram, 0xdfe640, 8) | — | — |
+| stmt_14 | StmtNode | assignment | 0x7e46d4 | 7 |
+| expr_15 | ExprNode | (ram, 0xdfe648, 8) (ram, 0xdfe648, 8), (ram, 0xdfe648, 8) | — | — |
+| stmt_16 | StmtNode | assignment | 0x7e46e0 | 8 |
+| expr_17 | ExprNode | (unique, 0x31600, 1) (ram, 0xdfe648, 8), (const, 0x0, 8) | — | — |
+| stmt_18 | StmtNode | branch | 0x7e46e0 | 9 |
+| expr_19 | ExprNode | None (ram, 0x7e46ec, 1), (unique, 0x31600, 1) | — | — |
+| stmt_20 | StmtNode | call | 0x7e46e4 | 10 |
+| expr_21 | ExprNode | None (ram, 0x31a780, 8), (ram, 0xdfe648, 8) | — | — |
+| stmt_22 | StmtNode | assignment | 0x7e46e4 | 11 |
+| expr_23 | ExprNode | (ram, 0xdfe640, 8) (ram, 0xdfe640, 8), (const, 0x24, 4) | — | — |
+| stmt_24 | StmtNode | assignment | 0x7e46e4 | 12 |
+| expr_25 | ExprNode | (ram, 0xdfe648, 8) (ram, 0xdfe648, 8), (const, 0x24, 4) | — | — |
+| stmt_26 | StmtNode | assignment | 0x7e46e8 | 13 |
+| expr_27 | ExprNode | (ram, 0xdfe648, 8) (const, 0x0, 8) | — | — |
+| stmt_28 | StmtNode | assignment | 0x7e46ec | 14 |
+| expr_29 | ExprNode | (ram, 0xdfe640, 8) (ram, 0xdfe640, 8), (ram, 0xdfe640, 8) | — | — |
+| stmt_30 | StmtNode | assignment | 0x7e46ec | 15 |
+| expr_31 | ExprNode | (ram, 0xdfe648, 8) (ram, 0xdfe648, 8), (ram, 0xdfe648, 8) | — | — |
+| stmt_32 | StmtNode | return | 0x7e46f4 | 16 |
+| expr_33 | ExprNode | None (const, 0x0, 8) | — | — |
+| stmt_34 | StmtNode | assignment | 0x7e46f4 | 17 |
+| expr_35 | ExprNode | (ram, 0xdfe640, 8) (ram, 0xdfe640, 8) | — | — |
+| stmt_36 | StmtNode | assignment | 0x7e46f4 | 18 |
+| expr_37 | ExprNode | (ram, 0xdfe648, 8) (ram, 0xdfe648, 8) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x7e46c8 | (unique, 0x31600, 1) = int_notequal((ram, 0xdfe640, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (ram, 0xdfe640, 8), (const, 0x0, 8) | inferred |
+| 1 | 0x7e46c8 | if ((unique, 0x31600, 1)) goto (ram, 0x7e46d4, 1) |  | (ram, 0x7e46d4, 1), (unique, 0x31600, 1) | inferred |
+| 2 | 0x7e46cc | (ram, 0x31a780, 8)((ram, 0xdfe640, 8)) |  | (ram, 0x31a780, 8), (ram, 0xdfe640, 8) | inferred |
+| 3 | 0x7e46cc | (ram, 0xdfe640, 8) = indirect((ram, 0xdfe640, 8), (const, 0x18, 4)) | (ram, 0xdfe640, 8) | (ram, 0xdfe640, 8), (const, 0x18, 4) | inferred |
+| 4 | 0x7e46cc | (ram, 0xdfe648, 8) = indirect((ram, 0xdfe648, 8), (const, 0x18, 4)) | (ram, 0xdfe648, 8) | (ram, 0xdfe648, 8), (const, 0x18, 4) | inferred |
+| 5 | 0x7e46d0 | (ram, 0xdfe640, 8) = copy((const, 0x0, 8)) | (ram, 0xdfe640, 8) | (const, 0x0, 8) | inferred |
+| 6 | 0x7e46d4 | (ram, 0xdfe640, 8) = phi((ram, 0xdfe640, 8), (ram, 0xdfe640, 8)) | (ram, 0xdfe640, 8) | (ram, 0xdfe640, 8), (ram, 0xdfe640, 8) | inferred |
+| 7 | 0x7e46d4 | (ram, 0xdfe648, 8) = phi((ram, 0xdfe648, 8), (ram, 0xdfe648, 8)) | (ram, 0xdfe648, 8) | (ram, 0xdfe648, 8), (ram, 0xdfe648, 8) | inferred |
+| 8 | 0x7e46e0 | (unique, 0x31600, 1) = int_notequal((ram, 0xdfe648, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (ram, 0xdfe648, 8), (const, 0x0, 8) | inferred |
+| 9 | 0x7e46e0 | if ((unique, 0x31600, 1)) goto (ram, 0x7e46ec, 1) |  | (ram, 0x7e46ec, 1), (unique, 0x31600, 1) | inferred |
+| 10 | 0x7e46e4 | (ram, 0x31a780, 8)((ram, 0xdfe648, 8)) |  | (ram, 0x31a780, 8), (ram, 0xdfe648, 8) | inferred |
+| 11 | 0x7e46e4 | (ram, 0xdfe640, 8) = indirect((ram, 0xdfe640, 8), (const, 0x24, 4)) | (ram, 0xdfe640, 8) | (ram, 0xdfe640, 8), (const, 0x24, 4) | inferred |
+| 12 | 0x7e46e4 | (ram, 0xdfe648, 8) = indirect((ram, 0xdfe648, 8), (const, 0x24, 4)) | (ram, 0xdfe648, 8) | (ram, 0xdfe648, 8), (const, 0x24, 4) | inferred |
+| 13 | 0x7e46e8 | (ram, 0xdfe648, 8) = copy((const, 0x0, 8)) | (ram, 0xdfe648, 8) | (const, 0x0, 8) | inferred |
+| 14 | 0x7e46ec | (ram, 0xdfe640, 8) = phi((ram, 0xdfe640, 8), (ram, 0xdfe640, 8)) | (ram, 0xdfe640, 8) | (ram, 0xdfe640, 8), (ram, 0xdfe640, 8) | inferred |
+| 15 | 0x7e46ec | (ram, 0xdfe648, 8) = phi((ram, 0xdfe648, 8), (ram, 0xdfe648, 8)) | (ram, 0xdfe648, 8) | (ram, 0xdfe648, 8), (ram, 0xdfe648, 8) | inferred |
+| 16 | 0x7e46f4 | return  |  | (const, 0x0, 8) | inferred |
+| 17 | 0x7e46f4 | (ram, 0xdfe640, 8) = copy((ram, 0xdfe640, 8)) | (ram, 0xdfe640, 8) | (ram, 0xdfe640, 8) | inferred |
+| 18 | 0x7e46f4 | (ram, 0xdfe648, 8) = copy((ram, 0xdfe648, 8)) | (ram, 0xdfe648, 8) | (ram, 0xdfe648, 8) | inferred |
+
+## Stack Variables
+
+| Offset | Name | Type | Source | SSA Instances | Reads | Writes |
+| --- | --- | --- | --- | --- | --- | --- |
+| -32 | local_20 | undefined8 | local | 0 | 0 | 0 |
+| -16 | local_10 | undefined8 | local | 0 | 0 | 0 |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 5 | **Edges:** 6
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x7e46b0\n0x7e46c8"]
+    BB1["Block 1\n0x7e46cc\n0x7e46d0"]
+    BB2["Block 2\n0x7e46d4\n0x7e46e0"]
+    BB3["Block 3\n0x7e46e4\n0x7e46e8"]
+    BB4["Block 4\n0x7e46ec\n0x7e46f4"]
+    BB0 -->|"branch false"| BB2
+    BB0 -->|"branch true"| BB1
+    BB1 -->|"fallthrough"| BB2
+    BB2 -->|"branch false"| BB4
+    BB2 -->|"branch true"| BB3
+    BB3 -->|"fallthrough"| BB4
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x7e46b0 | 0x7e46c8 | 0 | 2 |
+| 1 | 0x7e46cc | 0x7e46d0 | 1 | 1 |
+| 2 | 0x7e46d4 | 0x7e46e0 | 2 | 2 |
+| 3 | 0x7e46e4 | 0x7e46e8 | 1 | 1 |
+| 4 | 0x7e46ec | 0x7e46f4 | 2 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 5 | **Edges:** 6
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x7e46b0\n0x7e46cb"]
+    BB1["Block 1\n0x7e46cc\n0x7e46d3"]
+    BB2["Block 2\n0x7e46d4\n0x7e46e3"]
+    BB3["Block 3\n0x7e46e4\n0x7e46eb"]
+    BB4["Block 4\n0x7e46ec\n0x7e46f7"]
+    BB0 -->|"CONDITIONAL JUMP"| BB2
+    BB0 -->|"FALL THROUGH"| BB1
+    BB1 -->|"FALL THROUGH"| BB2
+    BB2 -->|"CONDITIONAL JUMP"| BB4
+    BB2 -->|"FALL THROUGH"| BB3
+    BB3 -->|"FALL THROUGH"| BB4
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x7e46b0 | 0x7e46cb | 7 |
+| 1 | 0x7e46cc | 0x7e46d3 | 2 |
+| 2 | 0x7e46d4 | 0x7e46e3 | 4 |
+| 3 | 0x7e46e4 | 0x7e46eb | 2 |
+| 4 | 0x7e46ec | 0x7e46f7 | 3 |
+
+## Dominance Tree
+
+| Immediate Dominator | Dominated Block |
+| --- | --- |
+| 0 | 1 |
+| 0 | 2 |
+| 2 | 3 |
+| 2 | 4 |
+
+## Data Flow Graph (DFG)
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x31a780, 8) |
+| call_arg | callee: (ram, 0x31a780, 8) |
+| return | ['(const, 0x0, 8)'] |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    ShutDown["ShutDown"]
+    RwRasterDestroy_callee["RwRasterDestroy"]
+    ShutDown -->|"call"| RwRasterDestroy_callee
+    RwRasterDestroy_callee["RwRasterDestroy"]
+    ShutDown -->|"call"| RwRasterDestroy_callee
+```
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `RwRasterDestroy` | `—` | `0x31a780` | `0x7e46cc` | No | Yes | RwRasterDestroy |
+| `RwRasterDestroy` | `—` | `0x31a780` | `0x7e46e4` | No | Yes | RwRasterDestroy |
+
+## Reference Graph
+
+**Incoming:** 3 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x886bb8` | — | — | INDIRECTION | No | Yes |
+| `0x90c260` | — | — | DATA | No | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0xffffffffffffffe0` | — | CMirrors::ShutDown | CMirrors | WRITE | Yes | Yes |
+
+## Class Context: `CMirrors`
+
+```mermaid
+classDiagram
+    class CMirrors {
+        undefined ?
+        RenderReflBuffer()
+        RenderMirrorBuffer()
+        BeforeMainRender()
+        BeforeConstructRenderList()
+        RenderReflections()
+    }
+    note "No inheritance relations found"
+```
+

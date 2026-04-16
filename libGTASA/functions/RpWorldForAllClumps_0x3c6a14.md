@@ -1,0 +1,370 @@
+# Function: `RpWorldForAllClumps`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x3c6a14` |
+| **Signature** | `RpWorld * RpWorldForAllClumps(RpWorld * world, RpClumpCallBack fpCallBack, void * pData)` |
+| **Return Type** | `RpWorld *` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 26 |
+| **Body Range** | `0x3c6a14` .. `0x3c6a7b` |
+
+## Function Metadata
+
+**Comment:**
+
+baworld.cpp:2212
+DWARF DIE: 1cc117
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg29(x29)=???
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x3c6a14
+ * Signature: RpWorld * RpWorldForAllClumps(RpWorld * world, RpClumpCallBack fpCallBack, void * pData)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: ? @ (register, 0x4008, 8) | (global)
+ * TYPE: RwLLLink * | RwLLLink
+ * TYPE: RwLinkList * | RwLinkList
+ * TYPE: RpClump * | RpClump
+ * TYPE: RpWorld * | RpWorld
+ * TYPE: typedef RpClumpCallBack _func_RpClump_ptr_RpClump_ptr_void_ptr * | typedef RpClumpCallBack _func_RpClump_ptr_RpClump_ptr_void_ptr
+ * TYPE: void * | void
+ */
+
+/* baworld.cpp:2212
+   DWARF DIE: 1cc117
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg29(x29)=??? */
+
+RpWorld * RpWorldForAllClumps(RpWorld *world,RpClumpCallBack fpCallBack,void *pData)
+
+{
+  RwLLLink *pRVar1;
+  RpClump *pRVar2;
+  RwLinkList *pRVar3;
+  
+  pRVar3 = &world->clumpList;
+  pRVar1 = (pRVar3->link).next;
+  if (pRVar1 != &pRVar3->link) {
+    do {
+                    /* Begin: lexical_block_0
+                       Unresolved local var: RwLLLink * cur@[???]
+                       Unresolved local var: RwLLLink * next@[???]
+                       Unresolved local var: RwLLLink * term@[???] */
+      if (&pRVar3->link == pRVar1) {
+        return world;
+      }
+      pRVar2 = (RpClump *)(pRVar1 + -4);
+                    /* Begin: lexical_block_0_0
+                       Unresolved local var: RpClump * clump@[???] */
+      pRVar1 = pRVar1->next;
+      pRVar2 = (*fpCallBack)(pRVar2,pData);
+    } while (pRVar2 != (RpClump *)0x0);
+  }
+  return world;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x3c6a30` | **LOAD** | `(register, 0x4000, 8)` | `(const, 0x1b1, 4), (unique, 0x10000032, 8)` | Load value from memory address |
+| 1 | `0x3c6a30` | **PTRSUB** | `(register, 0x40b0, 8)` | `(register, 0x4000, 8), (const, 0x40, 8)` | Pointer subtraction or struct field offset access |
+| 2 | `0x3c6a30` | **PTRSUB** | `(unique, 0x10000022, 8)` | `(register, 0x40b0, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 3 | `0x3c6a30` | **PTRSUB** | `(unique, 0x10000032, 8)` | `(unique, 0x10000022, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 4 | `0x3c6a3c` | **INT_NOTEQUAL** | `(register, 0x108, 1)` | `(register, 0x4000, 8), (unique, 0x1000004a, 8)` | Integer inequality comparison (!=) |
+| 5 | `0x3c6a3c` | **PTRSUB** | `(unique, 0x1000004a, 8)` | `(register, 0x40b0, 8), (const, 0x0, 4)` | Pointer subtraction or struct field offset access |
+| 6 | `0x3c6a40` | **CBRANCH** | `` | `(ram, 0x3c6a64, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 7 | `0x3c6a44` | **INT_EQUAL** | `(register, 0x108, 1)` | `(unique, 0x10000052, 8), (register, 0x4000, 8)` | Integer equality comparison (==) |
+| 8 | `0x3c6a44` | **MULTIEQUAL** | `(register, 0x4000, 8)` | `(register, 0x4000, 8), (register, 0x40b8, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 9 | `0x3c6a44` | **PTRSUB** | `(unique, 0x10000052, 8)` | `(register, 0x40b0, 8), (const, 0x0, 4)` | Pointer subtraction or struct field offset access |
+| 10 | `0x3c6a48` | **CBRANCH** | `` | `(ram, 0x3c6a64, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 11 | `0x3c6a4c` | **LOAD** | `(register, 0x40b8, 8)` | `(const, 0x1b1, 4), (unique, 0x1000003a, 8)` | Load value from memory address |
+| 12 | `0x3c6a4c` | **PTRSUB** | `(unique, 0x1000003a, 8)` | `(register, 0x4000, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 13 | `0x3c6a4c` | **PTRADD** | `(unique, 0x1000005a, 8)` | `(register, 0x4000, 8), (const, 0xfffffffffffffffc, 8), (const, 0x10, 8)` | Pointer arithmetic with element-size scaling |
+| 14 | `0x3c6a4c` | **CAST** | `(register, 0x4000, 8)` | `(unique, 0x1000005a, 8)` | Type cast without changing bit representation |
+| 15 | `0x3c6a54` | **CALLIND** | `(register, 0x4000, 8)` | `(register, 0x4008, 8), (register, 0x4000, 8), (register, 0x4010, 8)` | Indirect (virtual/computed) function call |
+| 16 | `0x3c6a60` | **INT_NOTEQUAL** | `(unique, 0x31400, 1)` | `(register, 0x4000, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 17 | `0x3c6a60` | **CBRANCH** | `` | `(ram, 0x3c6a44, 1), (unique, 0x31400, 1)` | Conditional branch based on boolean condition |
+| 18 | `0x3c6a64` | **COPY** | `(register, 0x4000, 8)` | `(register, 0x4000, 8)` | Direct copy/assignment of a value |
+| 19 | `0x3c6a64` | **COPY** | `(register, 0x4000, 8)` | `(register, 0x4000, 8)` | Direct copy/assignment of a value |
+| 20 | `0x3c6a78` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 8)` | Return from current function |
+| 21 | `0x3c6a78` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 8)` | Return from current function |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| LOAD | Load value from memory address |
+| PTRSUB | Pointer subtraction or struct field offset access |
+| INT_NOTEQUAL | Integer inequality comparison (!=) |
+| CBRANCH | Conditional branch based on boolean condition |
+| INT_EQUAL | Integer equality comparison (==) |
+| MULTIEQUAL | SSA phi-node: merge values from multiple control-flow paths |
+| PTRADD | Pointer arithmetic with element-size scaling |
+| CAST | Type cast without changing bit representation |
+| CALLIND | Indirect (virtual/computed) function call |
+| COPY | Direct copy/assignment of a value |
+| RETURN | Return from current function |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| pRVar1 | (register, 0x4000, 8) | ? | — | 48 | 171 | 123 |
+| pRVar1 | (register, 0x4000, 8) | ? | — | 31 | 125 | 94 |
+| pRVar1 | (register, 0x40b8, 8) | ? | — | 56 | 125 | 69 |
+| pRVar3 | (register, 0x40b0, 8) | ? | — | 166 | 173 | 7 |
+| pRVar2 | (register, 0x4000, 8) | ? | — | 60 | 174 | 114 |
+| pRVar2 | (register, 0x4000, 8) | ? | — | 60 | 63 | 3 |
+| world | (register, 0x4000, 8) | ? | — | 65 | 166 | 101 |
+| fpCallBack | (register, 0x4008, 8) | ? | — | 60 | 60 | 0 |
+| pData | (register, 0x4010, 8) | ? | — | 60 | 60 | 0 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| world | RpWorld * | 1 |
+| fpCallBack | typedef RpClumpCallBack _func_RpClump_ptr_RpClump_ptr_void_ptr * | 1 |
+| pData | void * | 1 |
+
+### SSA Return Variables
+
+| Name | Type | SSA Node |
+| --- | --- | --- |
+| pRVar1 | RwLLLink * | (register, 0x4000, 8) |
+| pRVar1 | RwLLLink * | (register, 0x4000, 8) |
+| pRVar2 | RpClump * | (register, 0x4000, 8) |
+| pRVar2 | RpClump * | (register, 0x4000, 8) |
+| world | RpWorld * | (register, 0x4000, 8) |
+
+### SSA Phi Nodes
+
+| Variable | Output | Address | Inputs |
+| --- | --- | --- | --- |
+| pRVar1 | (register, 0x4000, 8) | 0x3c6a44 | INT_EQUAL@0x3c6a44, PTRADD@0x3c6a4c, PTRSUB@0x3c6a4c |
+
+### SSA Def-Use Graph
+
+Nodes: 9 | Edges: 22
+
+## Decompiler AST
+
+Nodes: 50 | Edges: 49
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x3c6a14 | — |
+| block_1 | BlockNode | B1 | 0x3c6a44 | — |
+| block_2 | BlockNode | B2 | 0x3c6a64 | — |
+| block_3 | BlockNode | B3 | 0x3c6a4c | — |
+| block_4 | BlockNode | B4 | 0x3c6a64 | — |
+| stmt_0 | StmtNode | load | 0x3c6a30 | 0 |
+| expr_1 | ExprNode | (register, 0x4000, 8) (const, 0x1b1, 4), (unique, 0x10000032, 8) | — | — |
+| stmt_2 | StmtNode | assignment | 0x3c6a30 | 1 |
+| expr_3 | ExprNode | (register, 0x40b0, 8) (register, 0x4000, 8), (const, 0x40, 8) | — | — |
+| stmt_4 | StmtNode | assignment | 0x3c6a30 | 2 |
+| expr_5 | ExprNode | (unique, 0x10000022, 8) (register, 0x40b0, 8), (const, 0x0, 8) | — | — |
+| stmt_6 | StmtNode | assignment | 0x3c6a30 | 3 |
+| expr_7 | ExprNode | (unique, 0x10000032, 8) (unique, 0x10000022, 8), (const, 0x0, 8) | — | — |
+| stmt_8 | StmtNode | assignment | 0x3c6a3c | 4 |
+| expr_9 | ExprNode | (register, 0x108, 1) (register, 0x4000, 8), (unique, 0x1000004a, 8) | — | — |
+| stmt_10 | StmtNode | assignment | 0x3c6a3c | 5 |
+| expr_11 | ExprNode | (unique, 0x1000004a, 8) (register, 0x40b0, 8), (const, 0x0, 4) | — | — |
+| stmt_12 | StmtNode | branch | 0x3c6a40 | 6 |
+| expr_13 | ExprNode | None (ram, 0x3c6a64, 1), (register, 0x108, 1) | — | — |
+| stmt_14 | StmtNode | assignment | 0x3c6a44 | 7 |
+| expr_15 | ExprNode | (register, 0x108, 1) (unique, 0x10000052, 8), (register, 0x4000, 8) | — | — |
+| stmt_16 | StmtNode | assignment | 0x3c6a44 | 8 |
+| expr_17 | ExprNode | (register, 0x4000, 8) (register, 0x4000, 8), (register, 0x40b8, 8) | — | — |
+| stmt_18 | StmtNode | assignment | 0x3c6a44 | 9 |
+| expr_19 | ExprNode | (unique, 0x10000052, 8) (register, 0x40b0, 8), (const, 0x0, 4) | — | — |
+| stmt_20 | StmtNode | branch | 0x3c6a48 | 10 |
+| expr_21 | ExprNode | None (ram, 0x3c6a64, 1), (register, 0x108, 1) | — | — |
+| stmt_22 | StmtNode | load | 0x3c6a4c | 11 |
+| expr_23 | ExprNode | (register, 0x40b8, 8) (const, 0x1b1, 4), (unique, 0x1000003a, 8) | — | — |
+| stmt_24 | StmtNode | assignment | 0x3c6a4c | 12 |
+| expr_25 | ExprNode | (unique, 0x1000003a, 8) (register, 0x4000, 8), (const, 0x0, 8) | — | — |
+| stmt_26 | StmtNode | assignment | 0x3c6a4c | 13 |
+| expr_27 | ExprNode | (unique, 0x1000005a, 8) (register, 0x4000, 8), (const, 0xfffffffffffffffc, 8)... | — | — |
+| stmt_28 | StmtNode | assignment | 0x3c6a4c | 14 |
+| expr_29 | ExprNode | (register, 0x4000, 8) (unique, 0x1000005a, 8) | — | — |
+| stmt_30 | StmtNode | call | 0x3c6a54 | 15 |
+| expr_31 | ExprNode | (register, 0x4000, 8) (register, 0x4008, 8), (register, 0x4000, 8), (register... | — | — |
+| stmt_32 | StmtNode | assignment | 0x3c6a60 | 16 |
+| expr_33 | ExprNode | (unique, 0x31400, 1) (register, 0x4000, 8), (const, 0x0, 8) | — | — |
+| stmt_34 | StmtNode | branch | 0x3c6a60 | 17 |
+| expr_35 | ExprNode | None (ram, 0x3c6a44, 1), (unique, 0x31400, 1) | — | — |
+| stmt_36 | StmtNode | assignment | 0x3c6a64 | 18 |
+| expr_37 | ExprNode | (register, 0x4000, 8) (register, 0x4000, 8) | — | — |
+| stmt_38 | StmtNode | assignment | 0x3c6a64 | 19 |
+| expr_39 | ExprNode | (register, 0x4000, 8) (register, 0x4000, 8) | — | — |
+| stmt_40 | StmtNode | return | 0x3c6a78 | 20 |
+| expr_41 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 8) | — | — |
+| stmt_42 | StmtNode | return | 0x3c6a78 | 21 |
+| expr_43 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 8) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x3c6a30 | (register, 0x4000, 8) = *((const, 0x1b1, 4)) | (register, 0x4000, 8) | (const, 0x1b1, 4), (unique, 0x10000032, 8) | exact |
+| 1 | 0x3c6a30 | (register, 0x40b0, 8) = ptrsub((register, 0x4000, 8), (const, 0x40, 8)) | (register, 0x40b0, 8) | (register, 0x4000, 8), (const, 0x40, 8) | inferred |
+| 2 | 0x3c6a30 | (unique, 0x10000022, 8) = ptrsub((register, 0x40b0, 8), (const, 0x0, 8)) | (unique, 0x10000022, 8) | (register, 0x40b0, 8), (const, 0x0, 8) | inferred |
+| 3 | 0x3c6a30 | (unique, 0x10000032, 8) = ptrsub((unique, 0x10000022, 8), (const, 0x0, 8)) | (unique, 0x10000032, 8) | (unique, 0x10000022, 8), (const, 0x0, 8) | inferred |
+| 4 | 0x3c6a3c | (register, 0x108, 1) = int_notequal((register, 0x4000, 8), (unique, 0x1000004a, 8)) | (register, 0x108, 1) | (register, 0x4000, 8), (unique, 0x1000004a, 8) | inferred |
+| 5 | 0x3c6a3c | (unique, 0x1000004a, 8) = ptrsub((register, 0x40b0, 8), (const, 0x0, 4)) | (unique, 0x1000004a, 8) | (register, 0x40b0, 8), (const, 0x0, 4) | inferred |
+| 6 | 0x3c6a40 | if ((register, 0x108, 1)) goto (ram, 0x3c6a64, 1) |  | (ram, 0x3c6a64, 1), (register, 0x108, 1) | inferred |
+| 7 | 0x3c6a44 | (register, 0x108, 1) = int_equal((unique, 0x10000052, 8), (register, 0x4000, 8)) | (register, 0x108, 1) | (unique, 0x10000052, 8), (register, 0x4000, 8) | inferred |
+| 8 | 0x3c6a44 | (register, 0x4000, 8) = phi((register, 0x4000, 8), (register, 0x40b8, 8)) | (register, 0x4000, 8) | (register, 0x4000, 8), (register, 0x40b8, 8) | inferred |
+| 9 | 0x3c6a44 | (unique, 0x10000052, 8) = ptrsub((register, 0x40b0, 8), (const, 0x0, 4)) | (unique, 0x10000052, 8) | (register, 0x40b0, 8), (const, 0x0, 4) | inferred |
+| 10 | 0x3c6a48 | if ((register, 0x108, 1)) goto (ram, 0x3c6a64, 1) |  | (ram, 0x3c6a64, 1), (register, 0x108, 1) | inferred |
+| 11 | 0x3c6a4c | (register, 0x40b8, 8) = *((const, 0x1b1, 4)) | (register, 0x40b8, 8) | (const, 0x1b1, 4), (unique, 0x1000003a, 8) | exact |
+| 12 | 0x3c6a4c | (unique, 0x1000003a, 8) = ptrsub((register, 0x4000, 8), (const, 0x0, 8)) | (unique, 0x1000003a, 8) | (register, 0x4000, 8), (const, 0x0, 8) | inferred |
+| 13 | 0x3c6a4c | (unique, 0x1000005a, 8) = ptradd((register, 0x4000, 8), (const, 0xfffffffffffffffc, 8), (const, 0x10, 8)) | (unique, 0x1000005a, 8) | (register, 0x4000, 8), (const, 0xfffffffffffffffc, 8), (const, 0x10... | inferred |
+| 14 | 0x3c6a4c | (register, 0x4000, 8) = cast((unique, 0x1000005a, 8)) | (register, 0x4000, 8) | (unique, 0x1000005a, 8) | inferred |
+| 15 | 0x3c6a54 | (register, 0x4000, 8) = (register, 0x4008, 8)((register, 0x4000, 8), (register, 0x4010, 8)) | (register, 0x4000, 8) | (register, 0x4008, 8), (register, 0x4000, 8), (register, 0x4010, 8) | inferred |
+| 16 | 0x3c6a60 | (unique, 0x31400, 1) = int_notequal((register, 0x4000, 8), (const, 0x0, 8)) | (unique, 0x31400, 1) | (register, 0x4000, 8), (const, 0x0, 8) | inferred |
+| 17 | 0x3c6a60 | if ((unique, 0x31400, 1)) goto (ram, 0x3c6a44, 1) |  | (ram, 0x3c6a44, 1), (unique, 0x31400, 1) | inferred |
+| 18 | 0x3c6a64 | (register, 0x4000, 8) = copy((register, 0x4000, 8)) | (register, 0x4000, 8) | (register, 0x4000, 8) | inferred |
+| 19 | 0x3c6a64 | (register, 0x4000, 8) = copy((register, 0x4000, 8)) | (register, 0x4000, 8) | (register, 0x4000, 8) | inferred |
+| 20 | 0x3c6a78 | return (register, 0x4000, 8) |  | (const, 0x0, 8), (register, 0x4000, 8) | inferred |
+| 21 | 0x3c6a78 | return (register, 0x4000, 8) |  | (const, 0x0, 8), (register, 0x4000, 8) | inferred |
+
+## Stack Variables
+
+| Offset | Name | Type | Source | SSA Instances | Reads | Writes |
+| --- | --- | --- | --- | --- | --- | --- |
+| -64 | local_40 | undefined8 | local | 0 | 0 | 0 |
+| -48 | local_30 | undefined8 | local | 0 | 0 | 0 |
+| -32 | local_20 | undefined8 | local | 0 | 0 | 0 |
+| -16 | local_10 | undefined8 | local | 0 | 0 | 0 |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 5 | **Edges:** 6
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x3c6a14\n0x3c6a40"]
+    BB1["Block 1\n0x3c6a44\n0x3c6a48"]
+    BB2["Block 2\n0x3c6a64\n0x3c6a78"]
+    BB3["Block 3\n0x3c6a4c\n0x3c6a60"]
+    BB4["Block 4\n0x3c6a64\n0x3c6a78"]
+    BB0 -->|"branch false"| BB4
+    BB0 -->|"branch true"| BB1
+    BB1 -->|"branch false"| BB3
+    BB1 -->|"branch true"| BB4
+    BB3 -->|"branch false"| BB4
+    BB3 -->|"branch true"| BB1
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x3c6a14 | 0x3c6a40 | 0 | 2 |
+| 1 | 0x3c6a44 | 0x3c6a48 | 2 | 2 |
+| 2 | 0x3c6a64 | 0x3c6a78 | 1 | 0 |
+| 3 | 0x3c6a4c | 0x3c6a60 | 1 | 2 |
+| 4 | 0x3c6a64 | 0x3c6a78 | 2 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 4 | **Edges:** 6
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x3c6a14\n0x3c6a43"]
+    BB1["Block 1\n0x3c6a44\n0x3c6a4b"]
+    BB2["Block 2\n0x3c6a4c\n0x3c6a63"]
+    BB3["Block 3\n0x3c6a64\n0x3c6a7b"]
+    BB0 -->|"CONDITIONAL JUMP"| BB3
+    BB0 -->|"FALL THROUGH"| BB1
+    BB1 -->|"CONDITIONAL JUMP"| BB3
+    BB1 -->|"FALL THROUGH"| BB2
+    BB2 -->|"CONDITIONAL JUMP"| BB1
+    BB2 -->|"FALL THROUGH"| BB3
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x3c6a14 | 0x3c6a43 | 12 |
+| 1 | 0x3c6a44 | 0x3c6a4b | 2 |
+| 2 | 0x3c6a4c | 0x3c6a63 | 6 |
+| 3 | 0x3c6a64 | 0x3c6a7b | 6 |
+
+## Dominance Tree
+
+| Immediate Dominator | Dominated Block |
+| --- | --- |
+| 0 | 1 |
+| 1 | 3 |
+| 0 | 4 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | world | RpWorld * |
+| parameter | fpCallBack | typedef RpClumpCallBack _func_RpClump... |
+| parameter | pData | void * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (register, 0x4008, 8) |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    RpWorldForAllClumps["RpWorldForAllClumps"]
+    None_callee[""]
+    RpWorldForAllClumps --->|"indirect"| None_callee
+```
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `(register, 0x4008, 8)` | `—` | `(register, 0x4008, 8)` | `0x3c6a54` | Yes | No |  |
+
+## Reference Graph
+
+**Incoming:** 3 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x86b3a8` | — | — | INDIRECTION | No | Yes |
+| `0x899928` | — | — | DATA | No | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0xffffffffffffffc0` | — | RpWorldForAllClumps | — | WRITE | Yes | Yes |

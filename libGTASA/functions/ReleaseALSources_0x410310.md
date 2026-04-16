@@ -1,0 +1,2895 @@
+# Function: `ReleaseALSources`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x410310` |
+| **Signature** | `ALvoid ReleaseALSources(ALCcontext * Context)` |
+| **Return Type** | `typedef ALvoid void` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 159 |
+| **Body Range** | `0x410310` .. `0x41058b` |
+
+## Function Metadata
+
+**Comment:**
+
+alSource.c:2714
+DWARF DIE: 2216df
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg29(x29)=???
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x410310
+ * Signature: ALvoid ReleaseALSources(ALCcontext * Context)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: ? @ (const, 0x3f, 4) | (global)
+ * CALLEE: ? @ (const, 0x40, 4) | (global)
+ * CALLEE: free @ 0x32dd10 | <EXTERNAL>
+ * CALLEE: sched_yield @ 0x321130 | <EXTERNAL>
+ * CALLEE: memset @ 0x31fff0 | <EXTERNAL>
+ * TYPE: long | long
+ * TYPE: char * | char
+ * TYPE: anon_struct_16_2_d986389b * | anon_struct_16_2_d986389b
+ * TYPE: typedef ALenum int | typedef ALenum int
+ * TYPE: typedef RefCount ALuint | typedef RefCount ALuint
+ * TYPE: bool | bool
+ * TYPE: ALCcontext * | ALCcontext
+ * TYPE: int | int
+ * TYPE: ALenum * | ALenum
+ */
+
+/* WARNING: Enum "DistanceModel": Some values do not have unique names */
+/* WARNING: Enum "DevFmtChannels": Some values do not have unique names */
+/* WARNING: Enum "DevFmtType": Some values do not have unique names */
+/* alSource.c:2714
+   DWARF DIE: 2216df
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg29(x29)=??? */
+
+ALvoid ReleaseALSources(ALCcontext *Context)
+
+{
+  ALenum *pAVar1;
+  int *piVar2;
+  int iVar3;
+  char cVar4;
+  bool bVar5;
+  RefCount RVar6;
+  long *__ptr;
+  ALenum AVar7;
+  anon_struct_16_2_d986389b *paVar8;
+  char *__s;
+  long lVar9;
+  
+                    /* Unresolved local var: ALsizei pos@[???]
+                       Unresolved local var: ALuint j@[???] */
+  if (0 < (Context->SourceMap).size) {
+    lVar9 = 0;
+    do {
+                    /* Begin: lexical_block_0
+                       Unresolved local var: ALsource * temp@[???] */
+      paVar8 = (Context->SourceMap).array;
+      __s = paVar8[lVar9].value;
+      paVar8[lVar9].value = (ALvoid *)0x0;
+      __ptr = *(long **)(__s + 0x90);
+      while (__ptr != (long *)0x0) {
+        *(long *)(__s + 0x90) = __ptr[1];
+        if (*__ptr != 0) {
+          piVar2 = (int *)(*__ptr + 0x30);
+          do {
+                    /* Begin: inline RefCount DecrementRef(RefCount * ptr) */
+            cVar4 = '\x01';
+            bVar5 = (bool)ExclusiveMonitorPass(piVar2,0x10);
+            if (bVar5) {
+              *piVar2 = *piVar2 + -1;
+              cVar4 = ExclusiveMonitorsStatus();
+            }
+          } while (cVar4 != '\0');
+        }
+                    /* Begin: lexical_block_0_2 - Disjoint
+                       Unresolved local var: ALbufferlistitem * BufferList@[???] */
+        free(__ptr);
+        __ptr = *(long **)(__s + 0x90);
+      }
+      if (*(long *)(__s + 0xb0) != 0) {
+        piVar2 = (int *)(*(long *)(__s + 0xb0) + 0x2108);
+        do {
+                    /* Begin: inline RefCount DecrementRef(RefCount * ptr) */
+          cVar4 = '\x01';
+          bVar5 = (bool)ExclusiveMonitorPass(piVar2,0x10);
+          if (bVar5) {
+            *piVar2 = *piVar2 + -1;
+            cVar4 = ExclusiveMonitorsStatus();
+          }
+        } while (cVar4 != '\0');
+      }
+      __s[0xb0] = '\0';
+      __s[0xb1] = '\0';
+      __s[0xb2] = '\0';
+      __s[0xb3] = '\0';
+      __s[0xb4] = '\0';
+      __s[0xb5] = '\0';
+      __s[0xb6] = '\0';
+      __s[0xb7] = '\0';
+      if (*(long *)(__s + 0xc0) != 0) {
+        piVar2 = (int *)(*(long *)(__s + 0xc0) + 0x2108);
+        do {
+          cVar4 = '\x01';
+          bVar5 = (bool)ExclusiveMonitorPass(piVar2,0x10);
+          if (bVar5) {
+            *piVar2 = *piVar2 + -1;
+            cVar4 = ExclusiveMonitorsStatus();
+          }
+        } while (cVar4 != '\0');
+      }
+      __s[0xc0] = '\0';
+      __s[0xc1] = '\0';
+      __s[0xc2] = '\0';
+      __s[0xc3] = '\0';
+      __s[0xc4] = '\0';
+      __s[0xc5] = '\0';
+      __s[0xc6] = '\0';
+      __s[199] = '\0';
+      if (*(long *)(__s + 0xd0) != 0) {
+        piVar2 = (int *)(*(long *)(__s + 0xd0) + 0x2108);
+        do {
+          cVar4 = '\x01';
+          bVar5 = (bool)ExclusiveMonitorPass(piVar2,0x10);
+          if (bVar5) {
+            *piVar2 = *piVar2 + -1;
+            cVar4 = ExclusiveMonitorsStatus();
+          }
+        } while (cVar4 != '\0');
+      }
+      __s[0xd0] = '\0';
+      __s[0xd1] = '\0';
+      __s[0xd2] = '\0';
+      __s[0xd3] = '\0';
+      __s[0xd4] = '\0';
+      __s[0xd5] = '\0';
+      __s[0xd6] = '\0';
+      __s[0xd7] = '\0';
+      if (*(long *)(__s + 0xe0) != 0) {
+        piVar2 = (int *)(*(long *)(__s + 0xe0) + 0x2108);
+        do {
+          cVar4 = '\x01';
+          bVar5 = (bool)ExclusiveMonitorPass(piVar2,0x10);
+          if (bVar5) {
+            *piVar2 = *piVar2 + -1;
+            cVar4 = ExclusiveMonitorsStatus();
+          }
+        } while (cVar4 != '\0');
+      }
+      __s[0xe0] = '\0';
+      __s[0xe1] = '\0';
+      __s[0xe2] = '\0';
+      __s[0xe3] = '\0';
+      __s[0xe4] = '\0';
+      __s[0xe5] = '\0';
+      __s[0xe6] = '\0';
+      __s[0xe7] = '\0';
+      iVar3 = *(int *)(__s + 0x59d0);
+      do {
+                    /* Begin: inline void FreeThunkEntry(ALuint index)
+                       Begin: inline void ReadLock(RWLock * lock)
+                       Begin: inline void Lock(ALenum * l)
+                       Begin: inline int ExchangeInt(int * ptr, int newval) */
+        AVar7 = ThunkLock.read_entry_lock;
+        cVar4 = '\x01';
+        bVar5 = (bool)ExclusiveMonitorPass(0x9b460c,0x10);
+        if (bVar5) {
+          ThunkLock.read_entry_lock = 1;
+          cVar4 = ExclusiveMonitorsStatus();
+        }
+      } while (cVar4 != '\0');
+      while (AVar7 == 1) {
+        sched_yield();
+        do {
+          AVar7 = ThunkLock.read_entry_lock;
+          cVar4 = '\x01';
+          bVar5 = (bool)ExclusiveMonitorPass(0x9b460c,0x10);
+          if (bVar5) {
+            ThunkLock.read_entry_lock = 1;
+            cVar4 = ExclusiveMonitorsStatus();
+          }
+        } while (cVar4 != '\0');
+      }
+      do {
+                    /* Begin: inline void Lock(ALenum * l)
+                       Begin: inline int ExchangeInt(int * ptr, int newval) */
+        AVar7 = ThunkLock.read_lock;
+        cVar4 = '\x01';
+        bVar5 = (bool)ExclusiveMonitorPass(0x9b4608,0x10);
+        if (bVar5) {
+          ThunkLock.read_lock = 1;
+          cVar4 = ExclusiveMonitorsStatus();
+        }
+      } while (cVar4 != '\0');
+      while (AVar7 == 1) {
+        sched_yield();
+        do {
+          AVar7 = ThunkLock.read_lock;
+          cVar4 = '\x01';
+          bVar5 = (bool)ExclusiveMonitorPass(0x9b4608,0x10);
+          if (bVar5) {
+            ThunkLock.read_lock = 1;
+            cVar4 = ExclusiveMonitorsStatus();
+          }
+        } while (cVar4 != '\0');
+      }
+      do {
+                    /* Begin: inline RefCount IncrementRef(RefCount * ptr) */
+        RVar6 = ThunkLock.read_count;
+        cVar4 = '\x01';
+        bVar5 = (bool)ExclusiveMonitorPass(0x9b4600,0x10);
+        if (bVar5) {
+          cVar4 = ExclusiveMonitorsStatus();
+          ThunkLock.read_count = ThunkLock.read_count + 1;
+        }
+      } while (cVar4 != '\0');
+      if (RVar6 == 0) {
+        do {
+                    /* Begin: inline void Lock(ALenum * l)
+                       Begin: inline int ExchangeInt(int * ptr, int newval) */
+          AVar7 = ThunkLock.write_lock;
+          cVar4 = '\x01';
+          bVar5 = (bool)ExclusiveMonitorPass(0x9b4610,0x10);
+          if (bVar5) {
+            ThunkLock.write_lock = 1;
+            cVar4 = ExclusiveMonitorsStatus();
+          }
+        } while (cVar4 != '\0');
+        while (AVar7 == 1) {
+          sched_yield();
+          do {
+            AVar7 = ThunkLock.write_lock;
+            cVar4 = '\x01';
+            bVar5 = (bool)ExclusiveMonitorPass(0x9b4610,0x10);
+            if (bVar5) {
+              ThunkLock.write_lock = 1;
+              cVar4 = ExclusiveMonitorsStatus();
+            }
+          } while (cVar4 != '\0');
+        }
+      }
+      do {
+                    /* Begin: inline void Unlock(ALenum * l)
+                       Begin: inline int ExchangeInt(int * ptr, int newval) */
+        cVar4 = '\x01';
+        bVar5 = (bool)ExclusiveMonitorPass(0x9b4608,0x10);
+        if (bVar5) {
+          ThunkLock.read_lock = 0;
+          cVar4 = ExclusiveMonitorsStatus();
+        }
+      } while (cVar4 != '\0');
+      do {
+                    /* Begin: inline void Unlock(ALenum * l)
+                       Begin: inline int ExchangeInt(int * ptr, int newval) */
+        cVar4 = '\x01';
+        bVar5 = (bool)ExclusiveMonitorPass(0x9b460c,0x10);
+        if (bVar5) {
+          ThunkLock.read_entry_lock = 0;
+          cVar4 = ExclusiveMonitorsStatus();
+        }
+      } while (cVar4 != '\0');
+      if (iVar3 - 1U < ThunkArraySize) {
+        pAVar1 = ThunkArray + (iVar3 - 1U);
+        do {
+                    /* Begin: inline int ExchangeInt(int * ptr, int newval) */
+          cVar4 = '\x01';
+          bVar5 = (bool)ExclusiveMonitorPass(pAVar1,0x10);
+          if (bVar5) {
+            *pAVar1 = 0;
+            cVar4 = ExclusiveMonitorsStatus();
+          }
+        } while (cVar4 != '\0');
+      }
+      do {
+                    /* Begin: inline void ReadUnlock(RWLock * lock)
+                       Begin: inline RefCount DecrementRef(RefCount * ptr) */
+        RVar6 = ThunkLock.read_count - 1;
+        cVar4 = '\x01';
+        bVar5 = (bool)ExclusiveMonitorPass(0x9b4600,0x10);
+        if (bVar5) {
+          cVar4 = ExclusiveMonitorsStatus();
+          ThunkLock.read_count = RVar6;
+        }
+      } while (cVar4 != '\0');
+      if (RVar6 == 0) {
+        do {
+                    /* Begin: inline void Unlock(ALenum * l)
+                       Begin: inline int ExchangeInt(int * ptr, int newval) */
+          cVar4 = '\x01';
+          bVar5 = (bool)ExclusiveMonitorPass(0x9b4610,0x10);
+          if (bVar5) {
+            ThunkLock.write_lock = 0;
+            cVar4 = ExclusiveMonitorsStatus();
+          }
+        } while (cVar4 != '\0');
+      }
+      memset(__s,0,0x59e0);
+                    /* Begin: inline void al_free(void * ptr) */
+      if (__s != (char *)0x0) {
+        do {
+                    /* Begin: lexical_block_0_3_0
+                       Unresolved local var: char * finder@[???] */
+          __s = __s + -1;
+        } while (*__s == 'U');
+        free(__s);
+      }
+      lVar9 = lVar9 + 1;
+    } while (lVar9 < (Context->SourceMap).size);
+  }
+  return;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x410330` | **LOAD** | `(unique, 0x48f00, 4)` | `(const, 0x1b1, 4), (unique, 0xc000, 8)` | Load value from memory address |
+| 1 | `0x410330` | **PTRSUB** | `(unique, 0x100000af, 8)` | `(register, 0x4000, 8), (const, 0x10, 8)` | Pointer subtraction or struct field offset access |
+| 2 | `0x410330` | **PTRSUB** | `(unique, 0xc000, 8)` | `(unique, 0x100000af, 8), (const, 0x8, 8)` | Pointer subtraction or struct field offset access |
+| 3 | `0x410338` | **INT_SLESS** | `(unique, 0x2400, 1)` | `(const, 0x0, 4), (unique, 0x48f00, 4)` | Signed integer less-than (<) |
+| 4 | `0x410338` | **CBRANCH** | `` | `(ram, 0x410570, 1), (unique, 0x2400, 1)` | Conditional branch based on boolean condition |
+| 5 | `0x410344` | **COPY** | `(register, 0x40a8, 8)` | `(const, 0x0, 8)` | Direct copy/assignment of a value |
+| 6 | `0x41035c` | **LOAD** | `(register, 0x4040, 8)` | `(const, 0x1b1, 4), (unique, 0x100000c7, 8)` | Load value from memory address |
+| 7 | `0x41035c` | **MULTIEQUAL** | `(register, 0x40a8, 8)` | `(register, 0x40a8, 8), (unique, 0x23700, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 8 | `0x41035c` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 9 | `0x41035c` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 10 | `0x41035c` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 11 | `0x41035c` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 12 | `0x41035c` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 13 | `0x41035c` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 14 | `0x41035c` | **PTRSUB** | `(unique, 0xc200, 8)` | `(register, 0x4000, 8), (const, 0x10, 8)` | Pointer subtraction or struct field offset access |
+| 15 | `0x41035c` | **PTRSUB** | `(unique, 0x100000c7, 8)` | `(unique, 0xc200, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 16 | `0x410364` | **LOAD** | `(register, 0x40a0, 8)` | `(const, 0x1b1, 4), (unique, 0xc200, 8)` | Load value from memory address |
+| 17 | `0x410364` | **PTRADD** | `(unique, 0x10000117, 8)` | `(register, 0x4040, 8), (register, 0x40a8, 8), (const, 0x10, 8)` | Pointer arithmetic with element-size scaling |
+| 18 | `0x410364` | **PTRSUB** | `(unique, 0xc200, 8)` | `(unique, 0x10000117, 8), (const, 0x8, 8)` | Pointer subtraction or struct field offset access |
+| 19 | `0x410368` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0xc200, 8), (const, 0x0, 8)` | Store value to memory address |
+| 20 | `0x410368` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0x5d, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 21 | `0x410368` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0x5d, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 22 | `0x410368` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0x5d, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 23 | `0x410368` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0x5d, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 24 | `0x410368` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0x5d, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 25 | `0x410368` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0x5d, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 26 | `0x410368` | **PTRADD** | `(unique, 0x10000127, 8)` | `(register, 0x4040, 8), (register, 0x40a8, 8), (const, 0x10, 8)` | Pointer arithmetic with element-size scaling |
+| 27 | `0x410368` | **PTRSUB** | `(unique, 0xc200, 8)` | `(unique, 0x10000127, 8), (const, 0x8, 8)` | Pointer subtraction or struct field offset access |
+| 28 | `0x41036c` | **PTRADD** | `(unique, 0xc200, 8)` | `(register, 0x40a0, 8), (const, 0x90, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 29 | `0x41036c` | **LOAD** | `(register, 0x4000, 8)` | `(const, 0x1b1, 4), (unique, 0x1000026b, 8)` | Load value from memory address |
+| 30 | `0x41036c` | **CAST** | `(unique, 0x1000026b, 8)` | `(unique, 0xc200, 8)` | Type cast without changing bit representation |
+| 31 | `0x410370` | **INT_NOTEQUAL** | `(unique, 0x10000092, 1)` | `(unique, 0x1000008a, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 32 | `0x410370` | **CBRANCH** | `` | `(ram, 0x410414, 1), (unique, 0x10000092, 1)` | Conditional branch based on boolean condition |
+| 33 | `0x410370` | **MULTIEQUAL** | `(unique, 0x1000008a, 8)` | `(register, 0x4000, 8), (register, 0x4000, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 34 | `0x410370` | **MULTIEQUAL** | `(unique, 0x10000093, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 35 | `0x410370` | **MULTIEQUAL** | `(unique, 0x10000097, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 36 | `0x410370` | **MULTIEQUAL** | `(unique, 0x1000009b, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 37 | `0x410370` | **MULTIEQUAL** | `(unique, 0x1000009f, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 38 | `0x410370` | **MULTIEQUAL** | `(unique, 0x100000a3, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 39 | `0x410370` | **MULTIEQUAL** | `(unique, 0x100000a7, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 40 | `0x410374` | **PTRADD** | `(unique, 0xc200, 8)` | `(register, 0x40a0, 8), (const, 0xb0, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 41 | `0x410374` | **LOAD** | `(register, 0x4040, 8)` | `(const, 0x1b1, 4), (unique, 0x1000028c, 8)` | Load value from memory address |
+| 42 | `0x410374` | **CAST** | `(unique, 0x1000028c, 8)` | `(unique, 0xc200, 8)` | Type cast without changing bit representation |
+| 43 | `0x410378` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4040, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 44 | `0x410378` | **CBRANCH** | `` | `(ram, 0x410390, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 45 | `0x41037c` | **INT_ADD** | `(unique, 0x10000294, 8)` | `(register, 0x4040, 8), (const, 0x2108, 8)` | Integer addition |
+| 46 | `0x41037c` | **CAST** | `(unique, 0x24100, 8)` | `(unique, 0x10000294, 8)` | Type cast without changing bit representation |
+| 47 | `0x410380` | **LOAD** | `(unique, 0x46200, 4)` | `(const, 0x1b1, 4), (unique, 0x24100, 8)` | Load value from memory address |
+| 48 | `0x410380` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(unique, 0x10000093, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 49 | `0x410380` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(unique, 0x10000097, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 50 | `0x410380` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(unique, 0x1000009b, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 51 | `0x410380` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(unique, 0x1000009f, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 52 | `0x410380` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(unique, 0x100000a3, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 53 | `0x410380` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(unique, 0x100000a7, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 54 | `0x410384` | **INT_ADD** | `(unique, 0x78c00, 4)` | `(unique, 0x46200, 4), (const, 0xffffffff, 4)` | Integer addition |
+| 55 | `0x410388` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 56 | `0x410388` | **CALLOTHER** | `(unique, 0x1000029c, 1)` | `(const, 0x3f, 4), (unique, 0x24100, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 57 | `0x410388` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 58 | `0x410388` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x24100, 8), (unique, 0x78c00, 4)` | Store value to memory address |
+| 59 | `0x410388` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 60 | `0x410388` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 61 | `0x410388` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0x75, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 62 | `0x410388` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 63 | `0x410388` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0x75, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 64 | `0x410388` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 65 | `0x410388` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0x75, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 66 | `0x410388` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 67 | `0x410388` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0x75, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 68 | `0x410388` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 69 | `0x410388` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0x75, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 70 | `0x410388` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 71 | `0x410388` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0x75, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 72 | `0x410388` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 73 | `0x410388` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x1000029c, 1)` | Type cast without changing bit representation |
+| 74 | `0x41038c` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 75 | `0x41038c` | **CBRANCH** | `` | `(ram, 0x410380, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 76 | `0x410390` | **PTRADD** | `(unique, 0xc200, 8)` | `(register, 0x40a0, 8), (const, 0xc0, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 77 | `0x410390` | **LOAD** | `(register, 0x4040, 8)` | `(const, 0x1b1, 4), (unique, 0x1000029d, 8)` | Load value from memory address |
+| 78 | `0x410390` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(unique, 0x10000093, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 79 | `0x410390` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(unique, 0x10000097, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 80 | `0x410390` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(unique, 0x1000009b, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 81 | `0x410390` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(unique, 0x1000009f, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 82 | `0x410390` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(unique, 0x100000a3, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 83 | `0x410390` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(unique, 0x100000a7, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 84 | `0x410390` | **CAST** | `(unique, 0x1000029d, 8)` | `(unique, 0xc200, 8)` | Type cast without changing bit representation |
+| 85 | `0x410394` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x1000013f, 8), (const, 0x0, 1)` | Store value to memory address |
+| 86 | `0x410394` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0x7e, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 87 | `0x410394` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0x7e, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 88 | `0x410394` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0x7e, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 89 | `0x410394` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0x7e, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 90 | `0x410394` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0x7e, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 91 | `0x410394` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0x7e, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 92 | `0x410394` | **PTRADD** | `(unique, 0x1000013f, 8)` | `(register, 0x40a0, 8), (const, 0xb0, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 93 | `0x410394` | **PTRADD** | `(unique, 0x10000147, 8)` | `(register, 0x40a0, 8), (const, 0xb1, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 94 | `0x410394` | **PTRADD** | `(unique, 0x1000014f, 8)` | `(register, 0x40a0, 8), (const, 0xb2, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 95 | `0x410394` | **PTRADD** | `(unique, 0x10000157, 8)` | `(register, 0x40a0, 8), (const, 0xb3, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 96 | `0x410394` | **PTRADD** | `(unique, 0x1000015f, 8)` | `(register, 0x40a0, 8), (const, 0xb4, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 97 | `0x410394` | **PTRADD** | `(unique, 0x10000167, 8)` | `(register, 0x40a0, 8), (const, 0xb5, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 98 | `0x410394` | **PTRADD** | `(unique, 0x1000016f, 8)` | `(register, 0x40a0, 8), (const, 0xb6, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 99 | `0x410394` | **PTRADD** | `(unique, 0x10000177, 8)` | `(register, 0x40a0, 8), (const, 0xb7, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 100 | `0x410394` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x10000147, 8), (const, 0x0, 1)` | Store value to memory address |
+| 101 | `0x410394` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x1000014f, 8), (const, 0x0, 1)` | Store value to memory address |
+| 102 | `0x410394` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x10000157, 8), (const, 0x0, 1)` | Store value to memory address |
+| 103 | `0x410394` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x1000015f, 8), (const, 0x0, 1)` | Store value to memory address |
+| 104 | `0x410394` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x10000167, 8), (const, 0x0, 1)` | Store value to memory address |
+| 105 | `0x410394` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x1000016f, 8), (const, 0x0, 1)` | Store value to memory address |
+| 106 | `0x410394` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x10000177, 8), (const, 0x0, 1)` | Store value to memory address |
+| 107 | `0x410398` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4040, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 108 | `0x410398` | **CBRANCH** | `` | `(ram, 0x4103b0, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 109 | `0x41039c` | **INT_ADD** | `(unique, 0x100002a5, 8)` | `(register, 0x4040, 8), (const, 0x2108, 8)` | Integer addition |
+| 110 | `0x41039c` | **CAST** | `(unique, 0x24100, 8)` | `(unique, 0x100002a5, 8)` | Type cast without changing bit representation |
+| 111 | `0x4103a0` | **LOAD** | `(unique, 0x46200, 4)` | `(const, 0x1b1, 4), (unique, 0x24100, 8)` | Load value from memory address |
+| 112 | `0x4103a0` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 113 | `0x4103a0` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 114 | `0x4103a0` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 115 | `0x4103a0` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 116 | `0x4103a0` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 117 | `0x4103a0` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 118 | `0x4103a4` | **INT_ADD** | `(unique, 0x78c00, 4)` | `(unique, 0x46200, 4), (const, 0xffffffff, 4)` | Integer addition |
+| 119 | `0x4103a8` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 120 | `0x4103a8` | **CALLOTHER** | `(unique, 0x100002ad, 1)` | `(const, 0x3f, 4), (unique, 0x24100, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 121 | `0x4103a8` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 122 | `0x4103a8` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x24100, 8), (unique, 0x78c00, 4)` | Store value to memory address |
+| 123 | `0x4103a8` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 124 | `0x4103a8` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 125 | `0x4103a8` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0x90, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 126 | `0x4103a8` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 127 | `0x4103a8` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0x90, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 128 | `0x4103a8` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 129 | `0x4103a8` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0x90, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 130 | `0x4103a8` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 131 | `0x4103a8` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0x90, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 132 | `0x4103a8` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 133 | `0x4103a8` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0x90, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 134 | `0x4103a8` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 135 | `0x4103a8` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0x90, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 136 | `0x4103a8` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 137 | `0x4103a8` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002ad, 1)` | Type cast without changing bit representation |
+| 138 | `0x4103ac` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 139 | `0x4103ac` | **CBRANCH** | `` | `(ram, 0x4103a0, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 140 | `0x4103b0` | **PTRADD** | `(unique, 0xc200, 8)` | `(register, 0x40a0, 8), (const, 0xd0, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 141 | `0x4103b0` | **LOAD** | `(register, 0x4040, 8)` | `(const, 0x1b1, 4), (unique, 0x100002ae, 8)` | Load value from memory address |
+| 142 | `0x4103b0` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 143 | `0x4103b0` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 144 | `0x4103b0` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 145 | `0x4103b0` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 146 | `0x4103b0` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 147 | `0x4103b0` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 148 | `0x4103b0` | **CAST** | `(unique, 0x100002ae, 8)` | `(unique, 0xc200, 8)` | Type cast without changing bit representation |
+| 149 | `0x4103b4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x1000017f, 8), (const, 0x0, 1)` | Store value to memory address |
+| 150 | `0x4103b4` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0x99, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 151 | `0x4103b4` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0x99, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 152 | `0x4103b4` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0x99, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 153 | `0x4103b4` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0x99, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 154 | `0x4103b4` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0x99, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 155 | `0x4103b4` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0x99, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 156 | `0x4103b4` | **PTRADD** | `(unique, 0x1000017f, 8)` | `(register, 0x40a0, 8), (const, 0xc0, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 157 | `0x4103b4` | **PTRADD** | `(unique, 0x10000187, 8)` | `(register, 0x40a0, 8), (const, 0xc1, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 158 | `0x4103b4` | **PTRADD** | `(unique, 0x1000018f, 8)` | `(register, 0x40a0, 8), (const, 0xc2, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 159 | `0x4103b4` | **PTRADD** | `(unique, 0x10000197, 8)` | `(register, 0x40a0, 8), (const, 0xc3, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 160 | `0x4103b4` | **PTRADD** | `(unique, 0x1000019f, 8)` | `(register, 0x40a0, 8), (const, 0xc4, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 161 | `0x4103b4` | **PTRADD** | `(unique, 0x100001a7, 8)` | `(register, 0x40a0, 8), (const, 0xc5, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 162 | `0x4103b4` | **PTRADD** | `(unique, 0x100001af, 8)` | `(register, 0x40a0, 8), (const, 0xc6, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 163 | `0x4103b4` | **PTRADD** | `(unique, 0x100001b7, 8)` | `(register, 0x40a0, 8), (const, 0xc7, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 164 | `0x4103b4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x10000187, 8), (const, 0x0, 1)` | Store value to memory address |
+| 165 | `0x4103b4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x1000018f, 8), (const, 0x0, 1)` | Store value to memory address |
+| 166 | `0x4103b4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x10000197, 8), (const, 0x0, 1)` | Store value to memory address |
+| 167 | `0x4103b4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x1000019f, 8), (const, 0x0, 1)` | Store value to memory address |
+| 168 | `0x4103b4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100001a7, 8), (const, 0x0, 1)` | Store value to memory address |
+| 169 | `0x4103b4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100001af, 8), (const, 0x0, 1)` | Store value to memory address |
+| 170 | `0x4103b4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100001b7, 8), (const, 0x0, 1)` | Store value to memory address |
+| 171 | `0x4103b8` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4040, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 172 | `0x4103b8` | **CBRANCH** | `` | `(ram, 0x4103d0, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 173 | `0x4103bc` | **INT_ADD** | `(unique, 0x100002b6, 8)` | `(register, 0x4040, 8), (const, 0x2108, 8)` | Integer addition |
+| 174 | `0x4103bc` | **CAST** | `(unique, 0x24100, 8)` | `(unique, 0x100002b6, 8)` | Type cast without changing bit representation |
+| 175 | `0x4103c0` | **LOAD** | `(unique, 0x46200, 4)` | `(const, 0x1b1, 4), (unique, 0x24100, 8)` | Load value from memory address |
+| 176 | `0x4103c0` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 177 | `0x4103c0` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 178 | `0x4103c0` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 179 | `0x4103c0` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 180 | `0x4103c0` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 181 | `0x4103c0` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 182 | `0x4103c4` | **INT_ADD** | `(unique, 0x78c00, 4)` | `(unique, 0x46200, 4), (const, 0xffffffff, 4)` | Integer addition |
+| 183 | `0x4103c8` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 184 | `0x4103c8` | **CALLOTHER** | `(unique, 0x100002be, 1)` | `(const, 0x3f, 4), (unique, 0x24100, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 185 | `0x4103c8` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 186 | `0x4103c8` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x24100, 8), (unique, 0x78c00, 4)` | Store value to memory address |
+| 187 | `0x4103c8` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 188 | `0x4103c8` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 189 | `0x4103c8` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0xab, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 190 | `0x4103c8` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 191 | `0x4103c8` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0xab, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 192 | `0x4103c8` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 193 | `0x4103c8` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0xab, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 194 | `0x4103c8` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 195 | `0x4103c8` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0xab, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 196 | `0x4103c8` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 197 | `0x4103c8` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0xab, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 198 | `0x4103c8` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 199 | `0x4103c8` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0xab, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 200 | `0x4103c8` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 201 | `0x4103c8` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002be, 1)` | Type cast without changing bit representation |
+| 202 | `0x4103cc` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 203 | `0x4103cc` | **CBRANCH** | `` | `(ram, 0x4103c0, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 204 | `0x4103d0` | **PTRADD** | `(unique, 0xc200, 8)` | `(register, 0x40a0, 8), (const, 0xe0, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 205 | `0x4103d0` | **LOAD** | `(register, 0x4040, 8)` | `(const, 0x1b1, 4), (unique, 0x100002bf, 8)` | Load value from memory address |
+| 206 | `0x4103d0` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 207 | `0x4103d0` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 208 | `0x4103d0` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 209 | `0x4103d0` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 210 | `0x4103d0` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 211 | `0x4103d0` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 212 | `0x4103d0` | **CAST** | `(unique, 0x100002bf, 8)` | `(unique, 0xc200, 8)` | Type cast without changing bit representation |
+| 213 | `0x4103d4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100001bf, 8), (const, 0x0, 1)` | Store value to memory address |
+| 214 | `0x4103d4` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0xb4, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 215 | `0x4103d4` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0xb4, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 216 | `0x4103d4` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0xb4, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 217 | `0x4103d4` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0xb4, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 218 | `0x4103d4` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0xb4, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 219 | `0x4103d4` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0xb4, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 220 | `0x4103d4` | **PTRADD** | `(unique, 0x100001bf, 8)` | `(register, 0x40a0, 8), (const, 0xd0, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 221 | `0x4103d4` | **PTRADD** | `(unique, 0x100001c7, 8)` | `(register, 0x40a0, 8), (const, 0xd1, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 222 | `0x4103d4` | **PTRADD** | `(unique, 0x100001cf, 8)` | `(register, 0x40a0, 8), (const, 0xd2, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 223 | `0x4103d4` | **PTRADD** | `(unique, 0x100001d7, 8)` | `(register, 0x40a0, 8), (const, 0xd3, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 224 | `0x4103d4` | **PTRADD** | `(unique, 0x100001df, 8)` | `(register, 0x40a0, 8), (const, 0xd4, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 225 | `0x4103d4` | **PTRADD** | `(unique, 0x100001e7, 8)` | `(register, 0x40a0, 8), (const, 0xd5, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 226 | `0x4103d4` | **PTRADD** | `(unique, 0x100001ef, 8)` | `(register, 0x40a0, 8), (const, 0xd6, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 227 | `0x4103d4` | **PTRADD** | `(unique, 0x100001f7, 8)` | `(register, 0x40a0, 8), (const, 0xd7, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 228 | `0x4103d4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100001c7, 8), (const, 0x0, 1)` | Store value to memory address |
+| 229 | `0x4103d4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100001cf, 8), (const, 0x0, 1)` | Store value to memory address |
+| 230 | `0x4103d4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100001d7, 8), (const, 0x0, 1)` | Store value to memory address |
+| 231 | `0x4103d4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100001df, 8), (const, 0x0, 1)` | Store value to memory address |
+| 232 | `0x4103d4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100001e7, 8), (const, 0x0, 1)` | Store value to memory address |
+| 233 | `0x4103d4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100001ef, 8), (const, 0x0, 1)` | Store value to memory address |
+| 234 | `0x4103d4` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100001f7, 8), (const, 0x0, 1)` | Store value to memory address |
+| 235 | `0x4103d8` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4040, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 236 | `0x4103d8` | **CBRANCH** | `` | `(ram, 0x4103f0, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 237 | `0x4103dc` | **INT_ADD** | `(unique, 0x100002c7, 8)` | `(register, 0x4040, 8), (const, 0x2108, 8)` | Integer addition |
+| 238 | `0x4103dc` | **CAST** | `(unique, 0x24100, 8)` | `(unique, 0x100002c7, 8)` | Type cast without changing bit representation |
+| 239 | `0x4103e0` | **LOAD** | `(unique, 0x46200, 4)` | `(const, 0x1b1, 4), (unique, 0x24100, 8)` | Load value from memory address |
+| 240 | `0x4103e0` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 241 | `0x4103e0` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 242 | `0x4103e0` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 243 | `0x4103e0` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 244 | `0x4103e0` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 245 | `0x4103e0` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 246 | `0x4103e4` | **INT_ADD** | `(unique, 0x78c00, 4)` | `(unique, 0x46200, 4), (const, 0xffffffff, 4)` | Integer addition |
+| 247 | `0x4103e8` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 248 | `0x4103e8` | **CALLOTHER** | `(unique, 0x100002cf, 1)` | `(const, 0x3f, 4), (unique, 0x24100, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 249 | `0x4103e8` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 250 | `0x4103e8` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x24100, 8), (unique, 0x78c00, 4)` | Store value to memory address |
+| 251 | `0x4103e8` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 252 | `0x4103e8` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 253 | `0x4103e8` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0xc6, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 254 | `0x4103e8` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 255 | `0x4103e8` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0xc6, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 256 | `0x4103e8` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 257 | `0x4103e8` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0xc6, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 258 | `0x4103e8` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 259 | `0x4103e8` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0xc6, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 260 | `0x4103e8` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 261 | `0x4103e8` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0xc6, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 262 | `0x4103e8` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 263 | `0x4103e8` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0xc6, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 264 | `0x4103e8` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 265 | `0x4103e8` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002cf, 1)` | Type cast without changing bit representation |
+| 266 | `0x4103ec` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 267 | `0x4103ec` | **CBRANCH** | `` | `(ram, 0x4103e0, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 268 | `0x4103f0` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100001ff, 8), (const, 0x0, 1)` | Store value to memory address |
+| 269 | `0x4103f0` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0xcd, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 270 | `0x4103f0` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 271 | `0x4103f0` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0xcd, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 272 | `0x4103f0` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 273 | `0x4103f0` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0xcd, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 274 | `0x4103f0` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 275 | `0x4103f0` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0xcd, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 276 | `0x4103f0` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 277 | `0x4103f0` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0xcd, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 278 | `0x4103f0` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 279 | `0x4103f0` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0xcd, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 280 | `0x4103f0` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 281 | `0x4103f0` | **PTRADD** | `(unique, 0x100001ff, 8)` | `(register, 0x40a0, 8), (const, 0xe0, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 282 | `0x4103f0` | **PTRADD** | `(unique, 0x10000207, 8)` | `(register, 0x40a0, 8), (const, 0xe1, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 283 | `0x4103f0` | **PTRADD** | `(unique, 0x1000020f, 8)` | `(register, 0x40a0, 8), (const, 0xe2, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 284 | `0x4103f0` | **PTRADD** | `(unique, 0x10000217, 8)` | `(register, 0x40a0, 8), (const, 0xe3, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 285 | `0x4103f0` | **PTRADD** | `(unique, 0x1000021f, 8)` | `(register, 0x40a0, 8), (const, 0xe4, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 286 | `0x4103f0` | **PTRADD** | `(unique, 0x10000227, 8)` | `(register, 0x40a0, 8), (const, 0xe5, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 287 | `0x4103f0` | **PTRADD** | `(unique, 0x1000022f, 8)` | `(register, 0x40a0, 8), (const, 0xe6, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 288 | `0x4103f0` | **PTRADD** | `(unique, 0x10000237, 8)` | `(register, 0x40a0, 8), (const, 0xe7, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 289 | `0x4103f0` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x10000207, 8), (const, 0x0, 1)` | Store value to memory address |
+| 290 | `0x4103f0` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x1000020f, 8), (const, 0x0, 1)` | Store value to memory address |
+| 291 | `0x4103f0` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x10000217, 8), (const, 0x0, 1)` | Store value to memory address |
+| 292 | `0x4103f0` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x1000021f, 8), (const, 0x0, 1)` | Store value to memory address |
+| 293 | `0x4103f0` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x10000227, 8), (const, 0x0, 1)` | Store value to memory address |
+| 294 | `0x4103f0` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x1000022f, 8), (const, 0x0, 1)` | Store value to memory address |
+| 295 | `0x4103f0` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x10000237, 8), (const, 0x0, 1)` | Store value to memory address |
+| 296 | `0x4103f4` | **PTRADD** | `(unique, 0xe300, 8)` | `(register, 0x40a0, 8), (const, 0x59d0, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 297 | `0x4103f4` | **LOAD** | `(unique, 0x49a00, 4)` | `(const, 0x1b1, 4), (unique, 0x100002d0, 8)` | Load value from memory address |
+| 298 | `0x4103f4` | **CAST** | `(unique, 0x100002d0, 8)` | `(unique, 0xe300, 8)` | Type cast without changing bit representation |
+| 299 | `0x4103f8` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 300 | `0x4103f8` | **COPY** | `(unique, 0x1000024b, 4)` | `(ram, 0x9b460c, 4)` | Direct copy/assignment of a value |
+| 301 | `0x4103fc` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 302 | `0x4103fc` | **CALLOTHER** | `(unique, 0x100002d8, 1)` | `(const, 0x3f, 4), (const, 0x9b460c, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 303 | `0x4103fc` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 304 | `0x4103fc` | **COPY** | `(ram, 0x9b460c, 4)` | `(const, 0x1, 4)` | Direct copy/assignment of a value |
+| 305 | `0x4103fc` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 306 | `0x4103fc` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 307 | `0x4103fc` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 308 | `0x4103fc` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002d8, 1)` | Type cast without changing bit representation |
+| 309 | `0x410400` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 310 | `0x410400` | **CBRANCH** | `` | `(ram, 0x4103f8, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 311 | `0x410408` | **CALL** | `` | `(ram, 0x32dd10, 8), (unique, 0x1000008a, 8)` | Direct function call |
+| 312 | `0x410408` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0x26b, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 313 | `0x410408` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 314 | `0x410408` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0x26b, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 315 | `0x410408` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 316 | `0x410408` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0x26b, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 317 | `0x410408` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 318 | `0x410408` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0x26b, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 319 | `0x410408` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 320 | `0x410408` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0x26b, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 321 | `0x410408` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 322 | `0x410408` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0x26b, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 323 | `0x410408` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 324 | `0x41040c` | **PTRADD** | `(unique, 0xc200, 8)` | `(register, 0x40a0, 8), (const, 0x90, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 325 | `0x41040c` | **LOAD** | `(register, 0x4000, 8)` | `(const, 0x1b1, 4), (unique, 0x10000284, 8)` | Load value from memory address |
+| 326 | `0x41040c` | **CAST** | `(unique, 0x10000284, 8)` | `(unique, 0xc200, 8)` | Type cast without changing bit representation |
+| 327 | `0x410414` | **LOAD** | `(register, 0x4040, 8)` | `(const, 0x1b1, 4), (unique, 0xc200, 8)` | Load value from memory address |
+| 328 | `0x410414` | **PTRADD** | `(unique, 0xc200, 8)` | `(unique, 0x1000008a, 8), (const, 0x1, 8), (const, 0x8, 8)` | Pointer arithmetic with element-size scaling |
+| 329 | `0x410418` | **PTRADD** | `(unique, 0xc200, 8)` | `(register, 0x40a0, 8), (const, 0x90, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 330 | `0x410418` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x10000273, 8), (register, 0x4040, 8)` | Store value to memory address |
+| 331 | `0x410418` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(unique, 0x10000093, 4), (const, 0x250, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 332 | `0x410418` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(unique, 0x10000097, 4), (const, 0x250, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 333 | `0x410418` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(unique, 0x1000009b, 4), (const, 0x250, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 334 | `0x410418` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(unique, 0x1000009f, 4), (const, 0x250, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 335 | `0x410418` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(unique, 0x100000a3, 4), (const, 0x250, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 336 | `0x410418` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(unique, 0x100000a7, 8), (const, 0x250, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 337 | `0x410418` | **CAST** | `(unique, 0x10000273, 8)` | `(unique, 0xc200, 8)` | Type cast without changing bit representation |
+| 338 | `0x41041c` | **LOAD** | `(register, 0x4040, 8)` | `(const, 0x1b1, 4), (unique, 0x1000008a, 8)` | Load value from memory address |
+| 339 | `0x410420` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4040, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 340 | `0x410420` | **CBRANCH** | `` | `(ram, 0x410408, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 341 | `0x410424` | **INT_ADD** | `(unique, 0x1000027b, 8)` | `(register, 0x4040, 8), (const, 0x30, 8)` | Integer addition |
+| 342 | `0x410424` | **CAST** | `(unique, 0x23700, 8)` | `(unique, 0x1000027b, 8)` | Type cast without changing bit representation |
+| 343 | `0x410428` | **LOAD** | `(unique, 0x46200, 4)` | `(const, 0x1b1, 4), (unique, 0x23700, 8)` | Load value from memory address |
+| 344 | `0x410428` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 345 | `0x410428` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 346 | `0x410428` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 347 | `0x410428` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 348 | `0x410428` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 349 | `0x410428` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 350 | `0x41042c` | **INT_ADD** | `(unique, 0x78c00, 4)` | `(unique, 0x46200, 4), (const, 0xffffffff, 4)` | Integer addition |
+| 351 | `0x410430` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 352 | `0x410430` | **CALLOTHER** | `(unique, 0x10000283, 1)` | `(const, 0x3f, 4), (unique, 0x23700, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 353 | `0x410430` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 354 | `0x410430` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x23700, 8), (unique, 0x78c00, 4)` | Store value to memory address |
+| 355 | `0x410430` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 356 | `0x410430` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 357 | `0x410430` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0x264, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 358 | `0x410430` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 359 | `0x410430` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0x264, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 360 | `0x410430` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 361 | `0x410430` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0x264, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 362 | `0x410430` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 363 | `0x410430` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0x264, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 364 | `0x410430` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 365 | `0x410430` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0x264, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 366 | `0x410430` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 367 | `0x410430` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0x264, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 368 | `0x410430` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 369 | `0x410430` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x10000283, 1)` | Type cast without changing bit representation |
+| 370 | `0x410434` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 371 | `0x410434` | **CBRANCH** | `` | `(ram, 0x410428, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 372 | `0x41043c` | **CALL** | `` | `(ram, 0x321130, 8)` | Direct function call |
+| 373 | `0x41043c` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0x23a, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 374 | `0x41043c` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0x23a, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 375 | `0x41043c` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0x23a, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 376 | `0x41043c` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0x23a, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 377 | `0x41043c` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0x23a, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 378 | `0x41043c` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0x23a, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 379 | `0x410440` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 380 | `0x410440` | **COPY** | `(unique, 0x1000024f, 4)` | `(ram, 0x9b460c, 4)` | Direct copy/assignment of a value |
+| 381 | `0x410448` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 382 | `0x410448` | **CALLOTHER** | `(unique, 0x100002d9, 1)` | `(const, 0x3f, 4), (const, 0x9b460c, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 383 | `0x410448` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 384 | `0x410448` | **COPY** | `(ram, 0x9b460c, 4)` | `(const, 0x1, 4)` | Direct copy/assignment of a value |
+| 385 | `0x410448` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 386 | `0x410448` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 387 | `0x410448` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 388 | `0x410448` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002d9, 1)` | Type cast without changing bit representation |
+| 389 | `0x41044c` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 390 | `0x41044c` | **CBRANCH** | `` | `(ram, 0x410440, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 391 | `0x410450` | **INT_EQUAL** | `(register, 0x108, 1)` | `(register, 0x4040, 4), (const, 0x1, 4)` | Integer equality comparison (==) |
+| 392 | `0x410450` | **MULTIEQUAL** | `(register, 0x4040, 4)` | `(unique, 0x1000024f, 4), (unique, 0x1000024b, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 393 | `0x410450` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 394 | `0x410450` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 395 | `0x410450` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 396 | `0x410450` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 397 | `0x410450` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 398 | `0x410450` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 399 | `0x410454` | **CBRANCH** | `` | `(ram, 0x41043c, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 400 | `0x410458` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 401 | `0x410458` | **COPY** | `(unique, 0x10000243, 4)` | `(ram, 0x9b4608, 4)` | Direct copy/assignment of a value |
+| 402 | `0x410460` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 403 | `0x410460` | **CALLOTHER** | `(unique, 0x100002da, 1)` | `(const, 0x3f, 4), (const, 0x9b4608, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 404 | `0x410460` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 405 | `0x410460` | **COPY** | `(ram, 0x9b4608, 4)` | `(const, 0x1, 4)` | Direct copy/assignment of a value |
+| 406 | `0x410460` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 407 | `0x410460` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 408 | `0x410460` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 409 | `0x410460` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002da, 1)` | Type cast without changing bit representation |
+| 410 | `0x410464` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 411 | `0x410464` | **CBRANCH** | `` | `(ram, 0x410458, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 412 | `0x41046c` | **CALL** | `` | `(ram, 0x321130, 8)` | Direct function call |
+| 413 | `0x41046c` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0x226, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 414 | `0x41046c` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0x226, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 415 | `0x41046c` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0x226, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 416 | `0x41046c` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0x226, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 417 | `0x41046c` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0x226, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 418 | `0x41046c` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0x226, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 419 | `0x410470` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 420 | `0x410470` | **COPY** | `(unique, 0x10000247, 4)` | `(ram, 0x9b4608, 4)` | Direct copy/assignment of a value |
+| 421 | `0x410478` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 422 | `0x410478` | **CALLOTHER** | `(unique, 0x100002db, 1)` | `(const, 0x3f, 4), (const, 0x9b4608, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 423 | `0x410478` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 424 | `0x410478` | **COPY** | `(ram, 0x9b4608, 4)` | `(const, 0x1, 4)` | Direct copy/assignment of a value |
+| 425 | `0x410478` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 426 | `0x410478` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 427 | `0x410478` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 428 | `0x410478` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002db, 1)` | Type cast without changing bit representation |
+| 429 | `0x41047c` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 430 | `0x41047c` | **CBRANCH** | `` | `(ram, 0x410470, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 431 | `0x410480` | **INT_EQUAL** | `(register, 0x108, 1)` | `(register, 0x4040, 4), (const, 0x1, 4)` | Integer equality comparison (==) |
+| 432 | `0x410480` | **MULTIEQUAL** | `(register, 0x4040, 4)` | `(unique, 0x10000247, 4), (unique, 0x10000243, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 433 | `0x410480` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 434 | `0x410480` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 435 | `0x410480` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 436 | `0x410480` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 437 | `0x410480` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 438 | `0x410480` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 439 | `0x410484` | **CBRANCH** | `` | `(ram, 0x41046c, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 440 | `0x410488` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 441 | `0x410488` | **COPY** | `(unique, 0x1000023f, 4)` | `(ram, 0x9b4600, 4)` | Direct copy/assignment of a value |
+| 442 | `0x41048c` | **INT_ADD** | `(unique, 0x22f00, 4)` | `(ram, 0x9b4600, 4), (const, 0x1, 4)` | Integer addition |
+| 443 | `0x410490` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 444 | `0x410490` | **CALLOTHER** | `(unique, 0x100002dc, 1)` | `(const, 0x3f, 4), (const, 0x9b4600, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 445 | `0x410490` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 446 | `0x410490` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 447 | `0x410490` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 448 | `0x410490` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(unique, 0x10000263, 4), (unique, 0x10000267, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 449 | `0x410490` | **COPY** | `(unique, 0x10000263, 4)` | `(ram, 0x9b4600, 4)` | Direct copy/assignment of a value |
+| 450 | `0x410490` | **COPY** | `(unique, 0x10000267, 4)` | `(unique, 0x22f00, 4)` | Direct copy/assignment of a value |
+| 451 | `0x410490` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002dc, 1)` | Type cast without changing bit representation |
+| 452 | `0x410494` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 453 | `0x410494` | **CBRANCH** | `` | `(ram, 0x410488, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 454 | `0x410498` | **INT_EQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x1000023f, 4), (const, 0x0, 4)` | Integer equality comparison (==) |
+| 455 | `0x410498` | **CBRANCH** | `` | `(ram, 0x4104cc, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 456 | `0x41049c` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 457 | `0x41049c` | **COPY** | `(unique, 0x10000253, 4)` | `(ram, 0x9b4610, 4)` | Direct copy/assignment of a value |
+| 458 | `0x4104a4` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 459 | `0x4104a4` | **CALLOTHER** | `(unique, 0x100002dd, 1)` | `(const, 0x3f, 4), (const, 0x9b4610, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 460 | `0x4104a4` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 461 | `0x4104a4` | **COPY** | `(ram, 0x9b4610, 4)` | `(const, 0x1, 4)` | Direct copy/assignment of a value |
+| 462 | `0x4104a4` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 463 | `0x4104a4` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 464 | `0x4104a4` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 465 | `0x4104a4` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002dd, 1)` | Type cast without changing bit representation |
+| 466 | `0x4104a8` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 467 | `0x4104a8` | **CBRANCH** | `` | `(ram, 0x41049c, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 468 | `0x4104b0` | **CALL** | `` | `(ram, 0x321130, 8)` | Direct function call |
+| 469 | `0x4104b0` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0x212, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 470 | `0x4104b0` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0x212, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 471 | `0x4104b0` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0x212, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 472 | `0x4104b0` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0x212, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 473 | `0x4104b0` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0x212, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 474 | `0x4104b0` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0x212, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 475 | `0x4104b4` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 476 | `0x4104b4` | **COPY** | `(unique, 0x10000257, 4)` | `(ram, 0x9b4610, 4)` | Direct copy/assignment of a value |
+| 477 | `0x4104bc` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 478 | `0x4104bc` | **CALLOTHER** | `(unique, 0x100002de, 1)` | `(const, 0x3f, 4), (const, 0x9b4610, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 479 | `0x4104bc` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 480 | `0x4104bc` | **COPY** | `(ram, 0x9b4610, 4)` | `(const, 0x1, 4)` | Direct copy/assignment of a value |
+| 481 | `0x4104bc` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 482 | `0x4104bc` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 483 | `0x4104bc` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 484 | `0x4104bc` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002de, 1)` | Type cast without changing bit representation |
+| 485 | `0x4104c0` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 486 | `0x4104c0` | **CBRANCH** | `` | `(ram, 0x4104b4, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 487 | `0x4104c4` | **INT_EQUAL** | `(register, 0x108, 1)` | `(register, 0x4040, 4), (const, 0x1, 4)` | Integer equality comparison (==) |
+| 488 | `0x4104c4` | **MULTIEQUAL** | `(register, 0x4040, 4)` | `(unique, 0x10000257, 4), (unique, 0x10000253, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 489 | `0x4104c4` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 490 | `0x4104c4` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 491 | `0x4104c4` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 492 | `0x4104c4` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 493 | `0x4104c4` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 494 | `0x4104c4` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 495 | `0x4104c8` | **CBRANCH** | `` | `(ram, 0x4104b0, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 496 | `0x4104cc` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 497 | `0x4104cc` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 498 | `0x4104cc` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 499 | `0x4104cc` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 500 | `0x4104cc` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 501 | `0x4104cc` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 502 | `0x4104d4` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 503 | `0x4104d4` | **CALLOTHER** | `(unique, 0x100002df, 1)` | `(const, 0x3f, 4), (const, 0x9b4608, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 504 | `0x4104d4` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 505 | `0x4104d4` | **COPY** | `(ram, 0x9b4608, 4)` | `(const, 0x0, 4)` | Direct copy/assignment of a value |
+| 506 | `0x4104d4` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 507 | `0x4104d4` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 508 | `0x4104d4` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 509 | `0x4104d4` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002df, 1)` | Type cast without changing bit representation |
+| 510 | `0x4104d8` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 511 | `0x4104d8` | **CBRANCH** | `` | `(ram, 0x4104cc, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 512 | `0x4104dc` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 513 | `0x4104e4` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 514 | `0x4104e4` | **CALLOTHER** | `(unique, 0x100002e0, 1)` | `(const, 0x3f, 4), (const, 0x9b460c, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 515 | `0x4104e4` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 516 | `0x4104e4` | **COPY** | `(ram, 0x9b460c, 4)` | `(const, 0x0, 4)` | Direct copy/assignment of a value |
+| 517 | `0x4104e4` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 518 | `0x4104e4` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 519 | `0x4104e4` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 520 | `0x4104e4` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002e0, 1)` | Type cast without changing bit representation |
+| 521 | `0x4104e8` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 522 | `0x4104e8` | **CBRANCH** | `` | `(ram, 0x4104dc, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 523 | `0x4104f0` | **INT_SUB** | `(unique, 0x78c00, 4)` | `(unique, 0x49a00, 4), (const, 0x1, 4)` | Integer subtraction |
+| 524 | `0x4104f4` | **INT_LESS** | `(register, 0x105, 1)` | `(unique, 0x78c00, 4), (ram, 0x9b4614, 4)` | Unsigned integer less-than (<) |
+| 525 | `0x4104f8` | **CBRANCH** | `` | `(ram, 0x410514, 1), (register, 0x105, 1)` | Conditional branch based on boolean condition |
+| 526 | `0x410504` | **INT_ZEXT** | `(unique, 0xab00, 8)` | `(unique, 0x78c00, 4)` | Zero-extend integer to a larger bit-width |
+| 527 | `0x410504` | **PTRADD** | `(unique, 0x22800, 8)` | `(ram, 0x9b4618, 8), (unique, 0xab00, 8), (const, 0x4, 8)` | Pointer arithmetic with element-size scaling |
+| 528 | `0x410508` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 529 | `0x410508` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 530 | `0x410508` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 531 | `0x410508` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 532 | `0x410508` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 533 | `0x410508` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 534 | `0x41050c` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 535 | `0x41050c` | **CALLOTHER** | `(unique, 0x100002e1, 1)` | `(const, 0x3f, 4), (unique, 0x22800, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 536 | `0x41050c` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 537 | `0x41050c` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x22800, 8), (const, 0x0, 4)` | Store value to memory address |
+| 538 | `0x41050c` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 539 | `0x41050c` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 540 | `0x41050c` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0x18a, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 541 | `0x41050c` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 542 | `0x41050c` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0x18a, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 543 | `0x41050c` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 544 | `0x41050c` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0x18a, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 545 | `0x41050c` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 546 | `0x41050c` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0x18a, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 547 | `0x41050c` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 548 | `0x41050c` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0x18a, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 549 | `0x41050c` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 550 | `0x41050c` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0x18a, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 551 | `0x41050c` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 552 | `0x41050c` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002e1, 1)` | Type cast without changing bit representation |
+| 553 | `0x410510` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 554 | `0x410510` | **CBRANCH** | `` | `(ram, 0x410508, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 555 | `0x410514` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 556 | `0x410514` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 557 | `0x410514` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 558 | `0x410514` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 559 | `0x410514` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 560 | `0x410514` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 561 | `0x410518` | **INT_SUB** | `(unique, 0x7a800, 4)` | `(ram, 0x9b4600, 4), (const, 0x1, 4)` | Integer subtraction |
+| 562 | `0x410518` | **INT_EQUAL** | `(register, 0x108, 1)` | `(unique, 0x7a800, 4), (const, 0x0, 4)` | Integer equality comparison (==) |
+| 563 | `0x41051c` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 564 | `0x41051c` | **CALLOTHER** | `(unique, 0x100002e2, 1)` | `(const, 0x3f, 4), (const, 0x9b4600, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 565 | `0x41051c` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 566 | `0x41051c` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 567 | `0x41051c` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 568 | `0x41051c` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(unique, 0x1000025b, 4), (unique, 0x1000025f, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 569 | `0x41051c` | **COPY** | `(unique, 0x1000025b, 4)` | `(ram, 0x9b4600, 4)` | Direct copy/assignment of a value |
+| 570 | `0x41051c` | **COPY** | `(unique, 0x1000025f, 4)` | `(unique, 0x7a800, 4)` | Direct copy/assignment of a value |
+| 571 | `0x41051c` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002e2, 1)` | Type cast without changing bit representation |
+| 572 | `0x410520` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 573 | `0x410520` | **CBRANCH** | `` | `(ram, 0x410514, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 574 | `0x410524` | **CBRANCH** | `` | `(ram, 0x410538, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 575 | `0x410528` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 576 | `0x410530` | **COPY** | `(unique, 0x71f00, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| 577 | `0x410530` | **CALLOTHER** | `(unique, 0x100002e3, 1)` | `(const, 0x3f, 4), (const, 0x9b4610, 8), (const, 0x10, 1)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 578 | `0x410530` | **CBRANCH** | `` | `(const, 0x3, 1), (unique, 0x72200, 1)` | Conditional branch based on boolean condition |
+| 579 | `0x410530` | **COPY** | `(ram, 0x9b4610, 4)` | `(const, 0x0, 4)` | Direct copy/assignment of a value |
+| 580 | `0x410530` | **CALLOTHER** | `(unique, 0x71f00, 1)` | `(const, 0x40, 4)` | Special/user-defined call (intrinsic, syscall, etc.) |
+| 581 | `0x410530` | **MULTIEQUAL** | `(unique, 0x71f00, 1)` | `(unique, 0x71f00, 1), (unique, 0x71f00, 1)` | SSA phi-node: merge values from multiple control-flow paths |
+| 582 | `0x410530` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 583 | `0x410530` | **CAST** | `(unique, 0x72200, 1)` | `(unique, 0x100002e3, 1)` | Type cast without changing bit representation |
+| 584 | `0x410534` | **INT_NOTEQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x71f00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 585 | `0x410534` | **CBRANCH** | `` | `(ram, 0x410528, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 586 | `0x410538` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 587 | `0x410544` | **CALL** | `` | `(ram, 0x31fff0, 8), (register, 0x40a0, 8), (const, 0x0, 4), (const, 0...` | Direct function call |
+| 588 | `0x410544` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0x1c1, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 589 | `0x410544` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0x1c1, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 590 | `0x410544` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0x1c1, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 591 | `0x410544` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0x1c1, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 592 | `0x410544` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0x1c1, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 593 | `0x410544` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0x1c1, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 594 | `0x410548` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x40a0, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 595 | `0x410548` | **CBRANCH** | `` | `(ram, 0x410560, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 596 | `0x41054c` | **PTRADD** | `(register, 0x40a0, 8)` | `(register, 0x40a0, 8), (const, 0xffffffffffffffff, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 597 | `0x41054c` | **LOAD** | `(unique, 0x49f00, 1)` | `(const, 0x1b1, 4), (register, 0x40a0, 8)` | Load value from memory address |
+| 598 | `0x41054c` | **MULTIEQUAL** | `(register, 0x40a0, 8)` | `(register, 0x40a0, 8), (register, 0x40a0, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 599 | `0x410550` | **INT_EQUAL** | `(register, 0x108, 1)` | `(unique, 0x49f00, 1), (const, 0x55, 1)` | Integer equality comparison (==) |
+| 600 | `0x410554` | **CBRANCH** | `` | `(ram, 0x41054c, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 601 | `0x41055c` | **CALL** | `` | `(ram, 0x32dd10, 8), (register, 0x40a0, 8)` | Direct function call |
+| 602 | `0x41055c` | **INDIRECT** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (const, 0x1d4, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 603 | `0x41055c` | **INDIRECT** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (const, 0x1d4, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 604 | `0x41055c` | **INDIRECT** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (const, 0x1d4, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 605 | `0x41055c` | **INDIRECT** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (const, 0x1d4, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 606 | `0x41055c` | **INDIRECT** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (const, 0x1d4, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 607 | `0x41055c` | **INDIRECT** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (const, 0x1d4, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 608 | `0x410560` | **LOAD** | `(unique, 0x4cd00, 4)` | `(const, 0x1b1, 4), (unique, 0xc000, 8)` | Load value from memory address |
+| 609 | `0x410560` | **INT_SEXT** | `(register, 0x4040, 8)` | `(unique, 0x4cd00, 4)` | Sign-extend integer to a larger bit-width |
+| 610 | `0x410560` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 611 | `0x410560` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 612 | `0x410560` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 613 | `0x410560` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 614 | `0x410560` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 615 | `0x410560` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 616 | `0x410560` | **PTRSUB** | `(unique, 0x100000df, 8)` | `(register, 0x4000, 8), (const, 0x10, 8)` | Pointer subtraction or struct field offset access |
+| 617 | `0x410560` | **PTRSUB** | `(unique, 0xc000, 8)` | `(unique, 0x100000df, 8), (const, 0x8, 8)` | Pointer subtraction or struct field offset access |
+| 618 | `0x410564` | **INT_ADD** | `(unique, 0x23700, 8)` | `(register, 0x40a8, 8), (const, 0x1, 8)` | Integer addition |
+| 619 | `0x41056c` | **INT_SLESS** | `(unique, 0x2400, 1)` | `(unique, 0x23700, 8), (register, 0x4040, 8)` | Signed integer less-than (<) |
+| 620 | `0x41056c` | **CBRANCH** | `` | `(ram, 0x41035c, 1), (unique, 0x2400, 1)` | Conditional branch based on boolean condition |
+| 621 | `0x410570` | **MULTIEQUAL** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4), (ram, 0x9b4600, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 622 | `0x410570` | **MULTIEQUAL** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4), (ram, 0x9b4608, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 623 | `0x410570` | **MULTIEQUAL** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4), (ram, 0x9b460c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 624 | `0x410570` | **MULTIEQUAL** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4), (ram, 0x9b4610, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 625 | `0x410570` | **MULTIEQUAL** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4), (ram, 0x9b4614, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 626 | `0x410570` | **MULTIEQUAL** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8), (ram, 0x9b4618, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 627 | `0x410588` | **RETURN** | `` | `(const, 0x0, 8)` | Return from current function |
+| 628 | `0x410588` | **COPY** | `(ram, 0x9b4600, 4)` | `(ram, 0x9b4600, 4)` | Direct copy/assignment of a value |
+| 629 | `0x410588` | **COPY** | `(ram, 0x9b4608, 4)` | `(ram, 0x9b4608, 4)` | Direct copy/assignment of a value |
+| 630 | `0x410588` | **COPY** | `(ram, 0x9b460c, 4)` | `(ram, 0x9b460c, 4)` | Direct copy/assignment of a value |
+| 631 | `0x410588` | **COPY** | `(ram, 0x9b4610, 4)` | `(ram, 0x9b4610, 4)` | Direct copy/assignment of a value |
+| 632 | `0x410588` | **COPY** | `(ram, 0x9b4614, 4)` | `(ram, 0x9b4614, 4)` | Direct copy/assignment of a value |
+| 633 | `0x410588` | **COPY** | `(ram, 0x9b4618, 8)` | `(ram, 0x9b4618, 8)` | Direct copy/assignment of a value |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| LOAD | Load value from memory address |
+| PTRSUB | Pointer subtraction or struct field offset access |
+| INT_SLESS | Signed integer less-than (<) |
+| CBRANCH | Conditional branch based on boolean condition |
+| COPY | Direct copy/assignment of a value |
+| MULTIEQUAL | SSA phi-node: merge values from multiple control-flow paths |
+| PTRADD | Pointer arithmetic with element-size scaling |
+| STORE | Store value to memory address |
+| INDIRECT | Indirect effect: value implicitly modified through pointer or call |
+| CAST | Type cast without changing bit representation |
+| INT_NOTEQUAL | Integer inequality comparison (!=) |
+| INT_ADD | Integer addition |
+| CALLOTHER | Special/user-defined call (intrinsic, syscall, etc.) |
+| CALL | Direct function call |
+| INT_EQUAL | Integer equality comparison (==) |
+| INT_SUB | Integer subtraction |
+| INT_LESS | Unsigned integer less-than (<) |
+| INT_ZEXT | Zero-extend integer to a larger bit-width |
+| INT_SEXT | Sign-extend integer to a larger bit-width |
+| RETURN | Return from current function |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| lVar9 | (unique, 0x23700, 8) | ? | — | 475 | 1391 | 916 |
+| lVar9 | (register, 0x40a8, 8) | ? | — | 475 | 1988 | 1513 |
+| lVar9 | (register, 0x40a8, 8) | ? | — | 67 | 1391 | 1324 |
+| __s | (register, 0x40a0, 8) | ? | — | 452 | 1386 | 934 |
+| __s | (register, 0x40a0, 8) | ? | — | 90 | 2043 | 1953 |
+| __s | (register, 0x40a0, 8) | ? | — | 452 | 1386 | 934 |
+| paVar8 | (register, 0x4040, 8) | ? | — | 80 | 1988 | 1908 |
+| AVar7 | (unique, 0x10000243, 4) | ? | — | 1442 | 2052 | 610 |
+| AVar7 | (unique, 0x10000247, 4) | ? | — | 1442 | 2053 | 611 |
+| AVar7 | (unique, 0x1000024b, 4) | ? | — | 1432 | 2054 | 622 |
+| AVar7 | (unique, 0x1000024f, 4) | ? | — | 1432 | 2055 | 623 |
+| AVar7 | (unique, 0x10000253, 4) | ? | — | 1448 | 2056 | 608 |
+| AVar7 | (unique, 0x10000257, 4) | ? | — | 1448 | 2057 | 609 |
+| AVar7 | (register, 0x4040, 4) | ? | — | 229 | 1432 | 1203 |
+| AVar7 | (register, 0x4040, 4) | ? | — | 259 | 1442 | 1183 |
+| AVar7 | (register, 0x4040, 4) | ? | — | 309 | 1448 | 1139 |
+| __ptr | (unique, 0x1000008a, 8) | ? | — | 96 | 1977 | 1881 |
+| __ptr | (register, 0x4000, 8) | ? | — | 95 | 1965 | 1870 |
+| __ptr | (register, 0x4000, 8) | ? | — | 621 | 1965 | 1344 |
+| RVar6 | (unique, 0x7a800, 4) | ? | — | 404 | 2059 | 1655 |
+| RVar6 | (unique, 0x1000023f, 4) | ? | — | 283 | 2051 | 1768 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 611 | 2065 | 1454 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 116 | 2069 | 1953 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 143 | 2072 | 1929 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 170 | 2075 | 1905 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 197 | 2078 | 1881 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 217 | 2080 | 1863 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 583 | 2081 | 1498 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 247 | 2082 | 1835 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 563 | 2083 | 1520 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 277 | 2084 | 1807 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 297 | 2085 | 1788 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 543 | 2086 | 1543 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 330 | 2087 | 1757 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 351 | 2088 | 1737 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 393 | 2089 | 1696 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 415 | 2090 | 1675 |
+| bVar5 | (unique, 0x72200, 1) | ? | — | 438 | 2091 | 1653 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 615 | 879 | 264 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 608 | 879 | 271 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 613 | 879 | 266 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 120 | 882 | 762 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 113 | 882 | 769 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 118 | 882 | 764 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 147 | 876 | 729 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 140 | 876 | 736 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 145 | 876 | 731 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 174 | 873 | 699 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 167 | 873 | 706 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 172 | 873 | 701 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 201 | 870 | 669 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 194 | 870 | 676 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 199 | 870 | 671 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 221 | 868 | 647 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 214 | 868 | 654 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 219 | 868 | 649 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 587 | 863 | 276 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 580 | 863 | 283 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 585 | 863 | 278 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 251 | 866 | 615 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 244 | 866 | 622 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 249 | 866 | 617 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 567 | 858 | 291 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 560 | 858 | 298 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 565 | 858 | 293 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 281 | 861 | 580 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 274 | 861 | 587 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 279 | 861 | 582 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 301 | 856 | 555 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 294 | 856 | 562 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 299 | 856 | 557 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 547 | 849 | 302 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 540 | 849 | 309 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 545 | 849 | 304 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 334 | 855 | 521 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 327 | 855 | 528 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 332 | 855 | 523 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 355 | 853 | 498 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 348 | 853 | 505 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 353 | 853 | 500 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 397 | 845 | 448 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 390 | 845 | 455 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 395 | 845 | 450 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 419 | 848 | 429 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 412 | 848 | 436 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 417 | 848 | 431 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 442 | 840 | 398 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 435 | 840 | 405 |
+| cVar4 | (unique, 0x71f00, 1) | ? | — | 440 | 840 | 400 |
+| Context | (register, 0x4000, 8) | ? | — | 1973 | 1979 | 6 |
+| iVar3 | (unique, 0x49a00, 4) | ? | — | 210 | 360 | 150 |
+| piVar2 | (unique, 0x23700, 8) | ? | — | 604 | 2064 | 1460 |
+| piVar2 | (unique, 0x24100, 8) | ? | — | 109 | 2068 | 1959 |
+| piVar2 | (unique, 0x24100, 8) | ? | — | 136 | 2071 | 1935 |
+| piVar2 | (unique, 0x24100, 8) | ? | — | 163 | 2074 | 1911 |
+| piVar2 | (unique, 0x24100, 8) | ? | — | 190 | 2077 | 1887 |
+| pAVar1 | (unique, 0x22800, 8) | ? | — | 391 | 1978 | 1587 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| Context | ALCcontext * | 1 |
+
+### SSA Phi Nodes
+
+| Variable | Output | Address | Inputs |
+| --- | --- | --- | --- |
+| lVar9 | (register, 0x40a8, 8) | 0x41035c | PTRADD@0x410364, PTRADD@0x410368, INT_ADD@0x410564 |
+| __s | (register, 0x40a0, 8) | 0x41054c | PTRADD@0x41054c |
+| AVar7 | (register, 0x4040, 4) | 0x410450 | INT_EQUAL@0x410450 |
+| AVar7 | (register, 0x4040, 4) | 0x410480 | INT_EQUAL@0x410480 |
+| AVar7 | (register, 0x4040, 4) | 0x4104c4 | INT_EQUAL@0x4104c4 |
+| __ptr | (unique, 0x1000008a, 8) | 0x410370 | INT_NOTEQUAL@0x410370, PTRADD@0x410414, LOAD@0x41041c, CALL@0x410408 |
+| cVar4 | (unique, 0x71f00, 1) | 0x410430 | INT_NOTEQUAL@0x410434 |
+| cVar4 | (unique, 0x71f00, 1) | 0x410388 | INT_NOTEQUAL@0x41038c |
+| cVar4 | (unique, 0x71f00, 1) | 0x4103a8 | INT_NOTEQUAL@0x4103ac |
+| cVar4 | (unique, 0x71f00, 1) | 0x4103c8 | INT_NOTEQUAL@0x4103cc |
+| cVar4 | (unique, 0x71f00, 1) | 0x4103e8 | INT_NOTEQUAL@0x4103ec |
+| cVar4 | (unique, 0x71f00, 1) | 0x4103fc | INT_NOTEQUAL@0x410400 |
+| cVar4 | (unique, 0x71f00, 1) | 0x410448 | INT_NOTEQUAL@0x41044c |
+| cVar4 | (unique, 0x71f00, 1) | 0x410460 | INT_NOTEQUAL@0x410464 |
+| cVar4 | (unique, 0x71f00, 1) | 0x410478 | INT_NOTEQUAL@0x41047c |
+| cVar4 | (unique, 0x71f00, 1) | 0x410490 | INT_NOTEQUAL@0x410494 |
+| cVar4 | (unique, 0x71f00, 1) | 0x4104a4 | INT_NOTEQUAL@0x4104a8 |
+| cVar4 | (unique, 0x71f00, 1) | 0x4104bc | INT_NOTEQUAL@0x4104c0 |
+| cVar4 | (unique, 0x71f00, 1) | 0x4104d4 | INT_NOTEQUAL@0x4104d8 |
+| cVar4 | (unique, 0x71f00, 1) | 0x4104e4 | INT_NOTEQUAL@0x4104e8 |
+| cVar4 | (unique, 0x71f00, 1) | 0x41050c | INT_NOTEQUAL@0x410510 |
+| cVar4 | (unique, 0x71f00, 1) | 0x41051c | INT_NOTEQUAL@0x410520 |
+| cVar4 | (unique, 0x71f00, 1) | 0x410530 | INT_NOTEQUAL@0x410534 |
+
+### SSA Def-Use Graph
+
+Nodes: 97 | Edges: 258
+
+## Decompiler AST
+
+Nodes: 1351 | Edges: 1350
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x410310 | — |
+| block_1 | BlockNode | B1 | 0x41033c | — |
+| block_2 | BlockNode | B2 | 0x41035c | — |
+| block_3 | BlockNode | B3 | 0x410370 | — |
+| block_4 | BlockNode | B4 | 0x410414 | — |
+| block_5 | BlockNode | B5 | 0x410424 | — |
+| block_6 | BlockNode | B6 | 0x410428 | — |
+| block_7 | BlockNode | B7 | 0x410430 | — |
+| block_8 | BlockNode | B8 | 0x410430 | — |
+| block_9 | BlockNode | B9 | 0x410408 | — |
+| block_10 | BlockNode | B10 | 0x410374 | — |
+| block_11 | BlockNode | B11 | 0x41037c | — |
+| block_12 | BlockNode | B12 | 0x410380 | — |
+| block_13 | BlockNode | B13 | 0x410388 | — |
+| block_14 | BlockNode | B14 | 0x410388 | — |
+| block_15 | BlockNode | B15 | 0x410390 | — |
+| block_16 | BlockNode | B16 | 0x41039c | — |
+| block_17 | BlockNode | B17 | 0x4103a0 | — |
+| block_18 | BlockNode | B18 | 0x4103a8 | — |
+| block_19 | BlockNode | B19 | 0x4103a8 | — |
+| block_20 | BlockNode | B20 | 0x4103b0 | — |
+| block_21 | BlockNode | B21 | 0x4103bc | — |
+| block_22 | BlockNode | B22 | 0x4103c0 | — |
+| block_23 | BlockNode | B23 | 0x4103c8 | — |
+| block_24 | BlockNode | B24 | 0x4103c8 | — |
+| block_25 | BlockNode | B25 | 0x4103d0 | — |
+| block_26 | BlockNode | B26 | 0x4103dc | — |
+| block_27 | BlockNode | B27 | 0x4103e0 | — |
+| block_28 | BlockNode | B28 | 0x4103e8 | — |
+| block_29 | BlockNode | B29 | 0x4103e8 | — |
+| block_30 | BlockNode | B30 | 0x4103f0 | — |
+| block_31 | BlockNode | B31 | 0x4103f8 | — |
+| block_32 | BlockNode | B32 | 0x4103fc | — |
+| block_33 | BlockNode | B33 | 0x4103fc | — |
+| block_34 | BlockNode | B34 | 0x410450 | — |
+| block_35 | BlockNode | B35 | 0x41043c | — |
+| block_36 | BlockNode | B36 | 0x410440 | — |
+| block_37 | BlockNode | B37 | 0x410448 | — |
+| block_38 | BlockNode | B38 | 0x410448 | — |
+| block_39 | BlockNode | B39 | 0x410458 | — |
+| block_40 | BlockNode | B40 | 0x410460 | — |
+| block_41 | BlockNode | B41 | 0x410460 | — |
+| block_42 | BlockNode | B42 | 0x410480 | — |
+| block_43 | BlockNode | B43 | 0x41046c | — |
+| block_44 | BlockNode | B44 | 0x410470 | — |
+| block_45 | BlockNode | B45 | 0x410478 | — |
+| block_46 | BlockNode | B46 | 0x410478 | — |
+| block_47 | BlockNode | B47 | 0x410488 | — |
+| block_48 | BlockNode | B48 | 0x410490 | — |
+| block_49 | BlockNode | B49 | 0x410490 | — |
+| block_50 | BlockNode | B50 | 0x410498 | — |
+| block_51 | BlockNode | B51 | 0x41049c | — |
+| block_52 | BlockNode | B52 | 0x4104a4 | — |
+| block_53 | BlockNode | B53 | 0x4104a4 | — |
+| block_54 | BlockNode | B54 | 0x4104c4 | — |
+| block_55 | BlockNode | B55 | 0x4104b0 | — |
+| block_56 | BlockNode | B56 | 0x4104b4 | — |
+| block_57 | BlockNode | B57 | 0x4104bc | — |
+| block_58 | BlockNode | B58 | 0x4104bc | — |
+| block_59 | BlockNode | B59 | 0x4104cc | — |
+| block_60 | BlockNode | B60 | 0x4104d4 | — |
+| block_61 | BlockNode | B61 | 0x4104d4 | — |
+| block_62 | BlockNode | B62 | 0x4104dc | — |
+| block_63 | BlockNode | B63 | 0x4104e4 | — |
+| block_64 | BlockNode | B64 | 0x4104e4 | — |
+| block_65 | BlockNode | B65 | 0x4104ec | — |
+| block_66 | BlockNode | B66 | 0x4104fc | — |
+| block_67 | BlockNode | B67 | 0x410508 | — |
+| block_68 | BlockNode | B68 | 0x41050c | — |
+| block_69 | BlockNode | B69 | 0x41050c | — |
+| block_70 | BlockNode | B70 | 0x410514 | — |
+| block_71 | BlockNode | B71 | 0x41051c | — |
+| block_72 | BlockNode | B72 | 0x41051c | — |
+| block_73 | BlockNode | B73 | 0x410524 | — |
+| block_74 | BlockNode | B74 | 0x410528 | — |
+| block_75 | BlockNode | B75 | 0x410530 | — |
+| block_76 | BlockNode | B76 | 0x410530 | — |
+| block_77 | BlockNode | B77 | 0x410538 | — |
+| block_78 | BlockNode | B78 | 0x41054c | — |
+| block_79 | BlockNode | B79 | 0x410558 | — |
+| block_80 | BlockNode | B80 | 0x410560 | — |
+| block_81 | BlockNode | B81 | 0x410570 | — |
+| stmt_0 | StmtNode | load | 0x410330 | 0 |
+| expr_1 | ExprNode | (unique, 0x48f00, 4) (const, 0x1b1, 4), (unique, 0xc000, 8) | — | — |
+| stmt_2 | StmtNode | assignment | 0x410330 | 1 |
+| expr_3 | ExprNode | (unique, 0x100000af, 8) (register, 0x4000, 8), (const, 0x10, 8) | — | — |
+| stmt_4 | StmtNode | assignment | 0x410330 | 2 |
+| expr_5 | ExprNode | (unique, 0xc000, 8) (unique, 0x100000af, 8), (const, 0x8, 8) | — | — |
+| stmt_6 | StmtNode | assignment | 0x410338 | 3 |
+| expr_7 | ExprNode | (unique, 0x2400, 1) (const, 0x0, 4), (unique, 0x48f00, 4) | — | — |
+| stmt_8 | StmtNode | branch | 0x410338 | 4 |
+| expr_9 | ExprNode | None (ram, 0x410570, 1), (unique, 0x2400, 1) | — | — |
+| stmt_10 | StmtNode | assignment | 0x410344 | 5 |
+| expr_11 | ExprNode | (register, 0x40a8, 8) (const, 0x0, 8) | — | — |
+| stmt_12 | StmtNode | load | 0x41035c | 6 |
+| expr_13 | ExprNode | (register, 0x4040, 8) (const, 0x1b1, 4), (unique, 0x100000c7, 8) | — | — |
+| stmt_14 | StmtNode | assignment | 0x41035c | 7 |
+| expr_15 | ExprNode | (register, 0x40a8, 8) (register, 0x40a8, 8), (unique, 0x23700, 8) | — | — |
+| stmt_16 | StmtNode | assignment | 0x41035c | 8 |
+| expr_17 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | — | — |
+| stmt_18 | StmtNode | assignment | 0x41035c | 9 |
+| expr_19 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | — | — |
+| stmt_20 | StmtNode | assignment | 0x41035c | 10 |
+| expr_21 | ExprNode | (ram, 0x9b460c, 4) (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | — | — |
+| stmt_22 | StmtNode | assignment | 0x41035c | 11 |
+| expr_23 | ExprNode | (ram, 0x9b4610, 4) (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | — | — |
+| stmt_24 | StmtNode | assignment | 0x41035c | 12 |
+| expr_25 | ExprNode | (ram, 0x9b4614, 4) (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | — | — |
+| stmt_26 | StmtNode | assignment | 0x41035c | 13 |
+| expr_27 | ExprNode | (ram, 0x9b4618, 8) (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | — | — |
+| stmt_28 | StmtNode | assignment | 0x41035c | 14 |
+| expr_29 | ExprNode | (unique, 0xc200, 8) (register, 0x4000, 8), (const, 0x10, 8) | — | — |
+| stmt_30 | StmtNode | assignment | 0x41035c | 15 |
+| expr_31 | ExprNode | (unique, 0x100000c7, 8) (unique, 0xc200, 8), (const, 0x0, 8) | — | — |
+| stmt_32 | StmtNode | load | 0x410364 | 16 |
+| expr_33 | ExprNode | (register, 0x40a0, 8) (const, 0x1b1, 4), (unique, 0xc200, 8) | — | — |
+| stmt_34 | StmtNode | assignment | 0x410364 | 17 |
+| expr_35 | ExprNode | (unique, 0x10000117, 8) (register, 0x4040, 8), (register, 0x40a8, 8), (const,... | — | — |
+| stmt_36 | StmtNode | assignment | 0x410364 | 18 |
+| expr_37 | ExprNode | (unique, 0xc200, 8) (unique, 0x10000117, 8), (const, 0x8, 8) | — | — |
+| stmt_38 | StmtNode | store | 0x410368 | 19 |
+| expr_39 | ExprNode | None (const, 0x1b1, 4), (unique, 0xc200, 8), (const, 0x0, 8) | — | — |
+| stmt_40 | StmtNode | assignment | 0x410368 | 20 |
+| expr_41 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (const, 0x5d, 4) | — | — |
+| stmt_42 | StmtNode | assignment | 0x410368 | 21 |
+| expr_43 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (const, 0x5d, 4) | — | — |
+| stmt_44 | StmtNode | assignment | 0x410368 | 22 |
+| expr_45 | ExprNode | (ram, 0x9b460c, 4) (ram, 0x9b460c, 4), (const, 0x5d, 4) | — | — |
+| stmt_46 | StmtNode | assignment | 0x410368 | 23 |
+| expr_47 | ExprNode | (ram, 0x9b4610, 4) (ram, 0x9b4610, 4), (const, 0x5d, 4) | — | — |
+| stmt_48 | StmtNode | assignment | 0x410368 | 24 |
+| expr_49 | ExprNode | (ram, 0x9b4614, 4) (ram, 0x9b4614, 4), (const, 0x5d, 4) | — | — |
+| stmt_50 | StmtNode | assignment | 0x410368 | 25 |
+| expr_51 | ExprNode | (ram, 0x9b4618, 8) (ram, 0x9b4618, 8), (const, 0x5d, 4) | — | — |
+| stmt_52 | StmtNode | assignment | 0x410368 | 26 |
+| expr_53 | ExprNode | (unique, 0x10000127, 8) (register, 0x4040, 8), (register, 0x40a8, 8), (const,... | — | — |
+| stmt_54 | StmtNode | assignment | 0x410368 | 27 |
+| expr_55 | ExprNode | (unique, 0xc200, 8) (unique, 0x10000127, 8), (const, 0x8, 8) | — | — |
+| stmt_56 | StmtNode | assignment | 0x41036c | 28 |
+| expr_57 | ExprNode | (unique, 0xc200, 8) (register, 0x40a0, 8), (const, 0x90, 8), (const, 0x1, 8) | — | — |
+| stmt_58 | StmtNode | load | 0x41036c | 29 |
+| expr_59 | ExprNode | (register, 0x4000, 8) (const, 0x1b1, 4), (unique, 0x1000026b, 8) | — | — |
+| stmt_60 | StmtNode | assignment | 0x41036c | 30 |
+| expr_61 | ExprNode | (unique, 0x1000026b, 8) (unique, 0xc200, 8) | — | — |
+| stmt_62 | StmtNode | assignment | 0x410370 | 31 |
+| expr_63 | ExprNode | (unique, 0x10000092, 1) (unique, 0x1000008a, 8), (const, 0x0, 8) | — | — |
+| stmt_64 | StmtNode | branch | 0x410370 | 32 |
+| expr_65 | ExprNode | None (ram, 0x410414, 1), (unique, 0x10000092, 1) | — | — |
+| stmt_66 | StmtNode | assignment | 0x410370 | 33 |
+| expr_67 | ExprNode | (unique, 0x1000008a, 8) (register, 0x4000, 8), (register, 0x4000, 8) | — | — |
+| stmt_68 | StmtNode | assignment | 0x410370 | 34 |
+| expr_69 | ExprNode | (unique, 0x10000093, 4) (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | — | — |
+| stmt_70 | StmtNode | assignment | 0x410370 | 35 |
+| expr_71 | ExprNode | (unique, 0x10000097, 4) (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | — | — |
+| stmt_72 | StmtNode | assignment | 0x410370 | 36 |
+| expr_73 | ExprNode | (unique, 0x1000009b, 4) (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | — | — |
+| stmt_74 | StmtNode | assignment | 0x410370 | 37 |
+| expr_75 | ExprNode | (unique, 0x1000009f, 4) (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | — | — |
+| stmt_76 | StmtNode | assignment | 0x410370 | 38 |
+| expr_77 | ExprNode | (unique, 0x100000a3, 4) (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | — | — |
+| stmt_78 | StmtNode | assignment | 0x410370 | 39 |
+| expr_79 | ExprNode | (unique, 0x100000a7, 8) (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | — | — |
+| stmt_80 | StmtNode | assignment | 0x410374 | 40 |
+| expr_81 | ExprNode | (unique, 0xc200, 8) (register, 0x40a0, 8), (const, 0xb0, 8), (const, 0x1, 8) | — | — |
+| stmt_82 | StmtNode | load | 0x410374 | 41 |
+| expr_83 | ExprNode | (register, 0x4040, 8) (const, 0x1b1, 4), (unique, 0x1000028c, 8) | — | — |
+| stmt_84 | StmtNode | assignment | 0x410374 | 42 |
+| expr_85 | ExprNode | (unique, 0x1000028c, 8) (unique, 0xc200, 8) | — | — |
+| stmt_86 | StmtNode | assignment | 0x410378 | 43 |
+| expr_87 | ExprNode | (unique, 0x31600, 1) (register, 0x4040, 8), (const, 0x0, 8) | — | — |
+| stmt_88 | StmtNode | branch | 0x410378 | 44 |
+| expr_89 | ExprNode | None (ram, 0x410390, 1), (unique, 0x31600, 1) | — | — |
+| stmt_90 | StmtNode | assignment | 0x41037c | 45 |
+| expr_91 | ExprNode | (unique, 0x10000294, 8) (register, 0x4040, 8), (const, 0x2108, 8) | — | — |
+| stmt_92 | StmtNode | assignment | 0x41037c | 46 |
+| expr_93 | ExprNode | (unique, 0x24100, 8) (unique, 0x10000294, 8) | — | — |
+| stmt_94 | StmtNode | load | 0x410380 | 47 |
+| expr_95 | ExprNode | (unique, 0x46200, 4) (const, 0x1b1, 4), (unique, 0x24100, 8) | — | — |
+| stmt_96 | StmtNode | assignment | 0x410380 | 48 |
+| expr_97 | ExprNode | (ram, 0x9b4600, 4) (unique, 0x10000093, 4), (ram, 0x9b4600, 4) | — | — |
+| stmt_98 | StmtNode | assignment | 0x410380 | 49 |
+| expr_99 | ExprNode | (ram, 0x9b4608, 4) (unique, 0x10000097, 4), (ram, 0x9b4608, 4) | — | — |
+| stmt_100 | StmtNode | assignment | 0x410380 | 50 |
+| expr_101 | ExprNode | (ram, 0x9b460c, 4) (unique, 0x1000009b, 4), (ram, 0x9b460c, 4) | — | — |
+| stmt_102 | StmtNode | assignment | 0x410380 | 51 |
+| expr_103 | ExprNode | (ram, 0x9b4610, 4) (unique, 0x1000009f, 4), (ram, 0x9b4610, 4) | — | — |
+| stmt_104 | StmtNode | assignment | 0x410380 | 52 |
+| expr_105 | ExprNode | (ram, 0x9b4614, 4) (unique, 0x100000a3, 4), (ram, 0x9b4614, 4) | — | — |
+| stmt_106 | StmtNode | assignment | 0x410380 | 53 |
+| expr_107 | ExprNode | (ram, 0x9b4618, 8) (unique, 0x100000a7, 8), (ram, 0x9b4618, 8) | — | — |
+| stmt_108 | StmtNode | assignment | 0x410384 | 54 |
+| expr_109 | ExprNode | (unique, 0x78c00, 4) (unique, 0x46200, 4), (const, 0xffffffff, 4) | — | — |
+| stmt_110 | StmtNode | assignment | 0x410388 | 55 |
+| expr_111 | ExprNode | (unique, 0x71f00, 1) (const, 0x1, 1) | — | — |
+| stmt_112 | StmtNode | call | 0x410388 | 56 |
+| expr_113 | ExprNode | (unique, 0x1000029c, 1) (const, 0x3f, 4), (unique, 0x24100, 8), (const, 0x10, 1) | — | — |
+| stmt_114 | StmtNode | branch | 0x410388 | 57 |
+| expr_115 | ExprNode | None (const, 0x3, 1), (unique, 0x72200, 1) | — | — |
+| stmt_116 | StmtNode | store | 0x410388 | 58 |
+| expr_117 | ExprNode | None (const, 0x1b1, 4), (unique, 0x24100, 8), (unique, 0x78c00, 4) | — | — |
+| stmt_118 | StmtNode | call | 0x410388 | 59 |
+| expr_119 | ExprNode | (unique, 0x71f00, 1) (const, 0x40, 4) | — | — |
+| stmt_120 | StmtNode | assignment | 0x410388 | 60 |
+| expr_121 | ExprNode | (unique, 0x71f00, 1) (unique, 0x71f00, 1), (unique, 0x71f00, 1) | — | — |
+| stmt_122 | StmtNode | assignment | 0x410388 | 61 |
+| expr_123 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (const, 0x75, 4) | — | — |
+| stmt_124 | StmtNode | assignment | 0x410388 | 62 |
+| expr_125 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | — | — |
+| stmt_126 | StmtNode | assignment | 0x410388 | 63 |
+| expr_127 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (const, 0x75, 4) | — | — |
+| stmt_128 | StmtNode | assignment | 0x410388 | 64 |
+| expr_129 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | — | — |
+| stmt_130 | StmtNode | assignment | 0x410388 | 65 |
+| expr_131 | ExprNode | (ram, 0x9b460c, 4) (ram, 0x9b460c, 4), (const, 0x75, 4) | — | — |
+| stmt_132 | StmtNode | assignment | 0x410388 | 66 |
+| expr_133 | ExprNode | (ram, 0x9b460c, 4) (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | — | — |
+| stmt_134 | StmtNode | assignment | 0x410388 | 67 |
+| expr_135 | ExprNode | (ram, 0x9b4610, 4) (ram, 0x9b4610, 4), (const, 0x75, 4) | — | — |
+| stmt_136 | StmtNode | assignment | 0x410388 | 68 |
+| expr_137 | ExprNode | (ram, 0x9b4610, 4) (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | — | — |
+| stmt_138 | StmtNode | assignment | 0x410388 | 69 |
+| expr_139 | ExprNode | (ram, 0x9b4614, 4) (ram, 0x9b4614, 4), (const, 0x75, 4) | — | — |
+| stmt_140 | StmtNode | assignment | 0x410388 | 70 |
+| expr_141 | ExprNode | (ram, 0x9b4614, 4) (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | — | — |
+| stmt_142 | StmtNode | assignment | 0x410388 | 71 |
+| expr_143 | ExprNode | (ram, 0x9b4618, 8) (ram, 0x9b4618, 8), (const, 0x75, 4) | — | — |
+| stmt_144 | StmtNode | assignment | 0x410388 | 72 |
+| expr_145 | ExprNode | (ram, 0x9b4618, 8) (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | — | — |
+| stmt_146 | StmtNode | assignment | 0x410388 | 73 |
+| expr_147 | ExprNode | (unique, 0x72200, 1) (unique, 0x1000029c, 1) | — | — |
+| stmt_148 | StmtNode | assignment | 0x41038c | 74 |
+| expr_149 | ExprNode | (unique, 0x31300, 1) (unique, 0x71f00, 1), (const, 0x0, 1) | — | — |
+| stmt_150 | StmtNode | branch | 0x41038c | 75 |
+| expr_151 | ExprNode | None (ram, 0x410380, 1), (unique, 0x31300, 1) | — | — |
+| stmt_152 | StmtNode | assignment | 0x410390 | 76 |
+| expr_153 | ExprNode | (unique, 0xc200, 8) (register, 0x40a0, 8), (const, 0xc0, 8), (const, 0x1, 8) | — | — |
+| stmt_154 | StmtNode | load | 0x410390 | 77 |
+| expr_155 | ExprNode | (register, 0x4040, 8) (const, 0x1b1, 4), (unique, 0x1000029d, 8) | — | — |
+| stmt_156 | StmtNode | assignment | 0x410390 | 78 |
+| expr_157 | ExprNode | (ram, 0x9b4600, 4) (unique, 0x10000093, 4), (ram, 0x9b4600, 4) | — | — |
+| stmt_158 | StmtNode | assignment | 0x410390 | 79 |
+| expr_159 | ExprNode | (ram, 0x9b4608, 4) (unique, 0x10000097, 4), (ram, 0x9b4608, 4) | — | — |
+| stmt_160 | StmtNode | assignment | 0x410390 | 80 |
+| expr_161 | ExprNode | (ram, 0x9b460c, 4) (unique, 0x1000009b, 4), (ram, 0x9b460c, 4) | — | — |
+| stmt_162 | StmtNode | assignment | 0x410390 | 81 |
+| expr_163 | ExprNode | (ram, 0x9b4610, 4) (unique, 0x1000009f, 4), (ram, 0x9b4610, 4) | — | — |
+| stmt_164 | StmtNode | assignment | 0x410390 | 82 |
+| expr_165 | ExprNode | (ram, 0x9b4614, 4) (unique, 0x100000a3, 4), (ram, 0x9b4614, 4) | — | — |
+| stmt_166 | StmtNode | assignment | 0x410390 | 83 |
+| expr_167 | ExprNode | (ram, 0x9b4618, 8) (unique, 0x100000a7, 8), (ram, 0x9b4618, 8) | — | — |
+| stmt_168 | StmtNode | assignment | 0x410390 | 84 |
+| expr_169 | ExprNode | (unique, 0x1000029d, 8) (unique, 0xc200, 8) | — | — |
+| stmt_170 | StmtNode | store | 0x410394 | 85 |
+| expr_171 | ExprNode | None (const, 0x1b1, 4), (unique, 0x1000013f, 8), (const, 0x0, 1) | — | — |
+| stmt_172 | StmtNode | assignment | 0x410394 | 86 |
+| expr_173 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (const, 0x7e, 4) | — | — |
+| stmt_174 | StmtNode | assignment | 0x410394 | 87 |
+| expr_175 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (const, 0x7e, 4) | — | — |
+| stmt_176 | StmtNode | assignment | 0x410394 | 88 |
+| expr_177 | ExprNode | (ram, 0x9b460c, 4) (ram, 0x9b460c, 4), (const, 0x7e, 4) | — | — |
+| stmt_178 | StmtNode | assignment | 0x410394 | 89 |
+| expr_179 | ExprNode | (ram, 0x9b4610, 4) (ram, 0x9b4610, 4), (const, 0x7e, 4) | — | — |
+| stmt_180 | StmtNode | assignment | 0x410394 | 90 |
+| expr_181 | ExprNode | (ram, 0x9b4614, 4) (ram, 0x9b4614, 4), (const, 0x7e, 4) | — | — |
+| stmt_182 | StmtNode | assignment | 0x410394 | 91 |
+| expr_183 | ExprNode | (ram, 0x9b4618, 8) (ram, 0x9b4618, 8), (const, 0x7e, 4) | — | — |
+| stmt_184 | StmtNode | assignment | 0x410394 | 92 |
+| expr_185 | ExprNode | (unique, 0x1000013f, 8) (register, 0x40a0, 8), (const, 0xb0, 8), (const, 0x1, 8) | — | — |
+| stmt_186 | StmtNode | assignment | 0x410394 | 93 |
+| expr_187 | ExprNode | (unique, 0x10000147, 8) (register, 0x40a0, 8), (const, 0xb1, 8), (const, 0x1, 8) | — | — |
+| stmt_188 | StmtNode | assignment | 0x410394 | 94 |
+| expr_189 | ExprNode | (unique, 0x1000014f, 8) (register, 0x40a0, 8), (const, 0xb2, 8), (const, 0x1, 8) | — | — |
+| stmt_190 | StmtNode | assignment | 0x410394 | 95 |
+| expr_191 | ExprNode | (unique, 0x10000157, 8) (register, 0x40a0, 8), (const, 0xb3, 8), (const, 0x1, 8) | — | — |
+| stmt_192 | StmtNode | assignment | 0x410394 | 96 |
+| expr_193 | ExprNode | (unique, 0x1000015f, 8) (register, 0x40a0, 8), (const, 0xb4, 8), (const, 0x1, 8) | — | — |
+| stmt_194 | StmtNode | assignment | 0x410394 | 97 |
+| expr_195 | ExprNode | (unique, 0x10000167, 8) (register, 0x40a0, 8), (const, 0xb5, 8), (const, 0x1, 8) | — | — |
+| stmt_196 | StmtNode | assignment | 0x410394 | 98 |
+| expr_197 | ExprNode | (unique, 0x1000016f, 8) (register, 0x40a0, 8), (const, 0xb6, 8), (const, 0x1, 8) | — | — |
+| stmt_198 | StmtNode | assignment | 0x410394 | 99 |
+| expr_199 | ExprNode | (unique, 0x10000177, 8) (register, 0x40a0, 8), (const, 0xb7, 8), (const, 0x1, 8) | — | — |
+| stmt_200 | StmtNode | store | 0x410394 | 100 |
+| expr_201 | ExprNode | None (const, 0x1b1, 4), (unique, 0x10000147, 8), (const, 0x0, 1) | — | — |
+| stmt_202 | StmtNode | store | 0x410394 | 101 |
+| expr_203 | ExprNode | None (const, 0x1b1, 4), (unique, 0x1000014f, 8), (const, 0x0, 1) | — | — |
+| stmt_204 | StmtNode | store | 0x410394 | 102 |
+| expr_205 | ExprNode | None (const, 0x1b1, 4), (unique, 0x10000157, 8), (const, 0x0, 1) | — | — |
+| stmt_206 | StmtNode | store | 0x410394 | 103 |
+| expr_207 | ExprNode | None (const, 0x1b1, 4), (unique, 0x1000015f, 8), (const, 0x0, 1) | — | — |
+| stmt_208 | StmtNode | store | 0x410394 | 104 |
+| expr_209 | ExprNode | None (const, 0x1b1, 4), (unique, 0x10000167, 8), (const, 0x0, 1) | — | — |
+| stmt_210 | StmtNode | store | 0x410394 | 105 |
+| expr_211 | ExprNode | None (const, 0x1b1, 4), (unique, 0x1000016f, 8), (const, 0x0, 1) | — | — |
+| stmt_212 | StmtNode | store | 0x410394 | 106 |
+| expr_213 | ExprNode | None (const, 0x1b1, 4), (unique, 0x10000177, 8), (const, 0x0, 1) | — | — |
+| stmt_214 | StmtNode | assignment | 0x410398 | 107 |
+| expr_215 | ExprNode | (unique, 0x31600, 1) (register, 0x4040, 8), (const, 0x0, 8) | — | — |
+| stmt_216 | StmtNode | branch | 0x410398 | 108 |
+| expr_217 | ExprNode | None (ram, 0x4103b0, 1), (unique, 0x31600, 1) | — | — |
+| stmt_218 | StmtNode | assignment | 0x41039c | 109 |
+| expr_219 | ExprNode | (unique, 0x100002a5, 8) (register, 0x4040, 8), (const, 0x2108, 8) | — | — |
+| stmt_220 | StmtNode | assignment | 0x41039c | 110 |
+| expr_221 | ExprNode | (unique, 0x24100, 8) (unique, 0x100002a5, 8) | — | — |
+| stmt_222 | StmtNode | load | 0x4103a0 | 111 |
+| expr_223 | ExprNode | (unique, 0x46200, 4) (const, 0x1b1, 4), (unique, 0x24100, 8) | — | — |
+| stmt_224 | StmtNode | assignment | 0x4103a0 | 112 |
+| expr_225 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | — | — |
+| stmt_226 | StmtNode | assignment | 0x4103a0 | 113 |
+| expr_227 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | — | — |
+| stmt_228 | StmtNode | assignment | 0x4103a0 | 114 |
+| expr_229 | ExprNode | (ram, 0x9b460c, 4) (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | — | — |
+| stmt_230 | StmtNode | assignment | 0x4103a0 | 115 |
+| expr_231 | ExprNode | (ram, 0x9b4610, 4) (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | — | — |
+| stmt_232 | StmtNode | assignment | 0x4103a0 | 116 |
+| expr_233 | ExprNode | (ram, 0x9b4614, 4) (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | — | — |
+| stmt_234 | StmtNode | assignment | 0x4103a0 | 117 |
+| expr_235 | ExprNode | (ram, 0x9b4618, 8) (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | — | — |
+| stmt_236 | StmtNode | assignment | 0x4103a4 | 118 |
+| expr_237 | ExprNode | (unique, 0x78c00, 4) (unique, 0x46200, 4), (const, 0xffffffff, 4) | — | — |
+| stmt_238 | StmtNode | assignment | 0x4103a8 | 119 |
+| expr_239 | ExprNode | (unique, 0x71f00, 1) (const, 0x1, 1) | — | — |
+| stmt_240 | StmtNode | call | 0x4103a8 | 120 |
+| expr_241 | ExprNode | (unique, 0x100002ad, 1) (const, 0x3f, 4), (unique, 0x24100, 8), (const, 0x10, 1) | — | — |
+| stmt_242 | StmtNode | branch | 0x4103a8 | 121 |
+| expr_243 | ExprNode | None (const, 0x3, 1), (unique, 0x72200, 1) | — | — |
+| stmt_244 | StmtNode | store | 0x4103a8 | 122 |
+| expr_245 | ExprNode | None (const, 0x1b1, 4), (unique, 0x24100, 8), (unique, 0x78c00, 4) | — | — |
+| stmt_246 | StmtNode | call | 0x4103a8 | 123 |
+| expr_247 | ExprNode | (unique, 0x71f00, 1) (const, 0x40, 4) | — | — |
+| stmt_248 | StmtNode | assignment | 0x4103a8 | 124 |
+| expr_249 | ExprNode | (unique, 0x71f00, 1) (unique, 0x71f00, 1), (unique, 0x71f00, 1) | — | — |
+| stmt_250 | StmtNode | assignment | 0x4103a8 | 125 |
+| expr_251 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (const, 0x90, 4) | — | — |
+| stmt_252 | StmtNode | assignment | 0x4103a8 | 126 |
+| expr_253 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | — | — |
+| stmt_254 | StmtNode | assignment | 0x4103a8 | 127 |
+| expr_255 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (const, 0x90, 4) | — | — |
+| stmt_256 | StmtNode | assignment | 0x4103a8 | 128 |
+| expr_257 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | — | — |
+| stmt_258 | StmtNode | assignment | 0x4103a8 | 129 |
+| expr_259 | ExprNode | (ram, 0x9b460c, 4) (ram, 0x9b460c, 4), (const, 0x90, 4) | — | — |
+| stmt_260 | StmtNode | assignment | 0x4103a8 | 130 |
+| expr_261 | ExprNode | (ram, 0x9b460c, 4) (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | — | — |
+| stmt_262 | StmtNode | assignment | 0x4103a8 | 131 |
+| expr_263 | ExprNode | (ram, 0x9b4610, 4) (ram, 0x9b4610, 4), (const, 0x90, 4) | — | — |
+| stmt_264 | StmtNode | assignment | 0x4103a8 | 132 |
+| expr_265 | ExprNode | (ram, 0x9b4610, 4) (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | — | — |
+| stmt_266 | StmtNode | assignment | 0x4103a8 | 133 |
+| expr_267 | ExprNode | (ram, 0x9b4614, 4) (ram, 0x9b4614, 4), (const, 0x90, 4) | — | — |
+| stmt_268 | StmtNode | assignment | 0x4103a8 | 134 |
+| expr_269 | ExprNode | (ram, 0x9b4614, 4) (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | — | — |
+| stmt_270 | StmtNode | assignment | 0x4103a8 | 135 |
+| expr_271 | ExprNode | (ram, 0x9b4618, 8) (ram, 0x9b4618, 8), (const, 0x90, 4) | — | — |
+| stmt_272 | StmtNode | assignment | 0x4103a8 | 136 |
+| expr_273 | ExprNode | (ram, 0x9b4618, 8) (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | — | — |
+| stmt_274 | StmtNode | assignment | 0x4103a8 | 137 |
+| expr_275 | ExprNode | (unique, 0x72200, 1) (unique, 0x100002ad, 1) | — | — |
+| stmt_276 | StmtNode | assignment | 0x4103ac | 138 |
+| expr_277 | ExprNode | (unique, 0x31300, 1) (unique, 0x71f00, 1), (const, 0x0, 1) | — | — |
+| stmt_278 | StmtNode | branch | 0x4103ac | 139 |
+| expr_279 | ExprNode | None (ram, 0x4103a0, 1), (unique, 0x31300, 1) | — | — |
+| stmt_280 | StmtNode | assignment | 0x4103b0 | 140 |
+| expr_281 | ExprNode | (unique, 0xc200, 8) (register, 0x40a0, 8), (const, 0xd0, 8), (const, 0x1, 8) | — | — |
+| stmt_282 | StmtNode | load | 0x4103b0 | 141 |
+| expr_283 | ExprNode | (register, 0x4040, 8) (const, 0x1b1, 4), (unique, 0x100002ae, 8) | — | — |
+| stmt_284 | StmtNode | assignment | 0x4103b0 | 142 |
+| expr_285 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | — | — |
+| stmt_286 | StmtNode | assignment | 0x4103b0 | 143 |
+| expr_287 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | — | — |
+| stmt_288 | StmtNode | assignment | 0x4103b0 | 144 |
+| expr_289 | ExprNode | (ram, 0x9b460c, 4) (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | — | — |
+| stmt_290 | StmtNode | assignment | 0x4103b0 | 145 |
+| expr_291 | ExprNode | (ram, 0x9b4610, 4) (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | — | — |
+| stmt_292 | StmtNode | assignment | 0x4103b0 | 146 |
+| expr_293 | ExprNode | (ram, 0x9b4614, 4) (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | — | — |
+| stmt_294 | StmtNode | assignment | 0x4103b0 | 147 |
+| expr_295 | ExprNode | (ram, 0x9b4618, 8) (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | — | — |
+| stmt_296 | StmtNode | assignment | 0x4103b0 | 148 |
+| expr_297 | ExprNode | (unique, 0x100002ae, 8) (unique, 0xc200, 8) | — | — |
+| stmt_298 | StmtNode | store | 0x4103b4 | 149 |
+| expr_299 | ExprNode | None (const, 0x1b1, 4), (unique, 0x1000017f, 8), (const, 0x0, 1) | — | — |
+| stmt_300 | StmtNode | assignment | 0x4103b4 | 150 |
+| expr_301 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (const, 0x99, 4) | — | — |
+| stmt_302 | StmtNode | assignment | 0x4103b4 | 151 |
+| expr_303 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (const, 0x99, 4) | — | — |
+| stmt_304 | StmtNode | assignment | 0x4103b4 | 152 |
+| expr_305 | ExprNode | (ram, 0x9b460c, 4) (ram, 0x9b460c, 4), (const, 0x99, 4) | — | — |
+| stmt_306 | StmtNode | assignment | 0x4103b4 | 153 |
+| expr_307 | ExprNode | (ram, 0x9b4610, 4) (ram, 0x9b4610, 4), (const, 0x99, 4) | — | — |
+| stmt_308 | StmtNode | assignment | 0x4103b4 | 154 |
+| expr_309 | ExprNode | (ram, 0x9b4614, 4) (ram, 0x9b4614, 4), (const, 0x99, 4) | — | — |
+| stmt_310 | StmtNode | assignment | 0x4103b4 | 155 |
+| expr_311 | ExprNode | (ram, 0x9b4618, 8) (ram, 0x9b4618, 8), (const, 0x99, 4) | — | — |
+| stmt_312 | StmtNode | assignment | 0x4103b4 | 156 |
+| expr_313 | ExprNode | (unique, 0x1000017f, 8) (register, 0x40a0, 8), (const, 0xc0, 8), (const, 0x1, 8) | — | — |
+| stmt_314 | StmtNode | assignment | 0x4103b4 | 157 |
+| expr_315 | ExprNode | (unique, 0x10000187, 8) (register, 0x40a0, 8), (const, 0xc1, 8), (const, 0x1, 8) | — | — |
+| stmt_316 | StmtNode | assignment | 0x4103b4 | 158 |
+| expr_317 | ExprNode | (unique, 0x1000018f, 8) (register, 0x40a0, 8), (const, 0xc2, 8), (const, 0x1, 8) | — | — |
+| stmt_318 | StmtNode | assignment | 0x4103b4 | 159 |
+| expr_319 | ExprNode | (unique, 0x10000197, 8) (register, 0x40a0, 8), (const, 0xc3, 8), (const, 0x1, 8) | — | — |
+| stmt_320 | StmtNode | assignment | 0x4103b4 | 160 |
+| expr_321 | ExprNode | (unique, 0x1000019f, 8) (register, 0x40a0, 8), (const, 0xc4, 8), (const, 0x1, 8) | — | — |
+| stmt_322 | StmtNode | assignment | 0x4103b4 | 161 |
+| expr_323 | ExprNode | (unique, 0x100001a7, 8) (register, 0x40a0, 8), (const, 0xc5, 8), (const, 0x1, 8) | — | — |
+| stmt_324 | StmtNode | assignment | 0x4103b4 | 162 |
+| expr_325 | ExprNode | (unique, 0x100001af, 8) (register, 0x40a0, 8), (const, 0xc6, 8), (const, 0x1, 8) | — | — |
+| stmt_326 | StmtNode | assignment | 0x4103b4 | 163 |
+| expr_327 | ExprNode | (unique, 0x100001b7, 8) (register, 0x40a0, 8), (const, 0xc7, 8), (const, 0x1, 8) | — | — |
+| stmt_328 | StmtNode | store | 0x4103b4 | 164 |
+| expr_329 | ExprNode | None (const, 0x1b1, 4), (unique, 0x10000187, 8), (const, 0x0, 1) | — | — |
+| stmt_330 | StmtNode | store | 0x4103b4 | 165 |
+| expr_331 | ExprNode | None (const, 0x1b1, 4), (unique, 0x1000018f, 8), (const, 0x0, 1) | — | — |
+| stmt_332 | StmtNode | store | 0x4103b4 | 166 |
+| expr_333 | ExprNode | None (const, 0x1b1, 4), (unique, 0x10000197, 8), (const, 0x0, 1) | — | — |
+| stmt_334 | StmtNode | store | 0x4103b4 | 167 |
+| expr_335 | ExprNode | None (const, 0x1b1, 4), (unique, 0x1000019f, 8), (const, 0x0, 1) | — | — |
+| stmt_336 | StmtNode | store | 0x4103b4 | 168 |
+| expr_337 | ExprNode | None (const, 0x1b1, 4), (unique, 0x100001a7, 8), (const, 0x0, 1) | — | — |
+| stmt_338 | StmtNode | store | 0x4103b4 | 169 |
+| expr_339 | ExprNode | None (const, 0x1b1, 4), (unique, 0x100001af, 8), (const, 0x0, 1) | — | — |
+| stmt_340 | StmtNode | store | 0x4103b4 | 170 |
+| expr_341 | ExprNode | None (const, 0x1b1, 4), (unique, 0x100001b7, 8), (const, 0x0, 1) | — | — |
+| stmt_342 | StmtNode | assignment | 0x4103b8 | 171 |
+| expr_343 | ExprNode | (unique, 0x31600, 1) (register, 0x4040, 8), (const, 0x0, 8) | — | — |
+| stmt_344 | StmtNode | branch | 0x4103b8 | 172 |
+| expr_345 | ExprNode | None (ram, 0x4103d0, 1), (unique, 0x31600, 1) | — | — |
+| stmt_346 | StmtNode | assignment | 0x4103bc | 173 |
+| expr_347 | ExprNode | (unique, 0x100002b6, 8) (register, 0x4040, 8), (const, 0x2108, 8) | — | — |
+| stmt_348 | StmtNode | assignment | 0x4103bc | 174 |
+| expr_349 | ExprNode | (unique, 0x24100, 8) (unique, 0x100002b6, 8) | — | — |
+| stmt_350 | StmtNode | load | 0x4103c0 | 175 |
+| expr_351 | ExprNode | (unique, 0x46200, 4) (const, 0x1b1, 4), (unique, 0x24100, 8) | — | — |
+| stmt_352 | StmtNode | assignment | 0x4103c0 | 176 |
+| expr_353 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | — | — |
+| stmt_354 | StmtNode | assignment | 0x4103c0 | 177 |
+| expr_355 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | — | — |
+| stmt_356 | StmtNode | assignment | 0x4103c0 | 178 |
+| expr_357 | ExprNode | (ram, 0x9b460c, 4) (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | — | — |
+| stmt_358 | StmtNode | assignment | 0x4103c0 | 179 |
+| expr_359 | ExprNode | (ram, 0x9b4610, 4) (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | — | — |
+| stmt_360 | StmtNode | assignment | 0x4103c0 | 180 |
+| expr_361 | ExprNode | (ram, 0x9b4614, 4) (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | — | — |
+| stmt_362 | StmtNode | assignment | 0x4103c0 | 181 |
+| expr_363 | ExprNode | (ram, 0x9b4618, 8) (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | — | — |
+| stmt_364 | StmtNode | assignment | 0x4103c4 | 182 |
+| expr_365 | ExprNode | (unique, 0x78c00, 4) (unique, 0x46200, 4), (const, 0xffffffff, 4) | — | — |
+| stmt_366 | StmtNode | assignment | 0x4103c8 | 183 |
+| expr_367 | ExprNode | (unique, 0x71f00, 1) (const, 0x1, 1) | — | — |
+| stmt_368 | StmtNode | call | 0x4103c8 | 184 |
+| expr_369 | ExprNode | (unique, 0x100002be, 1) (const, 0x3f, 4), (unique, 0x24100, 8), (const, 0x10, 1) | — | — |
+| stmt_370 | StmtNode | branch | 0x4103c8 | 185 |
+| expr_371 | ExprNode | None (const, 0x3, 1), (unique, 0x72200, 1) | — | — |
+| stmt_372 | StmtNode | store | 0x4103c8 | 186 |
+| expr_373 | ExprNode | None (const, 0x1b1, 4), (unique, 0x24100, 8), (unique, 0x78c00, 4) | — | — |
+| stmt_374 | StmtNode | call | 0x4103c8 | 187 |
+| expr_375 | ExprNode | (unique, 0x71f00, 1) (const, 0x40, 4) | — | — |
+| stmt_376 | StmtNode | assignment | 0x4103c8 | 188 |
+| expr_377 | ExprNode | (unique, 0x71f00, 1) (unique, 0x71f00, 1), (unique, 0x71f00, 1) | — | — |
+| stmt_378 | StmtNode | assignment | 0x4103c8 | 189 |
+| expr_379 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (const, 0xab, 4) | — | — |
+| stmt_380 | StmtNode | assignment | 0x4103c8 | 190 |
+| expr_381 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | — | — |
+| stmt_382 | StmtNode | assignment | 0x4103c8 | 191 |
+| expr_383 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (const, 0xab, 4) | — | — |
+| stmt_384 | StmtNode | assignment | 0x4103c8 | 192 |
+| expr_385 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | — | — |
+| stmt_386 | StmtNode | assignment | 0x4103c8 | 193 |
+| expr_387 | ExprNode | (ram, 0x9b460c, 4) (ram, 0x9b460c, 4), (const, 0xab, 4) | — | — |
+| stmt_388 | StmtNode | assignment | 0x4103c8 | 194 |
+| expr_389 | ExprNode | (ram, 0x9b460c, 4) (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | — | — |
+| stmt_390 | StmtNode | assignment | 0x4103c8 | 195 |
+| expr_391 | ExprNode | (ram, 0x9b4610, 4) (ram, 0x9b4610, 4), (const, 0xab, 4) | — | — |
+| stmt_392 | StmtNode | assignment | 0x4103c8 | 196 |
+| expr_393 | ExprNode | (ram, 0x9b4610, 4) (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | — | — |
+| stmt_394 | StmtNode | assignment | 0x4103c8 | 197 |
+| expr_395 | ExprNode | (ram, 0x9b4614, 4) (ram, 0x9b4614, 4), (const, 0xab, 4) | — | — |
+| stmt_396 | StmtNode | assignment | 0x4103c8 | 198 |
+| expr_397 | ExprNode | (ram, 0x9b4614, 4) (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | — | — |
+| stmt_398 | StmtNode | assignment | 0x4103c8 | 199 |
+| expr_399 | ExprNode | (ram, 0x9b4618, 8) (ram, 0x9b4618, 8), (const, 0xab, 4) | — | — |
+| stmt_400 | StmtNode | assignment | 0x4103c8 | 200 |
+| expr_401 | ExprNode | (ram, 0x9b4618, 8) (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | — | — |
+| stmt_402 | StmtNode | assignment | 0x4103c8 | 201 |
+| expr_403 | ExprNode | (unique, 0x72200, 1) (unique, 0x100002be, 1) | — | — |
+| stmt_404 | StmtNode | assignment | 0x4103cc | 202 |
+| expr_405 | ExprNode | (unique, 0x31300, 1) (unique, 0x71f00, 1), (const, 0x0, 1) | — | — |
+| stmt_406 | StmtNode | branch | 0x4103cc | 203 |
+| expr_407 | ExprNode | None (ram, 0x4103c0, 1), (unique, 0x31300, 1) | — | — |
+| stmt_408 | StmtNode | assignment | 0x4103d0 | 204 |
+| expr_409 | ExprNode | (unique, 0xc200, 8) (register, 0x40a0, 8), (const, 0xe0, 8), (const, 0x1, 8) | — | — |
+| stmt_410 | StmtNode | load | 0x4103d0 | 205 |
+| expr_411 | ExprNode | (register, 0x4040, 8) (const, 0x1b1, 4), (unique, 0x100002bf, 8) | — | — |
+| stmt_412 | StmtNode | assignment | 0x4103d0 | 206 |
+| expr_413 | ExprNode | (ram, 0x9b4600, 4) (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | — | — |
+| stmt_414 | StmtNode | assignment | 0x4103d0 | 207 |
+| expr_415 | ExprNode | (ram, 0x9b4608, 4) (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | — | — |
+| stmt_416 | StmtNode | assignment | 0x4103d0 | 208 |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x410330 | (unique, 0x48f00, 4) = *((const, 0x1b1, 4)) | (unique, 0x48f00, 4) | (const, 0x1b1, 4), (unique, 0xc000, 8) | exact |
+| 1 | 0x410330 | (unique, 0x100000af, 8) = ptrsub((register, 0x4000, 8), (const, 0x10, 8)) | (unique, 0x100000af, 8) | (register, 0x4000, 8), (const, 0x10, 8) | inferred |
+| 2 | 0x410330 | (unique, 0xc000, 8) = ptrsub((unique, 0x100000af, 8), (const, 0x8, 8)) | (unique, 0xc000, 8) | (unique, 0x100000af, 8), (const, 0x8, 8) | inferred |
+| 3 | 0x410338 | (unique, 0x2400, 1) = int_sless((const, 0x0, 4), (unique, 0x48f00, 4)) | (unique, 0x2400, 1) | (const, 0x0, 4), (unique, 0x48f00, 4) | inferred |
+| 4 | 0x410338 | if ((unique, 0x2400, 1)) goto (ram, 0x410570, 1) |  | (ram, 0x410570, 1), (unique, 0x2400, 1) | inferred |
+| 5 | 0x410344 | (register, 0x40a8, 8) = copy((const, 0x0, 8)) | (register, 0x40a8, 8) | (const, 0x0, 8) | inferred |
+| 6 | 0x41035c | (register, 0x4040, 8) = *((const, 0x1b1, 4)) | (register, 0x4040, 8) | (const, 0x1b1, 4), (unique, 0x100000c7, 8) | exact |
+| 7 | 0x41035c | (register, 0x40a8, 8) = phi((register, 0x40a8, 8), (unique, 0x23700, 8)) | (register, 0x40a8, 8) | (register, 0x40a8, 8), (unique, 0x23700, 8) | inferred |
+| 8 | 0x41035c | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 9 | 0x41035c | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 10 | 0x41035c | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 11 | 0x41035c | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 12 | 0x41035c | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 13 | 0x41035c | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 14 | 0x41035c | (unique, 0xc200, 8) = ptrsub((register, 0x4000, 8), (const, 0x10, 8)) | (unique, 0xc200, 8) | (register, 0x4000, 8), (const, 0x10, 8) | inferred |
+| 15 | 0x41035c | (unique, 0x100000c7, 8) = ptrsub((unique, 0xc200, 8), (const, 0x0, 8)) | (unique, 0x100000c7, 8) | (unique, 0xc200, 8), (const, 0x0, 8) | inferred |
+| 16 | 0x410364 | (register, 0x40a0, 8) = *((const, 0x1b1, 4)) | (register, 0x40a0, 8) | (const, 0x1b1, 4), (unique, 0xc200, 8) | exact |
+| 17 | 0x410364 | (unique, 0x10000117, 8) = ptradd((register, 0x4040, 8), (register, 0x40a8, 8), (const, 0x10, 8)) | (unique, 0x10000117, 8) | (register, 0x4040, 8), (register, 0x40a8, 8), (const, 0x10, 8) | inferred |
+| 18 | 0x410364 | (unique, 0xc200, 8) = ptrsub((unique, 0x10000117, 8), (const, 0x8, 8)) | (unique, 0xc200, 8) | (unique, 0x10000117, 8), (const, 0x8, 8) | inferred |
+| 19 | 0x410368 | *((unique, 0xc200, 8)) = (const, 0x0, 8) |  | (const, 0x1b1, 4), (unique, 0xc200, 8), (const, 0x0, 8) | exact |
+| 20 | 0x410368 | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0x5d, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0x5d, 4) | inferred |
+| 21 | 0x410368 | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0x5d, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0x5d, 4) | inferred |
+| 22 | 0x410368 | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0x5d, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0x5d, 4) | inferred |
+| 23 | 0x410368 | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0x5d, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0x5d, 4) | inferred |
+| 24 | 0x410368 | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0x5d, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0x5d, 4) | inferred |
+| 25 | 0x410368 | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0x5d, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0x5d, 4) | inferred |
+| 26 | 0x410368 | (unique, 0x10000127, 8) = ptradd((register, 0x4040, 8), (register, 0x40a8, 8), (const, 0x10, 8)) | (unique, 0x10000127, 8) | (register, 0x4040, 8), (register, 0x40a8, 8), (const, 0x10, 8) | inferred |
+| 27 | 0x410368 | (unique, 0xc200, 8) = ptrsub((unique, 0x10000127, 8), (const, 0x8, 8)) | (unique, 0xc200, 8) | (unique, 0x10000127, 8), (const, 0x8, 8) | inferred |
+| 28 | 0x41036c | (unique, 0xc200, 8) = ptradd((register, 0x40a0, 8), (const, 0x90, 8), (const, 0x1, 8)) | (unique, 0xc200, 8) | (register, 0x40a0, 8), (const, 0x90, 8), (const, 0x1, 8) | inferred |
+| 29 | 0x41036c | (register, 0x4000, 8) = *((const, 0x1b1, 4)) | (register, 0x4000, 8) | (const, 0x1b1, 4), (unique, 0x1000026b, 8) | exact |
+| 30 | 0x41036c | (unique, 0x1000026b, 8) = cast((unique, 0xc200, 8)) | (unique, 0x1000026b, 8) | (unique, 0xc200, 8) | inferred |
+| 31 | 0x410370 | (unique, 0x10000092, 1) = int_notequal((unique, 0x1000008a, 8), (const, 0x0, 8)) | (unique, 0x10000092, 1) | (unique, 0x1000008a, 8), (const, 0x0, 8) | inferred |
+| 32 | 0x410370 | if ((unique, 0x10000092, 1)) goto (ram, 0x410414, 1) |  | (ram, 0x410414, 1), (unique, 0x10000092, 1) | inferred |
+| 33 | 0x410370 | (unique, 0x1000008a, 8) = phi((register, 0x4000, 8), (register, 0x4000, 8)) | (unique, 0x1000008a, 8) | (register, 0x4000, 8), (register, 0x4000, 8) | inferred |
+| 34 | 0x410370 | (unique, 0x10000093, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (unique, 0x10000093, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 35 | 0x410370 | (unique, 0x10000097, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (unique, 0x10000097, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 36 | 0x410370 | (unique, 0x1000009b, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (unique, 0x1000009b, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 37 | 0x410370 | (unique, 0x1000009f, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (unique, 0x1000009f, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 38 | 0x410370 | (unique, 0x100000a3, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (unique, 0x100000a3, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 39 | 0x410370 | (unique, 0x100000a7, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (unique, 0x100000a7, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 40 | 0x410374 | (unique, 0xc200, 8) = ptradd((register, 0x40a0, 8), (const, 0xb0, 8), (const, 0x1, 8)) | (unique, 0xc200, 8) | (register, 0x40a0, 8), (const, 0xb0, 8), (const, 0x1, 8) | inferred |
+| 41 | 0x410374 | (register, 0x4040, 8) = *((const, 0x1b1, 4)) | (register, 0x4040, 8) | (const, 0x1b1, 4), (unique, 0x1000028c, 8) | exact |
+| 42 | 0x410374 | (unique, 0x1000028c, 8) = cast((unique, 0xc200, 8)) | (unique, 0x1000028c, 8) | (unique, 0xc200, 8) | inferred |
+| 43 | 0x410378 | (unique, 0x31600, 1) = int_notequal((register, 0x4040, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4040, 8), (const, 0x0, 8) | inferred |
+| 44 | 0x410378 | if ((unique, 0x31600, 1)) goto (ram, 0x410390, 1) |  | (ram, 0x410390, 1), (unique, 0x31600, 1) | inferred |
+| 45 | 0x41037c | (unique, 0x10000294, 8) = (register, 0x4040, 8) + (const, 0x2108, 8) | (unique, 0x10000294, 8) | (register, 0x4040, 8), (const, 0x2108, 8) | exact |
+| 46 | 0x41037c | (unique, 0x24100, 8) = cast((unique, 0x10000294, 8)) | (unique, 0x24100, 8) | (unique, 0x10000294, 8) | inferred |
+| 47 | 0x410380 | (unique, 0x46200, 4) = *((const, 0x1b1, 4)) | (unique, 0x46200, 4) | (const, 0x1b1, 4), (unique, 0x24100, 8) | exact |
+| 48 | 0x410380 | (ram, 0x9b4600, 4) = phi((unique, 0x10000093, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (unique, 0x10000093, 4), (ram, 0x9b4600, 4) | inferred |
+| 49 | 0x410380 | (ram, 0x9b4608, 4) = phi((unique, 0x10000097, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (unique, 0x10000097, 4), (ram, 0x9b4608, 4) | inferred |
+| 50 | 0x410380 | (ram, 0x9b460c, 4) = phi((unique, 0x1000009b, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (unique, 0x1000009b, 4), (ram, 0x9b460c, 4) | inferred |
+| 51 | 0x410380 | (ram, 0x9b4610, 4) = phi((unique, 0x1000009f, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (unique, 0x1000009f, 4), (ram, 0x9b4610, 4) | inferred |
+| 52 | 0x410380 | (ram, 0x9b4614, 4) = phi((unique, 0x100000a3, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (unique, 0x100000a3, 4), (ram, 0x9b4614, 4) | inferred |
+| 53 | 0x410380 | (ram, 0x9b4618, 8) = phi((unique, 0x100000a7, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (unique, 0x100000a7, 8), (ram, 0x9b4618, 8) | inferred |
+| 54 | 0x410384 | (unique, 0x78c00, 4) = (unique, 0x46200, 4) + (const, 0xffffffff, 4) | (unique, 0x78c00, 4) | (unique, 0x46200, 4), (const, 0xffffffff, 4) | exact |
+| 55 | 0x410388 | (unique, 0x71f00, 1) = copy((const, 0x1, 1)) | (unique, 0x71f00, 1) | (const, 0x1, 1) | inferred |
+| 56 | 0x410388 | (unique, 0x1000029c, 1) = (const, 0x3f, 4)((unique, 0x24100, 8), (const, 0x10, 1)) | (unique, 0x1000029c, 1) | (const, 0x3f, 4), (unique, 0x24100, 8), (const, 0x10, 1) | inferred |
+| 57 | 0x410388 | if ((unique, 0x72200, 1)) goto (const, 0x3, 1) |  | (const, 0x3, 1), (unique, 0x72200, 1) | inferred |
+| 58 | 0x410388 | *((unique, 0x24100, 8)) = (unique, 0x78c00, 4) |  | (const, 0x1b1, 4), (unique, 0x24100, 8), (unique, 0x78c00, 4) | exact |
+| 59 | 0x410388 | (unique, 0x71f00, 1) = (const, 0x40, 4)() | (unique, 0x71f00, 1) | (const, 0x40, 4) | inferred |
+| 60 | 0x410388 | (unique, 0x71f00, 1) = phi((unique, 0x71f00, 1), (unique, 0x71f00, 1)) | (unique, 0x71f00, 1) | (unique, 0x71f00, 1), (unique, 0x71f00, 1) | inferred |
+| 61 | 0x410388 | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0x75, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0x75, 4) | inferred |
+| 62 | 0x410388 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 63 | 0x410388 | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0x75, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0x75, 4) | inferred |
+| 64 | 0x410388 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 65 | 0x410388 | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0x75, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0x75, 4) | inferred |
+| 66 | 0x410388 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 67 | 0x410388 | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0x75, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0x75, 4) | inferred |
+| 68 | 0x410388 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 69 | 0x410388 | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0x75, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0x75, 4) | inferred |
+| 70 | 0x410388 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 71 | 0x410388 | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0x75, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0x75, 4) | inferred |
+| 72 | 0x410388 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 73 | 0x410388 | (unique, 0x72200, 1) = cast((unique, 0x1000029c, 1)) | (unique, 0x72200, 1) | (unique, 0x1000029c, 1) | inferred |
+| 74 | 0x41038c | (unique, 0x31300, 1) = int_notequal((unique, 0x71f00, 1), (const, 0x0, 1)) | (unique, 0x31300, 1) | (unique, 0x71f00, 1), (const, 0x0, 1) | inferred |
+| 75 | 0x41038c | if ((unique, 0x31300, 1)) goto (ram, 0x410380, 1) |  | (ram, 0x410380, 1), (unique, 0x31300, 1) | inferred |
+| 76 | 0x410390 | (unique, 0xc200, 8) = ptradd((register, 0x40a0, 8), (const, 0xc0, 8), (const, 0x1, 8)) | (unique, 0xc200, 8) | (register, 0x40a0, 8), (const, 0xc0, 8), (const, 0x1, 8) | inferred |
+| 77 | 0x410390 | (register, 0x4040, 8) = *((const, 0x1b1, 4)) | (register, 0x4040, 8) | (const, 0x1b1, 4), (unique, 0x1000029d, 8) | exact |
+| 78 | 0x410390 | (ram, 0x9b4600, 4) = phi((unique, 0x10000093, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (unique, 0x10000093, 4), (ram, 0x9b4600, 4) | inferred |
+| 79 | 0x410390 | (ram, 0x9b4608, 4) = phi((unique, 0x10000097, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (unique, 0x10000097, 4), (ram, 0x9b4608, 4) | inferred |
+| 80 | 0x410390 | (ram, 0x9b460c, 4) = phi((unique, 0x1000009b, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (unique, 0x1000009b, 4), (ram, 0x9b460c, 4) | inferred |
+| 81 | 0x410390 | (ram, 0x9b4610, 4) = phi((unique, 0x1000009f, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (unique, 0x1000009f, 4), (ram, 0x9b4610, 4) | inferred |
+| 82 | 0x410390 | (ram, 0x9b4614, 4) = phi((unique, 0x100000a3, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (unique, 0x100000a3, 4), (ram, 0x9b4614, 4) | inferred |
+| 83 | 0x410390 | (ram, 0x9b4618, 8) = phi((unique, 0x100000a7, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (unique, 0x100000a7, 8), (ram, 0x9b4618, 8) | inferred |
+| 84 | 0x410390 | (unique, 0x1000029d, 8) = cast((unique, 0xc200, 8)) | (unique, 0x1000029d, 8) | (unique, 0xc200, 8) | inferred |
+| 85 | 0x410394 | *((unique, 0x1000013f, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x1000013f, 8), (const, 0x0, 1) | exact |
+| 86 | 0x410394 | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0x7e, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0x7e, 4) | inferred |
+| 87 | 0x410394 | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0x7e, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0x7e, 4) | inferred |
+| 88 | 0x410394 | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0x7e, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0x7e, 4) | inferred |
+| 89 | 0x410394 | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0x7e, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0x7e, 4) | inferred |
+| 90 | 0x410394 | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0x7e, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0x7e, 4) | inferred |
+| 91 | 0x410394 | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0x7e, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0x7e, 4) | inferred |
+| 92 | 0x410394 | (unique, 0x1000013f, 8) = ptradd((register, 0x40a0, 8), (const, 0xb0, 8), (const, 0x1, 8)) | (unique, 0x1000013f, 8) | (register, 0x40a0, 8), (const, 0xb0, 8), (const, 0x1, 8) | inferred |
+| 93 | 0x410394 | (unique, 0x10000147, 8) = ptradd((register, 0x40a0, 8), (const, 0xb1, 8), (const, 0x1, 8)) | (unique, 0x10000147, 8) | (register, 0x40a0, 8), (const, 0xb1, 8), (const, 0x1, 8) | inferred |
+| 94 | 0x410394 | (unique, 0x1000014f, 8) = ptradd((register, 0x40a0, 8), (const, 0xb2, 8), (const, 0x1, 8)) | (unique, 0x1000014f, 8) | (register, 0x40a0, 8), (const, 0xb2, 8), (const, 0x1, 8) | inferred |
+| 95 | 0x410394 | (unique, 0x10000157, 8) = ptradd((register, 0x40a0, 8), (const, 0xb3, 8), (const, 0x1, 8)) | (unique, 0x10000157, 8) | (register, 0x40a0, 8), (const, 0xb3, 8), (const, 0x1, 8) | inferred |
+| 96 | 0x410394 | (unique, 0x1000015f, 8) = ptradd((register, 0x40a0, 8), (const, 0xb4, 8), (const, 0x1, 8)) | (unique, 0x1000015f, 8) | (register, 0x40a0, 8), (const, 0xb4, 8), (const, 0x1, 8) | inferred |
+| 97 | 0x410394 | (unique, 0x10000167, 8) = ptradd((register, 0x40a0, 8), (const, 0xb5, 8), (const, 0x1, 8)) | (unique, 0x10000167, 8) | (register, 0x40a0, 8), (const, 0xb5, 8), (const, 0x1, 8) | inferred |
+| 98 | 0x410394 | (unique, 0x1000016f, 8) = ptradd((register, 0x40a0, 8), (const, 0xb6, 8), (const, 0x1, 8)) | (unique, 0x1000016f, 8) | (register, 0x40a0, 8), (const, 0xb6, 8), (const, 0x1, 8) | inferred |
+| 99 | 0x410394 | (unique, 0x10000177, 8) = ptradd((register, 0x40a0, 8), (const, 0xb7, 8), (const, 0x1, 8)) | (unique, 0x10000177, 8) | (register, 0x40a0, 8), (const, 0xb7, 8), (const, 0x1, 8) | inferred |
+| 100 | 0x410394 | *((unique, 0x10000147, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x10000147, 8), (const, 0x0, 1) | exact |
+| 101 | 0x410394 | *((unique, 0x1000014f, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x1000014f, 8), (const, 0x0, 1) | exact |
+| 102 | 0x410394 | *((unique, 0x10000157, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x10000157, 8), (const, 0x0, 1) | exact |
+| 103 | 0x410394 | *((unique, 0x1000015f, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x1000015f, 8), (const, 0x0, 1) | exact |
+| 104 | 0x410394 | *((unique, 0x10000167, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x10000167, 8), (const, 0x0, 1) | exact |
+| 105 | 0x410394 | *((unique, 0x1000016f, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x1000016f, 8), (const, 0x0, 1) | exact |
+| 106 | 0x410394 | *((unique, 0x10000177, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x10000177, 8), (const, 0x0, 1) | exact |
+| 107 | 0x410398 | (unique, 0x31600, 1) = int_notequal((register, 0x4040, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4040, 8), (const, 0x0, 8) | inferred |
+| 108 | 0x410398 | if ((unique, 0x31600, 1)) goto (ram, 0x4103b0, 1) |  | (ram, 0x4103b0, 1), (unique, 0x31600, 1) | inferred |
+| 109 | 0x41039c | (unique, 0x100002a5, 8) = (register, 0x4040, 8) + (const, 0x2108, 8) | (unique, 0x100002a5, 8) | (register, 0x4040, 8), (const, 0x2108, 8) | exact |
+| 110 | 0x41039c | (unique, 0x24100, 8) = cast((unique, 0x100002a5, 8)) | (unique, 0x24100, 8) | (unique, 0x100002a5, 8) | inferred |
+| 111 | 0x4103a0 | (unique, 0x46200, 4) = *((const, 0x1b1, 4)) | (unique, 0x46200, 4) | (const, 0x1b1, 4), (unique, 0x24100, 8) | exact |
+| 112 | 0x4103a0 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 113 | 0x4103a0 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 114 | 0x4103a0 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 115 | 0x4103a0 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 116 | 0x4103a0 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 117 | 0x4103a0 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 118 | 0x4103a4 | (unique, 0x78c00, 4) = (unique, 0x46200, 4) + (const, 0xffffffff, 4) | (unique, 0x78c00, 4) | (unique, 0x46200, 4), (const, 0xffffffff, 4) | exact |
+| 119 | 0x4103a8 | (unique, 0x71f00, 1) = copy((const, 0x1, 1)) | (unique, 0x71f00, 1) | (const, 0x1, 1) | inferred |
+| 120 | 0x4103a8 | (unique, 0x100002ad, 1) = (const, 0x3f, 4)((unique, 0x24100, 8), (const, 0x10, 1)) | (unique, 0x100002ad, 1) | (const, 0x3f, 4), (unique, 0x24100, 8), (const, 0x10, 1) | inferred |
+| 121 | 0x4103a8 | if ((unique, 0x72200, 1)) goto (const, 0x3, 1) |  | (const, 0x3, 1), (unique, 0x72200, 1) | inferred |
+| 122 | 0x4103a8 | *((unique, 0x24100, 8)) = (unique, 0x78c00, 4) |  | (const, 0x1b1, 4), (unique, 0x24100, 8), (unique, 0x78c00, 4) | exact |
+| 123 | 0x4103a8 | (unique, 0x71f00, 1) = (const, 0x40, 4)() | (unique, 0x71f00, 1) | (const, 0x40, 4) | inferred |
+| 124 | 0x4103a8 | (unique, 0x71f00, 1) = phi((unique, 0x71f00, 1), (unique, 0x71f00, 1)) | (unique, 0x71f00, 1) | (unique, 0x71f00, 1), (unique, 0x71f00, 1) | inferred |
+| 125 | 0x4103a8 | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0x90, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0x90, 4) | inferred |
+| 126 | 0x4103a8 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 127 | 0x4103a8 | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0x90, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0x90, 4) | inferred |
+| 128 | 0x4103a8 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 129 | 0x4103a8 | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0x90, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0x90, 4) | inferred |
+| 130 | 0x4103a8 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 131 | 0x4103a8 | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0x90, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0x90, 4) | inferred |
+| 132 | 0x4103a8 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 133 | 0x4103a8 | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0x90, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0x90, 4) | inferred |
+| 134 | 0x4103a8 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 135 | 0x4103a8 | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0x90, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0x90, 4) | inferred |
+| 136 | 0x4103a8 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 137 | 0x4103a8 | (unique, 0x72200, 1) = cast((unique, 0x100002ad, 1)) | (unique, 0x72200, 1) | (unique, 0x100002ad, 1) | inferred |
+| 138 | 0x4103ac | (unique, 0x31300, 1) = int_notequal((unique, 0x71f00, 1), (const, 0x0, 1)) | (unique, 0x31300, 1) | (unique, 0x71f00, 1), (const, 0x0, 1) | inferred |
+| 139 | 0x4103ac | if ((unique, 0x31300, 1)) goto (ram, 0x4103a0, 1) |  | (ram, 0x4103a0, 1), (unique, 0x31300, 1) | inferred |
+| 140 | 0x4103b0 | (unique, 0xc200, 8) = ptradd((register, 0x40a0, 8), (const, 0xd0, 8), (const, 0x1, 8)) | (unique, 0xc200, 8) | (register, 0x40a0, 8), (const, 0xd0, 8), (const, 0x1, 8) | inferred |
+| 141 | 0x4103b0 | (register, 0x4040, 8) = *((const, 0x1b1, 4)) | (register, 0x4040, 8) | (const, 0x1b1, 4), (unique, 0x100002ae, 8) | exact |
+| 142 | 0x4103b0 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 143 | 0x4103b0 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 144 | 0x4103b0 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 145 | 0x4103b0 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 146 | 0x4103b0 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 147 | 0x4103b0 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 148 | 0x4103b0 | (unique, 0x100002ae, 8) = cast((unique, 0xc200, 8)) | (unique, 0x100002ae, 8) | (unique, 0xc200, 8) | inferred |
+| 149 | 0x4103b4 | *((unique, 0x1000017f, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x1000017f, 8), (const, 0x0, 1) | exact |
+| 150 | 0x4103b4 | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0x99, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0x99, 4) | inferred |
+| 151 | 0x4103b4 | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0x99, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0x99, 4) | inferred |
+| 152 | 0x4103b4 | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0x99, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0x99, 4) | inferred |
+| 153 | 0x4103b4 | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0x99, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0x99, 4) | inferred |
+| 154 | 0x4103b4 | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0x99, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0x99, 4) | inferred |
+| 155 | 0x4103b4 | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0x99, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0x99, 4) | inferred |
+| 156 | 0x4103b4 | (unique, 0x1000017f, 8) = ptradd((register, 0x40a0, 8), (const, 0xc0, 8), (const, 0x1, 8)) | (unique, 0x1000017f, 8) | (register, 0x40a0, 8), (const, 0xc0, 8), (const, 0x1, 8) | inferred |
+| 157 | 0x4103b4 | (unique, 0x10000187, 8) = ptradd((register, 0x40a0, 8), (const, 0xc1, 8), (const, 0x1, 8)) | (unique, 0x10000187, 8) | (register, 0x40a0, 8), (const, 0xc1, 8), (const, 0x1, 8) | inferred |
+| 158 | 0x4103b4 | (unique, 0x1000018f, 8) = ptradd((register, 0x40a0, 8), (const, 0xc2, 8), (const, 0x1, 8)) | (unique, 0x1000018f, 8) | (register, 0x40a0, 8), (const, 0xc2, 8), (const, 0x1, 8) | inferred |
+| 159 | 0x4103b4 | (unique, 0x10000197, 8) = ptradd((register, 0x40a0, 8), (const, 0xc3, 8), (const, 0x1, 8)) | (unique, 0x10000197, 8) | (register, 0x40a0, 8), (const, 0xc3, 8), (const, 0x1, 8) | inferred |
+| 160 | 0x4103b4 | (unique, 0x1000019f, 8) = ptradd((register, 0x40a0, 8), (const, 0xc4, 8), (const, 0x1, 8)) | (unique, 0x1000019f, 8) | (register, 0x40a0, 8), (const, 0xc4, 8), (const, 0x1, 8) | inferred |
+| 161 | 0x4103b4 | (unique, 0x100001a7, 8) = ptradd((register, 0x40a0, 8), (const, 0xc5, 8), (const, 0x1, 8)) | (unique, 0x100001a7, 8) | (register, 0x40a0, 8), (const, 0xc5, 8), (const, 0x1, 8) | inferred |
+| 162 | 0x4103b4 | (unique, 0x100001af, 8) = ptradd((register, 0x40a0, 8), (const, 0xc6, 8), (const, 0x1, 8)) | (unique, 0x100001af, 8) | (register, 0x40a0, 8), (const, 0xc6, 8), (const, 0x1, 8) | inferred |
+| 163 | 0x4103b4 | (unique, 0x100001b7, 8) = ptradd((register, 0x40a0, 8), (const, 0xc7, 8), (const, 0x1, 8)) | (unique, 0x100001b7, 8) | (register, 0x40a0, 8), (const, 0xc7, 8), (const, 0x1, 8) | inferred |
+| 164 | 0x4103b4 | *((unique, 0x10000187, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x10000187, 8), (const, 0x0, 1) | exact |
+| 165 | 0x4103b4 | *((unique, 0x1000018f, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x1000018f, 8), (const, 0x0, 1) | exact |
+| 166 | 0x4103b4 | *((unique, 0x10000197, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x10000197, 8), (const, 0x0, 1) | exact |
+| 167 | 0x4103b4 | *((unique, 0x1000019f, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x1000019f, 8), (const, 0x0, 1) | exact |
+| 168 | 0x4103b4 | *((unique, 0x100001a7, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x100001a7, 8), (const, 0x0, 1) | exact |
+| 169 | 0x4103b4 | *((unique, 0x100001af, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x100001af, 8), (const, 0x0, 1) | exact |
+| 170 | 0x4103b4 | *((unique, 0x100001b7, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x100001b7, 8), (const, 0x0, 1) | exact |
+| 171 | 0x4103b8 | (unique, 0x31600, 1) = int_notequal((register, 0x4040, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4040, 8), (const, 0x0, 8) | inferred |
+| 172 | 0x4103b8 | if ((unique, 0x31600, 1)) goto (ram, 0x4103d0, 1) |  | (ram, 0x4103d0, 1), (unique, 0x31600, 1) | inferred |
+| 173 | 0x4103bc | (unique, 0x100002b6, 8) = (register, 0x4040, 8) + (const, 0x2108, 8) | (unique, 0x100002b6, 8) | (register, 0x4040, 8), (const, 0x2108, 8) | exact |
+| 174 | 0x4103bc | (unique, 0x24100, 8) = cast((unique, 0x100002b6, 8)) | (unique, 0x24100, 8) | (unique, 0x100002b6, 8) | inferred |
+| 175 | 0x4103c0 | (unique, 0x46200, 4) = *((const, 0x1b1, 4)) | (unique, 0x46200, 4) | (const, 0x1b1, 4), (unique, 0x24100, 8) | exact |
+| 176 | 0x4103c0 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 177 | 0x4103c0 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 178 | 0x4103c0 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 179 | 0x4103c0 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 180 | 0x4103c0 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 181 | 0x4103c0 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 182 | 0x4103c4 | (unique, 0x78c00, 4) = (unique, 0x46200, 4) + (const, 0xffffffff, 4) | (unique, 0x78c00, 4) | (unique, 0x46200, 4), (const, 0xffffffff, 4) | exact |
+| 183 | 0x4103c8 | (unique, 0x71f00, 1) = copy((const, 0x1, 1)) | (unique, 0x71f00, 1) | (const, 0x1, 1) | inferred |
+| 184 | 0x4103c8 | (unique, 0x100002be, 1) = (const, 0x3f, 4)((unique, 0x24100, 8), (const, 0x10, 1)) | (unique, 0x100002be, 1) | (const, 0x3f, 4), (unique, 0x24100, 8), (const, 0x10, 1) | inferred |
+| 185 | 0x4103c8 | if ((unique, 0x72200, 1)) goto (const, 0x3, 1) |  | (const, 0x3, 1), (unique, 0x72200, 1) | inferred |
+| 186 | 0x4103c8 | *((unique, 0x24100, 8)) = (unique, 0x78c00, 4) |  | (const, 0x1b1, 4), (unique, 0x24100, 8), (unique, 0x78c00, 4) | exact |
+| 187 | 0x4103c8 | (unique, 0x71f00, 1) = (const, 0x40, 4)() | (unique, 0x71f00, 1) | (const, 0x40, 4) | inferred |
+| 188 | 0x4103c8 | (unique, 0x71f00, 1) = phi((unique, 0x71f00, 1), (unique, 0x71f00, 1)) | (unique, 0x71f00, 1) | (unique, 0x71f00, 1), (unique, 0x71f00, 1) | inferred |
+| 189 | 0x4103c8 | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0xab, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0xab, 4) | inferred |
+| 190 | 0x4103c8 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 191 | 0x4103c8 | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0xab, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0xab, 4) | inferred |
+| 192 | 0x4103c8 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 193 | 0x4103c8 | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0xab, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0xab, 4) | inferred |
+| 194 | 0x4103c8 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 195 | 0x4103c8 | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0xab, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0xab, 4) | inferred |
+| 196 | 0x4103c8 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 197 | 0x4103c8 | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0xab, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0xab, 4) | inferred |
+| 198 | 0x4103c8 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 199 | 0x4103c8 | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0xab, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0xab, 4) | inferred |
+| 200 | 0x4103c8 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 201 | 0x4103c8 | (unique, 0x72200, 1) = cast((unique, 0x100002be, 1)) | (unique, 0x72200, 1) | (unique, 0x100002be, 1) | inferred |
+| 202 | 0x4103cc | (unique, 0x31300, 1) = int_notequal((unique, 0x71f00, 1), (const, 0x0, 1)) | (unique, 0x31300, 1) | (unique, 0x71f00, 1), (const, 0x0, 1) | inferred |
+| 203 | 0x4103cc | if ((unique, 0x31300, 1)) goto (ram, 0x4103c0, 1) |  | (ram, 0x4103c0, 1), (unique, 0x31300, 1) | inferred |
+| 204 | 0x4103d0 | (unique, 0xc200, 8) = ptradd((register, 0x40a0, 8), (const, 0xe0, 8), (const, 0x1, 8)) | (unique, 0xc200, 8) | (register, 0x40a0, 8), (const, 0xe0, 8), (const, 0x1, 8) | inferred |
+| 205 | 0x4103d0 | (register, 0x4040, 8) = *((const, 0x1b1, 4)) | (register, 0x4040, 8) | (const, 0x1b1, 4), (unique, 0x100002bf, 8) | exact |
+| 206 | 0x4103d0 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 207 | 0x4103d0 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 208 | 0x4103d0 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 209 | 0x4103d0 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 210 | 0x4103d0 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 211 | 0x4103d0 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 212 | 0x4103d0 | (unique, 0x100002bf, 8) = cast((unique, 0xc200, 8)) | (unique, 0x100002bf, 8) | (unique, 0xc200, 8) | inferred |
+| 213 | 0x4103d4 | *((unique, 0x100001bf, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x100001bf, 8), (const, 0x0, 1) | exact |
+| 214 | 0x4103d4 | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0xb4, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0xb4, 4) | inferred |
+| 215 | 0x4103d4 | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0xb4, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0xb4, 4) | inferred |
+| 216 | 0x4103d4 | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0xb4, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0xb4, 4) | inferred |
+| 217 | 0x4103d4 | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0xb4, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0xb4, 4) | inferred |
+| 218 | 0x4103d4 | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0xb4, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0xb4, 4) | inferred |
+| 219 | 0x4103d4 | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0xb4, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0xb4, 4) | inferred |
+| 220 | 0x4103d4 | (unique, 0x100001bf, 8) = ptradd((register, 0x40a0, 8), (const, 0xd0, 8), (const, 0x1, 8)) | (unique, 0x100001bf, 8) | (register, 0x40a0, 8), (const, 0xd0, 8), (const, 0x1, 8) | inferred |
+| 221 | 0x4103d4 | (unique, 0x100001c7, 8) = ptradd((register, 0x40a0, 8), (const, 0xd1, 8), (const, 0x1, 8)) | (unique, 0x100001c7, 8) | (register, 0x40a0, 8), (const, 0xd1, 8), (const, 0x1, 8) | inferred |
+| 222 | 0x4103d4 | (unique, 0x100001cf, 8) = ptradd((register, 0x40a0, 8), (const, 0xd2, 8), (const, 0x1, 8)) | (unique, 0x100001cf, 8) | (register, 0x40a0, 8), (const, 0xd2, 8), (const, 0x1, 8) | inferred |
+| 223 | 0x4103d4 | (unique, 0x100001d7, 8) = ptradd((register, 0x40a0, 8), (const, 0xd3, 8), (const, 0x1, 8)) | (unique, 0x100001d7, 8) | (register, 0x40a0, 8), (const, 0xd3, 8), (const, 0x1, 8) | inferred |
+| 224 | 0x4103d4 | (unique, 0x100001df, 8) = ptradd((register, 0x40a0, 8), (const, 0xd4, 8), (const, 0x1, 8)) | (unique, 0x100001df, 8) | (register, 0x40a0, 8), (const, 0xd4, 8), (const, 0x1, 8) | inferred |
+| 225 | 0x4103d4 | (unique, 0x100001e7, 8) = ptradd((register, 0x40a0, 8), (const, 0xd5, 8), (const, 0x1, 8)) | (unique, 0x100001e7, 8) | (register, 0x40a0, 8), (const, 0xd5, 8), (const, 0x1, 8) | inferred |
+| 226 | 0x4103d4 | (unique, 0x100001ef, 8) = ptradd((register, 0x40a0, 8), (const, 0xd6, 8), (const, 0x1, 8)) | (unique, 0x100001ef, 8) | (register, 0x40a0, 8), (const, 0xd6, 8), (const, 0x1, 8) | inferred |
+| 227 | 0x4103d4 | (unique, 0x100001f7, 8) = ptradd((register, 0x40a0, 8), (const, 0xd7, 8), (const, 0x1, 8)) | (unique, 0x100001f7, 8) | (register, 0x40a0, 8), (const, 0xd7, 8), (const, 0x1, 8) | inferred |
+| 228 | 0x4103d4 | *((unique, 0x100001c7, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x100001c7, 8), (const, 0x0, 1) | exact |
+| 229 | 0x4103d4 | *((unique, 0x100001cf, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x100001cf, 8), (const, 0x0, 1) | exact |
+| 230 | 0x4103d4 | *((unique, 0x100001d7, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x100001d7, 8), (const, 0x0, 1) | exact |
+| 231 | 0x4103d4 | *((unique, 0x100001df, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x100001df, 8), (const, 0x0, 1) | exact |
+| 232 | 0x4103d4 | *((unique, 0x100001e7, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x100001e7, 8), (const, 0x0, 1) | exact |
+| 233 | 0x4103d4 | *((unique, 0x100001ef, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x100001ef, 8), (const, 0x0, 1) | exact |
+| 234 | 0x4103d4 | *((unique, 0x100001f7, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x100001f7, 8), (const, 0x0, 1) | exact |
+| 235 | 0x4103d8 | (unique, 0x31600, 1) = int_notequal((register, 0x4040, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4040, 8), (const, 0x0, 8) | inferred |
+| 236 | 0x4103d8 | if ((unique, 0x31600, 1)) goto (ram, 0x4103f0, 1) |  | (ram, 0x4103f0, 1), (unique, 0x31600, 1) | inferred |
+| 237 | 0x4103dc | (unique, 0x100002c7, 8) = (register, 0x4040, 8) + (const, 0x2108, 8) | (unique, 0x100002c7, 8) | (register, 0x4040, 8), (const, 0x2108, 8) | exact |
+| 238 | 0x4103dc | (unique, 0x24100, 8) = cast((unique, 0x100002c7, 8)) | (unique, 0x24100, 8) | (unique, 0x100002c7, 8) | inferred |
+| 239 | 0x4103e0 | (unique, 0x46200, 4) = *((const, 0x1b1, 4)) | (unique, 0x46200, 4) | (const, 0x1b1, 4), (unique, 0x24100, 8) | exact |
+| 240 | 0x4103e0 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 241 | 0x4103e0 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 242 | 0x4103e0 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 243 | 0x4103e0 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 244 | 0x4103e0 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 245 | 0x4103e0 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 246 | 0x4103e4 | (unique, 0x78c00, 4) = (unique, 0x46200, 4) + (const, 0xffffffff, 4) | (unique, 0x78c00, 4) | (unique, 0x46200, 4), (const, 0xffffffff, 4) | exact |
+| 247 | 0x4103e8 | (unique, 0x71f00, 1) = copy((const, 0x1, 1)) | (unique, 0x71f00, 1) | (const, 0x1, 1) | inferred |
+| 248 | 0x4103e8 | (unique, 0x100002cf, 1) = (const, 0x3f, 4)((unique, 0x24100, 8), (const, 0x10, 1)) | (unique, 0x100002cf, 1) | (const, 0x3f, 4), (unique, 0x24100, 8), (const, 0x10, 1) | inferred |
+| 249 | 0x4103e8 | if ((unique, 0x72200, 1)) goto (const, 0x3, 1) |  | (const, 0x3, 1), (unique, 0x72200, 1) | inferred |
+| 250 | 0x4103e8 | *((unique, 0x24100, 8)) = (unique, 0x78c00, 4) |  | (const, 0x1b1, 4), (unique, 0x24100, 8), (unique, 0x78c00, 4) | exact |
+| 251 | 0x4103e8 | (unique, 0x71f00, 1) = (const, 0x40, 4)() | (unique, 0x71f00, 1) | (const, 0x40, 4) | inferred |
+| 252 | 0x4103e8 | (unique, 0x71f00, 1) = phi((unique, 0x71f00, 1), (unique, 0x71f00, 1)) | (unique, 0x71f00, 1) | (unique, 0x71f00, 1), (unique, 0x71f00, 1) | inferred |
+| 253 | 0x4103e8 | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0xc6, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0xc6, 4) | inferred |
+| 254 | 0x4103e8 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 255 | 0x4103e8 | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0xc6, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0xc6, 4) | inferred |
+| 256 | 0x4103e8 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 257 | 0x4103e8 | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0xc6, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0xc6, 4) | inferred |
+| 258 | 0x4103e8 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 259 | 0x4103e8 | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0xc6, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0xc6, 4) | inferred |
+| 260 | 0x4103e8 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 261 | 0x4103e8 | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0xc6, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0xc6, 4) | inferred |
+| 262 | 0x4103e8 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 263 | 0x4103e8 | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0xc6, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0xc6, 4) | inferred |
+| 264 | 0x4103e8 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 265 | 0x4103e8 | (unique, 0x72200, 1) = cast((unique, 0x100002cf, 1)) | (unique, 0x72200, 1) | (unique, 0x100002cf, 1) | inferred |
+| 266 | 0x4103ec | (unique, 0x31300, 1) = int_notequal((unique, 0x71f00, 1), (const, 0x0, 1)) | (unique, 0x31300, 1) | (unique, 0x71f00, 1), (const, 0x0, 1) | inferred |
+| 267 | 0x4103ec | if ((unique, 0x31300, 1)) goto (ram, 0x4103e0, 1) |  | (ram, 0x4103e0, 1), (unique, 0x31300, 1) | inferred |
+| 268 | 0x4103f0 | *((unique, 0x100001ff, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x100001ff, 8), (const, 0x0, 1) | exact |
+| 269 | 0x4103f0 | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0xcd, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0xcd, 4) | inferred |
+| 270 | 0x4103f0 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 271 | 0x4103f0 | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0xcd, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0xcd, 4) | inferred |
+| 272 | 0x4103f0 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 273 | 0x4103f0 | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0xcd, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0xcd, 4) | inferred |
+| 274 | 0x4103f0 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 275 | 0x4103f0 | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0xcd, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0xcd, 4) | inferred |
+| 276 | 0x4103f0 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 277 | 0x4103f0 | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0xcd, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0xcd, 4) | inferred |
+| 278 | 0x4103f0 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 279 | 0x4103f0 | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0xcd, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0xcd, 4) | inferred |
+| 280 | 0x4103f0 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 281 | 0x4103f0 | (unique, 0x100001ff, 8) = ptradd((register, 0x40a0, 8), (const, 0xe0, 8), (const, 0x1, 8)) | (unique, 0x100001ff, 8) | (register, 0x40a0, 8), (const, 0xe0, 8), (const, 0x1, 8) | inferred |
+| 282 | 0x4103f0 | (unique, 0x10000207, 8) = ptradd((register, 0x40a0, 8), (const, 0xe1, 8), (const, 0x1, 8)) | (unique, 0x10000207, 8) | (register, 0x40a0, 8), (const, 0xe1, 8), (const, 0x1, 8) | inferred |
+| 283 | 0x4103f0 | (unique, 0x1000020f, 8) = ptradd((register, 0x40a0, 8), (const, 0xe2, 8), (const, 0x1, 8)) | (unique, 0x1000020f, 8) | (register, 0x40a0, 8), (const, 0xe2, 8), (const, 0x1, 8) | inferred |
+| 284 | 0x4103f0 | (unique, 0x10000217, 8) = ptradd((register, 0x40a0, 8), (const, 0xe3, 8), (const, 0x1, 8)) | (unique, 0x10000217, 8) | (register, 0x40a0, 8), (const, 0xe3, 8), (const, 0x1, 8) | inferred |
+| 285 | 0x4103f0 | (unique, 0x1000021f, 8) = ptradd((register, 0x40a0, 8), (const, 0xe4, 8), (const, 0x1, 8)) | (unique, 0x1000021f, 8) | (register, 0x40a0, 8), (const, 0xe4, 8), (const, 0x1, 8) | inferred |
+| 286 | 0x4103f0 | (unique, 0x10000227, 8) = ptradd((register, 0x40a0, 8), (const, 0xe5, 8), (const, 0x1, 8)) | (unique, 0x10000227, 8) | (register, 0x40a0, 8), (const, 0xe5, 8), (const, 0x1, 8) | inferred |
+| 287 | 0x4103f0 | (unique, 0x1000022f, 8) = ptradd((register, 0x40a0, 8), (const, 0xe6, 8), (const, 0x1, 8)) | (unique, 0x1000022f, 8) | (register, 0x40a0, 8), (const, 0xe6, 8), (const, 0x1, 8) | inferred |
+| 288 | 0x4103f0 | (unique, 0x10000237, 8) = ptradd((register, 0x40a0, 8), (const, 0xe7, 8), (const, 0x1, 8)) | (unique, 0x10000237, 8) | (register, 0x40a0, 8), (const, 0xe7, 8), (const, 0x1, 8) | inferred |
+| 289 | 0x4103f0 | *((unique, 0x10000207, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x10000207, 8), (const, 0x0, 1) | exact |
+| 290 | 0x4103f0 | *((unique, 0x1000020f, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x1000020f, 8), (const, 0x0, 1) | exact |
+| 291 | 0x4103f0 | *((unique, 0x10000217, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x10000217, 8), (const, 0x0, 1) | exact |
+| 292 | 0x4103f0 | *((unique, 0x1000021f, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x1000021f, 8), (const, 0x0, 1) | exact |
+| 293 | 0x4103f0 | *((unique, 0x10000227, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x10000227, 8), (const, 0x0, 1) | exact |
+| 294 | 0x4103f0 | *((unique, 0x1000022f, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x1000022f, 8), (const, 0x0, 1) | exact |
+| 295 | 0x4103f0 | *((unique, 0x10000237, 8)) = (const, 0x0, 1) |  | (const, 0x1b1, 4), (unique, 0x10000237, 8), (const, 0x0, 1) | exact |
+| 296 | 0x4103f4 | (unique, 0xe300, 8) = ptradd((register, 0x40a0, 8), (const, 0x59d0, 8), (const, 0x1, 8)) | (unique, 0xe300, 8) | (register, 0x40a0, 8), (const, 0x59d0, 8), (const, 0x1, 8) | inferred |
+| 297 | 0x4103f4 | (unique, 0x49a00, 4) = *((const, 0x1b1, 4)) | (unique, 0x49a00, 4) | (const, 0x1b1, 4), (unique, 0x100002d0, 8) | exact |
+| 298 | 0x4103f4 | (unique, 0x100002d0, 8) = cast((unique, 0xe300, 8)) | (unique, 0x100002d0, 8) | (unique, 0xe300, 8) | inferred |
+| 299 | 0x4103f8 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 300 | 0x4103f8 | (unique, 0x1000024b, 4) = copy((ram, 0x9b460c, 4)) | (unique, 0x1000024b, 4) | (ram, 0x9b460c, 4) | inferred |
+| 301 | 0x4103fc | (unique, 0x71f00, 1) = copy((const, 0x1, 1)) | (unique, 0x71f00, 1) | (const, 0x1, 1) | inferred |
+| 302 | 0x4103fc | (unique, 0x100002d8, 1) = (const, 0x3f, 4)((const, 0x9b460c, 8), (const, 0x10, 1)) | (unique, 0x100002d8, 1) | (const, 0x3f, 4), (const, 0x9b460c, 8), (const, 0x10, 1) | inferred |
+| 303 | 0x4103fc | if ((unique, 0x72200, 1)) goto (const, 0x3, 1) |  | (const, 0x3, 1), (unique, 0x72200, 1) | inferred |
+| 304 | 0x4103fc | (ram, 0x9b460c, 4) = copy((const, 0x1, 4)) | (ram, 0x9b460c, 4) | (const, 0x1, 4) | inferred |
+| 305 | 0x4103fc | (unique, 0x71f00, 1) = (const, 0x40, 4)() | (unique, 0x71f00, 1) | (const, 0x40, 4) | inferred |
+| 306 | 0x4103fc | (unique, 0x71f00, 1) = phi((unique, 0x71f00, 1), (unique, 0x71f00, 1)) | (unique, 0x71f00, 1) | (unique, 0x71f00, 1), (unique, 0x71f00, 1) | inferred |
+| 307 | 0x4103fc | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 308 | 0x4103fc | (unique, 0x72200, 1) = cast((unique, 0x100002d8, 1)) | (unique, 0x72200, 1) | (unique, 0x100002d8, 1) | inferred |
+| 309 | 0x410400 | (unique, 0x31300, 1) = int_notequal((unique, 0x71f00, 1), (const, 0x0, 1)) | (unique, 0x31300, 1) | (unique, 0x71f00, 1), (const, 0x0, 1) | inferred |
+| 310 | 0x410400 | if ((unique, 0x31300, 1)) goto (ram, 0x4103f8, 1) |  | (ram, 0x4103f8, 1), (unique, 0x31300, 1) | inferred |
+| 311 | 0x410408 | (ram, 0x32dd10, 8)((unique, 0x1000008a, 8)) |  | (ram, 0x32dd10, 8), (unique, 0x1000008a, 8) | inferred |
+| 312 | 0x410408 | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0x26b, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0x26b, 4) | inferred |
+| 313 | 0x410408 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 314 | 0x410408 | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0x26b, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0x26b, 4) | inferred |
+| 315 | 0x410408 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 316 | 0x410408 | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0x26b, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0x26b, 4) | inferred |
+| 317 | 0x410408 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 318 | 0x410408 | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0x26b, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0x26b, 4) | inferred |
+| 319 | 0x410408 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 320 | 0x410408 | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0x26b, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0x26b, 4) | inferred |
+| 321 | 0x410408 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 322 | 0x410408 | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0x26b, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0x26b, 4) | inferred |
+| 323 | 0x410408 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 324 | 0x41040c | (unique, 0xc200, 8) = ptradd((register, 0x40a0, 8), (const, 0x90, 8), (const, 0x1, 8)) | (unique, 0xc200, 8) | (register, 0x40a0, 8), (const, 0x90, 8), (const, 0x1, 8) | inferred |
+| 325 | 0x41040c | (register, 0x4000, 8) = *((const, 0x1b1, 4)) | (register, 0x4000, 8) | (const, 0x1b1, 4), (unique, 0x10000284, 8) | exact |
+| 326 | 0x41040c | (unique, 0x10000284, 8) = cast((unique, 0xc200, 8)) | (unique, 0x10000284, 8) | (unique, 0xc200, 8) | inferred |
+| 327 | 0x410414 | (register, 0x4040, 8) = *((const, 0x1b1, 4)) | (register, 0x4040, 8) | (const, 0x1b1, 4), (unique, 0xc200, 8) | exact |
+| 328 | 0x410414 | (unique, 0xc200, 8) = ptradd((unique, 0x1000008a, 8), (const, 0x1, 8), (const, 0x8, 8)) | (unique, 0xc200, 8) | (unique, 0x1000008a, 8), (const, 0x1, 8), (const, 0x8, 8) | inferred |
+| 329 | 0x410418 | (unique, 0xc200, 8) = ptradd((register, 0x40a0, 8), (const, 0x90, 8), (const, 0x1, 8)) | (unique, 0xc200, 8) | (register, 0x40a0, 8), (const, 0x90, 8), (const, 0x1, 8) | inferred |
+| 330 | 0x410418 | *((unique, 0x10000273, 8)) = (register, 0x4040, 8) |  | (const, 0x1b1, 4), (unique, 0x10000273, 8), (register, 0x4040, 8) | exact |
+| 331 | 0x410418 | (ram, 0x9b4600, 4) = indirect((unique, 0x10000093, 4), (const, 0x250, 4)) | (ram, 0x9b4600, 4) | (unique, 0x10000093, 4), (const, 0x250, 4) | inferred |
+| 332 | 0x410418 | (ram, 0x9b4608, 4) = indirect((unique, 0x10000097, 4), (const, 0x250, 4)) | (ram, 0x9b4608, 4) | (unique, 0x10000097, 4), (const, 0x250, 4) | inferred |
+| 333 | 0x410418 | (ram, 0x9b460c, 4) = indirect((unique, 0x1000009b, 4), (const, 0x250, 4)) | (ram, 0x9b460c, 4) | (unique, 0x1000009b, 4), (const, 0x250, 4) | inferred |
+| 334 | 0x410418 | (ram, 0x9b4610, 4) = indirect((unique, 0x1000009f, 4), (const, 0x250, 4)) | (ram, 0x9b4610, 4) | (unique, 0x1000009f, 4), (const, 0x250, 4) | inferred |
+| 335 | 0x410418 | (ram, 0x9b4614, 4) = indirect((unique, 0x100000a3, 4), (const, 0x250, 4)) | (ram, 0x9b4614, 4) | (unique, 0x100000a3, 4), (const, 0x250, 4) | inferred |
+| 336 | 0x410418 | (ram, 0x9b4618, 8) = indirect((unique, 0x100000a7, 8), (const, 0x250, 4)) | (ram, 0x9b4618, 8) | (unique, 0x100000a7, 8), (const, 0x250, 4) | inferred |
+| 337 | 0x410418 | (unique, 0x10000273, 8) = cast((unique, 0xc200, 8)) | (unique, 0x10000273, 8) | (unique, 0xc200, 8) | inferred |
+| 338 | 0x41041c | (register, 0x4040, 8) = *((const, 0x1b1, 4)) | (register, 0x4040, 8) | (const, 0x1b1, 4), (unique, 0x1000008a, 8) | exact |
+| 339 | 0x410420 | (unique, 0x31600, 1) = int_notequal((register, 0x4040, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4040, 8), (const, 0x0, 8) | inferred |
+| 340 | 0x410420 | if ((unique, 0x31600, 1)) goto (ram, 0x410408, 1) |  | (ram, 0x410408, 1), (unique, 0x31600, 1) | inferred |
+| 341 | 0x410424 | (unique, 0x1000027b, 8) = (register, 0x4040, 8) + (const, 0x30, 8) | (unique, 0x1000027b, 8) | (register, 0x4040, 8), (const, 0x30, 8) | exact |
+| 342 | 0x410424 | (unique, 0x23700, 8) = cast((unique, 0x1000027b, 8)) | (unique, 0x23700, 8) | (unique, 0x1000027b, 8) | inferred |
+| 343 | 0x410428 | (unique, 0x46200, 4) = *((const, 0x1b1, 4)) | (unique, 0x46200, 4) | (const, 0x1b1, 4), (unique, 0x23700, 8) | exact |
+| 344 | 0x410428 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 345 | 0x410428 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 346 | 0x410428 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 347 | 0x410428 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 348 | 0x410428 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 349 | 0x410428 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 350 | 0x41042c | (unique, 0x78c00, 4) = (unique, 0x46200, 4) + (const, 0xffffffff, 4) | (unique, 0x78c00, 4) | (unique, 0x46200, 4), (const, 0xffffffff, 4) | exact |
+| 351 | 0x410430 | (unique, 0x71f00, 1) = copy((const, 0x1, 1)) | (unique, 0x71f00, 1) | (const, 0x1, 1) | inferred |
+| 352 | 0x410430 | (unique, 0x10000283, 1) = (const, 0x3f, 4)((unique, 0x23700, 8), (const, 0x10, 1)) | (unique, 0x10000283, 1) | (const, 0x3f, 4), (unique, 0x23700, 8), (const, 0x10, 1) | inferred |
+| 353 | 0x410430 | if ((unique, 0x72200, 1)) goto (const, 0x3, 1) |  | (const, 0x3, 1), (unique, 0x72200, 1) | inferred |
+| 354 | 0x410430 | *((unique, 0x23700, 8)) = (unique, 0x78c00, 4) |  | (const, 0x1b1, 4), (unique, 0x23700, 8), (unique, 0x78c00, 4) | exact |
+| 355 | 0x410430 | (unique, 0x71f00, 1) = (const, 0x40, 4)() | (unique, 0x71f00, 1) | (const, 0x40, 4) | inferred |
+| 356 | 0x410430 | (unique, 0x71f00, 1) = phi((unique, 0x71f00, 1), (unique, 0x71f00, 1)) | (unique, 0x71f00, 1) | (unique, 0x71f00, 1), (unique, 0x71f00, 1) | inferred |
+| 357 | 0x410430 | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0x264, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0x264, 4) | inferred |
+| 358 | 0x410430 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 359 | 0x410430 | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0x264, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0x264, 4) | inferred |
+| 360 | 0x410430 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 361 | 0x410430 | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0x264, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0x264, 4) | inferred |
+| 362 | 0x410430 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 363 | 0x410430 | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0x264, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0x264, 4) | inferred |
+| 364 | 0x410430 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 365 | 0x410430 | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0x264, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0x264, 4) | inferred |
+| 366 | 0x410430 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 367 | 0x410430 | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0x264, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0x264, 4) | inferred |
+| 368 | 0x410430 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 369 | 0x410430 | (unique, 0x72200, 1) = cast((unique, 0x10000283, 1)) | (unique, 0x72200, 1) | (unique, 0x10000283, 1) | inferred |
+| 370 | 0x410434 | (unique, 0x31300, 1) = int_notequal((unique, 0x71f00, 1), (const, 0x0, 1)) | (unique, 0x31300, 1) | (unique, 0x71f00, 1), (const, 0x0, 1) | inferred |
+| 371 | 0x410434 | if ((unique, 0x31300, 1)) goto (ram, 0x410428, 1) |  | (ram, 0x410428, 1), (unique, 0x31300, 1) | inferred |
+| 372 | 0x41043c | (ram, 0x321130, 8)() |  | (ram, 0x321130, 8) | inferred |
+| 373 | 0x41043c | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0x23a, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0x23a, 4) | inferred |
+| 374 | 0x41043c | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0x23a, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0x23a, 4) | inferred |
+| 375 | 0x41043c | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0x23a, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0x23a, 4) | inferred |
+| 376 | 0x41043c | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0x23a, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0x23a, 4) | inferred |
+| 377 | 0x41043c | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0x23a, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0x23a, 4) | inferred |
+| 378 | 0x41043c | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0x23a, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0x23a, 4) | inferred |
+| 379 | 0x410440 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 380 | 0x410440 | (unique, 0x1000024f, 4) = copy((ram, 0x9b460c, 4)) | (unique, 0x1000024f, 4) | (ram, 0x9b460c, 4) | inferred |
+| 381 | 0x410448 | (unique, 0x71f00, 1) = copy((const, 0x1, 1)) | (unique, 0x71f00, 1) | (const, 0x1, 1) | inferred |
+| 382 | 0x410448 | (unique, 0x100002d9, 1) = (const, 0x3f, 4)((const, 0x9b460c, 8), (const, 0x10, 1)) | (unique, 0x100002d9, 1) | (const, 0x3f, 4), (const, 0x9b460c, 8), (const, 0x10, 1) | inferred |
+| 383 | 0x410448 | if ((unique, 0x72200, 1)) goto (const, 0x3, 1) |  | (const, 0x3, 1), (unique, 0x72200, 1) | inferred |
+| 384 | 0x410448 | (ram, 0x9b460c, 4) = copy((const, 0x1, 4)) | (ram, 0x9b460c, 4) | (const, 0x1, 4) | inferred |
+| 385 | 0x410448 | (unique, 0x71f00, 1) = (const, 0x40, 4)() | (unique, 0x71f00, 1) | (const, 0x40, 4) | inferred |
+| 386 | 0x410448 | (unique, 0x71f00, 1) = phi((unique, 0x71f00, 1), (unique, 0x71f00, 1)) | (unique, 0x71f00, 1) | (unique, 0x71f00, 1), (unique, 0x71f00, 1) | inferred |
+| 387 | 0x410448 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 388 | 0x410448 | (unique, 0x72200, 1) = cast((unique, 0x100002d9, 1)) | (unique, 0x72200, 1) | (unique, 0x100002d9, 1) | inferred |
+| 389 | 0x41044c | (unique, 0x31300, 1) = int_notequal((unique, 0x71f00, 1), (const, 0x0, 1)) | (unique, 0x31300, 1) | (unique, 0x71f00, 1), (const, 0x0, 1) | inferred |
+| 390 | 0x41044c | if ((unique, 0x31300, 1)) goto (ram, 0x410440, 1) |  | (ram, 0x410440, 1), (unique, 0x31300, 1) | inferred |
+| 391 | 0x410450 | (register, 0x108, 1) = int_equal((register, 0x4040, 4), (const, 0x1, 4)) | (register, 0x108, 1) | (register, 0x4040, 4), (const, 0x1, 4) | inferred |
+| 392 | 0x410450 | (register, 0x4040, 4) = phi((unique, 0x1000024f, 4), (unique, 0x1000024b, 4)) | (register, 0x4040, 4) | (unique, 0x1000024f, 4), (unique, 0x1000024b, 4) | inferred |
+| 393 | 0x410450 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 394 | 0x410450 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 395 | 0x410450 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 396 | 0x410450 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 397 | 0x410450 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 398 | 0x410450 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 399 | 0x410454 | if ((register, 0x108, 1)) goto (ram, 0x41043c, 1) |  | (ram, 0x41043c, 1), (register, 0x108, 1) | inferred |
+| 400 | 0x410458 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 401 | 0x410458 | (unique, 0x10000243, 4) = copy((ram, 0x9b4608, 4)) | (unique, 0x10000243, 4) | (ram, 0x9b4608, 4) | inferred |
+| 402 | 0x410460 | (unique, 0x71f00, 1) = copy((const, 0x1, 1)) | (unique, 0x71f00, 1) | (const, 0x1, 1) | inferred |
+| 403 | 0x410460 | (unique, 0x100002da, 1) = (const, 0x3f, 4)((const, 0x9b4608, 8), (const, 0x10, 1)) | (unique, 0x100002da, 1) | (const, 0x3f, 4), (const, 0x9b4608, 8), (const, 0x10, 1) | inferred |
+| 404 | 0x410460 | if ((unique, 0x72200, 1)) goto (const, 0x3, 1) |  | (const, 0x3, 1), (unique, 0x72200, 1) | inferred |
+| 405 | 0x410460 | (ram, 0x9b4608, 4) = copy((const, 0x1, 4)) | (ram, 0x9b4608, 4) | (const, 0x1, 4) | inferred |
+| 406 | 0x410460 | (unique, 0x71f00, 1) = (const, 0x40, 4)() | (unique, 0x71f00, 1) | (const, 0x40, 4) | inferred |
+| 407 | 0x410460 | (unique, 0x71f00, 1) = phi((unique, 0x71f00, 1), (unique, 0x71f00, 1)) | (unique, 0x71f00, 1) | (unique, 0x71f00, 1), (unique, 0x71f00, 1) | inferred |
+| 408 | 0x410460 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 409 | 0x410460 | (unique, 0x72200, 1) = cast((unique, 0x100002da, 1)) | (unique, 0x72200, 1) | (unique, 0x100002da, 1) | inferred |
+| 410 | 0x410464 | (unique, 0x31300, 1) = int_notequal((unique, 0x71f00, 1), (const, 0x0, 1)) | (unique, 0x31300, 1) | (unique, 0x71f00, 1), (const, 0x0, 1) | inferred |
+| 411 | 0x410464 | if ((unique, 0x31300, 1)) goto (ram, 0x410458, 1) |  | (ram, 0x410458, 1), (unique, 0x31300, 1) | inferred |
+| 412 | 0x41046c | (ram, 0x321130, 8)() |  | (ram, 0x321130, 8) | inferred |
+| 413 | 0x41046c | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0x226, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0x226, 4) | inferred |
+| 414 | 0x41046c | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0x226, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0x226, 4) | inferred |
+| 415 | 0x41046c | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0x226, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0x226, 4) | inferred |
+| 416 | 0x41046c | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0x226, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0x226, 4) | inferred |
+| 417 | 0x41046c | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0x226, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0x226, 4) | inferred |
+| 418 | 0x41046c | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0x226, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0x226, 4) | inferred |
+| 419 | 0x410470 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 420 | 0x410470 | (unique, 0x10000247, 4) = copy((ram, 0x9b4608, 4)) | (unique, 0x10000247, 4) | (ram, 0x9b4608, 4) | inferred |
+| 421 | 0x410478 | (unique, 0x71f00, 1) = copy((const, 0x1, 1)) | (unique, 0x71f00, 1) | (const, 0x1, 1) | inferred |
+| 422 | 0x410478 | (unique, 0x100002db, 1) = (const, 0x3f, 4)((const, 0x9b4608, 8), (const, 0x10, 1)) | (unique, 0x100002db, 1) | (const, 0x3f, 4), (const, 0x9b4608, 8), (const, 0x10, 1) | inferred |
+| 423 | 0x410478 | if ((unique, 0x72200, 1)) goto (const, 0x3, 1) |  | (const, 0x3, 1), (unique, 0x72200, 1) | inferred |
+| 424 | 0x410478 | (ram, 0x9b4608, 4) = copy((const, 0x1, 4)) | (ram, 0x9b4608, 4) | (const, 0x1, 4) | inferred |
+| 425 | 0x410478 | (unique, 0x71f00, 1) = (const, 0x40, 4)() | (unique, 0x71f00, 1) | (const, 0x40, 4) | inferred |
+| 426 | 0x410478 | (unique, 0x71f00, 1) = phi((unique, 0x71f00, 1), (unique, 0x71f00, 1)) | (unique, 0x71f00, 1) | (unique, 0x71f00, 1), (unique, 0x71f00, 1) | inferred |
+| 427 | 0x410478 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 428 | 0x410478 | (unique, 0x72200, 1) = cast((unique, 0x100002db, 1)) | (unique, 0x72200, 1) | (unique, 0x100002db, 1) | inferred |
+| 429 | 0x41047c | (unique, 0x31300, 1) = int_notequal((unique, 0x71f00, 1), (const, 0x0, 1)) | (unique, 0x31300, 1) | (unique, 0x71f00, 1), (const, 0x0, 1) | inferred |
+| 430 | 0x41047c | if ((unique, 0x31300, 1)) goto (ram, 0x410470, 1) |  | (ram, 0x410470, 1), (unique, 0x31300, 1) | inferred |
+| 431 | 0x410480 | (register, 0x108, 1) = int_equal((register, 0x4040, 4), (const, 0x1, 4)) | (register, 0x108, 1) | (register, 0x4040, 4), (const, 0x1, 4) | inferred |
+| 432 | 0x410480 | (register, 0x4040, 4) = phi((unique, 0x10000247, 4), (unique, 0x10000243, 4)) | (register, 0x4040, 4) | (unique, 0x10000247, 4), (unique, 0x10000243, 4) | inferred |
+| 433 | 0x410480 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 434 | 0x410480 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 435 | 0x410480 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 436 | 0x410480 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 437 | 0x410480 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 438 | 0x410480 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 439 | 0x410484 | if ((register, 0x108, 1)) goto (ram, 0x41046c, 1) |  | (ram, 0x41046c, 1), (register, 0x108, 1) | inferred |
+| 440 | 0x410488 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 441 | 0x410488 | (unique, 0x1000023f, 4) = copy((ram, 0x9b4600, 4)) | (unique, 0x1000023f, 4) | (ram, 0x9b4600, 4) | inferred |
+| 442 | 0x41048c | (unique, 0x22f00, 4) = (ram, 0x9b4600, 4) + (const, 0x1, 4) | (unique, 0x22f00, 4) | (ram, 0x9b4600, 4), (const, 0x1, 4) | exact |
+| 443 | 0x410490 | (unique, 0x71f00, 1) = copy((const, 0x1, 1)) | (unique, 0x71f00, 1) | (const, 0x1, 1) | inferred |
+| 444 | 0x410490 | (unique, 0x100002dc, 1) = (const, 0x3f, 4)((const, 0x9b4600, 8), (const, 0x10, 1)) | (unique, 0x100002dc, 1) | (const, 0x3f, 4), (const, 0x9b4600, 8), (const, 0x10, 1) | inferred |
+| 445 | 0x410490 | if ((unique, 0x72200, 1)) goto (const, 0x3, 1) |  | (const, 0x3, 1), (unique, 0x72200, 1) | inferred |
+| 446 | 0x410490 | (unique, 0x71f00, 1) = (const, 0x40, 4)() | (unique, 0x71f00, 1) | (const, 0x40, 4) | inferred |
+| 447 | 0x410490 | (unique, 0x71f00, 1) = phi((unique, 0x71f00, 1), (unique, 0x71f00, 1)) | (unique, 0x71f00, 1) | (unique, 0x71f00, 1), (unique, 0x71f00, 1) | inferred |
+| 448 | 0x410490 | (ram, 0x9b4600, 4) = phi((unique, 0x10000263, 4), (unique, 0x10000267, 4)) | (ram, 0x9b4600, 4) | (unique, 0x10000263, 4), (unique, 0x10000267, 4) | inferred |
+| 449 | 0x410490 | (unique, 0x10000263, 4) = copy((ram, 0x9b4600, 4)) | (unique, 0x10000263, 4) | (ram, 0x9b4600, 4) | inferred |
+| 450 | 0x410490 | (unique, 0x10000267, 4) = copy((unique, 0x22f00, 4)) | (unique, 0x10000267, 4) | (unique, 0x22f00, 4) | inferred |
+| 451 | 0x410490 | (unique, 0x72200, 1) = cast((unique, 0x100002dc, 1)) | (unique, 0x72200, 1) | (unique, 0x100002dc, 1) | inferred |
+| 452 | 0x410494 | (unique, 0x31300, 1) = int_notequal((unique, 0x71f00, 1), (const, 0x0, 1)) | (unique, 0x31300, 1) | (unique, 0x71f00, 1), (const, 0x0, 1) | inferred |
+| 453 | 0x410494 | if ((unique, 0x31300, 1)) goto (ram, 0x410488, 1) |  | (ram, 0x410488, 1), (unique, 0x31300, 1) | inferred |
+| 454 | 0x410498 | (unique, 0x31300, 1) = int_equal((unique, 0x1000023f, 4), (const, 0x0, 4)) | (unique, 0x31300, 1) | (unique, 0x1000023f, 4), (const, 0x0, 4) | inferred |
+| 455 | 0x410498 | if ((unique, 0x31300, 1)) goto (ram, 0x4104cc, 1) |  | (ram, 0x4104cc, 1), (unique, 0x31300, 1) | inferred |
+| 456 | 0x41049c | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 457 | 0x41049c | (unique, 0x10000253, 4) = copy((ram, 0x9b4610, 4)) | (unique, 0x10000253, 4) | (ram, 0x9b4610, 4) | inferred |
+| 458 | 0x4104a4 | (unique, 0x71f00, 1) = copy((const, 0x1, 1)) | (unique, 0x71f00, 1) | (const, 0x1, 1) | inferred |
+| 459 | 0x4104a4 | (unique, 0x100002dd, 1) = (const, 0x3f, 4)((const, 0x9b4610, 8), (const, 0x10, 1)) | (unique, 0x100002dd, 1) | (const, 0x3f, 4), (const, 0x9b4610, 8), (const, 0x10, 1) | inferred |
+| 460 | 0x4104a4 | if ((unique, 0x72200, 1)) goto (const, 0x3, 1) |  | (const, 0x3, 1), (unique, 0x72200, 1) | inferred |
+| 461 | 0x4104a4 | (ram, 0x9b4610, 4) = copy((const, 0x1, 4)) | (ram, 0x9b4610, 4) | (const, 0x1, 4) | inferred |
+| 462 | 0x4104a4 | (unique, 0x71f00, 1) = (const, 0x40, 4)() | (unique, 0x71f00, 1) | (const, 0x40, 4) | inferred |
+| 463 | 0x4104a4 | (unique, 0x71f00, 1) = phi((unique, 0x71f00, 1), (unique, 0x71f00, 1)) | (unique, 0x71f00, 1) | (unique, 0x71f00, 1), (unique, 0x71f00, 1) | inferred |
+| 464 | 0x4104a4 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 465 | 0x4104a4 | (unique, 0x72200, 1) = cast((unique, 0x100002dd, 1)) | (unique, 0x72200, 1) | (unique, 0x100002dd, 1) | inferred |
+| 466 | 0x4104a8 | (unique, 0x31300, 1) = int_notequal((unique, 0x71f00, 1), (const, 0x0, 1)) | (unique, 0x31300, 1) | (unique, 0x71f00, 1), (const, 0x0, 1) | inferred |
+| 467 | 0x4104a8 | if ((unique, 0x31300, 1)) goto (ram, 0x41049c, 1) |  | (ram, 0x41049c, 1), (unique, 0x31300, 1) | inferred |
+| 468 | 0x4104b0 | (ram, 0x321130, 8)() |  | (ram, 0x321130, 8) | inferred |
+| 469 | 0x4104b0 | (ram, 0x9b4600, 4) = indirect((ram, 0x9b4600, 4), (const, 0x212, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (const, 0x212, 4) | inferred |
+| 470 | 0x4104b0 | (ram, 0x9b4608, 4) = indirect((ram, 0x9b4608, 4), (const, 0x212, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (const, 0x212, 4) | inferred |
+| 471 | 0x4104b0 | (ram, 0x9b460c, 4) = indirect((ram, 0x9b460c, 4), (const, 0x212, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (const, 0x212, 4) | inferred |
+| 472 | 0x4104b0 | (ram, 0x9b4610, 4) = indirect((ram, 0x9b4610, 4), (const, 0x212, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (const, 0x212, 4) | inferred |
+| 473 | 0x4104b0 | (ram, 0x9b4614, 4) = indirect((ram, 0x9b4614, 4), (const, 0x212, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (const, 0x212, 4) | inferred |
+| 474 | 0x4104b0 | (ram, 0x9b4618, 8) = indirect((ram, 0x9b4618, 8), (const, 0x212, 4)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (const, 0x212, 4) | inferred |
+| 475 | 0x4104b4 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 476 | 0x4104b4 | (unique, 0x10000257, 4) = copy((ram, 0x9b4610, 4)) | (unique, 0x10000257, 4) | (ram, 0x9b4610, 4) | inferred |
+| 477 | 0x4104bc | (unique, 0x71f00, 1) = copy((const, 0x1, 1)) | (unique, 0x71f00, 1) | (const, 0x1, 1) | inferred |
+| 478 | 0x4104bc | (unique, 0x100002de, 1) = (const, 0x3f, 4)((const, 0x9b4610, 8), (const, 0x10, 1)) | (unique, 0x100002de, 1) | (const, 0x3f, 4), (const, 0x9b4610, 8), (const, 0x10, 1) | inferred |
+| 479 | 0x4104bc | if ((unique, 0x72200, 1)) goto (const, 0x3, 1) |  | (const, 0x3, 1), (unique, 0x72200, 1) | inferred |
+| 480 | 0x4104bc | (ram, 0x9b4610, 4) = copy((const, 0x1, 4)) | (ram, 0x9b4610, 4) | (const, 0x1, 4) | inferred |
+| 481 | 0x4104bc | (unique, 0x71f00, 1) = (const, 0x40, 4)() | (unique, 0x71f00, 1) | (const, 0x40, 4) | inferred |
+| 482 | 0x4104bc | (unique, 0x71f00, 1) = phi((unique, 0x71f00, 1), (unique, 0x71f00, 1)) | (unique, 0x71f00, 1) | (unique, 0x71f00, 1), (unique, 0x71f00, 1) | inferred |
+| 483 | 0x4104bc | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 484 | 0x4104bc | (unique, 0x72200, 1) = cast((unique, 0x100002de, 1)) | (unique, 0x72200, 1) | (unique, 0x100002de, 1) | inferred |
+| 485 | 0x4104c0 | (unique, 0x31300, 1) = int_notequal((unique, 0x71f00, 1), (const, 0x0, 1)) | (unique, 0x31300, 1) | (unique, 0x71f00, 1), (const, 0x0, 1) | inferred |
+| 486 | 0x4104c0 | if ((unique, 0x31300, 1)) goto (ram, 0x4104b4, 1) |  | (ram, 0x4104b4, 1), (unique, 0x31300, 1) | inferred |
+| 487 | 0x4104c4 | (register, 0x108, 1) = int_equal((register, 0x4040, 4), (const, 0x1, 4)) | (register, 0x108, 1) | (register, 0x4040, 4), (const, 0x1, 4) | inferred |
+| 488 | 0x4104c4 | (register, 0x4040, 4) = phi((unique, 0x10000257, 4), (unique, 0x10000253, 4)) | (register, 0x4040, 4) | (unique, 0x10000257, 4), (unique, 0x10000253, 4) | inferred |
+| 489 | 0x4104c4 | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 490 | 0x4104c4 | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 491 | 0x4104c4 | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 492 | 0x4104c4 | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+| 493 | 0x4104c4 | (ram, 0x9b4614, 4) = phi((ram, 0x9b4614, 4), (ram, 0x9b4614, 4)) | (ram, 0x9b4614, 4) | (ram, 0x9b4614, 4), (ram, 0x9b4614, 4) | inferred |
+| 494 | 0x4104c4 | (ram, 0x9b4618, 8) = phi((ram, 0x9b4618, 8), (ram, 0x9b4618, 8)) | (ram, 0x9b4618, 8) | (ram, 0x9b4618, 8), (ram, 0x9b4618, 8) | inferred |
+| 495 | 0x4104c8 | if ((register, 0x108, 1)) goto (ram, 0x4104b0, 1) |  | (ram, 0x4104b0, 1), (register, 0x108, 1) | inferred |
+| 496 | 0x4104cc | (ram, 0x9b4600, 4) = phi((ram, 0x9b4600, 4), (ram, 0x9b4600, 4), (ram, 0x9b4600, 4)) | (ram, 0x9b4600, 4) | (ram, 0x9b4600, 4), (ram, 0x9b4600, 4), (ram, 0x9b4600, 4) | inferred |
+| 497 | 0x4104cc | (ram, 0x9b4608, 4) = phi((ram, 0x9b4608, 4), (ram, 0x9b4608, 4), (ram, 0x9b4608, 4)) | (ram, 0x9b4608, 4) | (ram, 0x9b4608, 4), (ram, 0x9b4608, 4), (ram, 0x9b4608, 4) | inferred |
+| 498 | 0x4104cc | (ram, 0x9b460c, 4) = phi((ram, 0x9b460c, 4), (ram, 0x9b460c, 4), (ram, 0x9b460c, 4)) | (ram, 0x9b460c, 4) | (ram, 0x9b460c, 4), (ram, 0x9b460c, 4), (ram, 0x9b460c, 4) | inferred |
+| 499 | 0x4104cc | (ram, 0x9b4610, 4) = phi((ram, 0x9b4610, 4), (ram, 0x9b4610, 4), (ram, 0x9b4610, 4)) | (ram, 0x9b4610, 4) | (ram, 0x9b4610, 4), (ram, 0x9b4610, 4), (ram, 0x9b4610, 4) | inferred |
+
+## Stack Variables
+
+| Offset | Name | Type | Source | SSA Instances | Reads | Writes |
+| --- | --- | --- | --- | --- | --- | --- |
+| -96 | local_60 | undefined8 | local | 0 | 0 | 0 |
+| -80 | local_50 | undefined8 | local | 0 | 0 | 0 |
+| -64 | local_40 | undefined8 | local | 0 | 0 | 0 |
+| -48 | local_30 | undefined8 | local | 0 | 0 | 0 |
+| -32 | local_20 | undefined8 | local | 0 | 0 | 0 |
+| -16 | local_10 | undefined8 | local | 0 | 0 | 0 |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 82 | **Edges:** 131
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x410310\n0x410338"]
+    BB1["Block 1\n0x41033c\n0x410358"]
+    BB2["Block 2\n0x41035c\n0x410370"]
+    BB3["Block 3\n0x410370\n0x410370"]
+    BB4["Block 4\n0x410414\n0x410420"]
+    BB5["Block 5\n0x410424\n0x410424"]
+    BB6["Block 6\n0x410428\n0x410430"]
+    BB7["Block 7\n0x410430\n0x410430"]
+    BB8["Block 8\n0x410430\n0x410434"]
+    BB9["Block 9\n0x410408\n0x410410"]
+    BB10["Block 10\n0x410374\n0x410378"]
+    BB11["Block 11\n0x41037c\n0x41037c"]
+    BB12["Block 12\n0x410380\n0x410388"]
+    BB13["Block 13\n0x410388\n0x410388"]
+    BB14["Block 14\n0x410388\n0x41038c"]
+    BB15["Block 15\n0x410390\n0x410398"]
+    BB16["Block 16\n0x41039c\n0x41039c"]
+    BB17["Block 17\n0x4103a0\n0x4103a8"]
+    BB18["Block 18\n0x4103a8\n0x4103a8"]
+    BB19["Block 19\n0x4103a8\n0x4103ac"]
+    BB20["Block 20\n0x4103b0\n0x4103b8"]
+    BB21["Block 21\n0x4103bc\n0x4103bc"]
+    BB22["Block 22\n0x4103c0\n0x4103c8"]
+    BB23["Block 23\n0x4103c8\n0x4103c8"]
+    BB24["Block 24\n0x4103c8\n0x4103cc"]
+    BB25["Block 25\n0x4103d0\n0x4103d8"]
+    BB26["Block 26\n0x4103dc\n0x4103dc"]
+    BB27["Block 27\n0x4103e0\n0x4103e8"]
+    BB28["Block 28\n0x4103e8\n0x4103e8"]
+    BB29["Block 29\n0x4103e8\n0x4103ec"]
+    BB30["Block 30\n0x4103f0\n0x4103f4"]
+    BB31["Block 31\n0x4103f8\n0x4103fc"]
+    BB32["Block 32\n0x4103fc\n0x4103fc"]
+    BB33["Block 33\n0x4103fc\n0x410400"]
+    BB34["Block 34\n0x410450\n0x410454"]
+    BB35["Block 35\n0x41043c\n0x41043c"]
+    BB36["Block 36\n0x410440\n0x410448"]
+    BB37["Block 37\n0x410448\n0x410448"]
+    BB38["Block 38\n0x410448\n0x41044c"]
+    BB39["Block 39\n0x410458\n0x410460"]
+    BB40["Block 40\n0x410460\n0x410460"]
+    BB41["Block 41\n0x410460\n0x410464"]
+    BB42["Block 42\n0x410480\n0x410484"]
+    BB43["Block 43\n0x41046c\n0x41046c"]
+    BB44["Block 44\n0x410470\n0x410478"]
+    BB45["Block 45\n0x410478\n0x410478"]
+    BB46["Block 46\n0x410478\n0x41047c"]
+    BB47["Block 47\n0x410488\n0x410490"]
+    BB48["Block 48\n0x410490\n0x410490"]
+    BB49["Block 49\n0x410490\n0x410494"]
+    BB50["Block 50\n0x410498\n0x410498"]
+    BB51["Block 51\n0x41049c\n0x4104a4"]
+    BB52["Block 52\n0x4104a4\n0x4104a4"]
+    BB53["Block 53\n0x4104a4\n0x4104a8"]
+    BB54["Block 54\n0x4104c4\n0x4104c8"]
+    BB55["Block 55\n0x4104b0\n0x4104b0"]
+    BB56["Block 56\n0x4104b4\n0x4104bc"]
+    BB57["Block 57\n0x4104bc\n0x4104bc"]
+    BB58["Block 58\n0x4104bc\n0x4104c0"]
+    BB59["Block 59\n0x4104cc\n0x4104d4"]
+    BB60["Block 60\n0x4104d4\n0x4104d4"]
+    BB61["Block 61\n0x4104d4\n0x4104d8"]
+    BB62["Block 62\n0x4104dc\n0x4104e4"]
+    BB63["Block 63\n0x4104e4\n0x4104e4"]
+    BB64["Block 64\n0x4104e4\n0x4104e8"]
+    BB65["Block 65\n0x4104ec\n0x4104f8"]
+    BB66["Block 66\n0x4104fc\n0x410504"]
+    BB67["Block 67\n0x410508\n0x41050c"]
+    BB68["Block 68\n0x41050c\n0x41050c"]
+    BB69["Block 69\n0x41050c\n0x410510"]
+    BB70["Block 70\n0x410514\n0x41051c"]
+    BB71["Block 71\n0x41051c\n0x41051c"]
+    BB72["Block 72\n0x41051c\n0x410520"]
+    BB73["Block 73\n0x410524\n0x410524"]
+    BB74["Block 74\n0x410528\n0x410530"]
+    BB75["Block 75\n0x410530\n0x410530"]
+    BB76["Block 76\n0x410530\n0x410534"]
+    BB77["Block 77\n0x410538\n0x410548"]
+    BB78["Block 78\n0x41054c\n0x410554"]
+    BB79["Block 79\n0x410558\n0x41055c"]
+    BB80["Block 80\n0x410560\n0x41056c"]
+    BB81["Block 81\n0x410570\n0x410588"]
+    BB0 -->|"branch false"| BB81
+    BB0 -->|"branch true"| BB1
+    BB1 -->|"fallthrough"| BB2
+    BB2 -->|"fallthrough"| BB3
+    BB3 -->|"branch false"| BB10
+    BB3 -->|"branch true"| BB4
+    BB4 -->|"branch false"| BB9
+    BB4 -->|"branch true"| BB5
+    BB5 -->|"fallthrough"| BB6
+    BB6 -->|"branch false"| BB8
+    BB6 -->|"branch true"| BB8
+    BB7 -->|"fallthrough"| BB8
+    BB8 -->|"branch false"| BB9
+    BB8 -->|"branch true"| BB6
+    BB9 -->|"fallthrough"| BB3
+    BB10 -->|"branch false"| BB15
+    BB10 -->|"branch true"| BB11
+    BB11 -->|"fallthrough"| BB12
+    BB12 -->|"branch false"| BB14
+    BB12 -->|"branch true"| BB14
+    BB13 -->|"fallthrough"| BB14
+    BB14 -->|"branch false"| BB15
+    BB14 -->|"branch true"| BB12
+    BB15 -->|"branch false"| BB20
+    BB15 -->|"branch true"| BB16
+    BB16 -->|"fallthrough"| BB17
+    BB17 -->|"branch false"| BB19
+    BB17 -->|"branch true"| BB19
+    BB18 -->|"fallthrough"| BB19
+    BB19 -->|"branch false"| BB20
+    BB19 -->|"branch true"| BB17
+    BB20 -->|"branch false"| BB25
+    BB20 -->|"branch true"| BB21
+    BB21 -->|"fallthrough"| BB22
+    BB22 -->|"branch false"| BB24
+    BB22 -->|"branch true"| BB24
+    BB23 -->|"fallthrough"| BB24
+    BB24 -->|"branch false"| BB25
+    BB24 -->|"branch true"| BB22
+    BB25 -->|"branch false"| BB30
+    BB25 -->|"branch true"| BB26
+    BB26 -->|"fallthrough"| BB27
+    BB27 -->|"branch false"| BB29
+    BB27 -->|"branch true"| BB29
+    BB28 -->|"fallthrough"| BB29
+    BB29 -->|"branch false"| BB30
+    BB29 -->|"branch true"| BB27
+    BB30 -->|"fallthrough"| BB31
+    BB31 -->|"branch false"| BB33
+    BB31 -->|"branch true"| BB33
+    BB32 -->|"fallthrough"| BB33
+    BB33 -->|"branch false"| BB34
+    BB33 -->|"branch true"| BB31
+    BB34 -->|"branch false"| BB39
+    BB34 -->|"branch true"| BB35
+    BB35 -->|"fallthrough"| BB36
+    BB36 -->|"branch false"| BB38
+    BB36 -->|"branch true"| BB38
+    BB37 -->|"fallthrough"| BB38
+    BB38 -->|"branch false"| BB34
+    BB38 -->|"branch true"| BB36
+    BB39 -->|"branch false"| BB41
+    BB39 -->|"branch true"| BB41
+    BB40 -->|"fallthrough"| BB41
+    BB41 -->|"branch false"| BB42
+    BB41 -->|"branch true"| BB39
+    BB42 -->|"branch false"| BB47
+    BB42 -->|"branch true"| BB43
+    BB43 -->|"fallthrough"| BB44
+    BB44 -->|"branch false"| BB46
+    BB44 -->|"branch true"| BB46
+    BB45 -->|"fallthrough"| BB46
+    BB46 -->|"branch false"| BB42
+    BB46 -->|"branch true"| BB44
+    BB47 -->|"branch false"| BB49
+    BB47 -->|"branch true"| BB49
+    BB48 -->|"fallthrough"| BB49
+    BB49 -->|"branch false"| BB50
+    BB49 -->|"branch true"| BB47
+    BB50 -->|"branch false"| BB59
+    BB50 -->|"branch true"| BB51
+    BB51 -->|"branch false"| BB53
+    BB51 -->|"branch true"| BB53
+    BB52 -->|"fallthrough"| BB53
+    BB53 -->|"branch false"| BB54
+    BB53 -->|"branch true"| BB51
+    BB54 -->|"branch false"| BB59
+    BB54 -->|"branch true"| BB55
+    BB55 -->|"fallthrough"| BB56
+    BB56 -->|"branch false"| BB58
+    BB56 -->|"branch true"| BB58
+    BB57 -->|"fallthrough"| BB58
+    BB58 -->|"branch false"| BB54
+    BB58 -->|"branch true"| BB56
+    BB59 -->|"branch false"| BB61
+    BB59 -->|"branch true"| BB61
+    BB60 -->|"fallthrough"| BB61
+    BB61 -->|"branch false"| BB62
+    BB61 -->|"branch true"| BB59
+    BB62 -->|"branch false"| BB64
+    BB62 -->|"branch true"| BB64
+    BB63 -->|"fallthrough"| BB64
+    BB64 -->|"branch false"| BB65
+    BB64 -->|"branch true"| BB62
+    BB65 -->|"branch false"| BB70
+    BB65 -->|"branch true"| BB66
+    BB66 -->|"fallthrough"| BB67
+    BB67 -->|"branch false"| BB69
+    BB67 -->|"branch true"| BB69
+    BB68 -->|"fallthrough"| BB69
+    BB69 -->|"branch false"| BB70
+    BB69 -->|"branch true"| BB67
+    BB70 -->|"branch false"| BB72
+    BB70 -->|"branch true"| BB72
+    BB71 -->|"fallthrough"| BB72
+    BB72 -->|"branch false"| BB73
+    BB72 -->|"branch true"| BB70
+    BB73 -->|"branch false"| BB77
+    BB73 -->|"branch true"| BB74
+    BB74 -->|"branch false"| BB76
+    BB74 -->|"branch true"| BB76
+    BB75 -->|"fallthrough"| BB76
+    BB76 -->|"branch false"| BB77
+    BB76 -->|"branch true"| BB74
+    BB77 -->|"branch false"| BB80
+    BB77 -->|"branch true"| BB78
+    BB78 -->|"branch false"| BB79
+    BB78 -->|"branch true"| BB78
+    BB79 -->|"fallthrough"| BB80
+    BB80 -->|"branch false"| BB81
+    BB80 -->|"branch true"| BB2
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x410310 | 0x410338 | 0 | 2 |
+| 1 | 0x41033c | 0x410358 | 1 | 1 |
+| 2 | 0x41035c | 0x410370 | 2 | 1 |
+| 3 | 0x410370 | 0x410370 | 2 | 2 |
+| 4 | 0x410414 | 0x410420 | 1 | 2 |
+| 5 | 0x410424 | 0x410424 | 1 | 1 |
+| 6 | 0x410428 | 0x410430 | 2 | 2 |
+| 7 | 0x410430 | 0x410430 | 1 | 1 |
+| 8 | 0x410430 | 0x410434 | 2 | 2 |
+| 9 | 0x410408 | 0x410410 | 2 | 1 |
+| 10 | 0x410374 | 0x410378 | 1 | 2 |
+| 11 | 0x41037c | 0x41037c | 1 | 1 |
+| 12 | 0x410380 | 0x410388 | 2 | 2 |
+| 13 | 0x410388 | 0x410388 | 1 | 1 |
+| 14 | 0x410388 | 0x41038c | 2 | 2 |
+| 15 | 0x410390 | 0x410398 | 2 | 2 |
+| 16 | 0x41039c | 0x41039c | 1 | 1 |
+| 17 | 0x4103a0 | 0x4103a8 | 2 | 2 |
+| 18 | 0x4103a8 | 0x4103a8 | 1 | 1 |
+| 19 | 0x4103a8 | 0x4103ac | 2 | 2 |
+| 20 | 0x4103b0 | 0x4103b8 | 2 | 2 |
+| 21 | 0x4103bc | 0x4103bc | 1 | 1 |
+| 22 | 0x4103c0 | 0x4103c8 | 2 | 2 |
+| 23 | 0x4103c8 | 0x4103c8 | 1 | 1 |
+| 24 | 0x4103c8 | 0x4103cc | 2 | 2 |
+| 25 | 0x4103d0 | 0x4103d8 | 2 | 2 |
+| 26 | 0x4103dc | 0x4103dc | 1 | 1 |
+| 27 | 0x4103e0 | 0x4103e8 | 2 | 2 |
+| 28 | 0x4103e8 | 0x4103e8 | 1 | 1 |
+| 29 | 0x4103e8 | 0x4103ec | 2 | 2 |
+| 30 | 0x4103f0 | 0x4103f4 | 2 | 1 |
+| 31 | 0x4103f8 | 0x4103fc | 2 | 2 |
+| 32 | 0x4103fc | 0x4103fc | 1 | 1 |
+| 33 | 0x4103fc | 0x410400 | 2 | 2 |
+| 34 | 0x410450 | 0x410454 | 2 | 2 |
+| 35 | 0x41043c | 0x41043c | 1 | 1 |
+| 36 | 0x410440 | 0x410448 | 2 | 2 |
+| 37 | 0x410448 | 0x410448 | 1 | 1 |
+| 38 | 0x410448 | 0x41044c | 2 | 2 |
+| 39 | 0x410458 | 0x410460 | 2 | 2 |
+| 40 | 0x410460 | 0x410460 | 1 | 1 |
+| 41 | 0x410460 | 0x410464 | 2 | 2 |
+| 42 | 0x410480 | 0x410484 | 2 | 2 |
+| 43 | 0x41046c | 0x41046c | 1 | 1 |
+| 44 | 0x410470 | 0x410478 | 2 | 2 |
+| 45 | 0x410478 | 0x410478 | 1 | 1 |
+| 46 | 0x410478 | 0x41047c | 2 | 2 |
+| 47 | 0x410488 | 0x410490 | 2 | 2 |
+| 48 | 0x410490 | 0x410490 | 1 | 1 |
+| 49 | 0x410490 | 0x410494 | 2 | 2 |
+| 50 | 0x410498 | 0x410498 | 1 | 2 |
+| 51 | 0x41049c | 0x4104a4 | 2 | 2 |
+| 52 | 0x4104a4 | 0x4104a4 | 1 | 1 |
+| 53 | 0x4104a4 | 0x4104a8 | 2 | 2 |
+| 54 | 0x4104c4 | 0x4104c8 | 2 | 2 |
+| 55 | 0x4104b0 | 0x4104b0 | 1 | 1 |
+| 56 | 0x4104b4 | 0x4104bc | 2 | 2 |
+| 57 | 0x4104bc | 0x4104bc | 1 | 1 |
+| 58 | 0x4104bc | 0x4104c0 | 2 | 2 |
+| 59 | 0x4104cc | 0x4104d4 | 3 | 2 |
+| 60 | 0x4104d4 | 0x4104d4 | 1 | 1 |
+| 61 | 0x4104d4 | 0x4104d8 | 2 | 2 |
+| 62 | 0x4104dc | 0x4104e4 | 2 | 2 |
+| 63 | 0x4104e4 | 0x4104e4 | 1 | 1 |
+| 64 | 0x4104e4 | 0x4104e8 | 2 | 2 |
+| 65 | 0x4104ec | 0x4104f8 | 1 | 2 |
+| 66 | 0x4104fc | 0x410504 | 1 | 1 |
+| 67 | 0x410508 | 0x41050c | 2 | 2 |
+| 68 | 0x41050c | 0x41050c | 1 | 1 |
+| 69 | 0x41050c | 0x410510 | 2 | 2 |
+| 70 | 0x410514 | 0x41051c | 3 | 2 |
+| 71 | 0x41051c | 0x41051c | 1 | 1 |
+| 72 | 0x41051c | 0x410520 | 2 | 2 |
+| 73 | 0x410524 | 0x410524 | 1 | 2 |
+| 74 | 0x410528 | 0x410530 | 2 | 2 |
+| 75 | 0x410530 | 0x410530 | 1 | 1 |
+| 76 | 0x410530 | 0x410534 | 2 | 2 |
+| 77 | 0x410538 | 0x410548 | 2 | 2 |
+| 78 | 0x41054c | 0x410554 | 2 | 2 |
+| 79 | 0x410558 | 0x41055c | 1 | 1 |
+| 80 | 0x410560 | 0x41056c | 2 | 2 |
+| 81 | 0x410570 | 0x410588 | 2 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 51 | **Edges:** 84
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x410310\n0x41033b"]
+    BB1["Block 1\n0x41033c\n0x41035b"]
+    BB2["Block 2\n0x41035c\n0x410373"]
+    BB3["Block 3\n0x410374\n0x41037b"]
+    BB4["Block 4\n0x41037c\n0x41037f"]
+    BB5["Block 5\n0x410380\n0x41038f"]
+    BB6["Block 6\n0x410390\n0x41039b"]
+    BB7["Block 7\n0x41039c\n0x41039f"]
+    BB8["Block 8\n0x4103a0\n0x4103af"]
+    BB9["Block 9\n0x4103b0\n0x4103bb"]
+    BB10["Block 10\n0x4103bc\n0x4103bf"]
+    BB11["Block 11\n0x4103c0\n0x4103cf"]
+    BB12["Block 12\n0x4103d0\n0x4103db"]
+    BB13["Block 13\n0x4103dc\n0x4103df"]
+    BB14["Block 14\n0x4103e0\n0x4103ef"]
+    BB15["Block 15\n0x4103f0\n0x4103f7"]
+    BB16["Block 16\n0x4103f8\n0x410403"]
+    BB17["Block 17\n0x410404\n0x410407"]
+    BB18["Block 18\n0x410408\n0x410413"]
+    BB19["Block 19\n0x410414\n0x410423"]
+    BB20["Block 20\n0x410424\n0x410427"]
+    BB21["Block 21\n0x410428\n0x410437"]
+    BB22["Block 22\n0x410438\n0x41043b"]
+    BB23["Block 23\n0x41043c\n0x41043f"]
+    BB24["Block 24\n0x410440\n0x41044f"]
+    BB25["Block 25\n0x410450\n0x410457"]
+    BB26["Block 26\n0x410458\n0x410467"]
+    BB27["Block 27\n0x410468\n0x41046b"]
+    BB28["Block 28\n0x41046c\n0x41046f"]
+    BB29["Block 29\n0x410470\n0x41047f"]
+    BB30["Block 30\n0x410480\n0x410487"]
+    BB31["Block 31\n0x410488\n0x410497"]
+    BB32["Block 32\n0x410498\n0x41049b"]
+    BB33["Block 33\n0x41049c\n0x4104ab"]
+    BB34["Block 34\n0x4104ac\n0x4104af"]
+    BB35["Block 35\n0x4104b0\n0x4104b3"]
+    BB36["Block 36\n0x4104b4\n0x4104c3"]
+    BB37["Block 37\n0x4104c4\n0x4104cb"]
+    BB38["Block 38\n0x4104cc\n0x4104db"]
+    BB39["Block 39\n0x4104dc\n0x4104eb"]
+    BB40["Block 40\n0x4104ec\n0x4104fb"]
+    BB41["Block 41\n0x4104fc\n0x410507"]
+    BB42["Block 42\n0x410508\n0x410513"]
+    BB43["Block 43\n0x410514\n0x410523"]
+    BB44["Block 44\n0x410524\n0x410527"]
+    BB45["Block 45\n0x410528\n0x410537"]
+    BB46["Block 46\n0x410538\n0x41054b"]
+    BB47["Block 47\n0x41054c\n0x410557"]
+    BB48["Block 48\n0x410558\n0x41055f"]
+    BB49["Block 49\n0x410560\n0x41056f"]
+    BB50["Block 50\n0x410570\n0x41058b"]
+    BB0 -->|"CONDITIONAL JUMP"| BB50
+    BB0 -->|"FALL THROUGH"| BB1
+    BB1 -->|"FALL THROUGH"| BB2
+    BB2 -->|"CONDITIONAL JUMP"| BB19
+    BB2 -->|"FALL THROUGH"| BB3
+    BB3 -->|"CONDITIONAL JUMP"| BB6
+    BB3 -->|"FALL THROUGH"| BB4
+    BB4 -->|"FALL THROUGH"| BB5
+    BB5 -->|"CONDITIONAL JUMP"| BB5
+    BB5 -->|"FALL THROUGH"| BB6
+    BB6 -->|"CONDITIONAL JUMP"| BB9
+    BB6 -->|"FALL THROUGH"| BB7
+    BB7 -->|"FALL THROUGH"| BB8
+    BB8 -->|"CONDITIONAL JUMP"| BB8
+    BB8 -->|"FALL THROUGH"| BB9
+    BB9 -->|"CONDITIONAL JUMP"| BB12
+    BB9 -->|"FALL THROUGH"| BB10
+    BB10 -->|"FALL THROUGH"| BB11
+    BB11 -->|"CONDITIONAL JUMP"| BB11
+    BB11 -->|"FALL THROUGH"| BB12
+    BB12 -->|"CONDITIONAL JUMP"| BB15
+    BB12 -->|"FALL THROUGH"| BB13
+    BB13 -->|"FALL THROUGH"| BB14
+    BB14 -->|"CONDITIONAL JUMP"| BB14
+    BB14 -->|"FALL THROUGH"| BB15
+    BB15 -->|"FALL THROUGH"| BB16
+    BB16 -->|"CONDITIONAL JUMP"| BB16
+    BB16 -->|"FALL THROUGH"| BB17
+    BB17 -->|"UNCONDITIONAL JUMP"| BB25
+    BB18 -->|"CONDITIONAL JUMP"| BB3
+    BB18 -->|"FALL THROUGH"| BB19
+    BB19 -->|"CONDITIONAL JUMP"| BB18
+    BB19 -->|"FALL THROUGH"| BB20
+    BB20 -->|"FALL THROUGH"| BB21
+    BB21 -->|"CONDITIONAL JUMP"| BB21
+    BB21 -->|"FALL THROUGH"| BB22
+    BB22 -->|"UNCONDITIONAL JUMP"| BB18
+    BB23 -->|"FALL THROUGH"| BB24
+    BB24 -->|"CONDITIONAL JUMP"| BB24
+    BB24 -->|"FALL THROUGH"| BB25
+    BB25 -->|"CONDITIONAL JUMP"| BB23
+    BB25 -->|"FALL THROUGH"| BB26
+    BB26 -->|"CONDITIONAL JUMP"| BB26
+    BB26 -->|"FALL THROUGH"| BB27
+    BB27 -->|"UNCONDITIONAL JUMP"| BB30
+    BB28 -->|"FALL THROUGH"| BB29
+    BB29 -->|"CONDITIONAL JUMP"| BB29
+    BB29 -->|"FALL THROUGH"| BB30
+    BB30 -->|"CONDITIONAL JUMP"| BB28
+    BB30 -->|"FALL THROUGH"| BB31
+    BB31 -->|"CONDITIONAL JUMP"| BB31
+    BB31 -->|"FALL THROUGH"| BB32
+    BB32 -->|"CONDITIONAL JUMP"| BB38
+    BB32 -->|"FALL THROUGH"| BB33
+    BB33 -->|"CONDITIONAL JUMP"| BB33
+    BB33 -->|"FALL THROUGH"| BB34
+    BB34 -->|"UNCONDITIONAL JUMP"| BB37
+    BB35 -->|"FALL THROUGH"| BB36
+    BB36 -->|"CONDITIONAL JUMP"| BB36
+    BB36 -->|"FALL THROUGH"| BB37
+    BB37 -->|"CONDITIONAL JUMP"| BB35
+    BB37 -->|"FALL THROUGH"| BB38
+    BB38 -->|"CONDITIONAL JUMP"| BB38
+    BB38 -->|"FALL THROUGH"| BB39
+    BB39 -->|"CONDITIONAL JUMP"| BB39
+    BB39 -->|"FALL THROUGH"| BB40
+    BB40 -->|"CONDITIONAL JUMP"| BB43
+    BB40 -->|"FALL THROUGH"| BB41
+    BB41 -->|"FALL THROUGH"| BB42
+    BB42 -->|"CONDITIONAL JUMP"| BB42
+    BB42 -->|"FALL THROUGH"| BB43
+    BB43 -->|"CONDITIONAL JUMP"| BB43
+    BB43 -->|"FALL THROUGH"| BB44
+    BB44 -->|"CONDITIONAL JUMP"| BB46
+    BB44 -->|"FALL THROUGH"| BB45
+    BB45 -->|"CONDITIONAL JUMP"| BB45
+    BB45 -->|"FALL THROUGH"| BB46
+    BB46 -->|"CONDITIONAL JUMP"| BB49
+    BB46 -->|"FALL THROUGH"| BB47
+    BB47 -->|"CONDITIONAL JUMP"| BB47
+    BB47 -->|"FALL THROUGH"| BB48
+    BB48 -->|"FALL THROUGH"| BB49
+    BB49 -->|"CONDITIONAL JUMP"| BB2
+    BB49 -->|"FALL THROUGH"| BB50
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x410310 | 0x41033b | 11 |
+| 1 | 0x41033c | 0x41035b | 8 |
+| 2 | 0x41035c | 0x410373 | 6 |
+| 3 | 0x410374 | 0x41037b | 2 |
+| 4 | 0x41037c | 0x41037f | 1 |
+| 5 | 0x410380 | 0x41038f | 4 |
+| 6 | 0x410390 | 0x41039b | 3 |
+| 7 | 0x41039c | 0x41039f | 1 |
+| 8 | 0x4103a0 | 0x4103af | 4 |
+| 9 | 0x4103b0 | 0x4103bb | 3 |
+| 10 | 0x4103bc | 0x4103bf | 1 |
+| 11 | 0x4103c0 | 0x4103cf | 4 |
+| 12 | 0x4103d0 | 0x4103db | 3 |
+| 13 | 0x4103dc | 0x4103df | 1 |
+| 14 | 0x4103e0 | 0x4103ef | 4 |
+| 15 | 0x4103f0 | 0x4103f7 | 2 |
+| 16 | 0x4103f8 | 0x410403 | 3 |
+| 17 | 0x410404 | 0x410407 | 1 |
+| 18 | 0x410408 | 0x410413 | 3 |
+| 19 | 0x410414 | 0x410423 | 4 |
+| 20 | 0x410424 | 0x410427 | 1 |
+| 21 | 0x410428 | 0x410437 | 4 |
+| 22 | 0x410438 | 0x41043b | 1 |
+| 23 | 0x41043c | 0x41043f | 1 |
+| 24 | 0x410440 | 0x41044f | 4 |
+| 25 | 0x410450 | 0x410457 | 2 |
+| 26 | 0x410458 | 0x410467 | 4 |
+| 27 | 0x410468 | 0x41046b | 1 |
+| 28 | 0x41046c | 0x41046f | 1 |
+| 29 | 0x410470 | 0x41047f | 4 |
+| 30 | 0x410480 | 0x410487 | 2 |
+| 31 | 0x410488 | 0x410497 | 4 |
+| 32 | 0x410498 | 0x41049b | 1 |
+| 33 | 0x41049c | 0x4104ab | 4 |
+| 34 | 0x4104ac | 0x4104af | 1 |
+| 35 | 0x4104b0 | 0x4104b3 | 1 |
+| 36 | 0x4104b4 | 0x4104c3 | 4 |
+| 37 | 0x4104c4 | 0x4104cb | 2 |
+| 38 | 0x4104cc | 0x4104db | 4 |
+| 39 | 0x4104dc | 0x4104eb | 4 |
+| 40 | 0x4104ec | 0x4104fb | 4 |
+| 41 | 0x4104fc | 0x410507 | 3 |
+| 42 | 0x410508 | 0x410513 | 3 |
+| 43 | 0x410514 | 0x410523 | 4 |
+| 44 | 0x410524 | 0x410527 | 1 |
+| 45 | 0x410528 | 0x410537 | 4 |
+| 46 | 0x410538 | 0x41054b | 5 |
+| 47 | 0x41054c | 0x410557 | 3 |
+| 48 | 0x410558 | 0x41055f | 2 |
+| 49 | 0x410560 | 0x41056f | 4 |
+| 50 | 0x410570 | 0x41058b | 7 |
+
+## Dominance Tree
+
+| Immediate Dominator | Dominated Block |
+| --- | --- |
+| 0 | 1 |
+| 3 | 4 |
+| 4 | 5 |
+| 3 | 10 |
+| 10 | 11 |
+| 15 | 16 |
+| 20 | 21 |
+| 25 | 26 |
+| 34 | 35 |
+| 42 | 43 |
+| 49 | 50 |
+| 54 | 55 |
+| 64 | 65 |
+| 65 | 66 |
+| 72 | 73 |
+| 77 | 78 |
+| 78 | 79 |
+| 77 | 80 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | Context | ALCcontext * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| global_write | addr: (unique, 0xc200, 8) |
+| call_arg | callee: (const, 0x3f, 4) |
+| global_write | addr: (unique, 0x24100, 8) |
+| call_arg | callee: (const, 0x40, 4) |
+| global_write | addr: (unique, 0x1000013f, 8) |
+| global_write | addr: (unique, 0x10000147, 8) |
+| global_write | addr: (unique, 0x1000014f, 8) |
+| global_write | addr: (unique, 0x10000157, 8) |
+| global_write | addr: (unique, 0x1000015f, 8) |
+| global_write | addr: (unique, 0x10000167, 8) |
+| global_write | addr: (unique, 0x1000016f, 8) |
+| global_write | addr: (unique, 0x10000177, 8) |
+| call_arg | callee: (const, 0x3f, 4) |
+| global_write | addr: (unique, 0x24100, 8) |
+| call_arg | callee: (const, 0x40, 4) |
+| global_write | addr: (unique, 0x1000017f, 8) |
+| global_write | addr: (unique, 0x10000187, 8) |
+| global_write | addr: (unique, 0x1000018f, 8) |
+| global_write | addr: (unique, 0x10000197, 8) |
+| global_write | addr: (unique, 0x1000019f, 8) |
+| global_write | addr: (unique, 0x100001a7, 8) |
+| global_write | addr: (unique, 0x100001af, 8) |
+| global_write | addr: (unique, 0x100001b7, 8) |
+| call_arg | callee: (const, 0x3f, 4) |
+| global_write | addr: (unique, 0x24100, 8) |
+| call_arg | callee: (const, 0x40, 4) |
+| global_write | addr: (unique, 0x100001bf, 8) |
+| global_write | addr: (unique, 0x100001c7, 8) |
+| global_write | addr: (unique, 0x100001cf, 8) |
+| global_write | addr: (unique, 0x100001d7, 8) |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    ReleaseALSources["ReleaseALSources"]
+    ALCcontext_DecRef_caller["ALCcontext_DecRef"]
+    ALCcontext_DecRef_caller --> ReleaseALSources
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    free_callee["free"]
+    ReleaseALSources -->|"call"| free_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    sched_yield_callee["sched_yield"]
+    ReleaseALSources -->|"call"| sched_yield_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    sched_yield_callee["sched_yield"]
+    ReleaseALSources -->|"call"| sched_yield_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    sched_yield_callee["sched_yield"]
+    ReleaseALSources -->|"call"| sched_yield_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    None_callee[""]
+    ReleaseALSources -->|"call"| None_callee
+    memset_callee["memset"]
+    ReleaseALSources -->|"call"| memset_callee
+    free_callee["free"]
+    ReleaseALSources -->|"call"| free_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `ALCcontext_DecRef` | `—` | `0x3ecb98` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x410388` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x410388` | No | No |  |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x4103a8` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x4103a8` | No | No |  |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x4103c8` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x4103c8` | No | No |  |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x4103e8` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x4103e8` | No | No |  |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x4103fc` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x4103fc` | No | No |  |
+| `free` | `<EXTERNAL>` | `0x32dd10` | `0x410408` | No | Yes | free |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x410430` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x410430` | No | No |  |
+| `sched_yield` | `<EXTERNAL>` | `0x321130` | `0x41043c` | No | Yes | sched_yield |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x410448` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x410448` | No | No |  |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x410460` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x410460` | No | No |  |
+| `sched_yield` | `<EXTERNAL>` | `0x321130` | `0x41046c` | No | Yes | sched_yield |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x410478` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x410478` | No | No |  |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x410490` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x410490` | No | No |  |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x4104a4` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x4104a4` | No | No |  |
+| `sched_yield` | `<EXTERNAL>` | `0x321130` | `0x4104b0` | No | Yes | sched_yield |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x4104bc` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x4104bc` | No | No |  |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x4104d4` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x4104d4` | No | No |  |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x4104e4` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x4104e4` | No | No |  |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x41050c` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x41050c` | No | No |  |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x41051c` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x41051c` | No | No |  |
+| `(const, 0x3f, 4)` | `—` | `(const, 0x3f, 4)` | `0x410530` | No | No |  |
+| `(const, 0x40, 4)` | `—` | `(const, 0x40, 4)` | `0x410530` | No | No |  |
+| `memset` | `<EXTERNAL>` | `0x31fff0` | `0x410544` | No | Yes | memset |
+| `free` | `<EXTERNAL>` | `0x32dd10` | `0x41055c` | No | Yes | free |
+
+## Reference Graph
+
+**Incoming:** 4 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x86c8c8` | — | — | INDIRECTION | No | Yes |
+| `0x89f310` | — | — | DATA | No | Yes |
+| `0x3ecc78` | ALCcontext_DecRef | — | UNCONDITIONAL_CALL | Yes | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0xffffffffffffffa0` | — | ReleaseALSources | — | WRITE | Yes | Yes |

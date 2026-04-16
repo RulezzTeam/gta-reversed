@@ -1,0 +1,22 @@
+# Enum `ePedPieceTypes`
+
+| Property | Value |
+| -------- | ----- |
+| **Category** | `/DWARF/PedModelInfo.h` |
+| **Size** | 4 bytes (32 bits) |
+| **Values** | 10 |
+
+## Values
+
+| Name | Decimal | Hex | Binary |
+| --- | --- | --- | --- |
+| `PED_COL_SPHERE_LEG` | 0 | 0x00000000 | 0b0000000000000000... |
+| `PED_COL_SPHERE_MID` | 1 | 0x00000001 | 0b0000000000000000... |
+| `PED_COL_SPHERE_HEAD` | 2 | 0x00000002 | 0b0000000000000000... |
+| `PED_SPHERE_CHEST` | 3 | 0x00000003 | 0b0000000000000000... |
+| `PED_SPHERE_MIDSECTION` | 4 | 0x00000004 | 0b0000000000000000... |
+| `PED_SPHERE_UPPERARM_L` | 5 | 0x00000005 | 0b0000000000000000... |
+| `PED_SPHERE_UPPERARM_R` | 6 | 0x00000006 | 0b0000000000000000... |
+| `PED_SPHERE_LEG_L` | 7 | 0x00000007 | 0b0000000000000000... |
+| `PED_SPHERE_LEG_R` | 8 | 0x00000008 | 0b0000000000000000... |
+| `PED_SPHERE_HEAD` | 9 | 0x00000009 | 0b0000000000000000... |

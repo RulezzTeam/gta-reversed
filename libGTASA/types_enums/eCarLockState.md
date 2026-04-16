@@ -1,0 +1,20 @@
+# Enum `eCarLockState`
+
+| Property | Value |
+| -------- | ----- |
+| **Category** | `/DWARF/Vehicle.h` |
+| **Size** | 4 bytes (32 bits) |
+| **Values** | 8 |
+
+## Values
+
+| Name | Decimal | Hex | Binary |
+| --- | --- | --- | --- |
+| `CARLOCK_NONE` | 0 | 0x00000000 | 0b0000000000000000... |
+| `CARLOCK_UNLOCKED` | 1 | 0x00000001 | 0b0000000000000000... |
+| `CARLOCK_LOCKED` | 2 | 0x00000002 | 0b0000000000000000... |
+| `CARLOCK_LOCKOUT_PLAYER_ONLY` | 3 | 0x00000003 | 0b0000000000000000... |
+| `CARLOCK_LOCKED_PLAYER_INSIDE` | 4 | 0x00000004 | 0b0000000000000000... |
+| `CARLOCK_LOCKED_INITIALLY` | 5 | 0x00000005 | 0b0000000000000000... |
+| `CARLOCK_FORCE_SHUT_DOORS` | 6 | 0x00000006 | 0b0000000000000000... |
+| `CARLOCK_LOCKED_BUT_CAN_BE_DAMAGED` | 7 | 0x00000007 | 0b0000000000000000... |

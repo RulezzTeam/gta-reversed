@@ -1,0 +1,21 @@
+# Enum `eFlightModel`
+
+| Property | Value |
+| -------- | ----- |
+| **Category** | `/DWARF/Vehicle.h` |
+| **Size** | 4 bytes (32 bits) |
+| **Values** | 9 |
+
+## Values
+
+| Name | Decimal | Hex | Binary |
+| --- | --- | --- | --- |
+| `FLIGHTMODEL_DODO` | 0 | 0x00000000 | 0b0000000000000000... |
+| `FLIGHTMODEL_RCPLANE` | 1 | 0x00000001 | 0b0000000000000000... |
+| `FLIGHTMODEL_RCHELI` | 2 | 0x00000002 | 0b0000000000000000... |
+| `FLIGHTMODEL_PLANE` | 3 | 0x00000003 | 0b0000000000000000... |
+| `FLIGHTMODEL_PLANE_LOWPOWER` | 4 | 0x00000004 | 0b0000000000000000... |
+| `FLIGHTMODEL_PLANE_GLIDER` | 5 | 0x00000005 | 0b0000000000000000... |
+| `FLIGHTMODEL_HELI` | 6 | 0x00000006 | 0b0000000000000000... |
+| `FLIGHTMODEL_HELI2` | 7 | 0x00000007 | 0b0000000000000000... |
+| `FLIGHTMODEL_AUTOGYRO` | 8 | 0x00000008 | 0b0000000000000000... |

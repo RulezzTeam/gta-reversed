@@ -1,0 +1,167 @@
+# Struct `CTaskAllocatorKillOnFoot`
+
+| Property | Value |
+| -------- | ----- |
+| **Category** | `/DWARF/taskallocator.h` |
+| **Size** | 24 bytes |
+| **Kind** | struct |
+
+Cross-references (Ghidra) and relationship tables are embedded below.
+
+## Class linkage (matched name in class map)
+
+| Property | Value |
+| -------- | ----- |
+| **Qualified name** | `CTaskAllocatorKillOnFoot::CTaskAllocatorKillOnFoot` |
+| **Vtable address** | `0x93b8b8` |
+
+Related class-like documentation: [`CTaskAllocatorKillOnFoot`](CTaskAllocatorKillOnFoot.md).
+
+### Relationships in class graph
+
+| Relation | Dir | Related type | Virtual |
+| --- | --- | --- | --- |
+| `composes` | → | [`CTaskAllocator`](CTaskAllocator.md) |  |
+| `composes` | → | [`CPed`](CPed.md) |  |
+
+### Methods (same class name)
+
+| Method | Address | Virtual | Function doc |
+| --- | --- | --- | --- |
+| `CTaskAllocatorKillOnFoot` | `0x768cd4` | No | [`function doc`](../functions/CTaskAllocatorKillOnFoot_CTaskAllocatorKillOnFoot_0x768cd4.md) |
+| `~CTaskAllocatorKillOnFoot` | `0x768d04` | Yes | [`function doc`](../functions/CTaskAllocatorKillOnFoot_dtor_CTaskAllocatorKillOnFoot_0x768d04.md) |
+| `~CTaskAllocatorKillOnFoot` | `0x768d2c` | Yes | [`function doc`](../functions/CTaskAllocatorKillOnFoot_dtor_CTaskAllocatorKillOnFoot_0x768d2c.md) |
+| `AllocateTasks` | `0x768dec` | Yes | [`function doc`](../functions/CTaskAllocatorKillOnFoot_AllocateTasks_0x768dec.md) |
+| `GetType` | `0x76aef0` | Yes | [`function doc`](../functions/CTaskAllocatorKillOnFoot_GetType_0x76aef0.md) |
+| `0x0` | `0x0` | Yes | — |
+| `ProcessGroup` | `0x76ad20` | Yes | [`function doc`](../functions/CTaskAllocator_ProcessGroup_0x76ad20.md) |
+| `IsFinished` | `0x7696f0` | Yes | [`function doc`](../functions/CTaskAllocator_IsFinished_0x7696f0.md) |
+| `Abort` | `0x76ad28` | Yes | [`function doc`](../functions/CTaskAllocator_Abort_0x76ad28.md) |
+| `~CTaskAllocatorAttack` | `0x76aca0` | Yes | [`function doc`](../functions/CTaskAllocatorAttack_dtor_CTaskAllocatorAttack_0x76aca0.md) |
+| `~CTaskAllocatorAttack` | `0x7692e8` | Yes | [`function doc`](../functions/CTaskAllocatorAttack_dtor_CTaskAllocatorAttack_0x7692e8.md) |
+| `AllocateTasks` | `0x769654` | Yes | [`function doc`](../functions/CTaskAllocatorAttack_AllocateTasks_0x769654.md) |
+| `ProcessGroup` | `0x769564` | Yes | [`function doc`](../functions/CTaskAllocatorAttack_ProcessGroup_0x769564.md) |
+| `GetType` | `0x76aef8` | Yes | [`function doc`](../functions/CTaskAllocatorAttack_GetType_0x76aef8.md) |
+| `~CTaskAllocatorPlayerCommandAttack` | `0x76ad7c` | Yes | [`function doc`](../functions/CTaskAllocatorPlayerCommandAttack_dtor_CTaskAllocatorPlayerCommandAttack_0x76ad7c.md) |
+| `AllocateTasks` | `0x7697e0` | Yes | [`function doc`](../functions/CTaskAllocatorPlayerCommandAttack_AllocateTasks_0x7697e0.md) |
+| `ProcessGroup` | `0x769a34` | Yes | [`function doc`](../functions/CTaskAllocatorPlayerCommandAttack_ProcessGroup_0x769a34.md) |
+| `GetType` | `0x76ae0c` | Yes | [`function doc`](../functions/CTaskAllocatorPlayerCommandAttack_GetType_0x76ae0c.md) |
+| `~CTaskAllocatorKillThreatsBasic` | `0x76acf4` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsBasic_dtor_CTaskAllocatorKillThreatsBasic_0x76acf4.md) |
+| `~CTaskAllocatorKillThreatsBasic` | `0x769aac` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsBasic_dtor_CTaskAllocatorKillThreatsBasic_0x769aac.md) |
+| `AllocateTasks` | `0x769bd8` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsBasic_AllocateTasks_0x769bd8.md) |
+| `ProcessGroup` | `0x769b2c` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsBasic_ProcessGroup_0x769b2c.md) |
+| `GetType` | `0x76af00` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsBasic_GetType_0x76af00.md) |
+| `~CTaskAllocatorKillThreatsDriveby` | `0x76a774` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsDriveby_dtor_CTaskAllocatorKillThreatsDriveby_0x76a774.md) |
+| `~CTaskAllocatorKillThreatsDriveby` | `0x76a79c` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsDriveby_dtor_CTaskAllocatorKillThreatsDriveby_0x76a79c.md) |
+| `AllocateTasks` | `0x76a8c8` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsDriveby_AllocateTasks_0x76a8c8.md) |
+| `ProcessGroup` | `0x76a81c` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsDriveby_ProcessGroup_0x76a81c.md) |
+| `GetType` | `0x76af08` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsDriveby_GetType_0x76af08.md) |
+| `~CTaskAllocator` | `0x76ae14` | Yes | [`function doc`](../functions/CTaskAllocator_dtor_CTaskAllocator_0x76ae14.md) |
+| `~CTaskAllocator` | `0x76ad1c` | Yes | [`function doc`](../functions/CTaskAllocator_dtor_CTaskAllocator_0x76ad1c.md) |
+| `__cxa_pure_virtual` | `0xe3e080` | Yes | [`function doc`](../functions/EXTERNAL_cxa_pure_virtual_0xe3e080.md) |
+| `~CTaskAllocatorRetreat` | `0x76ad2c` | Yes | [`function doc`](../functions/CTaskAllocatorRetreat_dtor_CTaskAllocatorRetreat_0x76ad2c.md) |
+| `AllocateTasks` | `0x769740` | Yes | [`function doc`](../functions/CTaskAllocatorRetreat_AllocateTasks_0x769740.md) |
+| `GetType` | `0x76ad74` | Yes | [`function doc`](../functions/CTaskAllocatorRetreat_GetType_0x76ad74.md) |
+| `~CTaskAllocatorPlayerCommandRetreat` | `0x76ae18` | Yes | [`function doc`](../functions/CTaskAllocatorPlayerCommandRetreat_dtor_CTaskAllocatorPlayerCommandRetreat_0x76ae18.md) |
+| `AllocateTasks` | `0x769a74` | Yes | [`function doc`](../functions/CTaskAllocatorPlayerCommandRetreat_AllocateTasks_0x769a74.md) |
+| `GetType` | `0x76ae60` | Yes | [`function doc`](../functions/CTaskAllocatorPlayerCommandRetreat_GetType_0x76ae60.md) |
+| `~CTaskAllocatorKillThreatsBasicRandomGroup` | `0x76ae68` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsBasicRandomGroup_dtor_CTaskAllocatorKillThreatsBasicRandomGroup_0x76ae68.md) |
+| `AllocateTasks` | `0x76a38c` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsBasicRandomGroup_AllocateTasks_0x76a38c.md) |
+| `GetType` | `0x76aee8` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsBasicRandomGroup_GetType_0x76aee8.md) |
+| `~CAutomobile` | `0x76ecd4` | Yes | [`function doc`](../functions/CAutomobile_dtor_CAutomobile_0x76ecd4.md) |
+| `~CAutomobile` | `0x76ed78` | Yes | [`function doc`](../functions/CAutomobile_dtor_CAutomobile_0x76ed78.md) |
+| `Add` | `0x5e0608` | Yes | [`function doc`](../functions/CPhysical_Add_0x5e0608.md) |
+| `Add` | `0x5cd5c0` | Yes | [`function doc`](../functions/CEntity_Add_0x5cd5c0.md) |
+| `Remove` | `0x5e07ec` | Yes | [`function doc`](../functions/CPhysical_Remove_0x5e07ec.md) |
+| `SetIsStatic` | `0x43ad14` | Yes | [`function doc`](../functions/CEntity_SetIsStatic_0x43ad14.md) |
+| `SetModelIndex` | `0x76ede8` | Yes | [`function doc`](../functions/CAutomobile_SetModelIndex_0x76ede8.md) |
+| `SetModelIndexNoCreate` | `0x5ca7c4` | Yes | [`function doc`](../functions/CEntity_SetModelIndexNoCreate_0x5ca7c4.md) |
+| `CreateRwObject` | `0x5cb298` | Yes | [`function doc`](../functions/CEntity_CreateRwObject_0x5cb298.md) |
+| `DeleteRwObject` | `0x7a569c` | Yes | [`function doc`](../functions/CVehicle_DeleteRwObject_0x7a569c.md) |
+| `GetBoundRect` | `0x5e05bc` | Yes | [`function doc`](../functions/CPhysical_GetBoundRect_0x5e05bc.md) |
+| `ProcessControl` | `0x77459c` | Yes | [`function doc`](../functions/CAutomobile_ProcessControl_0x77459c.md) |
+| `ProcessCollision` | `0x5e2668` | Yes | [`function doc`](../functions/CPhysical_ProcessCollision_0x5e2668.md) |
+| `ProcessShift` | `0x5e4a34` | Yes | [`function doc`](../functions/CPhysical_ProcessShift_0x5e4a34.md) |
+| `TestCollision` | `0x5e532c` | Yes | [`function doc`](../functions/CPhysical_TestCollision_0x5e532c.md) |
+| `Teleport` | `0x77984c` | Yes | [`function doc`](../functions/CAutomobile_Teleport_0x77984c.md) |
+| `SpecialEntityPreCollisionStuff` | `0x7a60b0` | Yes | [`function doc`](../functions/CVehicle_SpecialEntityPreCollisionStuff_0x7a60b0.md) |
+| `SpecialEntityCalcCollisionSteps` | `0x7a6444` | Yes | [`function doc`](../functions/CVehicle_SpecialEntityCalcCollisionSteps_0x7a6444.md) |
+| `PreRender` | `0x77a600` | Yes | [`function doc`](../functions/CAutomobile_PreRender_0x77a600.md) |
+| `Render` | `0x77c21c` | Yes | [`function doc`](../functions/CAutomobile_Render_0x77c21c.md) |
+| `SetupLighting` | `0x5f5c0c` | Yes | [`function doc`](../functions/CVehicle_SetupLighting_0x5f5c0c.md) |
+| `RemoveLighting` | `0x5f5ce4` | Yes | [`function doc`](../functions/CVehicle_RemoveLighting_0x5f5ce4.md) |
+| `FlagToDestroyWhenNextProcessed` | `0x78114c` | Yes | [`function doc`](../functions/CVehicle_FlagToDestroyWhenNextProcessed_0x78114c.md) |
+| `ProcessEntityCollision` | `0x77c60c` | Yes | [`function doc`](../functions/CAutomobile_ProcessEntityCollision_0x77c60c.md) |
+| `ProcessControlCollisionCheck` | `0x77974c` | Yes | [`function doc`](../functions/CAutomobile_ProcessControlCollisionCheck_0x77974c.md) |
+| `ProcessControlInputs` | `0x77ccfc` | Yes | [`function doc`](../functions/CAutomobile_ProcessControlInputs_0x77ccfc.md) |
+| `GetComponentWorldPosition` | `0x770ac0` | Yes | [`function doc`](../functions/CAutomobile_GetComponentWorldPosition_0x770ac0.md) |
+| `IsComponentPresent` | `0x770afc` | Yes | [`function doc`](../functions/CAutomobile_IsComponentPresent_0x770afc.md) |
+| `OpenDoor` | `0x770b10` | Yes | [`function doc`](../functions/CAutomobile_OpenDoor_0x770b10.md) |
+| `ProcessOpenDoor` | `0x7b5940` | Yes | [`function doc`](../functions/CVehicle_ProcessOpenDoor_0x7b5940.md) |
+| `GetDooorAngleOpenRatio` | `0x770ddc` | Yes | [`function doc`](../functions/CAutomobile_GetDooorAngleOpenRatio_0x770ddc.md) |
+| `IsDoorReady` | `0x770dec` | Yes | [`function doc`](../functions/CAutomobile_IsDoorReady_0x770dec.md) |
+| `IsDoorFullyOpen` | `0x770e40` | Yes | [`function doc`](../functions/CAutomobile_IsDoorFullyOpen_0x770e40.md) |
+| `IsDoorClosed` | `0x770e94` | Yes | [`function doc`](../functions/CAutomobile_IsDoorClosed_0x770e94.md) |
+| `IsDoorMissing` | `0x770ea4` | Yes | [`function doc`](../functions/CAutomobile_IsDoorMissing_0x770ea4.md) |
+| `GetDooorAngleOpenRatio` | `0x781150` | Yes | [`function doc`](../functions/CAutomobile_GetDooorAngleOpenRatio_0x781150.md) |
+| `IsDoorReady` | `0x7811b8` | Yes | [`function doc`](../functions/CAutomobile_IsDoorReady_0x7811b8.md) |
+| `IsDoorFullyOpen` | `0x781228` | Yes | [`function doc`](../functions/CAutomobile_IsDoorFullyOpen_0x781228.md) |
+| `IsDoorClosed` | `0x781290` | Yes | [`function doc`](../functions/CAutomobile_IsDoorClosed_0x781290.md) |
+| `IsDoorMissing` | `0x7812f8` | Yes | [`function doc`](../functions/CAutomobile_IsDoorMissing_0x7812f8.md) |
+| `IsOpenTopCar` | `0x770ec8` | Yes | [`function doc`](../functions/CAutomobile_IsOpenTopCar_0x770ec8.md) |
+| `RemoveRefsToVehicle` | `0x77db30` | Yes | [`function doc`](../functions/CAutomobile_RemoveRefsToVehicle_0x77db30.md) |
+| `BlowUpCar` | `0x77d3ac` | Yes | [`function doc`](../functions/CAutomobile_BlowUpCar_0x77d3ac.md) |
+| `BlowUpCarCutSceneNoExtras` | `0x77d804` | Yes | [`function doc`](../functions/CAutomobile_BlowUpCarCutSceneNoExtras_0x77d804.md) |
+| `SetUpWheelColModel` | `0x77db78` | Yes | [`function doc`](../functions/CAutomobile_SetUpWheelColModel_0x77db78.md) |
+
+## Type dependencies (data-type graph)
+
+_Edges are derived from struct fields, typedefs, and function signatures in the Data Type Manager._
+
+### This type references (outgoing)
+
+| Relation | Target type |
+| --- | --- |
+| `struct_field` | [`CTaskAllocator`](CTaskAllocator.md) |
+| `struct_field` | [`CPed`](CPed.md) |
+| `param_type` | [`CTaskAllocatorKillOnFoot`](CTaskAllocatorKillOnFoot.md) |
+| `param_type` | [`CPed`](CPed.md) |
+
+### Referenced by (incoming)
+
+| Relation | Source type |
+| --- | --- |
+| `param_type` | [`AllocateTasks`](../types_funcdefs/AllocateTasks.md) |
+| `param_type` | [`CTaskAllocatorKillOnFoot`](CTaskAllocatorKillOnFoot.md) |
+| `param_type` | [`GetType`](../types_funcdefs/GetType.md) |
+| `param_type` | [`~CTaskAllocatorKillOnFoot`](../types_funcdefs/dtor_CTaskAllocatorKillOnFoot.md) |
+
+## Fields
+
+| Offset | Name | Type | Size | Bit Field | Comment |
+| --- | --- | --- | --- | --- | --- |
+| 0x0 | super_CTaskAllocator | CTaskAllocator | 8 |  |  |
+| 0x8 | m_pTarget | CPed * | 8 |  |  |
+| 0x10 | m_GroupTargetID | int | 4 |  |  |
+
+## References: `CTaskAllocatorKillOnFoot`
+
+**Ghidra Reference Manager:** *Incoming* = references **to** the symbol address(es) for this name; *Outgoing* = references **from** those addresses (bidirectional cross-reference listing). Function / class columns are resolved from the address of the instruction or data unit (best-effort).
+
+**Incoming:** 5 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Primary? |
+| --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No |
+| `0x884570` | — | — | INDIRECTION | Yes |
+| `0x901930` | — | — | DATA | Yes |
+| `0x0` | — | — | EXTERNAL | No |
+| `0x94e8c0` | — | — | DATA | Yes |
+
+### Outgoing References
+
+| To Address | Target function / symbol | From function | Class / ns | Ref Type | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x94e000` | — | CTaskAllocatorKillOnFoot::CTaskAllocatorKillOnFoot | CTaskAllocatorKillOnFoot | DATA | Yes |

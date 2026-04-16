@@ -1,0 +1,23 @@
+# Enum `ePlayerClothesModels`
+
+| Property | Value |
+| -------- | ----- |
+| **Category** | `/DWARF/clothes.h` |
+| **Size** | 4 bytes (32 bits) |
+| **Values** | 11 |
+
+## Values
+
+| Name | Decimal | Hex | Binary |
+| --- | --- | --- | --- |
+| `CLOTHES_SHIRT` | 0 | 0x00000000 | 0b0000000000000000... |
+| `CLOTHES_HEAD` | 1 | 0x00000001 | 0b0000000000000000... |
+| `CLOTHES_HANDS` | 2 | 0x00000002 | 0b0000000000000000... |
+| `CLOTHES_TROUSERS` | 3 | 0x00000003 | 0b0000000000000000... |
+| `CLOTHES_SHOES` | 4 | 0x00000004 | 0b0000000000000000... |
+| `CLOTHES_NECKLACE` | 5 | 0x00000005 | 0b0000000000000000... |
+| `CLOTHES_WATCH` | 6 | 0x00000006 | 0b0000000000000000... |
+| `CLOTHES_GLASSES` | 7 | 0x00000007 | 0b0000000000000000... |
+| `CLOTHES_HAT` | 8 | 0x00000008 | 0b0000000000000000... |
+| `CLOTHES_EXTRA1` | 9 | 0x00000009 | 0b0000000000000000... |
+| `CLOTHES_MAX_MODELS` | 10 | 0x0000000a | 0b0000000000000000... |

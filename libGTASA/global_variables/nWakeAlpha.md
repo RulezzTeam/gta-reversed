@@ -1,0 +1,46 @@
+# Global `nWakeAlpha`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x98df9c` |
+| **Type** | `uint8` |
+| **Section** | `.data` |
+| **Base Type** | `uchar` |
+| **Block Flags** | `rw` |
+| **Initialized** | Yes |
+| **Size** | 1 bytes |
+
+## Comments
+
+**EOL Comment:** WaterLevel.cpp:1739
+
+**Memory Block Comment:** SHT_PROGBITS  [0x852000 - 0x88f890]
+
+## Value & Representation
+
+**Hex Dump:** `c0`
+
+### C-like Declaration
+
+```c
+// Global Variable: nWakeAlpha
+// Address:  0x98df9c
+// Type:     uint8
+// Base type: uchar
+// Size:     1 bytes
+// Section:  .data
+// Initialized: Yes
+// Comment:  WaterLevel.cpp:1739
+
+// Raw bytes (hex): c0
+
+uchar nWakeAlpha = 0xc0;  // hex init hint (raw bytes)
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 1 | **Outgoing:** 0
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No |

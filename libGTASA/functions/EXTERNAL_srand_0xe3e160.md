@@ -1,0 +1,157 @@
+# Function: `srand`
+
+> **Qualified Name:** `<EXTERNAL>::srand`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0xe3e160` |
+| **Signature** | `void srand(uint __seed)` |
+| **Return Type** | `void` |
+| **Namespace** | `<EXTERNAL>` |
+| **Class** | `<EXTERNAL>` |
+| **Section** | `EXTERNAL` |
+| **Block Flags** | `rw` |
+| **Is Thunk** | Yes |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 0 |
+| **Body Range** | `0xe3e160` .. `0xe3e160` |
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0xe3e160
+ * Qualified namespace: <EXTERNAL>
+ * Class / struct (namespace): <EXTERNAL>
+ * Signature: void srand(uint __seed)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * TYPE: uint | uint
+ */
+
+/* WARNING: Control flow encountered bad instruction data */
+/* WARNING: Unknown calling convention -- yet parameter storage is locked */
+
+void srand(uint __seed)
+
+{
+                    /* WARNING: Bad instruction - Truncating control flow here */
+                    /* srand@@LIBC */
+  halt_baddata();
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0xe3e160` | **RETURN** | `` | `(const, 0x1, 4)` | Return from current function |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| RETURN | Return from current function |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| __seed | (register, 0x4000, 4) | ? | — | — | — | — |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| __seed | uint | 1 |
+
+## Decompiler AST
+
+Nodes: 4 | Edges: 3
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0xe3e160 | — |
+| stmt_0 | StmtNode | return | 0xe3e160 | 0 |
+| expr_1 | ExprNode | None (const, 0x1, 4) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0xe3e160 | return  |  | (const, 0x1, 4) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0xe3e160\n0xe3e160"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0xe3e160 | 0xe3e160 | 0 | 0 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | __seed | uint |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| return | ['(const, 0x1, 4)'] |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    srand["srand"]
+    srand_caller["srand"]
+    srand_caller --> srand
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `srand` | `<EXTERNAL>` | `0x31cb20` |
+
+## Reference Graph
+
+**Incoming:** 2 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x93f640` | — | — | DATA | No | Yes |
+| `0x31cb2c` | <EXTERNAL>::srand | <EXTERNAL> | COMPUTED_CALL | Yes | Yes |
+
+## Class Context: `<EXTERNAL>`
+
+```mermaid
+classDiagram
+    class _EXTERNAL_ {
+        SetJNEEnvFunc()
+        exp2()
+        time()
+        cloudStartDownload()
+        modf()
+    }
+    note "No inheritance relations found"
+```
+

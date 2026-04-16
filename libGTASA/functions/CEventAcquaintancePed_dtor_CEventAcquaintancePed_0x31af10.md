@@ -1,0 +1,260 @@
+# Function: `~CEventAcquaintancePed`
+
+> **Qualified Name:** `CEventAcquaintancePed::~CEventAcquaintancePed`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x31af10` |
+| **Signature** | `void ~CEventAcquaintancePed(CEventAcquaintancePed * this)` |
+| **Return Type** | `void` |
+| **Namespace** | `CEventAcquaintancePed` |
+| **Class** | `CEventAcquaintancePed` |
+| **Section** | `.plt` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | Yes |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 4 |
+| **Body Range** | `0x31af10` .. `0x31af1f` |
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x31af10
+ * Qualified namespace: CEventAcquaintancePed
+ * Class / struct (namespace): CEventAcquaintancePed
+ * Signature: void ~CEventAcquaintancePed(CEventAcquaintancePed * this)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: ~CEventAcquaintancePed @ 0x54c2e0 | CEventAcquaintancePed
+ * TYPE: CEventAcquaintancePed * | CEventAcquaintancePed
+ */
+
+/* WARNING: Struct "CEventEditableResponse": ignoring multiple overlapping fields */
+/* WARNING: Struct "CPhysical": ignoring overlapping field "m_fPrevDistFromCam" */
+/* WARNING: Struct "CCopPed": ignoring multiple overlapping fields */
+
+void __thiscall CEventAcquaintancePed::~CEventAcquaintancePed(CEventAcquaintancePed *this)
+
+{
+  ~CEventAcquaintancePed(this);
+  return;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x31af1c` | **CALL** | `` | `(ram, 0x54c2e0, 8), (register, 0x4000, 8)` | Direct function call |
+| 1 | `0x31af1c` | **RETURN** | `` | `(const, 0x0, 8)` | Return from current function |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| CALL | Direct function call |
+| RETURN | Return from current function |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| this | (register, 0x4000, 8) | ? | — | 11 | 11 | 0 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| this | CEventAcquaintancePed * | 1 |
+
+### SSA Def-Use Graph
+
+Nodes: 1 | Edges: 1
+
+## Decompiler AST
+
+Nodes: 6 | Edges: 5
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x31af10 | — |
+| stmt_0 | StmtNode | call | 0x31af1c | 0 |
+| expr_1 | ExprNode | None (ram, 0x54c2e0, 8), (register, 0x4000, 8) | — | — |
+| stmt_2 | StmtNode | return | 0x31af1c | 1 |
+| expr_3 | ExprNode | None (const, 0x0, 8) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x31af1c | (ram, 0x54c2e0, 8)((register, 0x4000, 8)) |  | (ram, 0x54c2e0, 8), (register, 0x4000, 8) | inferred |
+| 1 | 0x31af1c | return  |  | (const, 0x0, 8) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x31af10\n0x31af1c"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x31af10 | 0x31af1c | 0 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x31af10\n0x31af1f"]
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x31af10 | 0x31af1f | 4 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | this | CEventAcquaintancePed * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x54c2e0, 8) |
+| return | ['(const, 0x0, 8)'] |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    _CEventAcquaintancePed["~CEventAcquaintancePed"]
+    CreatePoliceChase_caller["CreatePoliceChase"]
+    CreatePoliceChase_caller --> _CEventAcquaintancePed
+    MayhemCheat_caller["MayhemCheat"]
+    MayhemCheat_caller --> _CEventAcquaintancePed
+    EverybodyAttacksPlayerCheat_caller["EverybodyAttacksPlayerCheat"]
+    EverybodyAttacksPlayerCheat_caller --> _CEventAcquaintancePed
+    ScanForStuff_caller["ScanForStuff"]
+    ScanForStuff_caller --> _CEventAcquaintancePed
+    ScanForCollisionEvents_caller["ScanForCollisionEvents"]
+    ScanForCollisionEvents_caller --> _CEventAcquaintancePed
+    CreateFirstSubTask_caller["CreateFirstSubTask"]
+    CreateFirstSubTask_caller --> _CEventAcquaintancePed
+    _CEventAcquaintancePedHateBadlyLit_caller["~CEventAcquaintancePedHateBadlyLit"]
+    _CEventAcquaintancePedHateBadlyLit_caller --> _CEventAcquaintancePed
+    ControlSubTask_caller["ControlSubTask"]
+    ControlSubTask_caller --> _CEventAcquaintancePed
+    CPed_caller["CPed"]
+    CPed_caller --> _CEventAcquaintancePed
+    _CEventAcquaintancePedRespect_caller["~CEventAcquaintancePedRespect"]
+    _CEventAcquaintancePedRespect_caller --> _CEventAcquaintancePed
+    AddAcquaintanceEvent_caller["AddAcquaintanceEvent"]
+    AddAcquaintanceEvent_caller --> _CEventAcquaintancePed
+    LookForGangMembers_caller["LookForGangMembers"]
+    LookForGangMembers_caller --> _CEventAcquaintancePed
+    _CEventAcquaintancePedLike_caller["~CEventAcquaintancePedLike"]
+    _CEventAcquaintancePedLike_caller --> _CEventAcquaintancePed
+    _CEventAcquaintancePedHate_caller["~CEventAcquaintancePedHate"]
+    _CEventAcquaintancePedHate_caller --> _CEventAcquaintancePed
+    _CEventAcquaintancePedDislike_caller["~CEventAcquaintancePedDislike"]
+    _CEventAcquaintancePedDislike_caller --> _CEventAcquaintancePed
+    AddPed_caller["AddPed"]
+    AddPed_caller --> _CEventAcquaintancePed
+    _CEventAcquaintancePed_callee["~CEventAcquaintancePed"]
+    _CEventAcquaintancePed -->|"call"| _CEventAcquaintancePed_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `CreatePoliceChase` | `CCarCtrl` | `0x4aefb4` |
+| `MayhemCheat` | `CCheat` | `0x4c1cb4` |
+| `EverybodyAttacksPlayerCheat` | `CCheat` | `0x4c20c0` |
+| `ScanForStuff` | `CTaskComplexWanderProstitute` | `0x73ae08` |
+| `ScanForCollisionEvents` | `CCollisionEventScanner` | `0x6bb1f4` |
+| `CreateFirstSubTask` | `CTaskComplexKillCriminal` | `0x75ac90` |
+| `~CEventAcquaintancePedHateBadlyLit` | `CEventAcquaintancePedHateBadlyLit` | `0x6bf470` |
+| `ControlSubTask` | `CTaskComplexKillCriminal` | `0x75bd10` |
+| `CPed` | `CPed` | `0x694d1c` |
+| `~CEventAcquaintancePedRespect` | `CEventAcquaintancePedRespect` | `0x6bf320` |
+| `AddAcquaintanceEvent` | `CPedAcquaintanceScanner` | `0x6b88f8` |
+| `LookForGangMembers` | `CTaskComplexWanderStandard` | `0x7397dc` |
+| `~CEventAcquaintancePedLike` | `CEventAcquaintancePedLike` | `0x6bf390` |
+| `~CEventAcquaintancePedHate` | `CEventAcquaintancePedHate` | `0x4c11d0` |
+| `~CEventAcquaintancePedDislike` | `CEventAcquaintancePedDislike` | `0x6bf400` |
+| `AddPed` | `CPopulation` | `0x6ceb40` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `~CEventAcquaintancePed` | `CEventAcquaintancePed` | `0x54c2e0` | `0x31af1c` | No | No |  |
+
+## Reference Graph
+
+**Incoming:** 19 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x4c11e0` | CEventAcquaintancePedHate::~CEventAcquaintancePedHate | CEventAcquaintancePedHate | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x69523c` | CPed::CPed | CPed | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x6bf330` | CEventAcquaintancePedRespect::~CEventAcquaintancePedRespect | CEventAcquaintancePedRespect | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x6bf3a0` | CEventAcquaintancePedLike::~CEventAcquaintancePedLike | CEventAcquaintancePedLike | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x6bf410` | CEventAcquaintancePedDislike::~CEventAcquaintancePedDislike | CEventAcquaintancePedDislike | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x6bf480` | CEventAcquaintancePedHateBadlyLit::~CEventAcquaintancePedHateBadlyLit | CEventAcquaintancePedHateBadlyLit | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x4af444` | CCarCtrl::CreatePoliceChase | CCarCtrl | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x4c208c` | CCheat::MayhemCheat | CCheat | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x4c21a8` | CCheat::EverybodyAttacksPlayerCheat | CCheat | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x6cf090` | CPopulation::AddPed | CPopulation | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x7399e0` | CTaskComplexWanderStandard::LookForGangMembers | CTaskComplexWanderStandard | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x73b130` | CTaskComplexWanderProstitute::ScanForStuff | CTaskComplexWanderProstitute | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x75b004` | CTaskComplexKillCriminal::CreateFirstSubTask | CTaskComplexKillCriminal | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x75b064` | CTaskComplexKillCriminal::CreateFirstSubTask | CTaskComplexKillCriminal | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x75b224` | CTaskComplexKillCriminal::CreateFirstSubTask | CTaskComplexKillCriminal | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x75c8d8` | CTaskComplexKillCriminal::ControlSubTask | CTaskComplexKillCriminal | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x6bb884` | CCollisionEventScanner::ScanForCollisionEvents | CCollisionEventScanner | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x6bbc84` | CCollisionEventScanner::ScanForCollisionEvents | CCollisionEventScanner | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x6b89c0` | CPedAcquaintanceScanner::AddAcquaintanceEvent | CPedAcquaintanceScanner | UNCONDITIONAL_CALL | Yes | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0x93e000` | — | CEventAcquaintancePed::~CEventAcquaintancePed | CEventAcquaintancePed | DATA | Yes | Yes |
+
+## Class Context: `CEventAcquaintancePed`
+
+```mermaid
+classDiagram
+    class CEventAcquaintancePed {
+        CEventEditableResponse super_CEventEditableResponse
+        CPed * m_pAcquaintancePed
+        CEventAcquaintancePed()
+        ~CEventAcquaintancePed()
+        virtual GetLifeTime()
+        virtual GetSourceEntity()
+        virtual CanBeInterruptedBySameEvent()
+    }
+    note "No inheritance relations found"
+```
+
+**Vtable:** `0x92db68`

@@ -1,0 +1,171 @@
+# Struct `CTaskAllocatorKillThreatsBasicRandomGroup`
+
+| Property | Value |
+| -------- | ----- |
+| **Category** | `/DWARF/taskallocator.h` |
+| **Size** | 32 bytes |
+| **Kind** | struct |
+
+Cross-references (Ghidra) and relationship tables are embedded below.
+
+## Class linkage (matched name in class map)
+
+| Property | Value |
+| -------- | ----- |
+| **Qualified name** | `CTaskAllocatorKillThreatsBasicRandomGroup::CTaskAllocatorKillThreatsBasicRandomGroup` |
+| **Vtable address** | `0x93baf8` |
+
+Related class-like documentation: [`CTaskAllocatorKillThreatsBasicRandomGroup`](CTaskAllocatorKillThreatsBasicRandomGroup.md).
+
+### Relationships in class graph
+
+| Relation | Dir | Related type | Virtual |
+| --- | --- | --- | --- |
+| `composes` | → | [`CTaskAllocatorKillThreatsBasic`](CTaskAllocatorKillThreatsBasic.md) |  |
+
+### Methods (same class name)
+
+| Method | Address | Virtual | Function doc |
+| --- | --- | --- | --- |
+| `AllocateTasks` | `0x76a38c` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsBasicRandomGroup_AllocateTasks_0x76a38c.md) |
+| `~CTaskAllocatorKillThreatsBasicRandomGroup` | `0x76ae68` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsBasicRandomGroup_dtor_CTaskAllocatorKillThreatsBasicRandomGroup_0x76ae68.md) |
+| `GetType` | `0x76aee8` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsBasicRandomGroup_GetType_0x76aee8.md) |
+| `0x0` | `0x0` | Yes | — |
+| `~CTaskAllocatorKillThreatsBasic` | `0x76acf4` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsBasic_dtor_CTaskAllocatorKillThreatsBasic_0x76acf4.md) |
+| `ProcessGroup` | `0x769b2c` | Yes | [`function doc`](../functions/CTaskAllocatorKillThreatsBasic_ProcessGroup_0x769b2c.md) |
+| `IsFinished` | `0x7696f0` | Yes | [`function doc`](../functions/CTaskAllocator_IsFinished_0x7696f0.md) |
+| `Abort` | `0x76ad28` | Yes | [`function doc`](../functions/CTaskAllocator_Abort_0x76ad28.md) |
+| `~CAutomobile` | `0x76ecd4` | Yes | [`function doc`](../functions/CAutomobile_dtor_CAutomobile_0x76ecd4.md) |
+| `~CAutomobile` | `0x76ed78` | Yes | [`function doc`](../functions/CAutomobile_dtor_CAutomobile_0x76ed78.md) |
+| `Add` | `0x5e0608` | Yes | [`function doc`](../functions/CPhysical_Add_0x5e0608.md) |
+| `Add` | `0x5cd5c0` | Yes | [`function doc`](../functions/CEntity_Add_0x5cd5c0.md) |
+| `Remove` | `0x5e07ec` | Yes | [`function doc`](../functions/CPhysical_Remove_0x5e07ec.md) |
+| `SetIsStatic` | `0x43ad14` | Yes | [`function doc`](../functions/CEntity_SetIsStatic_0x43ad14.md) |
+| `SetModelIndex` | `0x76ede8` | Yes | [`function doc`](../functions/CAutomobile_SetModelIndex_0x76ede8.md) |
+| `SetModelIndexNoCreate` | `0x5ca7c4` | Yes | [`function doc`](../functions/CEntity_SetModelIndexNoCreate_0x5ca7c4.md) |
+| `CreateRwObject` | `0x5cb298` | Yes | [`function doc`](../functions/CEntity_CreateRwObject_0x5cb298.md) |
+| `DeleteRwObject` | `0x7a569c` | Yes | [`function doc`](../functions/CVehicle_DeleteRwObject_0x7a569c.md) |
+| `GetBoundRect` | `0x5e05bc` | Yes | [`function doc`](../functions/CPhysical_GetBoundRect_0x5e05bc.md) |
+| `ProcessControl` | `0x77459c` | Yes | [`function doc`](../functions/CAutomobile_ProcessControl_0x77459c.md) |
+| `ProcessCollision` | `0x5e2668` | Yes | [`function doc`](../functions/CPhysical_ProcessCollision_0x5e2668.md) |
+| `ProcessShift` | `0x5e4a34` | Yes | [`function doc`](../functions/CPhysical_ProcessShift_0x5e4a34.md) |
+| `TestCollision` | `0x5e532c` | Yes | [`function doc`](../functions/CPhysical_TestCollision_0x5e532c.md) |
+| `Teleport` | `0x77984c` | Yes | [`function doc`](../functions/CAutomobile_Teleport_0x77984c.md) |
+| `SpecialEntityPreCollisionStuff` | `0x7a60b0` | Yes | [`function doc`](../functions/CVehicle_SpecialEntityPreCollisionStuff_0x7a60b0.md) |
+| `SpecialEntityCalcCollisionSteps` | `0x7a6444` | Yes | [`function doc`](../functions/CVehicle_SpecialEntityCalcCollisionSteps_0x7a6444.md) |
+| `PreRender` | `0x77a600` | Yes | [`function doc`](../functions/CAutomobile_PreRender_0x77a600.md) |
+| `Render` | `0x77c21c` | Yes | [`function doc`](../functions/CAutomobile_Render_0x77c21c.md) |
+| `SetupLighting` | `0x5f5c0c` | Yes | [`function doc`](../functions/CVehicle_SetupLighting_0x5f5c0c.md) |
+| `RemoveLighting` | `0x5f5ce4` | Yes | [`function doc`](../functions/CVehicle_RemoveLighting_0x5f5ce4.md) |
+| `FlagToDestroyWhenNextProcessed` | `0x78114c` | Yes | [`function doc`](../functions/CVehicle_FlagToDestroyWhenNextProcessed_0x78114c.md) |
+| `ProcessEntityCollision` | `0x77c60c` | Yes | [`function doc`](../functions/CAutomobile_ProcessEntityCollision_0x77c60c.md) |
+| `ProcessControlCollisionCheck` | `0x77974c` | Yes | [`function doc`](../functions/CAutomobile_ProcessControlCollisionCheck_0x77974c.md) |
+| `ProcessControlInputs` | `0x77ccfc` | Yes | [`function doc`](../functions/CAutomobile_ProcessControlInputs_0x77ccfc.md) |
+| `GetComponentWorldPosition` | `0x770ac0` | Yes | [`function doc`](../functions/CAutomobile_GetComponentWorldPosition_0x770ac0.md) |
+| `IsComponentPresent` | `0x770afc` | Yes | [`function doc`](../functions/CAutomobile_IsComponentPresent_0x770afc.md) |
+| `OpenDoor` | `0x770b10` | Yes | [`function doc`](../functions/CAutomobile_OpenDoor_0x770b10.md) |
+| `ProcessOpenDoor` | `0x7b5940` | Yes | [`function doc`](../functions/CVehicle_ProcessOpenDoor_0x7b5940.md) |
+| `GetDooorAngleOpenRatio` | `0x770ddc` | Yes | [`function doc`](../functions/CAutomobile_GetDooorAngleOpenRatio_0x770ddc.md) |
+| `IsDoorReady` | `0x770dec` | Yes | [`function doc`](../functions/CAutomobile_IsDoorReady_0x770dec.md) |
+| `IsDoorFullyOpen` | `0x770e40` | Yes | [`function doc`](../functions/CAutomobile_IsDoorFullyOpen_0x770e40.md) |
+| `IsDoorClosed` | `0x770e94` | Yes | [`function doc`](../functions/CAutomobile_IsDoorClosed_0x770e94.md) |
+| `IsDoorMissing` | `0x770ea4` | Yes | [`function doc`](../functions/CAutomobile_IsDoorMissing_0x770ea4.md) |
+| `GetDooorAngleOpenRatio` | `0x781150` | Yes | [`function doc`](../functions/CAutomobile_GetDooorAngleOpenRatio_0x781150.md) |
+| `IsDoorReady` | `0x7811b8` | Yes | [`function doc`](../functions/CAutomobile_IsDoorReady_0x7811b8.md) |
+| `IsDoorFullyOpen` | `0x781228` | Yes | [`function doc`](../functions/CAutomobile_IsDoorFullyOpen_0x781228.md) |
+| `IsDoorClosed` | `0x781290` | Yes | [`function doc`](../functions/CAutomobile_IsDoorClosed_0x781290.md) |
+| `IsDoorMissing` | `0x7812f8` | Yes | [`function doc`](../functions/CAutomobile_IsDoorMissing_0x7812f8.md) |
+| `IsOpenTopCar` | `0x770ec8` | Yes | [`function doc`](../functions/CAutomobile_IsOpenTopCar_0x770ec8.md) |
+| `RemoveRefsToVehicle` | `0x77db30` | Yes | [`function doc`](../functions/CAutomobile_RemoveRefsToVehicle_0x77db30.md) |
+| `BlowUpCar` | `0x77d3ac` | Yes | [`function doc`](../functions/CAutomobile_BlowUpCar_0x77d3ac.md) |
+| `BlowUpCarCutSceneNoExtras` | `0x77d804` | Yes | [`function doc`](../functions/CAutomobile_BlowUpCarCutSceneNoExtras_0x77d804.md) |
+| `SetUpWheelColModel` | `0x77db78` | Yes | [`function doc`](../functions/CAutomobile_SetUpWheelColModel_0x77db78.md) |
+| `BurstTyre` | `0x77dd98` | Yes | [`function doc`](../functions/CAutomobile_BurstTyre_0x77dd98.md) |
+| `IsRoomForPedToLeaveCar` | `0x77e570` | Yes | [`function doc`](../functions/CAutomobile_IsRoomForPedToLeaveCar_0x77e570.md) |
+| `ProcessDrivingAnims` | `0x7afacc` | Yes | [`function doc`](../functions/CVehicle_ProcessDrivingAnims_0x7afacc.md) |
+| `GetRideAnimData` | `0x781368` | Yes | [`function doc`](../functions/CVehicle_GetRideAnimData_0x781368.md) |
+| `SetupSuspensionLines` | `0x76ee5c` | Yes | [`function doc`](../functions/CAutomobile_SetupSuspensionLines_0x76ee5c.md) |
+| `AddMovingCollisionSpeed` | `0x7707f4` | Yes | [`function doc`](../functions/CAutomobile_AddMovingCollisionSpeed_0x7707f4.md) |
+| `Fix` | `0x77df0c` | Yes | [`function doc`](../functions/CAutomobile_Fix_0x77df0c.md) |
+| `SetupDamageAfterLoad` | `0x77e368` | Yes | [`function doc`](../functions/CAutomobile_SetupDamageAfterLoad_0x77e368.md) |
+| `DoBurstAndSoftGroundRatios` | `0x780050` | Yes | [`function doc`](../functions/CAutomobile_DoBurstAndSoftGroundRatios_0x780050.md) |
+| `GetHeightAboveRoad` | `0x781370` | Yes | [`function doc`](../functions/CAutomobile_GetHeightAboveRoad_0x781370.md) |
+| `PlayCarHorn` | `0x77e490` | Yes | [`function doc`](../functions/CAutomobile_PlayCarHorn_0x77e490.md) |
+| `GetNumContactWheels` | `0x781378` | Yes | [`function doc`](../functions/CAutomobile_GetNumContactWheels_0x781378.md) |
+| `VehicleDamage` | `0x771888` | Yes | [`function doc`](../functions/CAutomobile_VehicleDamage_0x771888.md) |
+| `CanPedStepOutCar` | `0x7a8d78` | Yes | [`function doc`](../functions/CVehicle_CanPedStepOutCar_0x7a8d78.md) |
+| `CanPedJumpOutCar` | `0x7a8ea4` | Yes | [`function doc`](../functions/CVehicle_CanPedJumpOutCar_0x7a8ea4.md) |
+| `GetTowHitchPos` | `0x77f230` | Yes | [`function doc`](../functions/CAutomobile_GetTowHitchPos_0x77f230.md) |
+| `GetTowBarPos` | `0x77f2a8` | Yes | [`function doc`](../functions/CAutomobile_GetTowBarPos_0x77f2a8.md) |
+| `SetTowLink` | `0x77f474` | Yes | [`function doc`](../functions/CAutomobile_SetTowLink_0x77f474.md) |
+| `BreakTowLink` | `0x77fad8` | Yes | [`function doc`](../functions/CAutomobile_BreakTowLink_0x77fad8.md) |
+| `FindWheelWidth` | `0x780ce8` | Yes | [`function doc`](../functions/CAutomobile_FindWheelWidth_0x780ce8.md) |
+| `Save` | `0x6793ec` | Yes | [`function doc`](../functions/CAutomobile_Save_0x6793ec.md) |
+| `Load` | `0x679440` | Yes | [`function doc`](../functions/CAutomobile_Load_0x679440.md) |
+| `ProcessAI` | `0x778274` | Yes | [`function doc`](../functions/CAutomobile_ProcessAI_0x778274.md) |
+| `ResetSuspension` | `0x779ddc` | Yes | [`function doc`](../functions/CAutomobile_ResetSuspension_0x779ddc.md) |
+| `ProcessFlyingCarStuff` | `0x772964` | Yes | [`function doc`](../functions/CAutomobile_ProcessFlyingCarStuff_0x772964.md) |
+| `DoHoverSuspensionRatios` | `0x77feb8` | Yes | [`function doc`](../functions/CAutomobile_DoHoverSuspensionRatios_0x77feb8.md) |
+| `ProcessSuspension` | `0x78036c` | Yes | [`function doc`](../functions/CAutomobile_ProcessSuspension_0x78036c.md) |
+| `~CEventVehicleDamage` | `0x54adb4` | Yes | [`function doc`](../functions/CEventVehicleDamage_dtor_CEventVehicleDamage_0x54adb4.md) |
+| `~CEventVehicleDamageCollision` | `0x781380` | Yes | [`function doc`](../functions/CEventVehicleDamageCollision_dtor_CEventVehicleDamageCollision_0x781380.md) |
+| `GetEventType` | `0x7813a4` | Yes | [`function doc`](../functions/CEventVehicleDamageCollision_GetEventType_0x7813a4.md) |
+| `GetEventPriority` | `0x54e7e0` | Yes | [`function doc`](../functions/CEventVehicleDamage_GetEventPriority_0x54e7e0.md) |
+| `GetLifeTime` | `0x54e7e8` | Yes | [`function doc`](../functions/CEventVehicleDamage_GetLifeTime_0x54e7e8.md) |
+| `Clone` | `0x4c115c` | Yes | [`function doc`](../functions/CEventEditableResponse_Clone_0x4c115c.md) |
+| `AffectsPed` | `0x54ae0c` | Yes | [`function doc`](../functions/CEventVehicleDamage_AffectsPed_0x54ae0c.md) |
+| `AffectsPedGroup` | `0x54c540` | Yes | [`function doc`](../functions/CEvent_AffectsPedGroup_0x54c540.md) |
+| `IsCriminalEvent` | `0x54aeac` | Yes | [`function doc`](../functions/CEventVehicleDamage_IsCriminalEvent_0x54aeac.md) |
+| `ReportCriminalEvent` | `0x54af1c` | Yes | [`function doc`](../functions/CEventVehicleDamage_ReportCriminalEvent_0x54af1c.md) |
+| `HasEditableResponse` | `0x4c11a8` | Yes | [`function doc`](../functions/CEventEditableResponse_HasEditableResponse_0x4c11a8.md) |
+| `GetSourceEntity` | `0x54ae84` | Yes | [`function doc`](../functions/CEventVehicleDamage_GetSourceEntity_0x54ae84.md) |
+| `TakesPriorityOver` | `0x54c384` | Yes | [`function doc`](../functions/CEvent_TakesPriorityOver_0x54c384.md) |
+| `GetLocalSoundLevel` | `0x54e7f0` | Yes | [`function doc`](../functions/CEventVehicleDamage_GetLocalSoundLevel_0x54e7f0.md) |
+| `DoInformVehicleOccupants` | `0x4c11c0` | Yes | [`function doc`](../functions/CEvent_DoInformVehicleOccupants_0x4c11c0.md) |
+| `IsValid` | `0x5413f8` | Yes | [`function doc`](../functions/CEvent_IsValid_0x5413f8.md) |
+| `CanBeInterruptedBySameEvent` | `0x54c548` | Yes | [`function doc`](../functions/CEvent_CanBeInterruptedBySameEvent_0x54c548.md) |
+| `CloneEditable` | `0x7813ac` | Yes | [`function doc`](../functions/CEventVehicleDamageCollision_CloneEditable_0x7813ac.md) |
+| `~CBike` | `0x78173c` | Yes | [`function doc`](../functions/CBike_dtor_CBike_0x78173c.md) |
+| `~CBike` | `0x781784` | Yes | [`function doc`](../functions/CBike_dtor_CBike_0x781784.md) |
+| `SetModelIndex` | `0x7817d4` | Yes | [`function doc`](../functions/CBike_SetModelIndex_0x7817d4.md) |
+| `ProcessControl` | `0x782bc8` | Yes | [`function doc`](../functions/CBike_ProcessControl_0x782bc8.md) |
+| `Teleport` | `0x785fc8` | Yes | [`function doc`](../functions/CBike_Teleport_0x785fc8.md) |
+| `PreRender` | `0x7860c8` | Yes | [`function doc`](../functions/CBike_PreRender_0x7860c8.md) |
+| `Render` | `0x786d28` | Yes | [`function doc`](../functions/CBike_Render_0x786d28.md) |
+
+## Type dependencies (data-type graph)
+
+_Edges are derived from struct fields, typedefs, and function signatures in the Data Type Manager._
+
+### This type references (outgoing)
+
+| Relation | Target type |
+| --- | --- |
+| `struct_field` | [`CTaskAllocatorKillThreatsBasic`](CTaskAllocatorKillThreatsBasic.md) |
+
+### Referenced by (incoming)
+
+| Relation | Source type |
+| --- | --- |
+| `param_type` | [`AllocateTasks`](../types_funcdefs/AllocateTasks.md) |
+| `param_type` | [`GetType`](../types_funcdefs/GetType.md) |
+| `param_type` | [`~CTaskAllocatorKillThreatsBasicRandomGroup`](../types_funcdefs/dtor_CTaskAllocatorKillThreatsBasicRandomGroup.md) |
+
+## Fields
+
+| Offset | Name | Type | Size | Bit Field | Comment |
+| --- | --- | --- | --- | --- | --- |
+| 0x0 | super_CTaskAllocatorKillThreatsBasic | CTaskAllocatorKillThreatsBasic | 32 |  |  |
+
+## References: `CTaskAllocatorKillThreatsBasicRandomGroup`
+
+**Ghidra Reference Manager:** *Incoming* = references **to** the symbol address(es) for this name; *Outgoing* = references **from** those addresses (bidirectional cross-reference listing). Function / class columns are resolved from the address of the instruction or data unit (best-effort).
+
+**Incoming:** 2 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Primary? |
+| --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No |
+| `0x950838` | — | — | DATA | Yes |

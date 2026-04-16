@@ -1,0 +1,326 @@
+# Function: `NVEventEGLInit`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x41e578` |
+| **Signature** | `bool NVEventEGLInit(void)` |
+| **Return Type** | `bool` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 24 |
+| **Body Range** | `0x41e578` .. `0x41e5d7` |
+
+## Function Metadata
+
+**Comment:**
+
+nv_event.cpp:698
+DWARF DIE: 23a66a
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg29(x29)=???
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x41e578
+ * Signature: bool NVEventEGLInit(void)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: NVThreadGetCurrentJNIEnv @ 0x41df10 | (global)
+ * CALLEE: CallBooleanMethod @ 0x326a70 | _JNIEnv
+ * CALLEE: __android_log_print @ 0x31ef90 | <EXTERNAL>
+ * TYPE: JNIEnv.conflict * | JNIEnv.conflict
+ * TYPE: typedef jboolean uint8_t | typedef jboolean uint8_t
+ */
+
+/* WARNING: Unknown calling convention -- yet parameter storage is locked */
+/* nv_event.cpp:698
+   DWARF DIE: 23a66a
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg29(x29)=??? */
+
+bool NVEventEGLInit(void)
+
+{
+  jboolean jVar1;
+  JNIEnv_conflict *this;
+  
+                    /* Unresolved local var: int EGLVersion@[???]
+                       Unresolved local var: JNIEnv.conflict * jniEnv@[???] */
+  this = NVThreadGetCurrentJNIEnv();
+  if ((this != (JNIEnv_conflict *)0x0) && (s_event_globalThiz != (jobject_conflict)0x0)) {
+    jVar1 = _JNIEnv::CallBooleanMethod(this,s_event_globalThiz,s_initEGL,2);
+    return jVar1 != '\0';
+  }
+  __android_log_print(3,"NVEvent","Error: No valid JNI env in MakeCurrent");
+  return false;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x41e580` | **CALL** | `(register, 0x4000, 8)` | `(ram, 0x41df10, 8)` | Direct function call |
+| 1 | `0x41e580` | **INDIRECT** | `(ram, 0x9b60c0, 8)` | `(ram, 0x9b60c0, 8), (const, 0x8, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 2 | `0x41e580` | **INDIRECT** | `(ram, 0x9b79b0, 8)` | `(ram, 0x9b79b0, 8), (const, 0x8, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 3 | `0x41e584` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4000, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 4 | `0x41e584` | **CBRANCH** | `` | `(ram, 0x41e5b4, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 5 | `0x41e590` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(ram, 0x9b60c0, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 6 | `0x41e590` | **CBRANCH** | `` | `(ram, 0x41e5b4, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 7 | `0x41e5a0` | **CALL** | `(register, 0x4000, 1)` | `(ram, 0x326a70, 8), (register, 0x4000, 8), (ram, 0x9b60c0, 8), (ram, ...` | Direct function call |
+| 8 | `0x41e5a0` | **INDIRECT** | `(ram, 0x9b60c0, 8)` | `(ram, 0x9b60c0, 8), (const, 0x15, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 9 | `0x41e5a0` | **INDIRECT** | `(ram, 0x9b79b0, 8)` | `(ram, 0x9b79b0, 8), (const, 0x15, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 10 | `0x41e5a4` | **INT_NOTEQUAL** | `(register, 0x108, 1)` | `(register, 0x4000, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 11 | `0x41e5b0` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 1)` | Return from current function |
+| 12 | `0x41e5b0` | **COPY** | `(register, 0x4000, 1)` | `(register, 0x108, 1)` | Direct copy/assignment of a value |
+| 13 | `0x41e5b0` | **COPY** | `(ram, 0x9b60c0, 8)` | `(ram, 0x9b60c0, 8)` | Direct copy/assignment of a value |
+| 14 | `0x41e5b0` | **COPY** | `(ram, 0x9b79b0, 8)` | `(ram, 0x9b79b0, 8)` | Direct copy/assignment of a value |
+| 15 | `0x41e5c8` | **CALL** | `` | `(ram, 0x31ef90, 8), (const, 0x3, 8), (unique, 0x1000001d, 8), (unique...` | Direct function call |
+| 16 | `0x41e5c8` | **INDIRECT** | `(ram, 0x9b60c0, 8)` | `(ram, 0x9b60c0, 8), (const, 0x3c, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 17 | `0x41e5c8` | **INDIRECT** | `(ram, 0x9b79b0, 8)` | `(ram, 0x9b79b0, 8), (const, 0x3c, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 18 | `0x41e5c8` | **COPY** | `(unique, 0x1000001d, 8)` | `(const, 0x83740c, 8)` | Direct copy/assignment of a value |
+| 19 | `0x41e5c8` | **COPY** | `(unique, 0x10000025, 8)` | `(const, 0x837513, 8)` | Direct copy/assignment of a value |
+| 20 | `0x41e5d4` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 1)` | Return from current function |
+| 21 | `0x41e5d4` | **COPY** | `(register, 0x4000, 1)` | `(const, 0x0, 1)` | Direct copy/assignment of a value |
+| 22 | `0x41e5d4` | **COPY** | `(ram, 0x9b60c0, 8)` | `(ram, 0x9b60c0, 8)` | Direct copy/assignment of a value |
+| 23 | `0x41e5d4` | **COPY** | `(ram, 0x9b79b0, 8)` | `(ram, 0x9b79b0, 8)` | Direct copy/assignment of a value |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| CALL | Direct function call |
+| INDIRECT | Indirect effect: value implicitly modified through pointer or call |
+| INT_NOTEQUAL | Integer inequality comparison (!=) |
+| CBRANCH | Conditional branch based on boolean condition |
+| RETURN | Return from current function |
+| COPY | Direct copy/assignment of a value |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| this | (register, 0x4000, 8) | ? | — | 8 | 21 | 13 |
+| jVar1 | (register, 0x4000, 1) | ? | — | 21 | 24 | 3 |
+
+### SSA Return Variables
+
+| Name | Type | SSA Node |
+| --- | --- | --- |
+| jVar1 | typedef jboolean uint8_t | (register, 0x4000, 1) |
+
+### SSA Def-Use Graph
+
+Nodes: 2 | Edges: 5
+
+## Decompiler AST
+
+Nodes: 53 | Edges: 52
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x41e578 | — |
+| block_1 | BlockNode | B1 | 0x41e588 | — |
+| block_2 | BlockNode | B2 | 0x41e5b4 | — |
+| block_3 | BlockNode | B3 | 0x41e594 | — |
+| stmt_0 | StmtNode | call | 0x41e580 | 0 |
+| expr_1 | ExprNode | (register, 0x4000, 8) (ram, 0x41df10, 8) | — | — |
+| stmt_2 | StmtNode | assignment | 0x41e580 | 1 |
+| expr_3 | ExprNode | (ram, 0x9b60c0, 8) (ram, 0x9b60c0, 8), (const, 0x8, 4) | — | — |
+| stmt_4 | StmtNode | assignment | 0x41e580 | 2 |
+| expr_5 | ExprNode | (ram, 0x9b79b0, 8) (ram, 0x9b79b0, 8), (const, 0x8, 4) | — | — |
+| stmt_6 | StmtNode | assignment | 0x41e584 | 3 |
+| expr_7 | ExprNode | (unique, 0x31600, 1) (register, 0x4000, 8), (const, 0x0, 8) | — | — |
+| stmt_8 | StmtNode | branch | 0x41e584 | 4 |
+| expr_9 | ExprNode | None (ram, 0x41e5b4, 1), (unique, 0x31600, 1) | — | — |
+| stmt_10 | StmtNode | assignment | 0x41e590 | 5 |
+| expr_11 | ExprNode | (unique, 0x31600, 1) (ram, 0x9b60c0, 8), (const, 0x0, 8) | — | — |
+| stmt_12 | StmtNode | branch | 0x41e590 | 6 |
+| expr_13 | ExprNode | None (ram, 0x41e5b4, 1), (unique, 0x31600, 1) | — | — |
+| stmt_14 | StmtNode | call | 0x41e5a0 | 7 |
+| expr_15 | ExprNode | (register, 0x4000, 1) (ram, 0x326a70, 8), (register, 0x4000, 8), (ram, 0x9b60... | — | — |
+| stmt_16 | StmtNode | assignment | 0x41e5a0 | 8 |
+| expr_17 | ExprNode | (ram, 0x9b60c0, 8) (ram, 0x9b60c0, 8), (const, 0x15, 4) | — | — |
+| stmt_18 | StmtNode | assignment | 0x41e5a0 | 9 |
+| expr_19 | ExprNode | (ram, 0x9b79b0, 8) (ram, 0x9b79b0, 8), (const, 0x15, 4) | — | — |
+| stmt_20 | StmtNode | assignment | 0x41e5a4 | 10 |
+| expr_21 | ExprNode | (register, 0x108, 1) (register, 0x4000, 1), (const, 0x0, 1) | — | — |
+| stmt_22 | StmtNode | return | 0x41e5b0 | 11 |
+| expr_23 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 1) | — | — |
+| stmt_24 | StmtNode | assignment | 0x41e5b0 | 12 |
+| expr_25 | ExprNode | (register, 0x4000, 1) (register, 0x108, 1) | — | — |
+| stmt_26 | StmtNode | assignment | 0x41e5b0 | 13 |
+| expr_27 | ExprNode | (ram, 0x9b60c0, 8) (ram, 0x9b60c0, 8) | — | — |
+| stmt_28 | StmtNode | assignment | 0x41e5b0 | 14 |
+| expr_29 | ExprNode | (ram, 0x9b79b0, 8) (ram, 0x9b79b0, 8) | — | — |
+| stmt_30 | StmtNode | call | 0x41e5c8 | 15 |
+| expr_31 | ExprNode | None (ram, 0x31ef90, 8), (const, 0x3, 8), (unique, 0x1000001d, 8), (unique, 0... | — | — |
+| stmt_32 | StmtNode | assignment | 0x41e5c8 | 16 |
+| expr_33 | ExprNode | (ram, 0x9b60c0, 8) (ram, 0x9b60c0, 8), (const, 0x3c, 4) | — | — |
+| stmt_34 | StmtNode | assignment | 0x41e5c8 | 17 |
+| expr_35 | ExprNode | (ram, 0x9b79b0, 8) (ram, 0x9b79b0, 8), (const, 0x3c, 4) | — | — |
+| stmt_36 | StmtNode | assignment | 0x41e5c8 | 18 |
+| expr_37 | ExprNode | (unique, 0x1000001d, 8) (const, 0x83740c, 8) | — | — |
+| stmt_38 | StmtNode | assignment | 0x41e5c8 | 19 |
+| expr_39 | ExprNode | (unique, 0x10000025, 8) (const, 0x837513, 8) | — | — |
+| stmt_40 | StmtNode | return | 0x41e5d4 | 20 |
+| expr_41 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 1) | — | — |
+| stmt_42 | StmtNode | assignment | 0x41e5d4 | 21 |
+| expr_43 | ExprNode | (register, 0x4000, 1) (const, 0x0, 1) | — | — |
+| stmt_44 | StmtNode | assignment | 0x41e5d4 | 22 |
+| expr_45 | ExprNode | (ram, 0x9b60c0, 8) (ram, 0x9b60c0, 8) | — | — |
+| stmt_46 | StmtNode | assignment | 0x41e5d4 | 23 |
+| expr_47 | ExprNode | (ram, 0x9b79b0, 8) (ram, 0x9b79b0, 8) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x41e580 | (register, 0x4000, 8) = (ram, 0x41df10, 8)() | (register, 0x4000, 8) | (ram, 0x41df10, 8) | inferred |
+| 1 | 0x41e580 | (ram, 0x9b60c0, 8) = indirect((ram, 0x9b60c0, 8), (const, 0x8, 4)) | (ram, 0x9b60c0, 8) | (ram, 0x9b60c0, 8), (const, 0x8, 4) | inferred |
+| 2 | 0x41e580 | (ram, 0x9b79b0, 8) = indirect((ram, 0x9b79b0, 8), (const, 0x8, 4)) | (ram, 0x9b79b0, 8) | (ram, 0x9b79b0, 8), (const, 0x8, 4) | inferred |
+| 3 | 0x41e584 | (unique, 0x31600, 1) = int_notequal((register, 0x4000, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4000, 8), (const, 0x0, 8) | inferred |
+| 4 | 0x41e584 | if ((unique, 0x31600, 1)) goto (ram, 0x41e5b4, 1) |  | (ram, 0x41e5b4, 1), (unique, 0x31600, 1) | inferred |
+| 5 | 0x41e590 | (unique, 0x31600, 1) = int_notequal((ram, 0x9b60c0, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (ram, 0x9b60c0, 8), (const, 0x0, 8) | inferred |
+| 6 | 0x41e590 | if ((unique, 0x31600, 1)) goto (ram, 0x41e5b4, 1) |  | (ram, 0x41e5b4, 1), (unique, 0x31600, 1) | inferred |
+| 7 | 0x41e5a0 | (register, 0x4000, 1) = (ram, 0x326a70, 8)((register, 0x4000, 8), (ram, 0x9b60c0, 8), (ram, 0x9b79b0, 8), (const, 0x2, 8)) | (register, 0x4000, 1) | (ram, 0x326a70, 8), (register, 0x4000, 8), (ram, 0x9b60c0, 8), (ram... | inferred |
+| 8 | 0x41e5a0 | (ram, 0x9b60c0, 8) = indirect((ram, 0x9b60c0, 8), (const, 0x15, 4)) | (ram, 0x9b60c0, 8) | (ram, 0x9b60c0, 8), (const, 0x15, 4) | inferred |
+| 9 | 0x41e5a0 | (ram, 0x9b79b0, 8) = indirect((ram, 0x9b79b0, 8), (const, 0x15, 4)) | (ram, 0x9b79b0, 8) | (ram, 0x9b79b0, 8), (const, 0x15, 4) | inferred |
+| 10 | 0x41e5a4 | (register, 0x108, 1) = int_notequal((register, 0x4000, 1), (const, 0x0, 1)) | (register, 0x108, 1) | (register, 0x4000, 1), (const, 0x0, 1) | inferred |
+| 11 | 0x41e5b0 | return (register, 0x4000, 1) |  | (const, 0x0, 8), (register, 0x4000, 1) | inferred |
+| 12 | 0x41e5b0 | (register, 0x4000, 1) = copy((register, 0x108, 1)) | (register, 0x4000, 1) | (register, 0x108, 1) | inferred |
+| 13 | 0x41e5b0 | (ram, 0x9b60c0, 8) = copy((ram, 0x9b60c0, 8)) | (ram, 0x9b60c0, 8) | (ram, 0x9b60c0, 8) | inferred |
+| 14 | 0x41e5b0 | (ram, 0x9b79b0, 8) = copy((ram, 0x9b79b0, 8)) | (ram, 0x9b79b0, 8) | (ram, 0x9b79b0, 8) | inferred |
+| 15 | 0x41e5c8 | (ram, 0x31ef90, 8)((const, 0x3, 8), (unique, 0x1000001d, 8), (unique, 0x10000025, 8)) |  | (ram, 0x31ef90, 8), (const, 0x3, 8), (unique, 0x1000001d, 8), (uniq... | inferred |
+| 16 | 0x41e5c8 | (ram, 0x9b60c0, 8) = indirect((ram, 0x9b60c0, 8), (const, 0x3c, 4)) | (ram, 0x9b60c0, 8) | (ram, 0x9b60c0, 8), (const, 0x3c, 4) | inferred |
+| 17 | 0x41e5c8 | (ram, 0x9b79b0, 8) = indirect((ram, 0x9b79b0, 8), (const, 0x3c, 4)) | (ram, 0x9b79b0, 8) | (ram, 0x9b79b0, 8), (const, 0x3c, 4) | inferred |
+| 18 | 0x41e5c8 | (unique, 0x1000001d, 8) = copy((const, 0x83740c, 8)) | (unique, 0x1000001d, 8) | (const, 0x83740c, 8) | inferred |
+| 19 | 0x41e5c8 | (unique, 0x10000025, 8) = copy((const, 0x837513, 8)) | (unique, 0x10000025, 8) | (const, 0x837513, 8) | inferred |
+| 20 | 0x41e5d4 | return (register, 0x4000, 1) |  | (const, 0x0, 8), (register, 0x4000, 1) | inferred |
+| 21 | 0x41e5d4 | (register, 0x4000, 1) = copy((const, 0x0, 1)) | (register, 0x4000, 1) | (const, 0x0, 1) | inferred |
+| 22 | 0x41e5d4 | (ram, 0x9b60c0, 8) = copy((ram, 0x9b60c0, 8)) | (ram, 0x9b60c0, 8) | (ram, 0x9b60c0, 8) | inferred |
+| 23 | 0x41e5d4 | (ram, 0x9b79b0, 8) = copy((ram, 0x9b79b0, 8)) | (ram, 0x9b79b0, 8) | (ram, 0x9b79b0, 8) | inferred |
+
+## Stack Variables
+
+| Offset | Name | Type | Source | SSA Instances | Reads | Writes |
+| --- | --- | --- | --- | --- | --- | --- |
+| -16 | local_10 | undefined8 | local | 0 | 0 | 0 |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 4 | **Edges:** 4
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x41e578\n0x41e584"]
+    BB1["Block 1\n0x41e588\n0x41e590"]
+    BB2["Block 2\n0x41e5b4\n0x41e5d4"]
+    BB3["Block 3\n0x41e594\n0x41e5b0"]
+    BB0 -->|"branch false"| BB2
+    BB0 -->|"branch true"| BB1
+    BB1 -->|"branch false"| BB2
+    BB1 -->|"branch true"| BB3
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x41e578 | 0x41e584 | 0 | 2 |
+| 1 | 0x41e588 | 0x41e590 | 1 | 2 |
+| 2 | 0x41e5b4 | 0x41e5d4 | 2 | 0 |
+| 3 | 0x41e594 | 0x41e5b0 | 1 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 4 | **Edges:** 4
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x41e578\n0x41e587"]
+    BB1["Block 1\n0x41e588\n0x41e593"]
+    BB2["Block 2\n0x41e594\n0x41e5b3"]
+    BB3["Block 3\n0x41e5b4\n0x41e5d7"]
+    BB0 -->|"CONDITIONAL JUMP"| BB3
+    BB0 -->|"FALL THROUGH"| BB1
+    BB1 -->|"CONDITIONAL JUMP"| BB3
+    BB1 -->|"FALL THROUGH"| BB2
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x41e578 | 0x41e587 | 4 |
+| 1 | 0x41e588 | 0x41e593 | 3 |
+| 2 | 0x41e594 | 0x41e5b3 | 8 |
+| 3 | 0x41e5b4 | 0x41e5d7 | 9 |
+
+## Dominance Tree
+
+| Immediate Dominator | Dominated Block |
+| --- | --- |
+| 0 | 1 |
+| 0 | 2 |
+| 1 | 3 |
+
+## Data Flow Graph (DFG)
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x41df10, 8) |
+| call_arg | callee: (ram, 0x326a70, 8) |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+| call_arg | callee: (ram, 0x31ef90, 8) |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    NVEventEGLInit["NVEventEGLInit"]
+    NVThreadGetCurrentJNIEnv_callee["NVThreadGetCurrentJNIEnv"]
+    NVEventEGLInit -->|"call"| NVThreadGetCurrentJNIEnv_callee
+    CallBooleanMethod_callee["CallBooleanMethod"]
+    NVEventEGLInit -->|"call"| CallBooleanMethod_callee
+    __android_log_print_callee["__android_log_print"]
+    NVEventEGLInit -->|"call"| __android_log_print_callee
+```
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `NVThreadGetCurrentJNIEnv` | `—` | `0x41df10` | `0x41e580` | No | No |  |
+| `CallBooleanMethod` | `_JNIEnv` | `0x326a70` | `0x41e5a0` | No | Yes | CallBooleanMethod |
+| `__android_log_print` | `<EXTERNAL>` | `0x31ef90` | `0x41e5c8` | No | Yes | __android_log_print |
+
+## Reference Graph
+
+**Incoming:** 3 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x86d0c0` | — | — | INDIRECTION | No | Yes |
+| `0x8a1358` | — | — | DATA | No | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0xfffffffffffffff0` | — | NVEventEGLInit | — | WRITE | Yes | Yes |

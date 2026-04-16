@@ -1,0 +1,484 @@
+# Function: `GetValue`
+
+> **Qualified Name:** `FxInfoSmoke_c::GetValue`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x53c4c8` |
+| **Signature** | `void GetValue(FxInfoSmoke_c * this, float st, float pt, float dt, float len, bool8 useConst, void * settings)` |
+| **Return Type** | `void` |
+| **Namespace** | `FxInfoSmoke_c` |
+| **Class** | `FxInfoSmoke_c` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 27 |
+| **Body Range** | `0x53c4c8` .. `0x53c533` |
+
+## Function Metadata
+
+**Comment:**
+
+fxInfo.cpp:2330
+DWARF DIE: 777de6
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg29(x29)=???
+DWARF original prototype: void GetValue(FxInfoSmoke_c * this, float st, float pt, float dt, float len, bool8 useConst, void * settings)
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x53c4c8
+ * Qualified namespace: FxInfoSmoke_c
+ * Class / struct (namespace): FxInfoSmoke_c
+ * Signature: void GetValue(FxInfoSmoke_c * this, float st, float pt, float dt, float len, bool8 useConst, void * settings)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: GetVal @ 0x31f820 | FxInterpInfoU255_c
+ * TYPE: undefined4 | undefined4
+ * TYPE: undefined8 | undefined8
+ * TYPE: float | float
+ * TYPE: FxInfoSmoke_c * | FxInfoSmoke_c
+ * TYPE: void * | void
+ * TYPE: typedef bool8 uchar | typedef bool8 uchar
+ */
+
+/* fxInfo.cpp:2330
+   DWARF DIE: 777de6
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg29(x29)=???
+   DWARF original prototype: void GetValue(FxInfoSmoke_c * this, float st, float pt, float dt, float
+   len, bool8 useConst, void * settings) */
+
+void __thiscall
+FxInfoSmoke_c::GetValue
+          (FxInfoSmoke_c *this,float st,float pt,float dt,float len,bool8 useConst,void *settings)
+
+{
+  float t;
+  float local_60;
+  undefined1[16] local_5c;
+  undefined8 uStack_54;
+  uint local_4c;
+  uint local_48;
+  uint local_44;
+  
+                    /* Unresolved local var: float[16] values@[DW_OP_breg31(sp): 0]
+                       Unresolved local var: float time@[???] */
+  t = st / len;
+  if ((this->super_FxInfo_c).m_timeModeParticle != '\0') {
+    t = pt;
+  }
+  FxInterpInfoU255_c::GetVal(&this->m_interpInfo,&local_60,t);
+  *(char *)((long)settings + 0x7b) = (char)(int)local_60;
+  *(undefined8 *)((long)settings + 0x90) = uStack_54;
+  *(undefined8 *)((long)settings + 0x88) = local_5c;
+  *(undefined4 *)((long)settings + 0x98) = local_4c;
+  *(undefined4 *)((long)settings + 0x9c) = local_48;
+  *(undefined4 *)((long)settings + 0xa0) = local_44;
+  return;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x53c4c8` | **PTRSUB** | `(register, 0x8, 8)` | `(register, 0x8, 8), (const, 0xffffffffffffffa0, 8)` | Pointer subtraction or struct field offset access |
+| 1 | `0x53c4d8` | **LOAD** | `(unique, 0x4a100, 1)` | `(const, 0x1b1, 4), (unique, 0xbc00, 8)` | Load value from memory address |
+| 2 | `0x53c4d8` | **PTRSUB** | `(unique, 0x1000002e, 8)` | `(register, 0x4000, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 3 | `0x53c4d8` | **PTRSUB** | `(unique, 0xbc00, 8)` | `(unique, 0x1000002e, 8), (const, 0xa, 8)` | Pointer subtraction or struct field offset access |
+| 4 | `0x53c4dc` | **FLOAT_DIV** | `(register, 0x5000, 4)` | `(register, 0x5000, 4), (register, 0x5060, 4)` | Floating-point division |
+| 5 | `0x53c4e0` | **PTRSUB** | `(unique, 0x23700, 8)` | `(register, 0x4000, 8), (const, 0x10, 8)` | Pointer subtraction or struct field offset access |
+| 6 | `0x53c4e8` | **INT_NOTEQUAL** | `(register, 0x108, 1)` | `(unique, 0x4a100, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| 7 | `0x53c4ec` | **CBRANCH** | `` | `(ram, 0x53c4f0, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 8 | `0x53c4ec` | **COPY** | `(unique, 0x1000004e, 4)` | `(register, 0x5000, 4)` | Direct copy/assignment of a value |
+| 9 | `0x53c4ec` | **COPY** | `(unique, 0x10000052, 4)` | `(register, 0x5020, 4)` | Direct copy/assignment of a value |
+| 10 | `0x53c4f0` | **MULTIEQUAL** | `(register, 0x5000, 4)` | `(unique, 0x1000004e, 4), (unique, 0x10000052, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 11 | `0x53c4f4` | **CALL** | `` | `(ram, 0x31f820, 8), (unique, 0x23700, 8), (register, 0x8, 8), (regist...` | Direct function call |
+| 12 | `0x53c4f4` | **INDIRECT** | `(stack, 0xffffffffffffffa0, 4)` | `(stack, 0xffffffffffffffa0, 4), (const, 0x38, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 13 | `0x53c4f4` | **INDIRECT** | `(stack, 0xffffffffffffffa4, 8)` | `(stack, 0xffffffffffffffa4, 8), (const, 0x38, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 14 | `0x53c4f4` | **INDIRECT** | `(stack, 0xffffffffffffffac, 8)` | `(stack, 0xffffffffffffffac, 8), (const, 0x38, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 15 | `0x53c4f4` | **INDIRECT** | `(stack, 0xffffffffffffffb4, 4)` | `(stack, 0xffffffffffffffb4, 4), (const, 0x38, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 16 | `0x53c4f4` | **INDIRECT** | `(stack, 0xffffffffffffffb8, 4)` | `(stack, 0xffffffffffffffb8, 4), (const, 0x38, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 17 | `0x53c4f4` | **INDIRECT** | `(stack, 0xffffffffffffffbc, 4)` | `(stack, 0xffffffffffffffbc, 4), (const, 0x38, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 18 | `0x53c4fc` | **TRUNC** | `(register, 0x4040, 4)` | `(stack, 0xffffffffffffffa0, 4)` | P-code operation |
+| 19 | `0x53c500` | **INT_ADD** | `(unique, 0x1000005e, 8)` | `(unique, 0x10000056, 8), (const, 0x7b, 8)` | Integer addition |
+| 20 | `0x53c500` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0xbc00, 8), (unique, 0x74700, 1)` | Store value to memory address |
+| 21 | `0x53c500` | **SUBPIECE** | `(unique, 0x74700, 1)` | `(register, 0x4040, 4), (const, 0x0, 4)` | Extract a sub-piece (byte range) from a larger value |
+| 22 | `0x53c500` | **CAST** | `(unique, 0x10000056, 8)` | `(register, 0x4010, 8)` | Type cast without changing bit representation |
+| 23 | `0x53c500` | **CAST** | `(unique, 0xbc00, 8)` | `(unique, 0x1000005e, 8)` | Type cast without changing bit representation |
+| 24 | `0x53c508` | **INT_ADD** | `(unique, 0x1000006e, 8)` | `(unique, 0x10000066, 8), (const, 0x88, 8)` | Integer addition |
+| 25 | `0x53c508` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x10000011, 8), (stack, 0xffffffffffffffa...` | Store value to memory address |
+| 26 | `0x53c508` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0xcb00, 8), (stack, 0xffffffffffffffa4, 8)` | Store value to memory address |
+| 27 | `0x53c508` | **INT_ADD** | `(unique, 0x1000007e, 8)` | `(unique, 0x10000076, 8), (const, 0x90, 8)` | Integer addition |
+| 28 | `0x53c508` | **CAST** | `(unique, 0x10000066, 8)` | `(register, 0x4010, 8)` | Type cast without changing bit representation |
+| 29 | `0x53c508` | **CAST** | `(unique, 0xcb00, 8)` | `(unique, 0x1000006e, 8)` | Type cast without changing bit representation |
+| 30 | `0x53c508` | **CAST** | `(unique, 0x10000076, 8)` | `(register, 0x4010, 8)` | Type cast without changing bit representation |
+| 31 | `0x53c508` | **CAST** | `(unique, 0x10000011, 8)` | `(unique, 0x1000007e, 8)` | Type cast without changing bit representation |
+| 32 | `0x53c510` | **INT_ADD** | `(unique, 0x1000008e, 8)` | `(unique, 0x10000086, 8), (const, 0x98, 8)` | Integer addition |
+| 33 | `0x53c510` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0xc000, 8), (stack, 0xffffffffffffffb4, 4)` | Store value to memory address |
+| 34 | `0x53c510` | **CAST** | `(unique, 0x10000086, 8)` | `(register, 0x4010, 8)` | Type cast without changing bit representation |
+| 35 | `0x53c510` | **CAST** | `(unique, 0xc000, 8)` | `(unique, 0x1000008e, 8)` | Type cast without changing bit representation |
+| 36 | `0x53c518` | **INT_ADD** | `(unique, 0x1000009e, 8)` | `(unique, 0x10000096, 8), (const, 0x9c, 8)` | Integer addition |
+| 37 | `0x53c518` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0xc000, 8), (stack, 0xffffffffffffffb8, 4)` | Store value to memory address |
+| 38 | `0x53c518` | **CAST** | `(unique, 0x10000096, 8)` | `(register, 0x4010, 8)` | Type cast without changing bit representation |
+| 39 | `0x53c518` | **CAST** | `(unique, 0xc000, 8)` | `(unique, 0x1000009e, 8)` | Type cast without changing bit representation |
+| 40 | `0x53c520` | **INT_ADD** | `(unique, 0x100000ae, 8)` | `(unique, 0x100000a6, 8), (const, 0xa0, 8)` | Integer addition |
+| 41 | `0x53c520` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0xc000, 8), (stack, 0xffffffffffffffbc, 4)` | Store value to memory address |
+| 42 | `0x53c520` | **CAST** | `(unique, 0x100000a6, 8)` | `(register, 0x4010, 8)` | Type cast without changing bit representation |
+| 43 | `0x53c520` | **CAST** | `(unique, 0xc000, 8)` | `(unique, 0x100000ae, 8)` | Type cast without changing bit representation |
+| 44 | `0x53c530` | **RETURN** | `` | `(const, 0x0, 8)` | Return from current function |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| PTRSUB | Pointer subtraction or struct field offset access |
+| LOAD | Load value from memory address |
+| FLOAT_DIV | Floating-point division |
+| INT_NOTEQUAL | Integer inequality comparison (!=) |
+| CBRANCH | Conditional branch based on boolean condition |
+| COPY | Direct copy/assignment of a value |
+| MULTIEQUAL | SSA phi-node: merge values from multiple control-flow paths |
+| CALL | Direct function call |
+| INDIRECT | Indirect effect: value implicitly modified through pointer or call |
+| TRUNC | P-code operation |
+| INT_ADD | Integer addition |
+| STORE | Store value to memory address |
+| SUBPIECE | Extract a sub-piece (byte range) from a larger value |
+| CAST | Type cast without changing bit representation |
+| RETURN | Return from current function |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| local_48 | (stack, 0xffffffffffffffb8, 4) | ? | — | 193 | 193 | 0 |
+| local_48 | (stack, 0xffffffffffffffb8, 4) | ? | — | 83 | 193 | 110 |
+| local_4c | (stack, 0xffffffffffffffb4, 4) | ? | — | 192 | 192 | 0 |
+| local_4c | (stack, 0xffffffffffffffb4, 4) | ? | — | 78 | 192 | 114 |
+| local_5c | (stack, 0xffffffffffffffa4, 8) | ? | — | 190 | 190 | 0 |
+| local_5c | (stack, 0xffffffffffffffa4, 8) | ? | — | 113 | 190 | 77 |
+| local_60 | (stack, 0xffffffffffffffa0, 4) | ? | — | 189 | 189 | 0 |
+| local_60 | (stack, 0xffffffffffffffa0, 4) | ? | — | 63 | 189 | 126 |
+| pt | (register, 0x5020, 4) | ? | — | 205 | 205 | 0 |
+| st | (register, 0x5000, 4) | ? | — | 19 | 19 | 0 |
+| len | (register, 0x5060, 4) | ? | — | 19 | 19 | 0 |
+| this | (register, 0x4000, 8) | ? | — | 200 | 202 | 2 |
+| dt | (register, 0x5040, 4) | ? | — | — | — | — |
+| local_44 | (stack, 0xffffffffffffffbc, 4) | ? | — | 194 | 194 | 0 |
+| local_44 | (stack, 0xffffffffffffffbc, 4) | ? | — | 88 | 194 | 106 |
+| settings | (register, 0x4010, 8) | ? | — | 206 | 216 | 10 |
+| t | (unique, 0x1000004e, 4) | ? | — | 180 | 204 | 24 |
+| t | (unique, 0x10000052, 4) | ? | — | 180 | 205 | 25 |
+| t | (register, 0x5000, 4) | ? | — | 56 | 180 | 124 |
+| useConst | (register, 0x4008, 1) | ? | — | — | — | — |
+| uStack_54 | (stack, 0xffffffffffffffac, 8) | ? | — | 191 | 191 | 0 |
+| uStack_54 | (stack, 0xffffffffffffffac, 8) | ? | — | 112 | 191 | 79 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| pt | float | 1 |
+| st | float | 1 |
+| len | float | 1 |
+| this | FxInfoSmoke_c * | 1 |
+| dt | float | 1 |
+| settings | void * | 1 |
+| useConst | typedef bool8 uchar | 1 |
+
+### SSA Phi Nodes
+
+| Variable | Output | Address | Inputs |
+| --- | --- | --- | --- |
+| t | (register, 0x5000, 4) | 0x53c4f0 | CALL@0x53c4f4 |
+
+### SSA Def-Use Graph
+
+Nodes: 22 | Edges: 35
+
+## Decompiler AST
+
+Nodes: 94 | Edges: 93
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x53c4c8 | — |
+| block_1 | BlockNode | B1 | 0x53c4ec | — |
+| block_2 | BlockNode | B2 | 0x53c4f0 | — |
+| stmt_0 | StmtNode | assignment | 0x53c4c8 | 0 |
+| expr_1 | ExprNode | (register, 0x8, 8) (register, 0x8, 8), (const, 0xffffffffffffffa0, 8) | — | — |
+| stmt_2 | StmtNode | load | 0x53c4d8 | 1 |
+| expr_3 | ExprNode | (unique, 0x4a100, 1) (const, 0x1b1, 4), (unique, 0xbc00, 8) | — | — |
+| stmt_4 | StmtNode | assignment | 0x53c4d8 | 2 |
+| expr_5 | ExprNode | (unique, 0x1000002e, 8) (register, 0x4000, 8), (const, 0x0, 8) | — | — |
+| stmt_6 | StmtNode | assignment | 0x53c4d8 | 3 |
+| expr_7 | ExprNode | (unique, 0xbc00, 8) (unique, 0x1000002e, 8), (const, 0xa, 8) | — | — |
+| stmt_8 | StmtNode | assignment | 0x53c4dc | 4 |
+| expr_9 | ExprNode | (register, 0x5000, 4) (register, 0x5000, 4), (register, 0x5060, 4) | — | — |
+| stmt_10 | StmtNode | assignment | 0x53c4e0 | 5 |
+| expr_11 | ExprNode | (unique, 0x23700, 8) (register, 0x4000, 8), (const, 0x10, 8) | — | — |
+| stmt_12 | StmtNode | assignment | 0x53c4e8 | 6 |
+| expr_13 | ExprNode | (register, 0x108, 1) (unique, 0x4a100, 1), (const, 0x0, 1) | — | — |
+| stmt_14 | StmtNode | branch | 0x53c4ec | 7 |
+| expr_15 | ExprNode | None (ram, 0x53c4f0, 1), (register, 0x108, 1) | — | — |
+| stmt_16 | StmtNode | assignment | 0x53c4ec | 8 |
+| expr_17 | ExprNode | (unique, 0x1000004e, 4) (register, 0x5000, 4) | — | — |
+| stmt_18 | StmtNode | assignment | 0x53c4ec | 9 |
+| expr_19 | ExprNode | (unique, 0x10000052, 4) (register, 0x5020, 4) | — | — |
+| stmt_20 | StmtNode | assignment | 0x53c4f0 | 10 |
+| expr_21 | ExprNode | (register, 0x5000, 4) (unique, 0x1000004e, 4), (unique, 0x10000052, 4) | — | — |
+| stmt_22 | StmtNode | call | 0x53c4f4 | 11 |
+| expr_23 | ExprNode | None (ram, 0x31f820, 8), (unique, 0x23700, 8), (register, 0x8, 8), (register,... | — | — |
+| stmt_24 | StmtNode | assignment | 0x53c4f4 | 12 |
+| expr_25 | ExprNode | (stack, 0xffffffffffffffa0, 4) (stack, 0xffffffffffffffa0, 4), (const, 0x38, 4) | — | — |
+| stmt_26 | StmtNode | assignment | 0x53c4f4 | 13 |
+| expr_27 | ExprNode | (stack, 0xffffffffffffffa4, 8) (stack, 0xffffffffffffffa4, 8), (const, 0x38, 4) | — | — |
+| stmt_28 | StmtNode | assignment | 0x53c4f4 | 14 |
+| expr_29 | ExprNode | (stack, 0xffffffffffffffac, 8) (stack, 0xffffffffffffffac, 8), (const, 0x38, 4) | — | — |
+| stmt_30 | StmtNode | assignment | 0x53c4f4 | 15 |
+| expr_31 | ExprNode | (stack, 0xffffffffffffffb4, 4) (stack, 0xffffffffffffffb4, 4), (const, 0x38, 4) | — | — |
+| stmt_32 | StmtNode | assignment | 0x53c4f4 | 16 |
+| expr_33 | ExprNode | (stack, 0xffffffffffffffb8, 4) (stack, 0xffffffffffffffb8, 4), (const, 0x38, 4) | — | — |
+| stmt_34 | StmtNode | assignment | 0x53c4f4 | 17 |
+| expr_35 | ExprNode | (stack, 0xffffffffffffffbc, 4) (stack, 0xffffffffffffffbc, 4), (const, 0x38, 4) | — | — |
+| stmt_36 | StmtNode | assignment | 0x53c4fc | 18 |
+| expr_37 | ExprNode | (register, 0x4040, 4) (stack, 0xffffffffffffffa0, 4) | — | — |
+| stmt_38 | StmtNode | assignment | 0x53c500 | 19 |
+| expr_39 | ExprNode | (unique, 0x1000005e, 8) (unique, 0x10000056, 8), (const, 0x7b, 8) | — | — |
+| stmt_40 | StmtNode | store | 0x53c500 | 20 |
+| expr_41 | ExprNode | None (const, 0x1b1, 4), (unique, 0xbc00, 8), (unique, 0x74700, 1) | — | — |
+| stmt_42 | StmtNode | assignment | 0x53c500 | 21 |
+| expr_43 | ExprNode | (unique, 0x74700, 1) (register, 0x4040, 4), (const, 0x0, 4) | — | — |
+| stmt_44 | StmtNode | assignment | 0x53c500 | 22 |
+| expr_45 | ExprNode | (unique, 0x10000056, 8) (register, 0x4010, 8) | — | — |
+| stmt_46 | StmtNode | assignment | 0x53c500 | 23 |
+| expr_47 | ExprNode | (unique, 0xbc00, 8) (unique, 0x1000005e, 8) | — | — |
+| stmt_48 | StmtNode | assignment | 0x53c508 | 24 |
+| expr_49 | ExprNode | (unique, 0x1000006e, 8) (unique, 0x10000066, 8), (const, 0x88, 8) | — | — |
+| stmt_50 | StmtNode | store | 0x53c508 | 25 |
+| expr_51 | ExprNode | None (const, 0x1b1, 4), (unique, 0x10000011, 8), (stack, 0xffffffffffffffac, 8) | — | — |
+| stmt_52 | StmtNode | store | 0x53c508 | 26 |
+| expr_53 | ExprNode | None (const, 0x1b1, 4), (unique, 0xcb00, 8), (stack, 0xffffffffffffffa4, 8) | — | — |
+| stmt_54 | StmtNode | assignment | 0x53c508 | 27 |
+| expr_55 | ExprNode | (unique, 0x1000007e, 8) (unique, 0x10000076, 8), (const, 0x90, 8) | — | — |
+| stmt_56 | StmtNode | assignment | 0x53c508 | 28 |
+| expr_57 | ExprNode | (unique, 0x10000066, 8) (register, 0x4010, 8) | — | — |
+| stmt_58 | StmtNode | assignment | 0x53c508 | 29 |
+| expr_59 | ExprNode | (unique, 0xcb00, 8) (unique, 0x1000006e, 8) | — | — |
+| stmt_60 | StmtNode | assignment | 0x53c508 | 30 |
+| expr_61 | ExprNode | (unique, 0x10000076, 8) (register, 0x4010, 8) | — | — |
+| stmt_62 | StmtNode | assignment | 0x53c508 | 31 |
+| expr_63 | ExprNode | (unique, 0x10000011, 8) (unique, 0x1000007e, 8) | — | — |
+| stmt_64 | StmtNode | assignment | 0x53c510 | 32 |
+| expr_65 | ExprNode | (unique, 0x1000008e, 8) (unique, 0x10000086, 8), (const, 0x98, 8) | — | — |
+| stmt_66 | StmtNode | store | 0x53c510 | 33 |
+| expr_67 | ExprNode | None (const, 0x1b1, 4), (unique, 0xc000, 8), (stack, 0xffffffffffffffb4, 4) | — | — |
+| stmt_68 | StmtNode | assignment | 0x53c510 | 34 |
+| expr_69 | ExprNode | (unique, 0x10000086, 8) (register, 0x4010, 8) | — | — |
+| stmt_70 | StmtNode | assignment | 0x53c510 | 35 |
+| expr_71 | ExprNode | (unique, 0xc000, 8) (unique, 0x1000008e, 8) | — | — |
+| stmt_72 | StmtNode | assignment | 0x53c518 | 36 |
+| expr_73 | ExprNode | (unique, 0x1000009e, 8) (unique, 0x10000096, 8), (const, 0x9c, 8) | — | — |
+| stmt_74 | StmtNode | store | 0x53c518 | 37 |
+| expr_75 | ExprNode | None (const, 0x1b1, 4), (unique, 0xc000, 8), (stack, 0xffffffffffffffb8, 4) | — | — |
+| stmt_76 | StmtNode | assignment | 0x53c518 | 38 |
+| expr_77 | ExprNode | (unique, 0x10000096, 8) (register, 0x4010, 8) | — | — |
+| stmt_78 | StmtNode | assignment | 0x53c518 | 39 |
+| expr_79 | ExprNode | (unique, 0xc000, 8) (unique, 0x1000009e, 8) | — | — |
+| stmt_80 | StmtNode | assignment | 0x53c520 | 40 |
+| expr_81 | ExprNode | (unique, 0x100000ae, 8) (unique, 0x100000a6, 8), (const, 0xa0, 8) | — | — |
+| stmt_82 | StmtNode | store | 0x53c520 | 41 |
+| expr_83 | ExprNode | None (const, 0x1b1, 4), (unique, 0xc000, 8), (stack, 0xffffffffffffffbc, 4) | — | — |
+| stmt_84 | StmtNode | assignment | 0x53c520 | 42 |
+| expr_85 | ExprNode | (unique, 0x100000a6, 8) (register, 0x4010, 8) | — | — |
+| stmt_86 | StmtNode | assignment | 0x53c520 | 43 |
+| expr_87 | ExprNode | (unique, 0xc000, 8) (unique, 0x100000ae, 8) | — | — |
+| stmt_88 | StmtNode | return | 0x53c530 | 44 |
+| expr_89 | ExprNode | None (const, 0x0, 8) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x53c4c8 | (register, 0x8, 8) = ptrsub((register, 0x8, 8), (const, 0xffffffffffffffa0, 8)) | (register, 0x8, 8) | (register, 0x8, 8), (const, 0xffffffffffffffa0, 8) | inferred |
+| 1 | 0x53c4d8 | (unique, 0x4a100, 1) = *((const, 0x1b1, 4)) | (unique, 0x4a100, 1) | (const, 0x1b1, 4), (unique, 0xbc00, 8) | exact |
+| 2 | 0x53c4d8 | (unique, 0x1000002e, 8) = ptrsub((register, 0x4000, 8), (const, 0x0, 8)) | (unique, 0x1000002e, 8) | (register, 0x4000, 8), (const, 0x0, 8) | inferred |
+| 3 | 0x53c4d8 | (unique, 0xbc00, 8) = ptrsub((unique, 0x1000002e, 8), (const, 0xa, 8)) | (unique, 0xbc00, 8) | (unique, 0x1000002e, 8), (const, 0xa, 8) | inferred |
+| 4 | 0x53c4dc | (register, 0x5000, 4) = float_div((register, 0x5000, 4), (register, 0x5060, 4)) | (register, 0x5000, 4) | (register, 0x5000, 4), (register, 0x5060, 4) | inferred |
+| 5 | 0x53c4e0 | (unique, 0x23700, 8) = ptrsub((register, 0x4000, 8), (const, 0x10, 8)) | (unique, 0x23700, 8) | (register, 0x4000, 8), (const, 0x10, 8) | inferred |
+| 6 | 0x53c4e8 | (register, 0x108, 1) = int_notequal((unique, 0x4a100, 1), (const, 0x0, 1)) | (register, 0x108, 1) | (unique, 0x4a100, 1), (const, 0x0, 1) | inferred |
+| 7 | 0x53c4ec | if ((register, 0x108, 1)) goto (ram, 0x53c4f0, 1) |  | (ram, 0x53c4f0, 1), (register, 0x108, 1) | inferred |
+| 8 | 0x53c4ec | (unique, 0x1000004e, 4) = copy((register, 0x5000, 4)) | (unique, 0x1000004e, 4) | (register, 0x5000, 4) | inferred |
+| 9 | 0x53c4ec | (unique, 0x10000052, 4) = copy((register, 0x5020, 4)) | (unique, 0x10000052, 4) | (register, 0x5020, 4) | inferred |
+| 10 | 0x53c4f0 | (register, 0x5000, 4) = phi((unique, 0x1000004e, 4), (unique, 0x10000052, 4)) | (register, 0x5000, 4) | (unique, 0x1000004e, 4), (unique, 0x10000052, 4) | inferred |
+| 11 | 0x53c4f4 | (ram, 0x31f820, 8)((unique, 0x23700, 8), (register, 0x8, 8), (register, 0x5000, 4)) |  | (ram, 0x31f820, 8), (unique, 0x23700, 8), (register, 0x8, 8), (regi... | inferred |
+| 12 | 0x53c4f4 | (stack, 0xffffffffffffffa0, 4) = indirect((stack, 0xffffffffffffffa0, 4), (const, 0x38, 4)) | (stack, 0xffffffffffffffa0, 4) | (stack, 0xffffffffffffffa0, 4), (const, 0x38, 4) | inferred |
+| 13 | 0x53c4f4 | (stack, 0xffffffffffffffa4, 8) = indirect((stack, 0xffffffffffffffa4, 8), (const, 0x38, 4)) | (stack, 0xffffffffffffffa4, 8) | (stack, 0xffffffffffffffa4, 8), (const, 0x38, 4) | inferred |
+| 14 | 0x53c4f4 | (stack, 0xffffffffffffffac, 8) = indirect((stack, 0xffffffffffffffac, 8), (const, 0x38, 4)) | (stack, 0xffffffffffffffac, 8) | (stack, 0xffffffffffffffac, 8), (const, 0x38, 4) | inferred |
+| 15 | 0x53c4f4 | (stack, 0xffffffffffffffb4, 4) = indirect((stack, 0xffffffffffffffb4, 4), (const, 0x38, 4)) | (stack, 0xffffffffffffffb4, 4) | (stack, 0xffffffffffffffb4, 4), (const, 0x38, 4) | inferred |
+| 16 | 0x53c4f4 | (stack, 0xffffffffffffffb8, 4) = indirect((stack, 0xffffffffffffffb8, 4), (const, 0x38, 4)) | (stack, 0xffffffffffffffb8, 4) | (stack, 0xffffffffffffffb8, 4), (const, 0x38, 4) | inferred |
+| 17 | 0x53c4f4 | (stack, 0xffffffffffffffbc, 4) = indirect((stack, 0xffffffffffffffbc, 4), (const, 0x38, 4)) | (stack, 0xffffffffffffffbc, 4) | (stack, 0xffffffffffffffbc, 4), (const, 0x38, 4) | inferred |
+| 18 | 0x53c4fc | (register, 0x4040, 4) = trunc((stack, 0xffffffffffffffa0, 4)) | (register, 0x4040, 4) | (stack, 0xffffffffffffffa0, 4) | inferred |
+| 19 | 0x53c500 | (unique, 0x1000005e, 8) = (unique, 0x10000056, 8) + (const, 0x7b, 8) | (unique, 0x1000005e, 8) | (unique, 0x10000056, 8), (const, 0x7b, 8) | exact |
+| 20 | 0x53c500 | *((unique, 0xbc00, 8)) = (unique, 0x74700, 1) |  | (const, 0x1b1, 4), (unique, 0xbc00, 8), (unique, 0x74700, 1) | exact |
+| 21 | 0x53c500 | (unique, 0x74700, 1) = subpiece((register, 0x4040, 4), (const, 0x0, 4)) | (unique, 0x74700, 1) | (register, 0x4040, 4), (const, 0x0, 4) | inferred |
+| 22 | 0x53c500 | (unique, 0x10000056, 8) = cast((register, 0x4010, 8)) | (unique, 0x10000056, 8) | (register, 0x4010, 8) | inferred |
+| 23 | 0x53c500 | (unique, 0xbc00, 8) = cast((unique, 0x1000005e, 8)) | (unique, 0xbc00, 8) | (unique, 0x1000005e, 8) | inferred |
+| 24 | 0x53c508 | (unique, 0x1000006e, 8) = (unique, 0x10000066, 8) + (const, 0x88, 8) | (unique, 0x1000006e, 8) | (unique, 0x10000066, 8), (const, 0x88, 8) | exact |
+| 25 | 0x53c508 | *((unique, 0x10000011, 8)) = (stack, 0xffffffffffffffac, 8) |  | (const, 0x1b1, 4), (unique, 0x10000011, 8), (stack, 0xfffffffffffff... | exact |
+| 26 | 0x53c508 | *((unique, 0xcb00, 8)) = (stack, 0xffffffffffffffa4, 8) |  | (const, 0x1b1, 4), (unique, 0xcb00, 8), (stack, 0xffffffffffffffa4, 8) | exact |
+| 27 | 0x53c508 | (unique, 0x1000007e, 8) = (unique, 0x10000076, 8) + (const, 0x90, 8) | (unique, 0x1000007e, 8) | (unique, 0x10000076, 8), (const, 0x90, 8) | exact |
+| 28 | 0x53c508 | (unique, 0x10000066, 8) = cast((register, 0x4010, 8)) | (unique, 0x10000066, 8) | (register, 0x4010, 8) | inferred |
+| 29 | 0x53c508 | (unique, 0xcb00, 8) = cast((unique, 0x1000006e, 8)) | (unique, 0xcb00, 8) | (unique, 0x1000006e, 8) | inferred |
+| 30 | 0x53c508 | (unique, 0x10000076, 8) = cast((register, 0x4010, 8)) | (unique, 0x10000076, 8) | (register, 0x4010, 8) | inferred |
+| 31 | 0x53c508 | (unique, 0x10000011, 8) = cast((unique, 0x1000007e, 8)) | (unique, 0x10000011, 8) | (unique, 0x1000007e, 8) | inferred |
+| 32 | 0x53c510 | (unique, 0x1000008e, 8) = (unique, 0x10000086, 8) + (const, 0x98, 8) | (unique, 0x1000008e, 8) | (unique, 0x10000086, 8), (const, 0x98, 8) | exact |
+| 33 | 0x53c510 | *((unique, 0xc000, 8)) = (stack, 0xffffffffffffffb4, 4) |  | (const, 0x1b1, 4), (unique, 0xc000, 8), (stack, 0xffffffffffffffb4, 4) | exact |
+| 34 | 0x53c510 | (unique, 0x10000086, 8) = cast((register, 0x4010, 8)) | (unique, 0x10000086, 8) | (register, 0x4010, 8) | inferred |
+| 35 | 0x53c510 | (unique, 0xc000, 8) = cast((unique, 0x1000008e, 8)) | (unique, 0xc000, 8) | (unique, 0x1000008e, 8) | inferred |
+| 36 | 0x53c518 | (unique, 0x1000009e, 8) = (unique, 0x10000096, 8) + (const, 0x9c, 8) | (unique, 0x1000009e, 8) | (unique, 0x10000096, 8), (const, 0x9c, 8) | exact |
+| 37 | 0x53c518 | *((unique, 0xc000, 8)) = (stack, 0xffffffffffffffb8, 4) |  | (const, 0x1b1, 4), (unique, 0xc000, 8), (stack, 0xffffffffffffffb8, 4) | exact |
+| 38 | 0x53c518 | (unique, 0x10000096, 8) = cast((register, 0x4010, 8)) | (unique, 0x10000096, 8) | (register, 0x4010, 8) | inferred |
+| 39 | 0x53c518 | (unique, 0xc000, 8) = cast((unique, 0x1000009e, 8)) | (unique, 0xc000, 8) | (unique, 0x1000009e, 8) | inferred |
+| 40 | 0x53c520 | (unique, 0x100000ae, 8) = (unique, 0x100000a6, 8) + (const, 0xa0, 8) | (unique, 0x100000ae, 8) | (unique, 0x100000a6, 8), (const, 0xa0, 8) | exact |
+| 41 | 0x53c520 | *((unique, 0xc000, 8)) = (stack, 0xffffffffffffffbc, 4) |  | (const, 0x1b1, 4), (unique, 0xc000, 8), (stack, 0xffffffffffffffbc, 4) | exact |
+| 42 | 0x53c520 | (unique, 0x100000a6, 8) = cast((register, 0x4010, 8)) | (unique, 0x100000a6, 8) | (register, 0x4010, 8) | inferred |
+| 43 | 0x53c520 | (unique, 0xc000, 8) = cast((unique, 0x100000ae, 8)) | (unique, 0xc000, 8) | (unique, 0x100000ae, 8) | inferred |
+| 44 | 0x53c530 | return  |  | (const, 0x0, 8) | inferred |
+
+## Stack Variables
+
+| Offset | Name | Type | Source | SSA Instances | Reads | Writes |
+| --- | --- | --- | --- | --- | --- | --- |
+| -96 | local_60 | undefined4 | local | 0 | 0 | 0 |
+| -92 | local_5c | undefined1[16] | local | 0 | 0 | 0 |
+| -76 | local_4c | undefined4 | local | 0 | 0 | 0 |
+| -72 | local_48 | undefined4 | local | 0 | 0 | 0 |
+| -68 | local_44 | undefined4 | local | 0 | 0 | 0 |
+| -32 | local_20 | undefined8 | local | 0 | 0 | 0 |
+| -16 | local_10 | undefined8 | local | 0 | 0 | 0 |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 3 | **Edges:** 3
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x53c4c8\n0x53c4ec"]
+    BB1["Block 1\n0x53c4ec\n0x53c4ec"]
+    BB2["Block 2\n0x53c4f0\n0x53c530"]
+    BB0 -->|"branch false"| BB2
+    BB0 -->|"branch true"| BB1
+    BB1 -->|"fallthrough"| BB2
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x53c4c8 | 0x53c4ec | 0 | 2 |
+| 1 | 0x53c4ec | 0x53c4ec | 1 | 1 |
+| 2 | 0x53c4f0 | 0x53c530 | 2 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x53c4c8\n0x53c533"]
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x53c4c8 | 0x53c533 | 27 |
+
+## Dominance Tree
+
+| Immediate Dominator | Dominated Block |
+| --- | --- |
+| 0 | 1 |
+| 0 | 2 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | pt | float |
+| parameter | st | float |
+| parameter | len | float |
+| parameter | this | FxInfoSmoke_c * |
+| parameter | dt | float |
+| parameter | settings | void * |
+| parameter | useConst | typedef bool8 uchar |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x31f820, 8) |
+| global_write | addr: (unique, 0xbc00, 8) |
+| global_write | addr: (unique, 0x10000011, 8) |
+| global_write | addr: (unique, 0xcb00, 8) |
+| global_write | addr: (unique, 0xc000, 8) |
+| global_write | addr: (unique, 0xc000, 8) |
+| global_write | addr: (unique, 0xc000, 8) |
+| return | ['(const, 0x0, 8)'] |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    GetValue["GetValue"]
+    GetVal_callee["GetVal"]
+    GetValue -->|"call"| GetVal_callee
+```
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `GetVal` | `FxInterpInfoU255_c` | `0x31f820` | `0x53c4f4` | No | Yes | GetVal |
+
+## Reference Graph
+
+**Incoming:** 4 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x873950` | — | — | INDIRECTION | No | Yes |
+| `0x8bcd98` | — | — | DATA | No | Yes |
+| `0x92c9f0` | — | — | DATA | No | Yes |
+
+## Class Context: `FxInfoSmoke_c`
+
+```mermaid
+classDiagram
+    class FxInfoSmoke_c {
+        FxInfo_c super_FxInfo_c
+        FxInterpInfoU255_c m_interpInfo
+        FxInfoSmoke_c()
+        virtual Load()
+        virtual GetValue()
+        virtual ~FxInfoSmoke_c()
+        virtual ~FxInfoSmoke_c()
+    }
+    note "No inheritance relations found"
+```
+
+**Vtable:** `0x92c9c8`

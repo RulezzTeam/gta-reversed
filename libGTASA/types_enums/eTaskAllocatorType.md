@@ -1,0 +1,24 @@
+# Enum `eTaskAllocatorType`
+
+| Property | Value |
+| -------- | ----- |
+| **Category** | `/DWARF/taskallocator.h/CTaskAllocatorTypes` |
+| **Size** | 4 bytes (32 bits) |
+| **Values** | 12 |
+
+## Values
+
+| Name | Decimal | Hex | Binary |
+| --- | --- | --- | --- |
+| `NONE` | 0 | 0x00000000 | 0b0000000000000000... |
+| `ATTACK` | 1 | 0x00000001 | 0b0000000000000000... |
+| `RETREAT` | 2 | 0x00000002 | 0b0000000000000000... |
+| `COVER_SEEK` | 3 | 0x00000003 | 0b0000000000000000... |
+| `KILL_ON_FOOT` | 4 | 0x00000004 | 0b0000000000000000... |
+| `KILL_ON_FOOT_USING_COVER` | 5 | 0x00000005 | 0b0000000000000000... |
+| `PLAYER_COMMAND_ATTACK` | 6 | 0x00000006 | 0b0000000000000000... |
+| `PLAYER_COMMAND_RETREAT` | 7 | 0x00000007 | 0b0000000000000000... |
+| `ADVANCE_IN_FORMATION` | 8 | 0x00000008 | 0b0000000000000000... |
+| `KILL_THREATS_BASIC` | 9 | 0x00000009 | 0b0000000000000000... |
+| `KILL_THREATS_BASIC_RANDOM_GROUP` | 10 | 0x0000000a | 0b0000000000000000... |
+| `KILL_THREATS_DRIVEBY` | 11 | 0x0000000b | 0b0000000000000000... |

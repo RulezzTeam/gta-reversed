@@ -1,0 +1,371 @@
+# Function: `RpMatFXWorldSectorEnableEffects`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x35ab40` |
+| **Signature** | `RpWorldSector * RpMatFXWorldSectorEnableEffects(RpWorldSector * worldSector)` |
+| **Return Type** | `RpWorldSector *` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 19 |
+| **Body Range** | `0x35ab40` .. `0x35ab8b` |
+
+## Function Metadata
+
+**Comment:**
+
+rpmatfx.cpp:2075
+DWARF DIE: 81fba
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg29(x29)=???
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x35ab40
+ * Signature: RpWorldSector * RpMatFXWorldSectorEnableEffects(RpWorldSector * worldSector)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: _rpMatFXPipelineWorldSectorSetup @ 0x3312c0 | (global)
+ * TYPE: RpWorldSector * | RpWorldSector
+ * TYPE: long | long
+ */
+
+/* rpmatfx.cpp:2075
+   DWARF DIE: 81fba
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg29(x29)=??? */
+
+RpWorldSector * RpMatFXWorldSectorEnableEffects(RpWorldSector *worldSector)
+
+{
+  RpWorldSector *pRVar1;
+  long lVar2;
+  
+                    /* Unresolved local var: MatFXWorldSectorData * worldSectorData@[???] */
+  lVar2 = (long)MatFXWorldSectorDataOffset;
+  if (*(int *)((long)worldSector->texCoords + lVar2 + -0x20) == 0) {
+    pRVar1 = _rpMatFXPipelineWorldSectorSetup(worldSector);
+    if (pRVar1 == (RpWorldSector *)0x0) {
+      worldSector = (RpWorldSector *)0x0;
+    }
+    else {
+      *(undefined4 *)((long)worldSector->texCoords + lVar2 + -0x20) = 1;
+    }
+  }
+  return worldSector;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x35ab50` | **INT_SEXT** | `(register, 0x40a0, 8)` | `(ram, 0x99475c, 4)` | Sign-extend integer to a larger bit-width |
+| 1 | `0x35ab58` | **LOAD** | `(unique, 0x49a00, 4)` | `(const, 0x1b1, 4), (unique, 0xe300, 8)` | Load value from memory address |
+| 2 | `0x35ab58` | **INT_ADD** | `(unique, 0x1000000a, 8)` | `(register, 0x40a0, 8), (const, 0xffffffffffffffe0, 8)` | Integer addition |
+| 3 | `0x35ab58` | **PTRSUB** | `(unique, 0x10000012, 8)` | `(register, 0x4000, 8), (const, 0x20, 8)` | Pointer subtraction or struct field offset access |
+| 4 | `0x35ab58` | **INT_ADD** | `(unique, 0x10000042, 8)` | `(unique, 0x1000003a, 8), (unique, 0x1000000a, 8)` | Integer addition |
+| 5 | `0x35ab58` | **CAST** | `(unique, 0x1000003a, 8)` | `(unique, 0x10000012, 8)` | Type cast without changing bit representation |
+| 6 | `0x35ab58` | **CAST** | `(unique, 0xe300, 8)` | `(unique, 0x10000042, 8)` | Type cast without changing bit representation |
+| 7 | `0x35ab5c` | **INT_EQUAL** | `(unique, 0x31300, 1)` | `(unique, 0x49a00, 4), (const, 0x0, 4)` | Integer equality comparison (==) |
+| 8 | `0x35ab5c` | **CBRANCH** | `` | `(ram, 0x35ab7c, 1), (unique, 0x31300, 1)` | Conditional branch based on boolean condition |
+| 9 | `0x35ab64` | **CALL** | `(register, 0x4000, 8)` | `(ram, 0x3312c0, 8), (register, 0x4000, 8)` | Direct function call |
+| 10 | `0x35ab64` | **INDIRECT** | `(ram, 0x99475c, 4)` | `(ram, 0x99475c, 4), (const, 0x22, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 11 | `0x35ab68` | **INT_EQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4000, 8), (const, 0x0, 8)` | Integer equality comparison (==) |
+| 12 | `0x35ab68` | **CBRANCH** | `` | `(ram, 0x35ab78, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 13 | `0x35ab70` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0xe300, 8), (const, 0x1, 4)` | Store value to memory address |
+| 14 | `0x35ab70` | **INDIRECT** | `(ram, 0x99475c, 4)` | `(ram, 0x99475c, 4), (const, 0x2b, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 15 | `0x35ab70` | **INT_ADD** | `(unique, 0x10000022, 8)` | `(register, 0x40a0, 8), (const, 0xffffffffffffffe0, 8)` | Integer addition |
+| 16 | `0x35ab70` | **PTRSUB** | `(unique, 0x1000002a, 8)` | `(register, 0x4000, 8), (const, 0x20, 8)` | Pointer subtraction or struct field offset access |
+| 17 | `0x35ab70` | **INT_ADD** | `(unique, 0x10000052, 8)` | `(unique, 0x1000004a, 8), (unique, 0x10000022, 8)` | Integer addition |
+| 18 | `0x35ab70` | **CAST** | `(unique, 0x1000004a, 8)` | `(unique, 0x1000002a, 8)` | Type cast without changing bit representation |
+| 19 | `0x35ab70` | **CAST** | `(unique, 0xe300, 8)` | `(unique, 0x10000052, 8)` | Type cast without changing bit representation |
+| 20 | `0x35ab74` | **BRANCH** | `` | `(ram, 0x35ab7c, 1)` | Unconditional jump to target address |
+| 21 | `0x35ab78` | **COPY** | `(register, 0x4098, 8)` | `(const, 0x0, 8)` | Direct copy/assignment of a value |
+| 22 | `0x35ab7c` | **MULTIEQUAL** | `(register, 0x4098, 8)` | `(register, 0x4000, 8), (register, 0x4000, 8), (register, 0x4098, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 23 | `0x35ab7c` | **MULTIEQUAL** | `(ram, 0x99475c, 4)` | `(ram, 0x99475c, 4), (ram, 0x99475c, 4), (ram, 0x99475c, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 24 | `0x35ab80` | **COPY** | `(register, 0x4000, 8)` | `(register, 0x4098, 8)` | Direct copy/assignment of a value |
+| 25 | `0x35ab88` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 8)` | Return from current function |
+| 26 | `0x35ab88` | **COPY** | `(ram, 0x99475c, 4)` | `(ram, 0x99475c, 4)` | Direct copy/assignment of a value |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| INT_SEXT | Sign-extend integer to a larger bit-width |
+| LOAD | Load value from memory address |
+| INT_ADD | Integer addition |
+| PTRSUB | Pointer subtraction or struct field offset access |
+| CAST | Type cast without changing bit representation |
+| INT_EQUAL | Integer equality comparison (==) |
+| CBRANCH | Conditional branch based on boolean condition |
+| CALL | Direct function call |
+| INDIRECT | Indirect effect: value implicitly modified through pointer or call |
+| STORE | Store value to memory address |
+| BRANCH | Unconditional jump to target address |
+| COPY | Direct copy/assignment of a value |
+| MULTIEQUAL | SSA phi-node: merge values from multiple control-flow paths |
+| RETURN | Return from current function |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| pRVar1 | (register, 0x4000, 8) | ? | — | 34 | 35 | 1 |
+| lVar2 | (register, 0x40a0, 8) | ? | — | 22 | 103 | 81 |
+| worldSector | (register, 0x4000, 8) | ? | — | 34 | 104 | 70 |
+| worldSector | (register, 0x4098, 8) | ? | — | 51 | 84 | 33 |
+| worldSector | (register, 0x4098, 8) | ? | — | 61 | 84 | 23 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| worldSector | RpWorldSector * | 3 |
+
+### SSA Return Variables
+
+| Name | Type | SSA Node |
+| --- | --- | --- |
+| pRVar1 | RpWorldSector * | (register, 0x4000, 8) |
+| worldSector | RpWorldSector * | (register, 0x4000, 8) |
+
+### SSA Phi Nodes
+
+| Variable | Output | Address | Inputs |
+| --- | --- | --- | --- |
+| worldSector | (register, 0x4098, 8) | 0x35ab7c | COPY@0x35ab80 |
+
+### SSA Def-Use Graph
+
+Nodes: 5 | Edges: 14
+
+## Decompiler AST
+
+Nodes: 60 | Edges: 59
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x35ab40 | — |
+| block_1 | BlockNode | B1 | 0x35ab60 | — |
+| block_2 | BlockNode | B2 | 0x35ab78 | — |
+| block_3 | BlockNode | B3 | 0x35ab6c | — |
+| block_4 | BlockNode | B4 | 0x35ab7c | — |
+| stmt_0 | StmtNode | assignment | 0x35ab50 | 0 |
+| expr_1 | ExprNode | (register, 0x40a0, 8) (ram, 0x99475c, 4) | — | — |
+| stmt_2 | StmtNode | load | 0x35ab58 | 1 |
+| expr_3 | ExprNode | (unique, 0x49a00, 4) (const, 0x1b1, 4), (unique, 0xe300, 8) | — | — |
+| stmt_4 | StmtNode | assignment | 0x35ab58 | 2 |
+| expr_5 | ExprNode | (unique, 0x1000000a, 8) (register, 0x40a0, 8), (const, 0xffffffffffffffe0, 8) | — | — |
+| stmt_6 | StmtNode | assignment | 0x35ab58 | 3 |
+| expr_7 | ExprNode | (unique, 0x10000012, 8) (register, 0x4000, 8), (const, 0x20, 8) | — | — |
+| stmt_8 | StmtNode | assignment | 0x35ab58 | 4 |
+| expr_9 | ExprNode | (unique, 0x10000042, 8) (unique, 0x1000003a, 8), (unique, 0x1000000a, 8) | — | — |
+| stmt_10 | StmtNode | assignment | 0x35ab58 | 5 |
+| expr_11 | ExprNode | (unique, 0x1000003a, 8) (unique, 0x10000012, 8) | — | — |
+| stmt_12 | StmtNode | assignment | 0x35ab58 | 6 |
+| expr_13 | ExprNode | (unique, 0xe300, 8) (unique, 0x10000042, 8) | — | — |
+| stmt_14 | StmtNode | assignment | 0x35ab5c | 7 |
+| expr_15 | ExprNode | (unique, 0x31300, 1) (unique, 0x49a00, 4), (const, 0x0, 4) | — | — |
+| stmt_16 | StmtNode | branch | 0x35ab5c | 8 |
+| expr_17 | ExprNode | None (ram, 0x35ab7c, 1), (unique, 0x31300, 1) | — | — |
+| stmt_18 | StmtNode | call | 0x35ab64 | 9 |
+| expr_19 | ExprNode | (register, 0x4000, 8) (ram, 0x3312c0, 8), (register, 0x4000, 8) | — | — |
+| stmt_20 | StmtNode | assignment | 0x35ab64 | 10 |
+| expr_21 | ExprNode | (ram, 0x99475c, 4) (ram, 0x99475c, 4), (const, 0x22, 4) | — | — |
+| stmt_22 | StmtNode | assignment | 0x35ab68 | 11 |
+| expr_23 | ExprNode | (unique, 0x31600, 1) (register, 0x4000, 8), (const, 0x0, 8) | — | — |
+| stmt_24 | StmtNode | branch | 0x35ab68 | 12 |
+| expr_25 | ExprNode | None (ram, 0x35ab78, 1), (unique, 0x31600, 1) | — | — |
+| stmt_26 | StmtNode | store | 0x35ab70 | 13 |
+| expr_27 | ExprNode | None (const, 0x1b1, 4), (unique, 0xe300, 8), (const, 0x1, 4) | — | — |
+| stmt_28 | StmtNode | assignment | 0x35ab70 | 14 |
+| expr_29 | ExprNode | (ram, 0x99475c, 4) (ram, 0x99475c, 4), (const, 0x2b, 4) | — | — |
+| stmt_30 | StmtNode | assignment | 0x35ab70 | 15 |
+| expr_31 | ExprNode | (unique, 0x10000022, 8) (register, 0x40a0, 8), (const, 0xffffffffffffffe0, 8) | — | — |
+| stmt_32 | StmtNode | assignment | 0x35ab70 | 16 |
+| expr_33 | ExprNode | (unique, 0x1000002a, 8) (register, 0x4000, 8), (const, 0x20, 8) | — | — |
+| stmt_34 | StmtNode | assignment | 0x35ab70 | 17 |
+| expr_35 | ExprNode | (unique, 0x10000052, 8) (unique, 0x1000004a, 8), (unique, 0x10000022, 8) | — | — |
+| stmt_36 | StmtNode | assignment | 0x35ab70 | 18 |
+| expr_37 | ExprNode | (unique, 0x1000004a, 8) (unique, 0x1000002a, 8) | — | — |
+| stmt_38 | StmtNode | assignment | 0x35ab70 | 19 |
+| expr_39 | ExprNode | (unique, 0xe300, 8) (unique, 0x10000052, 8) | — | — |
+| stmt_40 | StmtNode | branch | 0x35ab74 | 20 |
+| expr_41 | ExprNode | None (ram, 0x35ab7c, 1) | — | — |
+| stmt_42 | StmtNode | assignment | 0x35ab78 | 21 |
+| expr_43 | ExprNode | (register, 0x4098, 8) (const, 0x0, 8) | — | — |
+| stmt_44 | StmtNode | assignment | 0x35ab7c | 22 |
+| expr_45 | ExprNode | (register, 0x4098, 8) (register, 0x4000, 8), (register, 0x4000, 8), (register... | — | — |
+| stmt_46 | StmtNode | assignment | 0x35ab7c | 23 |
+| expr_47 | ExprNode | (ram, 0x99475c, 4) (ram, 0x99475c, 4), (ram, 0x99475c, 4), (ram, 0x99475c, 4) | — | — |
+| stmt_48 | StmtNode | assignment | 0x35ab80 | 24 |
+| expr_49 | ExprNode | (register, 0x4000, 8) (register, 0x4098, 8) | — | — |
+| stmt_50 | StmtNode | return | 0x35ab88 | 25 |
+| expr_51 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 8) | — | — |
+| stmt_52 | StmtNode | assignment | 0x35ab88 | 26 |
+| expr_53 | ExprNode | (ram, 0x99475c, 4) (ram, 0x99475c, 4) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x35ab50 | (register, 0x40a0, 8) = int_sext((ram, 0x99475c, 4)) | (register, 0x40a0, 8) | (ram, 0x99475c, 4) | inferred |
+| 1 | 0x35ab58 | (unique, 0x49a00, 4) = *((const, 0x1b1, 4)) | (unique, 0x49a00, 4) | (const, 0x1b1, 4), (unique, 0xe300, 8) | exact |
+| 2 | 0x35ab58 | (unique, 0x1000000a, 8) = (register, 0x40a0, 8) + (const, 0xffffffffffffffe0, 8) | (unique, 0x1000000a, 8) | (register, 0x40a0, 8), (const, 0xffffffffffffffe0, 8) | exact |
+| 3 | 0x35ab58 | (unique, 0x10000012, 8) = ptrsub((register, 0x4000, 8), (const, 0x20, 8)) | (unique, 0x10000012, 8) | (register, 0x4000, 8), (const, 0x20, 8) | inferred |
+| 4 | 0x35ab58 | (unique, 0x10000042, 8) = (unique, 0x1000003a, 8) + (unique, 0x1000000a, 8) | (unique, 0x10000042, 8) | (unique, 0x1000003a, 8), (unique, 0x1000000a, 8) | exact |
+| 5 | 0x35ab58 | (unique, 0x1000003a, 8) = cast((unique, 0x10000012, 8)) | (unique, 0x1000003a, 8) | (unique, 0x10000012, 8) | inferred |
+| 6 | 0x35ab58 | (unique, 0xe300, 8) = cast((unique, 0x10000042, 8)) | (unique, 0xe300, 8) | (unique, 0x10000042, 8) | inferred |
+| 7 | 0x35ab5c | (unique, 0x31300, 1) = int_equal((unique, 0x49a00, 4), (const, 0x0, 4)) | (unique, 0x31300, 1) | (unique, 0x49a00, 4), (const, 0x0, 4) | inferred |
+| 8 | 0x35ab5c | if ((unique, 0x31300, 1)) goto (ram, 0x35ab7c, 1) |  | (ram, 0x35ab7c, 1), (unique, 0x31300, 1) | inferred |
+| 9 | 0x35ab64 | (register, 0x4000, 8) = (ram, 0x3312c0, 8)((register, 0x4000, 8)) | (register, 0x4000, 8) | (ram, 0x3312c0, 8), (register, 0x4000, 8) | inferred |
+| 10 | 0x35ab64 | (ram, 0x99475c, 4) = indirect((ram, 0x99475c, 4), (const, 0x22, 4)) | (ram, 0x99475c, 4) | (ram, 0x99475c, 4), (const, 0x22, 4) | inferred |
+| 11 | 0x35ab68 | (unique, 0x31600, 1) = int_equal((register, 0x4000, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4000, 8), (const, 0x0, 8) | inferred |
+| 12 | 0x35ab68 | if ((unique, 0x31600, 1)) goto (ram, 0x35ab78, 1) |  | (ram, 0x35ab78, 1), (unique, 0x31600, 1) | inferred |
+| 13 | 0x35ab70 | *((unique, 0xe300, 8)) = (const, 0x1, 4) |  | (const, 0x1b1, 4), (unique, 0xe300, 8), (const, 0x1, 4) | exact |
+| 14 | 0x35ab70 | (ram, 0x99475c, 4) = indirect((ram, 0x99475c, 4), (const, 0x2b, 4)) | (ram, 0x99475c, 4) | (ram, 0x99475c, 4), (const, 0x2b, 4) | inferred |
+| 15 | 0x35ab70 | (unique, 0x10000022, 8) = (register, 0x40a0, 8) + (const, 0xffffffffffffffe0, 8) | (unique, 0x10000022, 8) | (register, 0x40a0, 8), (const, 0xffffffffffffffe0, 8) | exact |
+| 16 | 0x35ab70 | (unique, 0x1000002a, 8) = ptrsub((register, 0x4000, 8), (const, 0x20, 8)) | (unique, 0x1000002a, 8) | (register, 0x4000, 8), (const, 0x20, 8) | inferred |
+| 17 | 0x35ab70 | (unique, 0x10000052, 8) = (unique, 0x1000004a, 8) + (unique, 0x10000022, 8) | (unique, 0x10000052, 8) | (unique, 0x1000004a, 8), (unique, 0x10000022, 8) | exact |
+| 18 | 0x35ab70 | (unique, 0x1000004a, 8) = cast((unique, 0x1000002a, 8)) | (unique, 0x1000004a, 8) | (unique, 0x1000002a, 8) | inferred |
+| 19 | 0x35ab70 | (unique, 0xe300, 8) = cast((unique, 0x10000052, 8)) | (unique, 0xe300, 8) | (unique, 0x10000052, 8) | inferred |
+| 20 | 0x35ab74 | branch((ram, 0x35ab7c, 1)) |  | (ram, 0x35ab7c, 1) | inferred |
+| 21 | 0x35ab78 | (register, 0x4098, 8) = copy((const, 0x0, 8)) | (register, 0x4098, 8) | (const, 0x0, 8) | inferred |
+| 22 | 0x35ab7c | (register, 0x4098, 8) = phi((register, 0x4000, 8), (register, 0x4000, 8), (register, 0x4098, 8)) | (register, 0x4098, 8) | (register, 0x4000, 8), (register, 0x4000, 8), (register, 0x4098, 8) | inferred |
+| 23 | 0x35ab7c | (ram, 0x99475c, 4) = phi((ram, 0x99475c, 4), (ram, 0x99475c, 4), (ram, 0x99475c, 4)) | (ram, 0x99475c, 4) | (ram, 0x99475c, 4), (ram, 0x99475c, 4), (ram, 0x99475c, 4) | inferred |
+| 24 | 0x35ab80 | (register, 0x4000, 8) = copy((register, 0x4098, 8)) | (register, 0x4000, 8) | (register, 0x4098, 8) | inferred |
+| 25 | 0x35ab88 | return (register, 0x4000, 8) |  | (const, 0x0, 8), (register, 0x4000, 8) | inferred |
+| 26 | 0x35ab88 | (ram, 0x99475c, 4) = copy((ram, 0x99475c, 4)) | (ram, 0x99475c, 4) | (ram, 0x99475c, 4) | inferred |
+
+## Stack Variables
+
+| Offset | Name | Type | Source | SSA Instances | Reads | Writes |
+| --- | --- | --- | --- | --- | --- | --- |
+| -32 | local_20 | undefined8 | local | 0 | 0 | 0 |
+| -16 | local_10 | undefined8 | local | 0 | 0 | 0 |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 5 | **Edges:** 6
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x35ab40\n0x35ab5c"]
+    BB1["Block 1\n0x35ab60\n0x35ab68"]
+    BB2["Block 2\n0x35ab78\n0x35ab78"]
+    BB3["Block 3\n0x35ab6c\n0x35ab74"]
+    BB4["Block 4\n0x35ab7c\n0x35ab88"]
+    BB0 -->|"branch false"| BB4
+    BB0 -->|"branch true"| BB1
+    BB1 -->|"branch false"| BB3
+    BB1 -->|"branch true"| BB2
+    BB2 -->|"fallthrough"| BB4
+    BB3 -->|"fallthrough"| BB4
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x35ab40 | 0x35ab5c | 0 | 2 |
+| 1 | 0x35ab60 | 0x35ab68 | 1 | 2 |
+| 2 | 0x35ab78 | 0x35ab78 | 1 | 1 |
+| 3 | 0x35ab6c | 0x35ab74 | 1 | 1 |
+| 4 | 0x35ab7c | 0x35ab88 | 3 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 5 | **Edges:** 6
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x35ab40\n0x35ab5f"]
+    BB1["Block 1\n0x35ab60\n0x35ab6b"]
+    BB2["Block 2\n0x35ab6c\n0x35ab77"]
+    BB3["Block 3\n0x35ab78\n0x35ab7b"]
+    BB4["Block 4\n0x35ab7c\n0x35ab8b"]
+    BB0 -->|"CONDITIONAL JUMP"| BB4
+    BB0 -->|"FALL THROUGH"| BB1
+    BB1 -->|"CONDITIONAL JUMP"| BB3
+    BB1 -->|"FALL THROUGH"| BB2
+    BB2 -->|"UNCONDITIONAL JUMP"| BB4
+    BB3 -->|"FALL THROUGH"| BB4
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x35ab40 | 0x35ab5f | 8 |
+| 1 | 0x35ab60 | 0x35ab6b | 3 |
+| 2 | 0x35ab6c | 0x35ab77 | 3 |
+| 3 | 0x35ab78 | 0x35ab7b | 1 |
+| 4 | 0x35ab7c | 0x35ab8b | 4 |
+
+## Dominance Tree
+
+| Immediate Dominator | Dominated Block |
+| --- | --- |
+| 0 | 1 |
+| 1 | 2 |
+| 1 | 3 |
+| 0 | 4 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | worldSector | RpWorldSector * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x3312c0, 8) |
+| global_write | addr: (unique, 0xe300, 8) |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    RpMatFXWorldSectorEnableEffects["RpMatFXWorldSectorEnableEffects"]
+    _rpMatFXPipelineWorldSectorSetup_callee["_rpMatFXPipelineWorldSectorSetup"]
+    RpMatFXWorldSectorEnableEffects -->|"call"| _rpMatFXPipelineWorldSectorSetup_callee
+```
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `_rpMatFXPipelineWorldSectorSetup` | `—` | `0x3312c0` | `0x35ab64` | No | Yes | _rpMatFXPipelineWorldSectorSetup |
+
+## Reference Graph
+
+**Incoming:** 3 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x867df0` | — | — | INDIRECTION | No | Yes |
+| `0x88c370` | — | — | DATA | No | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0xffffffffffffffe0` | — | RpMatFXWorldSectorEnableEffects | — | WRITE | Yes | Yes |

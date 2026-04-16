@@ -1,0 +1,174 @@
+# Function: `Deselected`
+
+> **Qualified Name:** `SelectScreen::MenuSelection::Deselected`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x4612c8` |
+| **Signature** | `void Deselected(MenuSelection * this)` |
+| **Return Type** | `void` |
+| **Namespace** | `SelectScreen::MenuSelection` |
+| **Class** | `MenuSelection` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 1 |
+| **Body Range** | `0x4612c8` .. `0x4612cb` |
+
+## Function Metadata
+
+**Comment:**
+
+MobileMenu.cpp:1444
+DWARF DIE: 2da9e0
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg31(sp)=???
+DWARF original prototype: void Deselected(MenuSelection * this)
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x4612c8
+ * Qualified namespace: SelectScreen::MenuSelection
+ * Class / struct (namespace): MenuSelection
+ * Signature: void Deselected(MenuSelection * this)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * TYPE: MenuSelection * | MenuSelection
+ */
+
+/* MobileMenu.cpp:1444
+   DWARF DIE: 2da9e0
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg31(sp)=???
+   DWARF original prototype: void Deselected(MenuSelection * this) */
+
+void __thiscall SelectScreen::MenuSelection::Deselected(MenuSelection *this)
+
+{
+  return;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x4612c8` | **RETURN** | `` | `(const, 0x0, 8)` | Return from current function |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| RETURN | Return from current function |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| this | (register, 0x4000, 8) | ? | — | — | — | — |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| this | MenuSelection * | 1 |
+
+## Decompiler AST
+
+Nodes: 4 | Edges: 3
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x4612c8 | — |
+| stmt_0 | StmtNode | return | 0x4612c8 | 0 |
+| expr_1 | ExprNode | None (const, 0x0, 8) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x4612c8 | return  |  | (const, 0x0, 8) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x4612c8\n0x4612c8"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x4612c8 | 0x4612c8 | 0 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x4612c8\n0x4612cb"]
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x4612c8 | 0x4612cb | 1 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | this | MenuSelection * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| return | ['(const, 0x0, 8)'] |
+
+## Reference Graph
+
+**Incoming:** 8 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x86ec60` | — | — | INDIRECTION | No | Yes |
+| `0x8a8580` | — | — | DATA | No | Yes |
+| `0x926988` | — | — | DATA | No | Yes |
+| `0x925f78` | — | — | DATA | No | Yes |
+| `0x925f20` | — | — | DATA | No | Yes |
+| `0x9267c0` | — | — | DATA | No | Yes |
+| `0x9266b0` | — | — | DATA | No | Yes |
+
+## Class Context: `MenuSelection`
+
+```mermaid
+classDiagram
+    class MenuSelection {
+        _func_int * * _vptr$MenuSelection
+        char * tag
+        GetTextPercent()
+        GetColor()
+        GetTitle()
+        SetDefault()
+        Deselected()
+    }
+    note "No inheritance relations found"
+```
+

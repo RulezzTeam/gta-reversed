@@ -1,0 +1,202 @@
+# Function: `_rwPalQuantResolvePalette`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x31c130` |
+| **Signature** | `RwInt32 _rwPalQuantResolvePalette(RwRGBA * palette, RwInt32 maxcols, rwPalQuant * pq)` |
+| **Return Type** | `typedef RwInt32 sdword` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.plt` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | Yes |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 4 |
+| **Body Range** | `0x31c130` .. `0x31c13f` |
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x31c130
+ * Signature: RwInt32 _rwPalQuantResolvePalette(RwRGBA * palette, RwInt32 maxcols, rwPalQuant * pq)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: _rwPalQuantResolvePalette @ 0x33c0d8 | (global)
+ * TYPE: RwRGBA * | RwRGBA
+ * TYPE: typedef RwInt32 sdword | typedef RwInt32 sdword
+ * TYPE: rwPalQuant * | rwPalQuant
+ */
+
+RwInt32 _rwPalQuantResolvePalette(RwRGBA *palette,RwInt32 maxcols,rwPalQuant *pq)
+
+{
+  RwInt32 RVar1;
+  
+  RVar1 = _rwPalQuantResolvePalette(palette,maxcols,pq);
+  return RVar1;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x31c13c` | **CALL** | `(register, 0x4000, 4)` | `(ram, 0x33c0d8, 8), (register, 0x4000, 8), (register, 0x4008, 4), (re...` | Direct function call |
+| 1 | `0x31c13c` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 4)` | Return from current function |
+| 2 | `0x31c13c` | **COPY** | `(register, 0x4000, 4)` | `(register, 0x4000, 4)` | Direct copy/assignment of a value |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| CALL | Direct function call |
+| RETURN | Return from current function |
+| COPY | Direct copy/assignment of a value |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| palette | (register, 0x4000, 8) | ? | — | 11 | 11 | 0 |
+| RVar1 | (register, 0x4000, 4) | ? | — | 11 | 22 | 11 |
+| maxcols | (register, 0x4008, 4) | ? | — | 11 | 11 | 0 |
+| pq | (register, 0x4010, 8) | ? | — | 11 | 11 | 0 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| palette | RwRGBA * | 1 |
+| maxcols | typedef RwInt32 sdword | 1 |
+| pq | rwPalQuant * | 1 |
+
+### SSA Return Variables
+
+| Name | Type | SSA Node |
+| --- | --- | --- |
+| RVar1 | typedef RwInt32 sdword | (register, 0x4000, 4) |
+
+### SSA Def-Use Graph
+
+Nodes: 4 | Edges: 5
+
+## Decompiler AST
+
+Nodes: 8 | Edges: 7
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x31c130 | — |
+| stmt_0 | StmtNode | call | 0x31c13c | 0 |
+| expr_1 | ExprNode | (register, 0x4000, 4) (ram, 0x33c0d8, 8), (register, 0x4000, 8), (register, 0... | — | — |
+| stmt_2 | StmtNode | return | 0x31c13c | 1 |
+| expr_3 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 4) | — | — |
+| stmt_4 | StmtNode | assignment | 0x31c13c | 2 |
+| expr_5 | ExprNode | (register, 0x4000, 4) (register, 0x4000, 4) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x31c13c | (register, 0x4000, 4) = (ram, 0x33c0d8, 8)((register, 0x4000, 8), (register, 0x4008, 4), (register, 0x4010, 8)) | (register, 0x4000, 4) | (ram, 0x33c0d8, 8), (register, 0x4000, 8), (register, 0x4008, 4), (... | inferred |
+| 1 | 0x31c13c | return (register, 0x4000, 4) |  | (const, 0x0, 8), (register, 0x4000, 4) | inferred |
+| 2 | 0x31c13c | (register, 0x4000, 4) = copy((register, 0x4000, 4)) | (register, 0x4000, 4) | (register, 0x4000, 4) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x31c130\n0x31c13c"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x31c130 | 0x31c13c | 0 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x31c130\n0x31c13f"]
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x31c130 | 0x31c13f | 4 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | palette | RwRGBA * |
+| parameter | maxcols | typedef RwInt32 sdword |
+| parameter | pq | rwPalQuant * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x33c0d8, 8) |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    _rwPalQuantResolvePalette["_rwPalQuantResolvePalette"]
+    PalettizeImage_caller["PalettizeImage"]
+    PalettizeImage_caller --> _rwPalQuantResolvePalette
+    _rwOpenGLRasterSetImage_caller["_rwOpenGLRasterSetImage"]
+    _rwOpenGLRasterSetImage_caller --> _rwPalQuantResolvePalette
+    PalettizeMipmaps_caller["PalettizeMipmaps"]
+    PalettizeMipmaps_caller --> _rwPalQuantResolvePalette
+    _rwPalQuantResolvePalette_callee["_rwPalQuantResolvePalette"]
+    _rwPalQuantResolvePalette -->|"call"| _rwPalQuantResolvePalette_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `PalettizeImage` | `—` | `0x375c2c` |
+| `_rwOpenGLRasterSetImage` | `—` | `0x33e0ac` |
+| `PalettizeMipmaps` | `—` | `0x375a64` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `_rwPalQuantResolvePalette` | `—` | `0x33c0d8` | `0x31c13c` | No | No |  |
+
+## Reference Graph
+
+**Incoming:** 4 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x33e158` | _rwOpenGLRasterSetImage | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x375b78` | PalettizeMipmaps | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x375bfc` | PalettizeMipmaps | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x375c7c` | PalettizeImage | — | UNCONDITIONAL_CALL | Yes | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0x93f000` | — | _rwPalQuantResolvePalette | — | DATA | Yes | Yes |

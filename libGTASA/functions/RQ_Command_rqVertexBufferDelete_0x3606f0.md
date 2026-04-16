@@ -1,0 +1,317 @@
+# Function: `RQ_Command_rqVertexBufferDelete`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x3606f0` |
+| **Signature** | `void RQ_Command_rqVertexBufferDelete(char * * qData)` |
+| **Return Type** | `void` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 20 |
+| **Body Range** | `0x3606f0` .. `0x36073f` |
+
+## Function Metadata
+
+**Comment:**
+
+RQES2Buffer.cpp:140
+DWARF DIE: a35f4
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg29(x29)=???
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x3606f0
+ * Signature: void RQ_Command_rqVertexBufferDelete(char * * qData)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: glDeleteBuffers @ 0x32f640 | <EXTERNAL>
+ * CALLEE: ? @ (register, 0x4008, 8) | (global)
+ * TYPE: long * | long
+ * TYPE: char * * | char
+ */
+
+/* RQES2Buffer.cpp:140
+   DWARF DIE: a35f4
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg29(x29)=??? */
+
+void RQ_Command_rqVertexBufferDelete(char **qData)
+
+{
+  long *plVar1;
+  
+                    /* Unresolved local var: ES2VertexBuffer * buff@[???] */
+                    /* Begin: inline ES2VertexBuffer * RQ_PopFromQueue<ES2VertexBuffer_*>(char * *
+                       data)
+                       Unresolved local var: ES2VertexBuffer * ret@[???] */
+  plVar1 = *(long **)*qData;
+  *qData = *qData + 8;
+  glDeleteBuffers(1,(long)plVar1 + 0xc);
+  *(undefined4 *)((long)plVar1 + 0xc) = 0;
+  if (plVar1 != (long *)0x0) {
+                    /* WARNING: Could not recover jumptable at 0x00360730. Too many branches */
+                    /* WARNING: Treating indirect jump as call */
+    (**(code **)(*plVar1 + 8))(plVar1);
+    return;
+  }
+  return;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x3606fc` | **LOAD** | `(register, 0x4040, 8)` | `(const, 0x1b1, 4), (register, 0x4000, 8)` | Load value from memory address |
+| 1 | `0x360700` | **PTRADD** | `(register, 0x4040, 8)` | `(register, 0x4040, 8), (const, 0x8, 8), (const, 0x1, 8)` | Pointer arithmetic with element-size scaling |
+| 2 | `0x360700` | **LOAD** | `(register, 0x4098, 8)` | `(const, 0x1b1, 4), (unique, 0x10000013, 8)` | Load value from memory address |
+| 3 | `0x360700` | **CAST** | `(unique, 0x10000013, 8)` | `(register, 0x4040, 8)` | Type cast without changing bit representation |
+| 4 | `0x360704` | **STORE** | `` | `(const, 0x1b1, 4), (register, 0x4000, 8), (register, 0x4040, 8)` | Store value to memory address |
+| 5 | `0x360708` | **INT_ADD** | `(unique, 0x23700, 8)` | `(unique, 0x1000001b, 8), (const, 0xc, 8)` | Integer addition |
+| 6 | `0x360708` | **CAST** | `(unique, 0x1000001b, 8)` | `(register, 0x4098, 8)` | Type cast without changing bit representation |
+| 7 | `0x360710` | **CALL** | `` | `(ram, 0x32f640, 8), (const, 0x1, 8), (unique, 0x23700, 8)` | Direct function call |
+| 8 | `0x360714` | **INT_ADD** | `(unique, 0x1000002b, 8)` | `(unique, 0x10000023, 8), (const, 0xc, 8)` | Integer addition |
+| 9 | `0x360714` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0xc000, 8), (const, 0x0, 4)` | Store value to memory address |
+| 10 | `0x360714` | **CAST** | `(unique, 0x10000023, 8)` | `(register, 0x4098, 8)` | Type cast without changing bit representation |
+| 11 | `0x360714` | **CAST** | `(unique, 0xc000, 8)` | `(unique, 0x1000002b, 8)` | Type cast without changing bit representation |
+| 12 | `0x360718` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4098, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 13 | `0x360718` | **CBRANCH** | `` | `(ram, 0x360734, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 14 | `0x36071c` | **LOAD** | `(register, 0x4040, 8)` | `(const, 0x1b1, 4), (register, 0x4098, 8)` | Load value from memory address |
+| 15 | `0x360728` | **INT_ADD** | `(unique, 0x10000033, 8)` | `(register, 0x4040, 8), (const, 0x8, 8)` | Integer addition |
+| 16 | `0x360728` | **LOAD** | `(register, 0x4008, 8)` | `(const, 0x1b1, 4), (unique, 0xc200, 8)` | Load value from memory address |
+| 17 | `0x360728` | **CAST** | `(unique, 0xc200, 8)` | `(unique, 0x10000033, 8)` | Type cast without changing bit representation |
+| 18 | `0x360730` | **CALLIND** | `` | `(register, 0x4008, 8), (register, 0x4098, 8)` | Indirect (virtual/computed) function call |
+| 19 | `0x360730` | **RETURN** | `` | `(const, 0x1, 4)` | Return from current function |
+| 20 | `0x36073c` | **RETURN** | `` | `(const, 0x0, 8)` | Return from current function |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| LOAD | Load value from memory address |
+| PTRADD | Pointer arithmetic with element-size scaling |
+| CAST | Type cast without changing bit representation |
+| STORE | Store value to memory address |
+| INT_ADD | Integer addition |
+| CALL | Direct function call |
+| INT_NOTEQUAL | Integer inequality comparison (!=) |
+| CBRANCH | Conditional branch based on boolean condition |
+| CALLIND | Indirect (virtual/computed) function call |
+| RETURN | Return from current function |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| plVar1 | (register, 0x4098, 8) | ? | — | 20 | 95 | 75 |
+| qData | (register, 0x4000, 8) | ? | — | 17 | 22 | 5 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| qData | char * * | 1 |
+
+### SSA Def-Use Graph
+
+Nodes: 2 | Edges: 8
+
+## Decompiler AST
+
+Nodes: 46 | Edges: 45
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x3606f0 | — |
+| block_1 | BlockNode | B1 | 0x360734 | — |
+| block_2 | BlockNode | B2 | 0x36071c | — |
+| stmt_0 | StmtNode | load | 0x3606fc | 0 |
+| expr_1 | ExprNode | (register, 0x4040, 8) (const, 0x1b1, 4), (register, 0x4000, 8) | — | — |
+| stmt_2 | StmtNode | assignment | 0x360700 | 1 |
+| expr_3 | ExprNode | (register, 0x4040, 8) (register, 0x4040, 8), (const, 0x8, 8), (const, 0x1, 8) | — | — |
+| stmt_4 | StmtNode | load | 0x360700 | 2 |
+| expr_5 | ExprNode | (register, 0x4098, 8) (const, 0x1b1, 4), (unique, 0x10000013, 8) | — | — |
+| stmt_6 | StmtNode | assignment | 0x360700 | 3 |
+| expr_7 | ExprNode | (unique, 0x10000013, 8) (register, 0x4040, 8) | — | — |
+| stmt_8 | StmtNode | store | 0x360704 | 4 |
+| expr_9 | ExprNode | None (const, 0x1b1, 4), (register, 0x4000, 8), (register, 0x4040, 8) | — | — |
+| stmt_10 | StmtNode | assignment | 0x360708 | 5 |
+| expr_11 | ExprNode | (unique, 0x23700, 8) (unique, 0x1000001b, 8), (const, 0xc, 8) | — | — |
+| stmt_12 | StmtNode | assignment | 0x360708 | 6 |
+| expr_13 | ExprNode | (unique, 0x1000001b, 8) (register, 0x4098, 8) | — | — |
+| stmt_14 | StmtNode | call | 0x360710 | 7 |
+| expr_15 | ExprNode | None (ram, 0x32f640, 8), (const, 0x1, 8), (unique, 0x23700, 8) | — | — |
+| stmt_16 | StmtNode | assignment | 0x360714 | 8 |
+| expr_17 | ExprNode | (unique, 0x1000002b, 8) (unique, 0x10000023, 8), (const, 0xc, 8) | — | — |
+| stmt_18 | StmtNode | store | 0x360714 | 9 |
+| expr_19 | ExprNode | None (const, 0x1b1, 4), (unique, 0xc000, 8), (const, 0x0, 4) | — | — |
+| stmt_20 | StmtNode | assignment | 0x360714 | 10 |
+| expr_21 | ExprNode | (unique, 0x10000023, 8) (register, 0x4098, 8) | — | — |
+| stmt_22 | StmtNode | assignment | 0x360714 | 11 |
+| expr_23 | ExprNode | (unique, 0xc000, 8) (unique, 0x1000002b, 8) | — | — |
+| stmt_24 | StmtNode | assignment | 0x360718 | 12 |
+| expr_25 | ExprNode | (unique, 0x31600, 1) (register, 0x4098, 8), (const, 0x0, 8) | — | — |
+| stmt_26 | StmtNode | branch | 0x360718 | 13 |
+| expr_27 | ExprNode | None (ram, 0x360734, 1), (unique, 0x31600, 1) | — | — |
+| stmt_28 | StmtNode | load | 0x36071c | 14 |
+| expr_29 | ExprNode | (register, 0x4040, 8) (const, 0x1b1, 4), (register, 0x4098, 8) | — | — |
+| stmt_30 | StmtNode | assignment | 0x360728 | 15 |
+| expr_31 | ExprNode | (unique, 0x10000033, 8) (register, 0x4040, 8), (const, 0x8, 8) | — | — |
+| stmt_32 | StmtNode | load | 0x360728 | 16 |
+| expr_33 | ExprNode | (register, 0x4008, 8) (const, 0x1b1, 4), (unique, 0xc200, 8) | — | — |
+| stmt_34 | StmtNode | assignment | 0x360728 | 17 |
+| expr_35 | ExprNode | (unique, 0xc200, 8) (unique, 0x10000033, 8) | — | — |
+| stmt_36 | StmtNode | call | 0x360730 | 18 |
+| expr_37 | ExprNode | None (register, 0x4008, 8), (register, 0x4098, 8) | — | — |
+| stmt_38 | StmtNode | return | 0x360730 | 19 |
+| expr_39 | ExprNode | None (const, 0x1, 4) | — | — |
+| stmt_40 | StmtNode | return | 0x36073c | 20 |
+| expr_41 | ExprNode | None (const, 0x0, 8) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x3606fc | (register, 0x4040, 8) = *((const, 0x1b1, 4)) | (register, 0x4040, 8) | (const, 0x1b1, 4), (register, 0x4000, 8) | exact |
+| 1 | 0x360700 | (register, 0x4040, 8) = ptradd((register, 0x4040, 8), (const, 0x8, 8), (const, 0x1, 8)) | (register, 0x4040, 8) | (register, 0x4040, 8), (const, 0x8, 8), (const, 0x1, 8) | inferred |
+| 2 | 0x360700 | (register, 0x4098, 8) = *((const, 0x1b1, 4)) | (register, 0x4098, 8) | (const, 0x1b1, 4), (unique, 0x10000013, 8) | exact |
+| 3 | 0x360700 | (unique, 0x10000013, 8) = cast((register, 0x4040, 8)) | (unique, 0x10000013, 8) | (register, 0x4040, 8) | inferred |
+| 4 | 0x360704 | *((register, 0x4000, 8)) = (register, 0x4040, 8) |  | (const, 0x1b1, 4), (register, 0x4000, 8), (register, 0x4040, 8) | exact |
+| 5 | 0x360708 | (unique, 0x23700, 8) = (unique, 0x1000001b, 8) + (const, 0xc, 8) | (unique, 0x23700, 8) | (unique, 0x1000001b, 8), (const, 0xc, 8) | exact |
+| 6 | 0x360708 | (unique, 0x1000001b, 8) = cast((register, 0x4098, 8)) | (unique, 0x1000001b, 8) | (register, 0x4098, 8) | inferred |
+| 7 | 0x360710 | (ram, 0x32f640, 8)((const, 0x1, 8), (unique, 0x23700, 8)) |  | (ram, 0x32f640, 8), (const, 0x1, 8), (unique, 0x23700, 8) | inferred |
+| 8 | 0x360714 | (unique, 0x1000002b, 8) = (unique, 0x10000023, 8) + (const, 0xc, 8) | (unique, 0x1000002b, 8) | (unique, 0x10000023, 8), (const, 0xc, 8) | exact |
+| 9 | 0x360714 | *((unique, 0xc000, 8)) = (const, 0x0, 4) |  | (const, 0x1b1, 4), (unique, 0xc000, 8), (const, 0x0, 4) | exact |
+| 10 | 0x360714 | (unique, 0x10000023, 8) = cast((register, 0x4098, 8)) | (unique, 0x10000023, 8) | (register, 0x4098, 8) | inferred |
+| 11 | 0x360714 | (unique, 0xc000, 8) = cast((unique, 0x1000002b, 8)) | (unique, 0xc000, 8) | (unique, 0x1000002b, 8) | inferred |
+| 12 | 0x360718 | (unique, 0x31600, 1) = int_notequal((register, 0x4098, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4098, 8), (const, 0x0, 8) | inferred |
+| 13 | 0x360718 | if ((unique, 0x31600, 1)) goto (ram, 0x360734, 1) |  | (ram, 0x360734, 1), (unique, 0x31600, 1) | inferred |
+| 14 | 0x36071c | (register, 0x4040, 8) = *((const, 0x1b1, 4)) | (register, 0x4040, 8) | (const, 0x1b1, 4), (register, 0x4098, 8) | exact |
+| 15 | 0x360728 | (unique, 0x10000033, 8) = (register, 0x4040, 8) + (const, 0x8, 8) | (unique, 0x10000033, 8) | (register, 0x4040, 8), (const, 0x8, 8) | exact |
+| 16 | 0x360728 | (register, 0x4008, 8) = *((const, 0x1b1, 4)) | (register, 0x4008, 8) | (const, 0x1b1, 4), (unique, 0xc200, 8) | exact |
+| 17 | 0x360728 | (unique, 0xc200, 8) = cast((unique, 0x10000033, 8)) | (unique, 0xc200, 8) | (unique, 0x10000033, 8) | inferred |
+| 18 | 0x360730 | (register, 0x4008, 8)((register, 0x4098, 8)) |  | (register, 0x4008, 8), (register, 0x4098, 8) | inferred |
+| 19 | 0x360730 | return  |  | (const, 0x1, 4) | inferred |
+| 20 | 0x36073c | return  |  | (const, 0x0, 8) | inferred |
+
+## Stack Variables
+
+| Offset | Name | Type | Source | SSA Instances | Reads | Writes |
+| --- | --- | --- | --- | --- | --- | --- |
+| -32 | local_20 | undefined8 | local | 0 | 0 | 0 |
+| -16 | local_10 | undefined8 | local | 0 | 0 | 0 |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 3 | **Edges:** 2
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x3606f0\n0x360718"]
+    BB1["Block 1\n0x360734\n0x36073c"]
+    BB2["Block 2\n0x36071c\n0x360730"]
+    BB0 -->|"branch false"| BB1
+    BB0 -->|"branch true"| BB2
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x3606f0 | 0x360718 | 0 | 2 |
+| 1 | 0x360734 | 0x36073c | 1 | 0 |
+| 2 | 0x36071c | 0x360730 | 1 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 3 | **Edges:** 2
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x3606f0\n0x36071b"]
+    BB1["Block 1\n0x36071c\n0x360733"]
+    BB2["Block 2\n0x360734\n0x36073f"]
+    BB0 -->|"CONDITIONAL JUMP"| BB2
+    BB0 -->|"FALL THROUGH"| BB1
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x3606f0 | 0x36071b | 11 |
+| 1 | 0x36071c | 0x360733 | 6 |
+| 2 | 0x360734 | 0x36073f | 3 |
+
+## Dominance Tree
+
+| Immediate Dominator | Dominated Block |
+| --- | --- |
+| 0 | 1 |
+| 0 | 2 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | qData | char * * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| global_write | addr: (register, 0x4000, 8) |
+| call_arg | callee: (ram, 0x32f640, 8) |
+| global_write | addr: (unique, 0xc000, 8) |
+| call_arg | callee: (register, 0x4008, 8) |
+| return | ['(const, 0x1, 4)'] |
+| return | ['(const, 0x0, 8)'] |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    RQ_Command_rqVertexBufferDelete["RQ_Command_rqVertexBufferDelete"]
+    glDeleteBuffers_callee["glDeleteBuffers"]
+    RQ_Command_rqVertexBufferDelete -->|"call"| glDeleteBuffers_callee
+    None_callee[""]
+    RQ_Command_rqVertexBufferDelete --->|"indirect"| None_callee
+```
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `glDeleteBuffers` | `<EXTERNAL>` | `0x32f640` | `0x360710` | No | Yes | glDeleteBuffers |
+| `(register, 0x4008, 8)` | `—` | `(register, 0x4008, 8)` | `0x360730` | Yes | No |  |
+
+## Reference Graph
+
+**Incoming:** 4 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x951648` | — | — | DATA | No | Yes |
+| `0x868268` | — | — | INDIRECTION | No | Yes |
+| `0x88d410` | — | — | DATA | No | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0xffffffffffffffe0` | — | RQ_Command_rqVertexBufferDelete | — | WRITE | Yes | Yes |

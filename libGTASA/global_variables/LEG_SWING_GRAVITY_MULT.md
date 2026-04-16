@@ -1,0 +1,49 @@
+# Global `LEG_SWING_GRAVITY_MULT`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x98ce4c` |
+| **Type** | `float` |
+| **Section** | `.data` |
+| **Block Flags** | `rw` |
+| **Initialized** | Yes |
+| **Size** | 4 bytes |
+
+## Comments
+
+**EOL Comment:** TaskJumpFall.h:889
+
+**Memory Block Comment:** SHT_PROGBITS  [0x852000 - 0x88f890]
+
+## Value & Representation
+
+**Hex Dump:** `0a d7 23 3c`
+
+**Decoded Value:** `0.01000000`
+
+### C-like Declaration
+
+```c
+// Global Variable: LEG_SWING_GRAVITY_MULT
+// Address:  0x98ce4c
+// Type:     float
+// Size:     4 bytes
+// Section:  .data
+// Initialized: Yes
+// Comment:  TaskJumpFall.h:889
+
+// Raw bytes (hex): 0a d7 23 3c
+// Decoded value:   0.01000000
+
+float LEG_SWING_GRAVITY_MULT = 0.01000000;
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 3 | **Outgoing:** 0
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No |
+| `0x94eeb0` | — | — | DATA | No |
+| `0x74bae4` | CTaskSimpleJetPack::ProcessThrust | CTaskSimpleJetPack | READ | No |

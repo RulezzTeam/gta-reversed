@@ -1,0 +1,137 @@
+# Struct `FxInfoAnimTexture_c`
+
+| Property | Value |
+| -------- | ----- |
+| **Category** | `/DWARF/fxInfo.h` |
+| **Size** | 48 bytes |
+| **Kind** | struct |
+
+Cross-references (Ghidra) and relationship tables are embedded below.
+
+## Class linkage (matched name in class map)
+
+| Property | Value |
+| -------- | ----- |
+| **Qualified name** | `FxInfoAnimTexture_c::FxInfoAnimTexture_c` |
+| **Vtable address** | `0x92c908` |
+
+Related class-like documentation: [`FxInfoAnimTexture_c`](FxInfoAnimTexture_c.md).
+
+### Relationships in class graph
+
+| Relation | Dir | Related type | Virtual |
+| --- | --- | --- | --- |
+| `composes` | → | [`FxInfo_c`](FxInfo_c.md) |  |
+| `composes` | → | [`FxInterpInfo32_c`](FxInterpInfo32_c.md) |  |
+
+### Methods (same class name)
+
+| Method | Address | Virtual | Function doc |
+| --- | --- | --- | --- |
+| `FxInfoAnimTexture_c` | `0x53c164` | No | [`function doc`](../functions/FxInfoAnimTexture_c_FxInfoAnimTexture_c_0x53c164.md) |
+| `Load` | `0x53c1c4` | Yes | [`function doc`](../functions/FxInfoAnimTexture_c_Load_0x53c1c4.md) |
+| `GetValue` | `0x53c1cc` | Yes | [`function doc`](../functions/FxInfoAnimTexture_c_GetValue_0x53c1cc.md) |
+| `~FxInfoAnimTexture_c` | `0x53cccc` | Yes | [`function doc`](../functions/FxInfoAnimTexture_c_dtor_FxInfoAnimTexture_c_0x53cccc.md) |
+| `~FxInfoAnimTexture_c` | `0x53cce0` | Yes | [`function doc`](../functions/FxInfoAnimTexture_c_dtor_FxInfoAnimTexture_c_0x53cce0.md) |
+| `0x0` | `0x0` | Yes | — |
+| `~FxInfoColourRange_c` | `0x53cd14` | Yes | [`function doc`](../functions/FxInfoColourRange_c_dtor_FxInfoColourRange_c_0x53cd14.md) |
+| `~FxInfoColourRange_c` | `0x53cd28` | Yes | [`function doc`](../functions/FxInfoColourRange_c_dtor_FxInfoColourRange_c_0x53cd28.md) |
+| `Load` | `0x53c280` | Yes | [`function doc`](../functions/FxInfoColourRange_c_Load_0x53c280.md) |
+| `GetValue` | `0x53c288` | Yes | [`function doc`](../functions/FxInfoColourRange_c_GetValue_0x53c288.md) |
+| `~FxInfoSelfLit_c` | `0x53cd5c` | Yes | [`function doc`](../functions/FxInfoSelfLit_c_dtor_FxInfoSelfLit_c_0x53cd5c.md) |
+| `~FxInfoSelfLit_c` | `0x53cd70` | Yes | [`function doc`](../functions/FxInfoSelfLit_c_dtor_FxInfoSelfLit_c_0x53cd70.md) |
+| `Load` | `0x53c364` | Yes | [`function doc`](../functions/FxInfoSelfLit_c_Load_0x53c364.md) |
+| `GetValue` | `0x53c368` | Yes | [`function doc`](../functions/FxInfoSelfLit_c_GetValue_0x53c368.md) |
+| `~FxInfoColourBright_c` | `0x53cda4` | Yes | [`function doc`](../functions/FxInfoColourBright_c_dtor_FxInfoColourBright_c_0x53cda4.md) |
+| `~FxInfoColourBright_c` | `0x53cdb8` | Yes | [`function doc`](../functions/FxInfoColourBright_c_dtor_FxInfoColourBright_c_0x53cdb8.md) |
+| `Load` | `0x53c3d4` | Yes | [`function doc`](../functions/FxInfoColourBright_c_Load_0x53c3d4.md) |
+| `GetValue` | `0x53c3dc` | Yes | [`function doc`](../functions/FxInfoColourBright_c_GetValue_0x53c3dc.md) |
+| `~FxInfoSmoke_c` | `0x53cdec` | Yes | [`function doc`](../functions/FxInfoSmoke_c_dtor_FxInfoSmoke_c_0x53cdec.md) |
+| `~FxInfoSmoke_c` | `0x53ce00` | Yes | [`function doc`](../functions/FxInfoSmoke_c_dtor_FxInfoSmoke_c_0x53ce00.md) |
+| `Load` | `0x53c4c0` | Yes | [`function doc`](../functions/FxInfoSmoke_c_Load_0x53c4c0.md) |
+| `GetValue` | `0x53c4c8` | Yes | [`function doc`](../functions/FxInfoSmoke_c_GetValue_0x53c4c8.md) |
+| `~FxInterpInfo_c` | `0x53ce50` | Yes | [`function doc`](../functions/FxInterpInfo_c_dtor_FxInterpInfo_c_0x53ce50.md) |
+| `~FxInterpInfo_c` | `0x53ce54` | Yes | [`function doc`](../functions/FxInterpInfo_c_dtor_FxInterpInfo_c_0x53ce54.md) |
+| `__cxa_pure_virtual` | `0xe3e080` | Yes | [`function doc`](../functions/EXTERNAL_cxa_pure_virtual_0xe3e080.md) |
+| `~FxInterpInfoFloat_c` | `0x53ce74` | Yes | [`function doc`](../functions/FxInterpInfoFloat_c_dtor_FxInterpInfoFloat_c_0x53ce74.md) |
+| `Load` | `0x65ad7c` | Yes | [`function doc`](../functions/FxInterpInfoFloat_c_Load_0x65ad7c.md) |
+| `~FxInterpInfoU255_c` | `0x53d240` | Yes | [`function doc`](../functions/FxInterpInfoU255_c_dtor_FxInterpInfoU255_c_0x53d240.md) |
+| `Load` | `0x65afa4` | Yes | [`function doc`](../functions/FxInterpInfoU255_c_Load_0x65afa4.md) |
+| `~FxInterpInfo32_c` | `0x53d408` | Yes | [`function doc`](../functions/FxInterpInfo32_c_dtor_FxInterpInfo32_c_0x53d408.md) |
+| `Load` | `0x65b1d4` | Yes | [`function doc`](../functions/FxInterpInfo32_c_Load_0x65b1d4.md) |
+| `~FxInterpInfo255_c` | `0x53d5f0` | Yes | [`function doc`](../functions/FxInterpInfo255_c_dtor_FxInterpInfo255_c_0x53d5f0.md) |
+| `Load` | `0x65b418` | Yes | [`function doc`](../functions/FxInterpInfo255_c_Load_0x65b418.md) |
+| `~CEventGroup` | `0x5407bc` | Yes | [`function doc`](../functions/CEventGroup_dtor_CEventGroup_0x5407bc.md) |
+| `~CEventGroup` | `0x540930` | Yes | [`function doc`](../functions/CEventGroup_dtor_CEventGroup_0x540930.md) |
+| `~CEventGlobalGroup` | `0x5410cc` | Yes | [`function doc`](../functions/CEventGlobalGroup_dtor_CEventGlobalGroup_0x5410cc.md) |
+| `~CEvent` | `0x54c380` | Yes | [`function doc`](../functions/CEvent_dtor_CEvent_0x54c380.md) |
+| `~CEvent` | `0x541320` | Yes | [`function doc`](../functions/CEvent_dtor_CEvent_0x541320.md) |
+| `AffectsPed` | `0x54c700` | Yes | [`function doc`](../functions/CEvent_AffectsPed_0x54c700.md) |
+| `AffectsPedGroup` | `0x54c540` | Yes | [`function doc`](../functions/CEvent_AffectsPedGroup_0x54c540.md) |
+| `IsCriminalEvent` | `0x4c119c` | Yes | [`function doc`](../functions/CEvent_IsCriminalEvent_0x4c119c.md) |
+| `ReportCriminalEvent` | `0x4c11a4` | Yes | [`function doc`](../functions/CEvent_ReportCriminalEvent_0x4c11a4.md) |
+| `HasEditableResponse` | `0x54c550` | Yes | [`function doc`](../functions/CEvent_HasEditableResponse_0x54c550.md) |
+| `GetSourceEntity` | `0x524794` | Yes | [`function doc`](../functions/CEvent_GetSourceEntity_0x524794.md) |
+| `TakesPriorityOver` | `0x54c384` | Yes | [`function doc`](../functions/CEvent_TakesPriorityOver_0x54c384.md) |
+| `GetLocalSoundLevel` | `0x4c11b8` | Yes | [`function doc`](../functions/CEvent_GetLocalSoundLevel_0x4c11b8.md) |
+| `DoInformVehicleOccupants` | `0x4c11c0` | Yes | [`function doc`](../functions/CEvent_DoInformVehicleOccupants_0x4c11c0.md) |
+| `IsValid` | `0x5413f8` | Yes | [`function doc`](../functions/CEvent_IsValid_0x5413f8.md) |
+| `CanBeInterruptedBySameEvent` | `0x54c548` | Yes | [`function doc`](../functions/CEvent_CanBeInterruptedBySameEvent_0x54c548.md) |
+| `~CEventEditableResponse` | `0x54222c` | Yes | [`function doc`](../functions/CEventEditableResponse_dtor_CEventEditableResponse_0x54222c.md) |
+| `Clone` | `0x4c115c` | Yes | [`function doc`](../functions/CEventEditableResponse_Clone_0x4c115c.md) |
+| `HasEditableResponse` | `0x4c11a8` | Yes | [`function doc`](../functions/CEventEditableResponse_HasEditableResponse_0x4c11a8.md) |
+| `~CEventGunShot` | `0x5428a4` | Yes | [`function doc`](../functions/CEventGunShot_dtor_CEventGunShot_0x5428a4.md) |
+| `~CEventGunShot` | `0x5428cc` | Yes | [`function doc`](../functions/CEventGunShot_dtor_CEventGunShot_0x5428cc.md) |
+| `GetEventType` | `0x54c708` | Yes | [`function doc`](../functions/CEventGunShot_GetEventType_0x54c708.md) |
+| `GetEventPriority` | `0x54c710` | Yes | [`function doc`](../functions/CEventGunShot_GetEventPriority_0x54c710.md) |
+| `GetLifeTime` | `0x54c718` | Yes | [`function doc`](../functions/CEventGunShot_GetLifeTime_0x54c718.md) |
+
+## Type dependencies (data-type graph)
+
+_Edges are derived from struct fields, typedefs, and function signatures in the Data Type Manager._
+
+### This type references (outgoing)
+
+| Relation | Target type |
+| --- | --- |
+| `struct_field` | [`FxInfo_c`](FxInfo_c.md) |
+| `struct_field` | [`FxInterpInfo32_c`](FxInterpInfo32_c.md) |
+| `param_type` | [`FxInfoAnimTexture_c`](FxInfoAnimTexture_c.md) |
+
+### Referenced by (incoming)
+
+| Relation | Source type |
+| --- | --- |
+| `param_type` | [`FxInfoAnimTexture_c`](FxInfoAnimTexture_c.md) |
+| `param_type` | [`GetValue`](../types_funcdefs/GetValue.md) |
+| `param_type` | [`Load`](../types_funcdefs/Load.md) |
+| `param_type` | [`~FxInfoAnimTexture_c`](../types_funcdefs/dtor_FxInfoAnimTexture_c.md) |
+
+## Fields
+
+| Offset | Name | Type | Size | Bit Field | Comment |
+| --- | --- | --- | --- | --- | --- |
+| 0x0 | super_FxInfo_c | FxInfo_c | 16 |  |  |
+| 0x10 | m_interpInfo | FxInterpInfo32_c | 32 |  |  |
+
+## References: `FxInfoAnimTexture_c`
+
+**Ghidra Reference Manager:** *Incoming* = references **to** the symbol address(es) for this name; *Outgoing* = references **from** those addresses (bidirectional cross-reference listing). Function / class columns are resolved from the address of the instruction or data unit (best-effort).
+
+**Incoming:** 5 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Primary? |
+| --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No |
+| `0x8738e0` | — | — | INDIRECTION | Yes |
+| `0x8bcc08` | — | — | DATA | Yes |
+| `0x0` | — | — | EXTERNAL | No |
+| `0x94a838` | — | — | DATA | Yes |
+
+### Outgoing References
+
+| To Address | Target function / symbol | From function | Class / ns | Ref Type | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0xffffffffffffffe0` | — | FxInfoAnimTexture_c::FxInfoAnimTexture_c | FxInfoAnimTexture_c | WRITE | Yes |

@@ -1,0 +1,380 @@
+# Function: `_GLOBAL__sub_I_AEMP3BankLoader.cpp`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x332850` |
+| **Signature** | `void _GLOBAL__sub_I_AEMP3BankLoader.cpp(void)` |
+| **Return Type** | `void` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 28 |
+| **Body Range** | `0x332850` .. `0x3328bf` |
+
+## Function Metadata
+
+**Comment:**
+
+DWARF DIE: 25be16
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg29(x29)=???
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x332850
+ * Signature: void _GLOBAL__sub_I_AEMP3BankLoader.cpp(void)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: __cxa_atexit @ 0x326810 | <EXTERNAL>
+ */
+
+/* WARNING: Unknown calling convention -- yet parameter storage is locked */
+/* WARNING: Struct "OALBuffer": ignoring overlapping field "bufferId" */
+/* DWARF DIE: 25be16
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg29(x29)=??? */
+
+void _GLOBAL__sub_I_AEMP3BankLoader_cpp(void)
+
+{
+  bankInfo.numAlloced = 0;
+  bankInfo.numEntries = 0;
+                    /* Begin: inline void __cxx_global_var_init(void)
+                       Begin: inline void OSArray(OSArray<BankData> * this) */
+  bankInfo.dataPtr = (BankData *)0x0;
+  __cxa_atexit(OSArray<BankData>::~OSArray,&bankInfo,&__dso_handle);
+  loaderTasks.numAlloced = 0;
+  loaderTasks.numEntries = 0;
+                    /* Begin: inline void __cxx_global_var_init.1(void)
+                       Begin: inline void OSArray(OSArray<LoadTask_*> * this) */
+  loaderTasks.dataPtr = (LoadTask **)0x0;
+  __cxa_atexit(OSArray<LoadTask_*>::~OSArray,&loaderTasks,&__dso_handle);
+  finishedTasks.numAlloced = 0;
+  finishedTasks.numEntries = 0;
+                    /* Begin: inline void __cxx_global_var_init.2(void)
+                       Begin: inline void OSArray(OSArray<LoadTask_*> * this) */
+  finishedTasks.dataPtr = (LoadTask **)0x0;
+  __cxa_atexit(OSArray<LoadTask_*>::~OSArray,&finishedTasks,&__dso_handle);
+  return;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x332870` | **COPY** | `(ram, 0x9be310, 8)` | `(const, 0x0, 8)` | Direct copy/assignment of a value |
+| 1 | `0x332870` | **PIECE** | `(ram, 0x9be308, 8)` | `(ram, 0x9be30c, 4), (ram, 0x9be308, 4)` | Concatenate two values into a larger one |
+| 2 | `0x332870` | **COPY** | `(ram, 0x9be308, 4)` | `(const, 0x0, 4)` | Direct copy/assignment of a value |
+| 3 | `0x332870` | **COPY** | `(ram, 0x9be30c, 4)` | `(const, 0x0, 4)` | Direct copy/assignment of a value |
+| 4 | `0x33287c` | **CALL** | `` | `(ram, 0x326810, 8), (unique, 0x1000001b, 8), (unique, 0x1000004b, 8),...` | Direct function call |
+| 5 | `0x33287c` | **INDIRECT** | `(ram, 0x9be308, 8)` | `(ram, 0x9be308, 8), (const, 0x2b, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 6 | `0x33287c` | **INDIRECT** | `(ram, 0x9be310, 8)` | `(ram, 0x9be310, 8), (const, 0x2b, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 7 | `0x33287c` | **INDIRECT** | `(ram, 0x9be348, 8)` | `(ram, 0x9be348, 8), (const, 0x2b, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 8 | `0x33287c` | **INDIRECT** | `(ram, 0x9be350, 8)` | `(ram, 0x9be350, 8), (const, 0x2b, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 9 | `0x33287c` | **INDIRECT** | `(ram, 0x9be358, 8)` | `(ram, 0x9be358, 8), (const, 0x2b, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 10 | `0x33287c` | **INDIRECT** | `(ram, 0x9be360, 8)` | `(ram, 0x9be360, 8), (const, 0x2b, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 11 | `0x33287c` | **PTRSUB** | `(unique, 0x1000001b, 8)` | `(const, 0x0, 8), (const, 0x438878, 8)` | Pointer subtraction or struct field offset access |
+| 12 | `0x33287c` | **PTRSUB** | `(unique, 0x10000033, 8)` | `(const, 0x0, 8), (const, 0x952000, 8)` | Pointer subtraction or struct field offset access |
+| 13 | `0x33287c` | **PTRSUB** | `(unique, 0x1000004b, 8)` | `(const, 0x0, 8), (const, 0x9be308, 8)` | Pointer subtraction or struct field offset access |
+| 14 | `0x332890` | **COPY** | `(ram, 0x9be350, 8)` | `(const, 0x0, 8)` | Direct copy/assignment of a value |
+| 15 | `0x332890` | **PIECE** | `(ram, 0x9be348, 8)` | `(ram, 0x9be34c, 4), (ram, 0x9be348, 4)` | Concatenate two values into a larger one |
+| 16 | `0x332890` | **COPY** | `(ram, 0x9be348, 4)` | `(const, 0x0, 4)` | Direct copy/assignment of a value |
+| 17 | `0x332890` | **COPY** | `(ram, 0x9be34c, 4)` | `(const, 0x0, 4)` | Direct copy/assignment of a value |
+| 18 | `0x33289c` | **CALL** | `` | `(ram, 0x326810, 8), (unique, 0x10000023, 8), (unique, 0x10000053, 8),...` | Direct function call |
+| 19 | `0x33289c` | **INDIRECT** | `(ram, 0x9be308, 8)` | `(ram, 0x9be308, 8), (const, 0x3d, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 20 | `0x33289c` | **INDIRECT** | `(ram, 0x9be310, 8)` | `(ram, 0x9be310, 8), (const, 0x3d, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 21 | `0x33289c` | **INDIRECT** | `(ram, 0x9be348, 8)` | `(ram, 0x9be348, 8), (const, 0x3d, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 22 | `0x33289c` | **INDIRECT** | `(ram, 0x9be350, 8)` | `(ram, 0x9be350, 8), (const, 0x3d, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 23 | `0x33289c` | **INDIRECT** | `(ram, 0x9be358, 8)` | `(ram, 0x9be358, 8), (const, 0x3d, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 24 | `0x33289c` | **INDIRECT** | `(ram, 0x9be360, 8)` | `(ram, 0x9be360, 8), (const, 0x3d, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 25 | `0x33289c` | **PTRSUB** | `(unique, 0x10000023, 8)` | `(const, 0x0, 8), (const, 0x4388ac, 8)` | Pointer subtraction or struct field offset access |
+| 26 | `0x33289c` | **PTRSUB** | `(unique, 0x1000003b, 8)` | `(const, 0x0, 8), (const, 0x952000, 8)` | Pointer subtraction or struct field offset access |
+| 27 | `0x33289c` | **PTRSUB** | `(unique, 0x10000053, 8)` | `(const, 0x0, 8), (const, 0x9be348, 8)` | Pointer subtraction or struct field offset access |
+| 28 | `0x3328b0` | **COPY** | `(ram, 0x9be360, 8)` | `(const, 0x0, 8)` | Direct copy/assignment of a value |
+| 29 | `0x3328b0` | **PIECE** | `(ram, 0x9be358, 8)` | `(ram, 0x9be35c, 4), (ram, 0x9be358, 4)` | Concatenate two values into a larger one |
+| 30 | `0x3328b0` | **COPY** | `(ram, 0x9be358, 4)` | `(const, 0x0, 4)` | Direct copy/assignment of a value |
+| 31 | `0x3328b0` | **COPY** | `(ram, 0x9be35c, 4)` | `(const, 0x0, 4)` | Direct copy/assignment of a value |
+| 32 | `0x3328bc` | **CALL** | `` | `(ram, 0x326810, 8), (unique, 0x1000002b, 8), (unique, 0x1000005b, 8),...` | Direct function call |
+| 33 | `0x3328bc` | **RETURN** | `` | `(const, 0x0, 8)` | Return from current function |
+| 34 | `0x3328bc` | **INDIRECT** | `(ram, 0x9be308, 8)` | `(ram, 0x9be308, 8), (const, 0x58, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 35 | `0x3328bc` | **COPY** | `(ram, 0x9be308, 8)` | `(ram, 0x9be308, 8)` | Direct copy/assignment of a value |
+| 36 | `0x3328bc` | **INDIRECT** | `(ram, 0x9be310, 8)` | `(ram, 0x9be310, 8), (const, 0x58, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 37 | `0x3328bc` | **COPY** | `(ram, 0x9be310, 8)` | `(ram, 0x9be310, 8)` | Direct copy/assignment of a value |
+| 38 | `0x3328bc` | **INDIRECT** | `(ram, 0x9be348, 8)` | `(ram, 0x9be348, 8), (const, 0x58, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 39 | `0x3328bc` | **COPY** | `(ram, 0x9be348, 8)` | `(ram, 0x9be348, 8)` | Direct copy/assignment of a value |
+| 40 | `0x3328bc` | **INDIRECT** | `(ram, 0x9be350, 8)` | `(ram, 0x9be350, 8), (const, 0x58, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 41 | `0x3328bc` | **COPY** | `(ram, 0x9be350, 8)` | `(ram, 0x9be350, 8)` | Direct copy/assignment of a value |
+| 42 | `0x3328bc` | **INDIRECT** | `(ram, 0x9be358, 8)` | `(ram, 0x9be358, 8), (const, 0x58, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 43 | `0x3328bc` | **COPY** | `(ram, 0x9be358, 8)` | `(ram, 0x9be358, 8)` | Direct copy/assignment of a value |
+| 44 | `0x3328bc` | **INDIRECT** | `(ram, 0x9be360, 8)` | `(ram, 0x9be360, 8), (const, 0x58, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 45 | `0x3328bc` | **COPY** | `(ram, 0x9be360, 8)` | `(ram, 0x9be360, 8)` | Direct copy/assignment of a value |
+| 46 | `0x3328bc` | **PTRSUB** | `(unique, 0x1000002b, 8)` | `(const, 0x0, 8), (const, 0x4388ac, 8)` | Pointer subtraction or struct field offset access |
+| 47 | `0x3328bc` | **PTRSUB** | `(unique, 0x10000043, 8)` | `(const, 0x0, 8), (const, 0x952000, 8)` | Pointer subtraction or struct field offset access |
+| 48 | `0x3328bc` | **PTRSUB** | `(unique, 0x1000005b, 8)` | `(const, 0x0, 8), (const, 0x9be358, 8)` | Pointer subtraction or struct field offset access |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| COPY | Direct copy/assignment of a value |
+| PIECE | Concatenate two values into a larger one |
+| CALL | Direct function call |
+| INDIRECT | Indirect effect: value implicitly modified through pointer or call |
+| PTRSUB | Pointer subtraction or struct field offset access |
+| RETURN | Return from current function |
+
+## Decompiler AST
+
+Nodes: 100 | Edges: 99
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x332850 | — |
+| stmt_0 | StmtNode | assignment | 0x332870 | 0 |
+| expr_1 | ExprNode | (ram, 0x9be310, 8) (const, 0x0, 8) | — | — |
+| stmt_2 | StmtNode | assignment | 0x332870 | 1 |
+| expr_3 | ExprNode | (ram, 0x9be308, 8) (ram, 0x9be30c, 4), (ram, 0x9be308, 4) | — | — |
+| stmt_4 | StmtNode | assignment | 0x332870 | 2 |
+| expr_5 | ExprNode | (ram, 0x9be308, 4) (const, 0x0, 4) | — | — |
+| stmt_6 | StmtNode | assignment | 0x332870 | 3 |
+| expr_7 | ExprNode | (ram, 0x9be30c, 4) (const, 0x0, 4) | — | — |
+| stmt_8 | StmtNode | call | 0x33287c | 4 |
+| expr_9 | ExprNode | None (ram, 0x326810, 8), (unique, 0x1000001b, 8), (unique, 0x1000004b, 8), (u... | — | — |
+| stmt_10 | StmtNode | assignment | 0x33287c | 5 |
+| expr_11 | ExprNode | (ram, 0x9be308, 8) (ram, 0x9be308, 8), (const, 0x2b, 4) | — | — |
+| stmt_12 | StmtNode | assignment | 0x33287c | 6 |
+| expr_13 | ExprNode | (ram, 0x9be310, 8) (ram, 0x9be310, 8), (const, 0x2b, 4) | — | — |
+| stmt_14 | StmtNode | assignment | 0x33287c | 7 |
+| expr_15 | ExprNode | (ram, 0x9be348, 8) (ram, 0x9be348, 8), (const, 0x2b, 4) | — | — |
+| stmt_16 | StmtNode | assignment | 0x33287c | 8 |
+| expr_17 | ExprNode | (ram, 0x9be350, 8) (ram, 0x9be350, 8), (const, 0x2b, 4) | — | — |
+| stmt_18 | StmtNode | assignment | 0x33287c | 9 |
+| expr_19 | ExprNode | (ram, 0x9be358, 8) (ram, 0x9be358, 8), (const, 0x2b, 4) | — | — |
+| stmt_20 | StmtNode | assignment | 0x33287c | 10 |
+| expr_21 | ExprNode | (ram, 0x9be360, 8) (ram, 0x9be360, 8), (const, 0x2b, 4) | — | — |
+| stmt_22 | StmtNode | assignment | 0x33287c | 11 |
+| expr_23 | ExprNode | (unique, 0x1000001b, 8) (const, 0x0, 8), (const, 0x438878, 8) | — | — |
+| stmt_24 | StmtNode | assignment | 0x33287c | 12 |
+| expr_25 | ExprNode | (unique, 0x10000033, 8) (const, 0x0, 8), (const, 0x952000, 8) | — | — |
+| stmt_26 | StmtNode | assignment | 0x33287c | 13 |
+| expr_27 | ExprNode | (unique, 0x1000004b, 8) (const, 0x0, 8), (const, 0x9be308, 8) | — | — |
+| stmt_28 | StmtNode | assignment | 0x332890 | 14 |
+| expr_29 | ExprNode | (ram, 0x9be350, 8) (const, 0x0, 8) | — | — |
+| stmt_30 | StmtNode | assignment | 0x332890 | 15 |
+| expr_31 | ExprNode | (ram, 0x9be348, 8) (ram, 0x9be34c, 4), (ram, 0x9be348, 4) | — | — |
+| stmt_32 | StmtNode | assignment | 0x332890 | 16 |
+| expr_33 | ExprNode | (ram, 0x9be348, 4) (const, 0x0, 4) | — | — |
+| stmt_34 | StmtNode | assignment | 0x332890 | 17 |
+| expr_35 | ExprNode | (ram, 0x9be34c, 4) (const, 0x0, 4) | — | — |
+| stmt_36 | StmtNode | call | 0x33289c | 18 |
+| expr_37 | ExprNode | None (ram, 0x326810, 8), (unique, 0x10000023, 8), (unique, 0x10000053, 8), (u... | — | — |
+| stmt_38 | StmtNode | assignment | 0x33289c | 19 |
+| expr_39 | ExprNode | (ram, 0x9be308, 8) (ram, 0x9be308, 8), (const, 0x3d, 4) | — | — |
+| stmt_40 | StmtNode | assignment | 0x33289c | 20 |
+| expr_41 | ExprNode | (ram, 0x9be310, 8) (ram, 0x9be310, 8), (const, 0x3d, 4) | — | — |
+| stmt_42 | StmtNode | assignment | 0x33289c | 21 |
+| expr_43 | ExprNode | (ram, 0x9be348, 8) (ram, 0x9be348, 8), (const, 0x3d, 4) | — | — |
+| stmt_44 | StmtNode | assignment | 0x33289c | 22 |
+| expr_45 | ExprNode | (ram, 0x9be350, 8) (ram, 0x9be350, 8), (const, 0x3d, 4) | — | — |
+| stmt_46 | StmtNode | assignment | 0x33289c | 23 |
+| expr_47 | ExprNode | (ram, 0x9be358, 8) (ram, 0x9be358, 8), (const, 0x3d, 4) | — | — |
+| stmt_48 | StmtNode | assignment | 0x33289c | 24 |
+| expr_49 | ExprNode | (ram, 0x9be360, 8) (ram, 0x9be360, 8), (const, 0x3d, 4) | — | — |
+| stmt_50 | StmtNode | assignment | 0x33289c | 25 |
+| expr_51 | ExprNode | (unique, 0x10000023, 8) (const, 0x0, 8), (const, 0x4388ac, 8) | — | — |
+| stmt_52 | StmtNode | assignment | 0x33289c | 26 |
+| expr_53 | ExprNode | (unique, 0x1000003b, 8) (const, 0x0, 8), (const, 0x952000, 8) | — | — |
+| stmt_54 | StmtNode | assignment | 0x33289c | 27 |
+| expr_55 | ExprNode | (unique, 0x10000053, 8) (const, 0x0, 8), (const, 0x9be348, 8) | — | — |
+| stmt_56 | StmtNode | assignment | 0x3328b0 | 28 |
+| expr_57 | ExprNode | (ram, 0x9be360, 8) (const, 0x0, 8) | — | — |
+| stmt_58 | StmtNode | assignment | 0x3328b0 | 29 |
+| expr_59 | ExprNode | (ram, 0x9be358, 8) (ram, 0x9be35c, 4), (ram, 0x9be358, 4) | — | — |
+| stmt_60 | StmtNode | assignment | 0x3328b0 | 30 |
+| expr_61 | ExprNode | (ram, 0x9be358, 4) (const, 0x0, 4) | — | — |
+| stmt_62 | StmtNode | assignment | 0x3328b0 | 31 |
+| expr_63 | ExprNode | (ram, 0x9be35c, 4) (const, 0x0, 4) | — | — |
+| stmt_64 | StmtNode | call | 0x3328bc | 32 |
+| expr_65 | ExprNode | None (ram, 0x326810, 8), (unique, 0x1000002b, 8), (unique, 0x1000005b, 8), (u... | — | — |
+| stmt_66 | StmtNode | return | 0x3328bc | 33 |
+| expr_67 | ExprNode | None (const, 0x0, 8) | — | — |
+| stmt_68 | StmtNode | assignment | 0x3328bc | 34 |
+| expr_69 | ExprNode | (ram, 0x9be308, 8) (ram, 0x9be308, 8), (const, 0x58, 4) | — | — |
+| stmt_70 | StmtNode | assignment | 0x3328bc | 35 |
+| expr_71 | ExprNode | (ram, 0x9be308, 8) (ram, 0x9be308, 8) | — | — |
+| stmt_72 | StmtNode | assignment | 0x3328bc | 36 |
+| expr_73 | ExprNode | (ram, 0x9be310, 8) (ram, 0x9be310, 8), (const, 0x58, 4) | — | — |
+| stmt_74 | StmtNode | assignment | 0x3328bc | 37 |
+| expr_75 | ExprNode | (ram, 0x9be310, 8) (ram, 0x9be310, 8) | — | — |
+| stmt_76 | StmtNode | assignment | 0x3328bc | 38 |
+| expr_77 | ExprNode | (ram, 0x9be348, 8) (ram, 0x9be348, 8), (const, 0x58, 4) | — | — |
+| stmt_78 | StmtNode | assignment | 0x3328bc | 39 |
+| expr_79 | ExprNode | (ram, 0x9be348, 8) (ram, 0x9be348, 8) | — | — |
+| stmt_80 | StmtNode | assignment | 0x3328bc | 40 |
+| expr_81 | ExprNode | (ram, 0x9be350, 8) (ram, 0x9be350, 8), (const, 0x58, 4) | — | — |
+| stmt_82 | StmtNode | assignment | 0x3328bc | 41 |
+| expr_83 | ExprNode | (ram, 0x9be350, 8) (ram, 0x9be350, 8) | — | — |
+| stmt_84 | StmtNode | assignment | 0x3328bc | 42 |
+| expr_85 | ExprNode | (ram, 0x9be358, 8) (ram, 0x9be358, 8), (const, 0x58, 4) | — | — |
+| stmt_86 | StmtNode | assignment | 0x3328bc | 43 |
+| expr_87 | ExprNode | (ram, 0x9be358, 8) (ram, 0x9be358, 8) | — | — |
+| stmt_88 | StmtNode | assignment | 0x3328bc | 44 |
+| expr_89 | ExprNode | (ram, 0x9be360, 8) (ram, 0x9be360, 8), (const, 0x58, 4) | — | — |
+| stmt_90 | StmtNode | assignment | 0x3328bc | 45 |
+| expr_91 | ExprNode | (ram, 0x9be360, 8) (ram, 0x9be360, 8) | — | — |
+| stmt_92 | StmtNode | assignment | 0x3328bc | 46 |
+| expr_93 | ExprNode | (unique, 0x1000002b, 8) (const, 0x0, 8), (const, 0x4388ac, 8) | — | — |
+| stmt_94 | StmtNode | assignment | 0x3328bc | 47 |
+| expr_95 | ExprNode | (unique, 0x10000043, 8) (const, 0x0, 8), (const, 0x952000, 8) | — | — |
+| stmt_96 | StmtNode | assignment | 0x3328bc | 48 |
+| expr_97 | ExprNode | (unique, 0x1000005b, 8) (const, 0x0, 8), (const, 0x9be358, 8) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x332870 | (ram, 0x9be310, 8) = copy((const, 0x0, 8)) | (ram, 0x9be310, 8) | (const, 0x0, 8) | inferred |
+| 1 | 0x332870 | (ram, 0x9be308, 8) = piece((ram, 0x9be30c, 4), (ram, 0x9be308, 4)) | (ram, 0x9be308, 8) | (ram, 0x9be30c, 4), (ram, 0x9be308, 4) | inferred |
+| 2 | 0x332870 | (ram, 0x9be308, 4) = copy((const, 0x0, 4)) | (ram, 0x9be308, 4) | (const, 0x0, 4) | inferred |
+| 3 | 0x332870 | (ram, 0x9be30c, 4) = copy((const, 0x0, 4)) | (ram, 0x9be30c, 4) | (const, 0x0, 4) | inferred |
+| 4 | 0x33287c | (ram, 0x326810, 8)((unique, 0x1000001b, 8), (unique, 0x1000004b, 8), (unique, 0x10000033, 8)) |  | (ram, 0x326810, 8), (unique, 0x1000001b, 8), (unique, 0x1000004b, 8... | inferred |
+| 5 | 0x33287c | (ram, 0x9be308, 8) = indirect((ram, 0x9be308, 8), (const, 0x2b, 4)) | (ram, 0x9be308, 8) | (ram, 0x9be308, 8), (const, 0x2b, 4) | inferred |
+| 6 | 0x33287c | (ram, 0x9be310, 8) = indirect((ram, 0x9be310, 8), (const, 0x2b, 4)) | (ram, 0x9be310, 8) | (ram, 0x9be310, 8), (const, 0x2b, 4) | inferred |
+| 7 | 0x33287c | (ram, 0x9be348, 8) = indirect((ram, 0x9be348, 8), (const, 0x2b, 4)) | (ram, 0x9be348, 8) | (ram, 0x9be348, 8), (const, 0x2b, 4) | inferred |
+| 8 | 0x33287c | (ram, 0x9be350, 8) = indirect((ram, 0x9be350, 8), (const, 0x2b, 4)) | (ram, 0x9be350, 8) | (ram, 0x9be350, 8), (const, 0x2b, 4) | inferred |
+| 9 | 0x33287c | (ram, 0x9be358, 8) = indirect((ram, 0x9be358, 8), (const, 0x2b, 4)) | (ram, 0x9be358, 8) | (ram, 0x9be358, 8), (const, 0x2b, 4) | inferred |
+| 10 | 0x33287c | (ram, 0x9be360, 8) = indirect((ram, 0x9be360, 8), (const, 0x2b, 4)) | (ram, 0x9be360, 8) | (ram, 0x9be360, 8), (const, 0x2b, 4) | inferred |
+| 11 | 0x33287c | (unique, 0x1000001b, 8) = ptrsub((const, 0x0, 8), (const, 0x438878, 8)) | (unique, 0x1000001b, 8) | (const, 0x0, 8), (const, 0x438878, 8) | inferred |
+| 12 | 0x33287c | (unique, 0x10000033, 8) = ptrsub((const, 0x0, 8), (const, 0x952000, 8)) | (unique, 0x10000033, 8) | (const, 0x0, 8), (const, 0x952000, 8) | inferred |
+| 13 | 0x33287c | (unique, 0x1000004b, 8) = ptrsub((const, 0x0, 8), (const, 0x9be308, 8)) | (unique, 0x1000004b, 8) | (const, 0x0, 8), (const, 0x9be308, 8) | inferred |
+| 14 | 0x332890 | (ram, 0x9be350, 8) = copy((const, 0x0, 8)) | (ram, 0x9be350, 8) | (const, 0x0, 8) | inferred |
+| 15 | 0x332890 | (ram, 0x9be348, 8) = piece((ram, 0x9be34c, 4), (ram, 0x9be348, 4)) | (ram, 0x9be348, 8) | (ram, 0x9be34c, 4), (ram, 0x9be348, 4) | inferred |
+| 16 | 0x332890 | (ram, 0x9be348, 4) = copy((const, 0x0, 4)) | (ram, 0x9be348, 4) | (const, 0x0, 4) | inferred |
+| 17 | 0x332890 | (ram, 0x9be34c, 4) = copy((const, 0x0, 4)) | (ram, 0x9be34c, 4) | (const, 0x0, 4) | inferred |
+| 18 | 0x33289c | (ram, 0x326810, 8)((unique, 0x10000023, 8), (unique, 0x10000053, 8), (unique, 0x1000003b, 8)) |  | (ram, 0x326810, 8), (unique, 0x10000023, 8), (unique, 0x10000053, 8... | inferred |
+| 19 | 0x33289c | (ram, 0x9be308, 8) = indirect((ram, 0x9be308, 8), (const, 0x3d, 4)) | (ram, 0x9be308, 8) | (ram, 0x9be308, 8), (const, 0x3d, 4) | inferred |
+| 20 | 0x33289c | (ram, 0x9be310, 8) = indirect((ram, 0x9be310, 8), (const, 0x3d, 4)) | (ram, 0x9be310, 8) | (ram, 0x9be310, 8), (const, 0x3d, 4) | inferred |
+| 21 | 0x33289c | (ram, 0x9be348, 8) = indirect((ram, 0x9be348, 8), (const, 0x3d, 4)) | (ram, 0x9be348, 8) | (ram, 0x9be348, 8), (const, 0x3d, 4) | inferred |
+| 22 | 0x33289c | (ram, 0x9be350, 8) = indirect((ram, 0x9be350, 8), (const, 0x3d, 4)) | (ram, 0x9be350, 8) | (ram, 0x9be350, 8), (const, 0x3d, 4) | inferred |
+| 23 | 0x33289c | (ram, 0x9be358, 8) = indirect((ram, 0x9be358, 8), (const, 0x3d, 4)) | (ram, 0x9be358, 8) | (ram, 0x9be358, 8), (const, 0x3d, 4) | inferred |
+| 24 | 0x33289c | (ram, 0x9be360, 8) = indirect((ram, 0x9be360, 8), (const, 0x3d, 4)) | (ram, 0x9be360, 8) | (ram, 0x9be360, 8), (const, 0x3d, 4) | inferred |
+| 25 | 0x33289c | (unique, 0x10000023, 8) = ptrsub((const, 0x0, 8), (const, 0x4388ac, 8)) | (unique, 0x10000023, 8) | (const, 0x0, 8), (const, 0x4388ac, 8) | inferred |
+| 26 | 0x33289c | (unique, 0x1000003b, 8) = ptrsub((const, 0x0, 8), (const, 0x952000, 8)) | (unique, 0x1000003b, 8) | (const, 0x0, 8), (const, 0x952000, 8) | inferred |
+| 27 | 0x33289c | (unique, 0x10000053, 8) = ptrsub((const, 0x0, 8), (const, 0x9be348, 8)) | (unique, 0x10000053, 8) | (const, 0x0, 8), (const, 0x9be348, 8) | inferred |
+| 28 | 0x3328b0 | (ram, 0x9be360, 8) = copy((const, 0x0, 8)) | (ram, 0x9be360, 8) | (const, 0x0, 8) | inferred |
+| 29 | 0x3328b0 | (ram, 0x9be358, 8) = piece((ram, 0x9be35c, 4), (ram, 0x9be358, 4)) | (ram, 0x9be358, 8) | (ram, 0x9be35c, 4), (ram, 0x9be358, 4) | inferred |
+| 30 | 0x3328b0 | (ram, 0x9be358, 4) = copy((const, 0x0, 4)) | (ram, 0x9be358, 4) | (const, 0x0, 4) | inferred |
+| 31 | 0x3328b0 | (ram, 0x9be35c, 4) = copy((const, 0x0, 4)) | (ram, 0x9be35c, 4) | (const, 0x0, 4) | inferred |
+| 32 | 0x3328bc | (ram, 0x326810, 8)((unique, 0x1000002b, 8), (unique, 0x1000005b, 8), (unique, 0x10000043, 8)) |  | (ram, 0x326810, 8), (unique, 0x1000002b, 8), (unique, 0x1000005b, 8... | inferred |
+| 33 | 0x3328bc | return  |  | (const, 0x0, 8) | inferred |
+| 34 | 0x3328bc | (ram, 0x9be308, 8) = indirect((ram, 0x9be308, 8), (const, 0x58, 4)) | (ram, 0x9be308, 8) | (ram, 0x9be308, 8), (const, 0x58, 4) | inferred |
+| 35 | 0x3328bc | (ram, 0x9be308, 8) = copy((ram, 0x9be308, 8)) | (ram, 0x9be308, 8) | (ram, 0x9be308, 8) | inferred |
+| 36 | 0x3328bc | (ram, 0x9be310, 8) = indirect((ram, 0x9be310, 8), (const, 0x58, 4)) | (ram, 0x9be310, 8) | (ram, 0x9be310, 8), (const, 0x58, 4) | inferred |
+| 37 | 0x3328bc | (ram, 0x9be310, 8) = copy((ram, 0x9be310, 8)) | (ram, 0x9be310, 8) | (ram, 0x9be310, 8) | inferred |
+| 38 | 0x3328bc | (ram, 0x9be348, 8) = indirect((ram, 0x9be348, 8), (const, 0x58, 4)) | (ram, 0x9be348, 8) | (ram, 0x9be348, 8), (const, 0x58, 4) | inferred |
+| 39 | 0x3328bc | (ram, 0x9be348, 8) = copy((ram, 0x9be348, 8)) | (ram, 0x9be348, 8) | (ram, 0x9be348, 8) | inferred |
+| 40 | 0x3328bc | (ram, 0x9be350, 8) = indirect((ram, 0x9be350, 8), (const, 0x58, 4)) | (ram, 0x9be350, 8) | (ram, 0x9be350, 8), (const, 0x58, 4) | inferred |
+| 41 | 0x3328bc | (ram, 0x9be350, 8) = copy((ram, 0x9be350, 8)) | (ram, 0x9be350, 8) | (ram, 0x9be350, 8) | inferred |
+| 42 | 0x3328bc | (ram, 0x9be358, 8) = indirect((ram, 0x9be358, 8), (const, 0x58, 4)) | (ram, 0x9be358, 8) | (ram, 0x9be358, 8), (const, 0x58, 4) | inferred |
+| 43 | 0x3328bc | (ram, 0x9be358, 8) = copy((ram, 0x9be358, 8)) | (ram, 0x9be358, 8) | (ram, 0x9be358, 8) | inferred |
+| 44 | 0x3328bc | (ram, 0x9be360, 8) = indirect((ram, 0x9be360, 8), (const, 0x58, 4)) | (ram, 0x9be360, 8) | (ram, 0x9be360, 8), (const, 0x58, 4) | inferred |
+| 45 | 0x3328bc | (ram, 0x9be360, 8) = copy((ram, 0x9be360, 8)) | (ram, 0x9be360, 8) | (ram, 0x9be360, 8) | inferred |
+| 46 | 0x3328bc | (unique, 0x1000002b, 8) = ptrsub((const, 0x0, 8), (const, 0x4388ac, 8)) | (unique, 0x1000002b, 8) | (const, 0x0, 8), (const, 0x4388ac, 8) | inferred |
+| 47 | 0x3328bc | (unique, 0x10000043, 8) = ptrsub((const, 0x0, 8), (const, 0x952000, 8)) | (unique, 0x10000043, 8) | (const, 0x0, 8), (const, 0x952000, 8) | inferred |
+| 48 | 0x3328bc | (unique, 0x1000005b, 8) = ptrsub((const, 0x0, 8), (const, 0x9be358, 8)) | (unique, 0x1000005b, 8) | (const, 0x0, 8), (const, 0x9be358, 8) | inferred |
+
+## Stack Variables
+
+| Offset | Name | Type | Source | SSA Instances | Reads | Writes |
+| --- | --- | --- | --- | --- | --- | --- |
+| -32 | local_20 | undefined8 | local | 0 | 0 | 0 |
+| -16 | local_10 | undefined8 | local | 0 | 0 | 0 |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x332850\n0x3328bc"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x332850 | 0x3328bc | 0 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x332850\n0x3328bf"]
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x332850 | 0x3328bf | 28 |
+
+## Data Flow Graph (DFG)
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x326810, 8) |
+| call_arg | callee: (ram, 0x326810, 8) |
+| call_arg | callee: (ram, 0x326810, 8) |
+| return | ['(const, 0x0, 8)'] |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    _GLOBAL__sub_I_AEMP3BankLoader_cpp["_GLOBAL__sub_I_AEMP3BankLoader.cpp"]
+    __cxa_atexit_callee["__cxa_atexit"]
+    _GLOBAL__sub_I_AEMP3BankLoader_cpp -->|"call"| __cxa_atexit_callee
+    __cxa_atexit_callee["__cxa_atexit"]
+    _GLOBAL__sub_I_AEMP3BankLoader_cpp -->|"call"| __cxa_atexit_callee
+    __cxa_atexit_callee["__cxa_atexit"]
+    _GLOBAL__sub_I_AEMP3BankLoader_cpp -->|"call"| __cxa_atexit_callee
+```
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `__cxa_atexit` | `<EXTERNAL>` | `0x326810` | `0x33287c` | No | Yes | __cxa_atexit |
+| `__cxa_atexit` | `<EXTERNAL>` | `0x326810` | `0x33289c` | No | Yes | __cxa_atexit |
+| `__cxa_atexit` | `<EXTERNAL>` | `0x326810` | `0x3328bc` | No | Yes | __cxa_atexit |
+
+## Reference Graph
+
+**Incoming:** 3 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x9219b8` | — | — | DATA | No | Yes |
+| `0x866780` | — | — | INDIRECTION | No | Yes |
+| `0x8a4e10` | — | — | DATA | No | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0xffffffffffffffe0` | — | _GLOBAL__sub_I_AEMP3BankLoader.cpp | — | WRITE | Yes | Yes |

@@ -1,0 +1,154 @@
+# Function: `loopback_start_playback`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x41a948` |
+| **Signature** | `ALCboolean loopback_start_playback(ALCdevice * device)` |
+| **Return Type** | `typedef ALCboolean uchar` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 2 |
+| **Body Range** | `0x41a948` .. `0x41a94f` |
+
+## Function Metadata
+
+**Comment:**
+
+loopback.c:46
+DWARF DIE: 22a84a
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg31(sp)=???
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x41a948
+ * Signature: ALCboolean loopback_start_playback(ALCdevice * device)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * TYPE: ALCdevice * | ALCdevice
+ */
+
+/* WARNING: Enum "DevFmtChannels": Some values do not have unique names */
+/* WARNING: Enum "DevFmtType": Some values do not have unique names */
+/* WARNING: Enum "DistanceModel": Some values do not have unique names */
+/* loopback.c:46
+   DWARF DIE: 22a84a
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg31(sp)=??? */
+
+ALCboolean loopback_start_playback(ALCdevice *device)
+
+{
+  return '\x01';
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x41a94c` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 1)` | Return from current function |
+| 1 | `0x41a94c` | **COPY** | `(register, 0x4000, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| RETURN | Return from current function |
+| COPY | Direct copy/assignment of a value |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| device | (register, 0x4000, 8) | ? | — | — | — | — |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| device | ALCdevice * | 1 |
+
+## Decompiler AST
+
+Nodes: 6 | Edges: 5
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x41a948 | — |
+| stmt_0 | StmtNode | return | 0x41a94c | 0 |
+| expr_1 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 1) | — | — |
+| stmt_2 | StmtNode | assignment | 0x41a94c | 1 |
+| expr_3 | ExprNode | (register, 0x4000, 1) (const, 0x1, 1) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x41a94c | return (register, 0x4000, 1) |  | (const, 0x0, 8), (register, 0x4000, 1) | inferred |
+| 1 | 0x41a94c | (register, 0x4000, 1) = copy((const, 0x1, 1)) | (register, 0x4000, 1) | (const, 0x1, 1) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x41a948\n0x41a94c"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x41a948 | 0x41a94c | 0 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x41a948\n0x41a94f"]
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x41a948 | 0x41a94f | 2 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | device | ALCdevice * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Reference Graph
+
+**Incoming:** 3 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x924a40` | — | — | DATA | No | Yes |
+| `0x86cde8` | — | — | INDIRECTION | No | Yes |
+| `0x8a0778` | — | — | DATA | No | Yes |

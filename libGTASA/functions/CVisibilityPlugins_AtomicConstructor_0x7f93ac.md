@@ -1,0 +1,257 @@
+# Function: `AtomicConstructor`
+
+> **Qualified Name:** `CVisibilityPlugins::AtomicConstructor`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x7f93ac` |
+| **Signature** | `void * AtomicConstructor(void * atom, RwInt32 offset, RwInt32 size)` |
+| **Return Type** | `void *` |
+| **Namespace** | `CVisibilityPlugins` |
+| **Class** | `CVisibilityPlugins` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 9 |
+| **Body Range** | `0x7f93ac` .. `0x7f93cf` |
+
+## Function Metadata
+
+**Comment:**
+
+VisibilityPlugins.cpp:222
+DWARF DIE: 12ebac3
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg31(sp)=???
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x7f93ac
+ * Qualified namespace: CVisibilityPlugins
+ * Class / struct (namespace): CVisibilityPlugins
+ * Signature: void * AtomicConstructor(void * atom, RwInt32 offset, RwInt32 size)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * TYPE: void * | void
+ * TYPE: typedef RwInt32 sdword | typedef RwInt32 sdword
+ */
+
+/* VisibilityPlugins.cpp:222
+   DWARF DIE: 12ebac3
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg31(sp)=??? */
+
+void * CVisibilityPlugins::AtomicConstructor(void *atom,RwInt32 offset,RwInt32 size)
+
+{
+  *(undefined2 *)((long)atom + (long)ms_atomicPluginOffset) = 0xffff;
+  *(undefined2 *)((long)atom + (long)ms_atomicPluginOffset + 2) = 0;
+  return atom;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x7f93b8` | **INT_SEXT** | `(register, 0x4048, 8)` | `(ram, 0x98f624, 4)` | Sign-extend integer to a larger bit-width |
+| 1 | `0x7f93bc` | **INT_ADD** | `(unique, 0x10000010, 8)` | `(unique, 0x10000008, 8), (register, 0x4048, 8)` | Integer addition |
+| 2 | `0x7f93bc` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0xe300, 8), (const, 0xffff, 2)` | Store value to memory address |
+| 3 | `0x7f93bc` | **INDIRECT** | `(ram, 0x98f624, 4)` | `(ram, 0x98f624, 4), (const, 0xe, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 4 | `0x7f93bc` | **CAST** | `(unique, 0x10000008, 8)` | `(register, 0x4000, 8)` | Type cast without changing bit representation |
+| 5 | `0x7f93bc` | **CAST** | `(unique, 0xe300, 8)` | `(unique, 0x10000010, 8)` | Type cast without changing bit representation |
+| 6 | `0x7f93c0` | **INT_SEXT** | `(register, 0x4040, 8)` | `(ram, 0x98f624, 4)` | Sign-extend integer to a larger bit-width |
+| 7 | `0x7f93c8` | **INT_ADD** | `(unique, 0x10000020, 8)` | `(unique, 0x10000018, 8), (unique, 0x10000000, 8)` | Integer addition |
+| 8 | `0x7f93c8` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0xbe00, 8), (const, 0x0, 2)` | Store value to memory address |
+| 9 | `0x7f93c8` | **INDIRECT** | `(ram, 0x98f624, 4)` | `(ram, 0x98f624, 4), (const, 0x1c, 4)` | Indirect effect: value implicitly modified through pointer or... |
+| 10 | `0x7f93c8` | **INT_ADD** | `(unique, 0x10000000, 8)` | `(register, 0x4040, 8), (const, 0x2, 8)` | Integer addition |
+| 11 | `0x7f93c8` | **CAST** | `(unique, 0x10000018, 8)` | `(register, 0x4000, 8)` | Type cast without changing bit representation |
+| 12 | `0x7f93c8` | **CAST** | `(unique, 0xbe00, 8)` | `(unique, 0x10000020, 8)` | Type cast without changing bit representation |
+| 13 | `0x7f93cc` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 8)` | Return from current function |
+| 14 | `0x7f93cc` | **COPY** | `(ram, 0x98f624, 4)` | `(ram, 0x98f624, 4)` | Direct copy/assignment of a value |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| INT_SEXT | Sign-extend integer to a larger bit-width |
+| INT_ADD | Integer addition |
+| STORE | Store value to memory address |
+| INDIRECT | Indirect effect: value implicitly modified through pointer or call |
+| CAST | Type cast without changing bit representation |
+| RETURN | Return from current function |
+| COPY | Direct copy/assignment of a value |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| atom | (register, 0x4000, 8) | ? | — | 30 | 45 | 15 |
+| size | (register, 0x4010, 4) | ? | — | — | — | — |
+| offset | (register, 0x4008, 4) | ? | — | — | — | — |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| atom | void * | 1 |
+| size | typedef RwInt32 sdword | 1 |
+| offset | typedef RwInt32 sdword | 1 |
+
+### SSA Return Variables
+
+| Name | Type | SSA Node |
+| --- | --- | --- |
+| atom | void * | (register, 0x4000, 8) |
+
+### SSA Def-Use Graph
+
+Nodes: 3 | Edges: 3
+
+## Decompiler AST
+
+Nodes: 32 | Edges: 31
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x7f93ac | — |
+| stmt_0 | StmtNode | assignment | 0x7f93b8 | 0 |
+| expr_1 | ExprNode | (register, 0x4048, 8) (ram, 0x98f624, 4) | — | — |
+| stmt_2 | StmtNode | assignment | 0x7f93bc | 1 |
+| expr_3 | ExprNode | (unique, 0x10000010, 8) (unique, 0x10000008, 8), (register, 0x4048, 8) | — | — |
+| stmt_4 | StmtNode | store | 0x7f93bc | 2 |
+| expr_5 | ExprNode | None (const, 0x1b1, 4), (unique, 0xe300, 8), (const, 0xffff, 2) | — | — |
+| stmt_6 | StmtNode | assignment | 0x7f93bc | 3 |
+| expr_7 | ExprNode | (ram, 0x98f624, 4) (ram, 0x98f624, 4), (const, 0xe, 4) | — | — |
+| stmt_8 | StmtNode | assignment | 0x7f93bc | 4 |
+| expr_9 | ExprNode | (unique, 0x10000008, 8) (register, 0x4000, 8) | — | — |
+| stmt_10 | StmtNode | assignment | 0x7f93bc | 5 |
+| expr_11 | ExprNode | (unique, 0xe300, 8) (unique, 0x10000010, 8) | — | — |
+| stmt_12 | StmtNode | assignment | 0x7f93c0 | 6 |
+| expr_13 | ExprNode | (register, 0x4040, 8) (ram, 0x98f624, 4) | — | — |
+| stmt_14 | StmtNode | assignment | 0x7f93c8 | 7 |
+| expr_15 | ExprNode | (unique, 0x10000020, 8) (unique, 0x10000018, 8), (unique, 0x10000000, 8) | — | — |
+| stmt_16 | StmtNode | store | 0x7f93c8 | 8 |
+| expr_17 | ExprNode | None (const, 0x1b1, 4), (unique, 0xbe00, 8), (const, 0x0, 2) | — | — |
+| stmt_18 | StmtNode | assignment | 0x7f93c8 | 9 |
+| expr_19 | ExprNode | (ram, 0x98f624, 4) (ram, 0x98f624, 4), (const, 0x1c, 4) | — | — |
+| stmt_20 | StmtNode | assignment | 0x7f93c8 | 10 |
+| expr_21 | ExprNode | (unique, 0x10000000, 8) (register, 0x4040, 8), (const, 0x2, 8) | — | — |
+| stmt_22 | StmtNode | assignment | 0x7f93c8 | 11 |
+| expr_23 | ExprNode | (unique, 0x10000018, 8) (register, 0x4000, 8) | — | — |
+| stmt_24 | StmtNode | assignment | 0x7f93c8 | 12 |
+| expr_25 | ExprNode | (unique, 0xbe00, 8) (unique, 0x10000020, 8) | — | — |
+| stmt_26 | StmtNode | return | 0x7f93cc | 13 |
+| expr_27 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 8) | — | — |
+| stmt_28 | StmtNode | assignment | 0x7f93cc | 14 |
+| expr_29 | ExprNode | (ram, 0x98f624, 4) (ram, 0x98f624, 4) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x7f93b8 | (register, 0x4048, 8) = int_sext((ram, 0x98f624, 4)) | (register, 0x4048, 8) | (ram, 0x98f624, 4) | inferred |
+| 1 | 0x7f93bc | (unique, 0x10000010, 8) = (unique, 0x10000008, 8) + (register, 0x4048, 8) | (unique, 0x10000010, 8) | (unique, 0x10000008, 8), (register, 0x4048, 8) | exact |
+| 2 | 0x7f93bc | *((unique, 0xe300, 8)) = (const, 0xffff, 2) |  | (const, 0x1b1, 4), (unique, 0xe300, 8), (const, 0xffff, 2) | exact |
+| 3 | 0x7f93bc | (ram, 0x98f624, 4) = indirect((ram, 0x98f624, 4), (const, 0xe, 4)) | (ram, 0x98f624, 4) | (ram, 0x98f624, 4), (const, 0xe, 4) | inferred |
+| 4 | 0x7f93bc | (unique, 0x10000008, 8) = cast((register, 0x4000, 8)) | (unique, 0x10000008, 8) | (register, 0x4000, 8) | inferred |
+| 5 | 0x7f93bc | (unique, 0xe300, 8) = cast((unique, 0x10000010, 8)) | (unique, 0xe300, 8) | (unique, 0x10000010, 8) | inferred |
+| 6 | 0x7f93c0 | (register, 0x4040, 8) = int_sext((ram, 0x98f624, 4)) | (register, 0x4040, 8) | (ram, 0x98f624, 4) | inferred |
+| 7 | 0x7f93c8 | (unique, 0x10000020, 8) = (unique, 0x10000018, 8) + (unique, 0x10000000, 8) | (unique, 0x10000020, 8) | (unique, 0x10000018, 8), (unique, 0x10000000, 8) | exact |
+| 8 | 0x7f93c8 | *((unique, 0xbe00, 8)) = (const, 0x0, 2) |  | (const, 0x1b1, 4), (unique, 0xbe00, 8), (const, 0x0, 2) | exact |
+| 9 | 0x7f93c8 | (ram, 0x98f624, 4) = indirect((ram, 0x98f624, 4), (const, 0x1c, 4)) | (ram, 0x98f624, 4) | (ram, 0x98f624, 4), (const, 0x1c, 4) | inferred |
+| 10 | 0x7f93c8 | (unique, 0x10000000, 8) = (register, 0x4040, 8) + (const, 0x2, 8) | (unique, 0x10000000, 8) | (register, 0x4040, 8), (const, 0x2, 8) | exact |
+| 11 | 0x7f93c8 | (unique, 0x10000018, 8) = cast((register, 0x4000, 8)) | (unique, 0x10000018, 8) | (register, 0x4000, 8) | inferred |
+| 12 | 0x7f93c8 | (unique, 0xbe00, 8) = cast((unique, 0x10000020, 8)) | (unique, 0xbe00, 8) | (unique, 0x10000020, 8) | inferred |
+| 13 | 0x7f93cc | return (register, 0x4000, 8) |  | (const, 0x0, 8), (register, 0x4000, 8) | inferred |
+| 14 | 0x7f93cc | (ram, 0x98f624, 4) = copy((ram, 0x98f624, 4)) | (ram, 0x98f624, 4) | (ram, 0x98f624, 4) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x7f93ac\n0x7f93cc"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x7f93ac | 0x7f93cc | 0 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x7f93ac\n0x7f93cf"]
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x7f93ac | 0x7f93cf | 9 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | atom | void * |
+| parameter | size | typedef RwInt32 sdword |
+| parameter | offset | typedef RwInt32 sdword |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| global_write | addr: (unique, 0xe300, 8) |
+| global_write | addr: (unique, 0xbe00, 8) |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Reference Graph
+
+**Incoming:** 5 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x9516e0` | — | — | DATA | No | Yes |
+| `0x8876c8` | — | — | INDIRECTION | No | Yes |
+| `0x90efa0` | — | — | DATA | No | Yes |
+| `0x7f9494` | CVisibilityPlugins::PluginAttach | CVisibilityPlugins | PARAM | No | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0x950000` | — | CVisibilityPlugins::AtomicConstructor | CVisibilityPlugins | DATA | Yes | Yes |
+
+## Class Context: `CVisibilityPlugins`
+
+```mermaid
+classDiagram
+    class CVisibilityPlugins {
+        undefined ?
+        RenderFadingEntities()
+        InitAlphaEntityList()
+        GetModelInfoIndex()
+        SetAtomicFlag()
+        InsertEntityIntoSortedList()
+    }
+    note "No inheritance relations found"
+```
+

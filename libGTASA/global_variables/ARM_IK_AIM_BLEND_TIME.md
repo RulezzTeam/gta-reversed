@@ -1,0 +1,51 @@
+# Global `ARM_IK_AIM_BLEND_TIME`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x98cd84` |
+| **Type** | `int32` |
+| **Section** | `.data` |
+| **Base Type** | `sdword` |
+| **Block Flags** | `rw` |
+| **Initialized** | Yes |
+| **Size** | 4 bytes |
+
+## Comments
+
+**EOL Comment:** TaskAttack.cpp:3358
+
+**Memory Block Comment:** SHT_PROGBITS  [0x852000 - 0x88f890]
+
+## Value & Representation
+
+**Hex Dump:** `fa 00 00 00`
+
+**Decoded Value:** `0xfa`
+
+### C-like Declaration
+
+```c
+// Global Variable: ARM_IK_AIM_BLEND_TIME
+// Address:  0x98cd84
+// Type:     int32
+// Base type: sdword
+// Size:     4 bytes
+// Section:  .data
+// Initialized: Yes
+// Comment:  TaskAttack.cpp:3358
+
+// Raw bytes (hex): fa 00 00 00
+// Decoded value:   0xfa
+
+sdword ARM_IK_AIM_BLEND_TIME = 0xfa;
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 3 | **Outgoing:** 0
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No |
+| `0x950eb8` | — | — | DATA | No |
+| `0x6def50` | CTaskSimpleUseGun::AimGun | CTaskSimpleUseGun | READ | No |

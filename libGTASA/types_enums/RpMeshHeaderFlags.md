@@ -1,0 +1,20 @@
+# Enum `RpMeshHeaderFlags`
+
+| Property | Value |
+| -------- | ----- |
+| **Category** | `/DWARF/bamesh.h` |
+| **Size** | 4 bytes (32 bits) |
+| **Values** | 8 |
+
+## Values
+
+| Name | Decimal | Hex | Binary |
+| --- | --- | --- | --- |
+| `rpMESHHEADERTRISTRIP` | 1 | 0x00000001 | 0b0000000000000000... |
+| `rpMESHHEADERTRIFAN` | 2 | 0x00000002 | 0b0000000000000000... |
+| `rpMESHHEADERLINELIST` | 4 | 0x00000004 | 0b0000000000000000... |
+| `rpMESHHEADERPOLYLINE` | 8 | 0x00000008 | 0b0000000000000000... |
+| `rpMESHHEADERPOINTLIST` | 16 | 0x00000010 | 0b0000000000000000... |
+| `rpMESHHEADERPRIMMASK` | 255 | 0x000000ff | 0b0000000000000000... |
+| `rpMESHHEADERUNINDEXED` | 256 | 0x00000100 | 0b0000000000000000... |
+| `rpMESHHEADERFLAGSFORCEENUMSIZEINT` | 2147483647 | 0x7fffffff | 0b0111111111111111... |

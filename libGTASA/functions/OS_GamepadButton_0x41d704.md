@@ -1,0 +1,313 @@
+# Function: `OS_GamepadButton`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x41d704` |
+| **Signature** | `bool OS_GamepadButton(uint padId, uint buttonId)` |
+| **Return Type** | `bool` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 20 |
+| **Body Range** | `0x41d704` .. `0x41d753` |
+
+## Function Metadata
+
+**Comment:**
+
+ANDGamepad.cpp:98
+DWARF DIE: 239948
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg31(sp)=???
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x41d704
+ * Signature: bool OS_GamepadButton(uint padId, uint buttonId)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * TYPE: uint | uint
+ */
+
+/* ANDGamepad.cpp:98
+   DWARF DIE: 239948
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg31(sp)=??? */
+
+bool OS_GamepadButton(uint padId,uint buttonId)
+
+{
+  if (0x1f < buttonId) {
+    return false;
+  }
+  if (lastGamepadType[padId] != -1) {
+    return (lastGamepadMask[padId] & 1 << (ulong)(buttonId & 0x1f)) != 0;
+  }
+  return false;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x41d708` | **INT_LESS** | `(unique, 0x1d00, 1)` | `(const, 0x1f, 4), (register, 0x4008, 4)` | Unsigned integer less-than (<) |
+| 1 | `0x41d708` | **CBRANCH** | `` | `(ram, 0x41d744, 1), (unique, 0x1d00, 1)` | Conditional branch based on boolean condition |
+| 2 | `0x41d714` | **INT_ZEXT** | `(unique, 0xab00, 8)` | `(register, 0x4000, 4)` | Zero-extend integer to a larger bit-width |
+| 3 | `0x41d714` | **LOAD** | `(unique, 0x49a00, 4)` | `(const, 0x1b1, 4), (unique, 0xe300, 8)` | Load value from memory address |
+| 4 | `0x41d714` | **PTRSUB** | `(unique, 0x10000005, 8)` | `(const, 0x0, 8), (const, 0x95dc44, 8)` | Pointer subtraction or struct field offset access |
+| 5 | `0x41d714` | **PTRADD** | `(unique, 0xe300, 8)` | `(unique, 0x10000005, 8), (unique, 0xab00, 8), (const, 0x4, 8)` | Pointer arithmetic with element-size scaling |
+| 6 | `0x41d718` | **INT_NOTEQUAL** | `(register, 0x108, 1)` | `(unique, 0x49a00, 4), (const, 0xffffffff, 4)` | Integer inequality comparison (!=) |
+| 7 | `0x41d71c` | **CBRANCH** | `` | `(ram, 0x41d74c, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 8 | `0x41d728` | **INT_ZEXT** | `(register, 0x4040, 8)` | `(register, 0x4000, 4)` | Zero-extend integer to a larger bit-width |
+| 9 | `0x41d72c` | **LOAD** | `(unique, 0x49a00, 4)` | `(const, 0x1b1, 4), (unique, 0xe300, 8)` | Load value from memory address |
+| 10 | `0x41d72c` | **PTRSUB** | `(unique, 0x1000000d, 8)` | `(const, 0x0, 8), (const, 0x9b4908, 8)` | Pointer subtraction or struct field offset access |
+| 11 | `0x41d72c` | **PTRADD** | `(unique, 0xe300, 8)` | `(unique, 0x1000000d, 8), (register, 0x4040, 8), (const, 0x4, 8)` | Pointer arithmetic with element-size scaling |
+| 12 | `0x41d734` | **INT_AND** | `(unique, 0x4ee00, 4)` | `(register, 0x4008, 4), (const, 0x1f, 4)` | Bitwise AND |
+| 13 | `0x41d734` | **INT_ZEXT** | `(unique, 0x4f000, 8)` | `(unique, 0x4ee00, 4)` | Zero-extend integer to a larger bit-width |
+| 14 | `0x41d734` | **INT_LEFT** | `(unique, 0x4f200, 4)` | `(const, 0x1, 4), (unique, 0x4f000, 8)` | Left bit shift |
+| 15 | `0x41d738` | **INT_AND** | `(unique, 0x7e800, 4)` | `(unique, 0x49a00, 4), (unique, 0x4f200, 4)` | Bitwise AND |
+| 16 | `0x41d738` | **INT_NOTEQUAL** | `(register, 0x108, 1)` | `(unique, 0x7e800, 4), (const, 0x0, 4)` | Integer inequality comparison (!=) |
+| 17 | `0x41d740` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 1)` | Return from current function |
+| 18 | `0x41d740` | **COPY** | `(register, 0x4000, 1)` | `(register, 0x108, 1)` | Direct copy/assignment of a value |
+| 19 | `0x41d748` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 1)` | Return from current function |
+| 20 | `0x41d748` | **COPY** | `(register, 0x4000, 1)` | `(const, 0x0, 1)` | Direct copy/assignment of a value |
+| 21 | `0x41d750` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 1)` | Return from current function |
+| 22 | `0x41d750` | **COPY** | `(register, 0x4000, 1)` | `(const, 0x0, 1)` | Direct copy/assignment of a value |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| INT_LESS | Unsigned integer less-than (<) |
+| CBRANCH | Conditional branch based on boolean condition |
+| INT_ZEXT | Zero-extend integer to a larger bit-width |
+| LOAD | Load value from memory address |
+| PTRSUB | Pointer subtraction or struct field offset access |
+| PTRADD | Pointer arithmetic with element-size scaling |
+| INT_NOTEQUAL | Integer inequality comparison (!=) |
+| INT_AND | Bitwise AND |
+| INT_LEFT | Left bit shift |
+| RETURN | Return from current function |
+| COPY | Direct copy/assignment of a value |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| padId | (register, 0x4000, 4) | ? | — | 16 | 36 | 20 |
+| buttonId | (register, 0x4008, 4) | ? | — | 11 | 44 | 33 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| padId | uint | 1 |
+| buttonId | uint | 1 |
+
+### SSA Def-Use Graph
+
+Nodes: 2 | Edges: 4
+
+## Decompiler AST
+
+Nodes: 52 | Edges: 51
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x41d704 | — |
+| block_1 | BlockNode | B1 | 0x41d744 | — |
+| block_2 | BlockNode | B2 | 0x41d70c | — |
+| block_3 | BlockNode | B3 | 0x41d74c | — |
+| block_4 | BlockNode | B4 | 0x41d720 | — |
+| stmt_0 | StmtNode | assignment | 0x41d708 | 0 |
+| expr_1 | ExprNode | (unique, 0x1d00, 1) (const, 0x1f, 4), (register, 0x4008, 4) | — | — |
+| stmt_2 | StmtNode | branch | 0x41d708 | 1 |
+| expr_3 | ExprNode | None (ram, 0x41d744, 1), (unique, 0x1d00, 1) | — | — |
+| stmt_4 | StmtNode | assignment | 0x41d714 | 2 |
+| expr_5 | ExprNode | (unique, 0xab00, 8) (register, 0x4000, 4) | — | — |
+| stmt_6 | StmtNode | load | 0x41d714 | 3 |
+| expr_7 | ExprNode | (unique, 0x49a00, 4) (const, 0x1b1, 4), (unique, 0xe300, 8) | — | — |
+| stmt_8 | StmtNode | assignment | 0x41d714 | 4 |
+| expr_9 | ExprNode | (unique, 0x10000005, 8) (const, 0x0, 8), (const, 0x95dc44, 8) | — | — |
+| stmt_10 | StmtNode | assignment | 0x41d714 | 5 |
+| expr_11 | ExprNode | (unique, 0xe300, 8) (unique, 0x10000005, 8), (unique, 0xab00, 8), (const, 0x4... | — | — |
+| stmt_12 | StmtNode | assignment | 0x41d718 | 6 |
+| expr_13 | ExprNode | (register, 0x108, 1) (unique, 0x49a00, 4), (const, 0xffffffff, 4) | — | — |
+| stmt_14 | StmtNode | branch | 0x41d71c | 7 |
+| expr_15 | ExprNode | None (ram, 0x41d74c, 1), (register, 0x108, 1) | — | — |
+| stmt_16 | StmtNode | assignment | 0x41d728 | 8 |
+| expr_17 | ExprNode | (register, 0x4040, 8) (register, 0x4000, 4) | — | — |
+| stmt_18 | StmtNode | load | 0x41d72c | 9 |
+| expr_19 | ExprNode | (unique, 0x49a00, 4) (const, 0x1b1, 4), (unique, 0xe300, 8) | — | — |
+| stmt_20 | StmtNode | assignment | 0x41d72c | 10 |
+| expr_21 | ExprNode | (unique, 0x1000000d, 8) (const, 0x0, 8), (const, 0x9b4908, 8) | — | — |
+| stmt_22 | StmtNode | assignment | 0x41d72c | 11 |
+| expr_23 | ExprNode | (unique, 0xe300, 8) (unique, 0x1000000d, 8), (register, 0x4040, 8), (const, 0... | — | — |
+| stmt_24 | StmtNode | assignment | 0x41d734 | 12 |
+| expr_25 | ExprNode | (unique, 0x4ee00, 4) (register, 0x4008, 4), (const, 0x1f, 4) | — | — |
+| stmt_26 | StmtNode | assignment | 0x41d734 | 13 |
+| expr_27 | ExprNode | (unique, 0x4f000, 8) (unique, 0x4ee00, 4) | — | — |
+| stmt_28 | StmtNode | assignment | 0x41d734 | 14 |
+| expr_29 | ExprNode | (unique, 0x4f200, 4) (const, 0x1, 4), (unique, 0x4f000, 8) | — | — |
+| stmt_30 | StmtNode | assignment | 0x41d738 | 15 |
+| expr_31 | ExprNode | (unique, 0x7e800, 4) (unique, 0x49a00, 4), (unique, 0x4f200, 4) | — | — |
+| stmt_32 | StmtNode | assignment | 0x41d738 | 16 |
+| expr_33 | ExprNode | (register, 0x108, 1) (unique, 0x7e800, 4), (const, 0x0, 4) | — | — |
+| stmt_34 | StmtNode | return | 0x41d740 | 17 |
+| expr_35 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 1) | — | — |
+| stmt_36 | StmtNode | assignment | 0x41d740 | 18 |
+| expr_37 | ExprNode | (register, 0x4000, 1) (register, 0x108, 1) | — | — |
+| stmt_38 | StmtNode | return | 0x41d748 | 19 |
+| expr_39 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 1) | — | — |
+| stmt_40 | StmtNode | assignment | 0x41d748 | 20 |
+| expr_41 | ExprNode | (register, 0x4000, 1) (const, 0x0, 1) | — | — |
+| stmt_42 | StmtNode | return | 0x41d750 | 21 |
+| expr_43 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 1) | — | — |
+| stmt_44 | StmtNode | assignment | 0x41d750 | 22 |
+| expr_45 | ExprNode | (register, 0x4000, 1) (const, 0x0, 1) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x41d708 | (unique, 0x1d00, 1) = int_less((const, 0x1f, 4), (register, 0x4008, 4)) | (unique, 0x1d00, 1) | (const, 0x1f, 4), (register, 0x4008, 4) | inferred |
+| 1 | 0x41d708 | if ((unique, 0x1d00, 1)) goto (ram, 0x41d744, 1) |  | (ram, 0x41d744, 1), (unique, 0x1d00, 1) | inferred |
+| 2 | 0x41d714 | (unique, 0xab00, 8) = int_zext((register, 0x4000, 4)) | (unique, 0xab00, 8) | (register, 0x4000, 4) | inferred |
+| 3 | 0x41d714 | (unique, 0x49a00, 4) = *((const, 0x1b1, 4)) | (unique, 0x49a00, 4) | (const, 0x1b1, 4), (unique, 0xe300, 8) | exact |
+| 4 | 0x41d714 | (unique, 0x10000005, 8) = ptrsub((const, 0x0, 8), (const, 0x95dc44, 8)) | (unique, 0x10000005, 8) | (const, 0x0, 8), (const, 0x95dc44, 8) | inferred |
+| 5 | 0x41d714 | (unique, 0xe300, 8) = ptradd((unique, 0x10000005, 8), (unique, 0xab00, 8), (const, 0x4, 8)) | (unique, 0xe300, 8) | (unique, 0x10000005, 8), (unique, 0xab00, 8), (const, 0x4, 8) | inferred |
+| 6 | 0x41d718 | (register, 0x108, 1) = int_notequal((unique, 0x49a00, 4), (const, 0xffffffff, 4)) | (register, 0x108, 1) | (unique, 0x49a00, 4), (const, 0xffffffff, 4) | inferred |
+| 7 | 0x41d71c | if ((register, 0x108, 1)) goto (ram, 0x41d74c, 1) |  | (ram, 0x41d74c, 1), (register, 0x108, 1) | inferred |
+| 8 | 0x41d728 | (register, 0x4040, 8) = int_zext((register, 0x4000, 4)) | (register, 0x4040, 8) | (register, 0x4000, 4) | inferred |
+| 9 | 0x41d72c | (unique, 0x49a00, 4) = *((const, 0x1b1, 4)) | (unique, 0x49a00, 4) | (const, 0x1b1, 4), (unique, 0xe300, 8) | exact |
+| 10 | 0x41d72c | (unique, 0x1000000d, 8) = ptrsub((const, 0x0, 8), (const, 0x9b4908, 8)) | (unique, 0x1000000d, 8) | (const, 0x0, 8), (const, 0x9b4908, 8) | inferred |
+| 11 | 0x41d72c | (unique, 0xe300, 8) = ptradd((unique, 0x1000000d, 8), (register, 0x4040, 8), (const, 0x4, 8)) | (unique, 0xe300, 8) | (unique, 0x1000000d, 8), (register, 0x4040, 8), (const, 0x4, 8) | inferred |
+| 12 | 0x41d734 | (unique, 0x4ee00, 4) = int_and((register, 0x4008, 4), (const, 0x1f, 4)) | (unique, 0x4ee00, 4) | (register, 0x4008, 4), (const, 0x1f, 4) | inferred |
+| 13 | 0x41d734 | (unique, 0x4f000, 8) = int_zext((unique, 0x4ee00, 4)) | (unique, 0x4f000, 8) | (unique, 0x4ee00, 4) | inferred |
+| 14 | 0x41d734 | (unique, 0x4f200, 4) = int_left((const, 0x1, 4), (unique, 0x4f000, 8)) | (unique, 0x4f200, 4) | (const, 0x1, 4), (unique, 0x4f000, 8) | inferred |
+| 15 | 0x41d738 | (unique, 0x7e800, 4) = int_and((unique, 0x49a00, 4), (unique, 0x4f200, 4)) | (unique, 0x7e800, 4) | (unique, 0x49a00, 4), (unique, 0x4f200, 4) | inferred |
+| 16 | 0x41d738 | (register, 0x108, 1) = int_notequal((unique, 0x7e800, 4), (const, 0x0, 4)) | (register, 0x108, 1) | (unique, 0x7e800, 4), (const, 0x0, 4) | inferred |
+| 17 | 0x41d740 | return (register, 0x4000, 1) |  | (const, 0x0, 8), (register, 0x4000, 1) | inferred |
+| 18 | 0x41d740 | (register, 0x4000, 1) = copy((register, 0x108, 1)) | (register, 0x4000, 1) | (register, 0x108, 1) | inferred |
+| 19 | 0x41d748 | return (register, 0x4000, 1) |  | (const, 0x0, 8), (register, 0x4000, 1) | inferred |
+| 20 | 0x41d748 | (register, 0x4000, 1) = copy((const, 0x0, 1)) | (register, 0x4000, 1) | (const, 0x0, 1) | inferred |
+| 21 | 0x41d750 | return (register, 0x4000, 1) |  | (const, 0x0, 8), (register, 0x4000, 1) | inferred |
+| 22 | 0x41d750 | (register, 0x4000, 1) = copy((const, 0x0, 1)) | (register, 0x4000, 1) | (const, 0x0, 1) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 5 | **Edges:** 4
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x41d704\n0x41d708"]
+    BB1["Block 1\n0x41d744\n0x41d748"]
+    BB2["Block 2\n0x41d70c\n0x41d71c"]
+    BB3["Block 3\n0x41d74c\n0x41d750"]
+    BB4["Block 4\n0x41d720\n0x41d740"]
+    BB0 -->|"branch false"| BB2
+    BB0 -->|"branch true"| BB1
+    BB2 -->|"branch false"| BB3
+    BB2 -->|"branch true"| BB4
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x41d704 | 0x41d708 | 0 | 2 |
+| 1 | 0x41d744 | 0x41d748 | 1 | 0 |
+| 2 | 0x41d70c | 0x41d71c | 1 | 2 |
+| 3 | 0x41d74c | 0x41d750 | 1 | 0 |
+| 4 | 0x41d720 | 0x41d740 | 1 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 5 | **Edges:** 4
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x41d704\n0x41d70b"]
+    BB1["Block 1\n0x41d70c\n0x41d71f"]
+    BB2["Block 2\n0x41d720\n0x41d743"]
+    BB3["Block 3\n0x41d744\n0x41d74b"]
+    BB4["Block 4\n0x41d74c\n0x41d753"]
+    BB0 -->|"CONDITIONAL JUMP"| BB3
+    BB0 -->|"FALL THROUGH"| BB1
+    BB1 -->|"CONDITIONAL JUMP"| BB4
+    BB1 -->|"FALL THROUGH"| BB2
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x41d704 | 0x41d70b | 2 |
+| 1 | 0x41d70c | 0x41d71f | 5 |
+| 2 | 0x41d720 | 0x41d743 | 9 |
+| 3 | 0x41d744 | 0x41d74b | 2 |
+| 4 | 0x41d74c | 0x41d753 | 2 |
+
+## Dominance Tree
+
+| Immediate Dominator | Dominated Block |
+| --- | --- |
+| 0 | 1 |
+| 0 | 2 |
+| 2 | 3 |
+| 2 | 4 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | padId | uint |
+| parameter | buttonId | uint |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    OS_GamepadButton["OS_GamepadButton"]
+    OS_GamepadButton_caller["OS_GamepadButton"]
+    OS_GamepadButton_caller --> OS_GamepadButton
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `OS_GamepadButton` | `—` | `0x330410` |
+
+## Reference Graph
+
+**Incoming:** 5 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x9492b8` | — | — | DATA | No | Yes |
+| `0x33041c` | OS_GamepadButton | — | COMPUTED_CALL | Yes | Yes |
+| `0x86cfb8` | — | — | INDIRECTION | No | Yes |
+| `0x8a0f38` | — | — | DATA | No | Yes |

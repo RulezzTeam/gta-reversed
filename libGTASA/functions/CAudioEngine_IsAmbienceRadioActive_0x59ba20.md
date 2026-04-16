@@ -1,0 +1,236 @@
+# Function: `IsAmbienceRadioActive`
+
+> **Qualified Name:** `CAudioEngine::IsAmbienceRadioActive`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x59ba20` |
+| **Signature** | `Bool8 IsAmbienceRadioActive(CAudioEngine * this)` |
+| **Return Type** | `typedef Bool8 uchar` |
+| **Namespace** | `CAudioEngine` |
+| **Class** | `CAudioEngine` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 3 |
+| **Body Range** | `0x59ba20` .. `0x59ba2b` |
+
+## Function Metadata
+
+**Comment:**
+
+AudioEngine.cpp:850
+DWARF DIE: 93d937
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg31(sp)=???
+DWARF original prototype: Bool8 IsAmbienceRadioActive(CAudioEngine * this)
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x59ba20
+ * Qualified namespace: CAudioEngine
+ * Class / struct (namespace): CAudioEngine
+ * Signature: Bool8 IsAmbienceRadioActive(CAudioEngine * this)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: IsAmbienceRadioActive @ 0x3227d0 | CAEAmbienceTrackManager
+ * TYPE: CAudioEngine * | CAudioEngine
+ * TYPE: typedef Bool8 uchar | typedef Bool8 uchar
+ */
+
+/* WARNING: Struct "CPhysical": ignoring overlapping field "m_fPrevDistFromCam" */
+/* AudioEngine.cpp:850
+   DWARF DIE: 93d937
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg31(sp)=???
+   DWARF original prototype: Bool8 IsAmbienceRadioActive(CAudioEngine * this) */
+
+Bool8 __thiscall CAudioEngine::IsAmbienceRadioActive(CAudioEngine *this)
+
+{
+  Bool8 BVar1;
+  
+  BVar1 = CAEAmbienceTrackManager::IsAmbienceRadioActive(&AEAmbienceTrackManager);
+  return BVar1;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x59ba28` | **CALL** | `(register, 0x4000, 1)` | `(ram, 0x3227d0, 8), (unique, 0x10000009, 8)` | Direct function call |
+| 1 | `0x59ba28` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 1)` | Return from current function |
+| 2 | `0x59ba28` | **COPY** | `(register, 0x4000, 1)` | `(register, 0x4000, 1)` | Direct copy/assignment of a value |
+| 3 | `0x59ba28` | **PTRSUB** | `(unique, 0x10000009, 8)` | `(const, 0x0, 8), (const, 0x96797c, 8)` | Pointer subtraction or struct field offset access |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| CALL | Direct function call |
+| RETURN | Return from current function |
+| COPY | Direct copy/assignment of a value |
+| PTRSUB | Pointer subtraction or struct field offset access |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| this | (register, 0x4000, 8) | ? | — | — | — | — |
+| BVar1 | (register, 0x4000, 1) | ? | — | 3 | 8 | 5 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| this | CAudioEngine * | 1 |
+
+### SSA Return Variables
+
+| Name | Type | SSA Node |
+| --- | --- | --- |
+| BVar1 | typedef Bool8 uchar | (register, 0x4000, 1) |
+
+### SSA Def-Use Graph
+
+Nodes: 2 | Edges: 2
+
+## Decompiler AST
+
+Nodes: 10 | Edges: 9
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x59ba20 | — |
+| stmt_0 | StmtNode | call | 0x59ba28 | 0 |
+| expr_1 | ExprNode | (register, 0x4000, 1) (ram, 0x3227d0, 8), (unique, 0x10000009, 8) | — | — |
+| stmt_2 | StmtNode | return | 0x59ba28 | 1 |
+| expr_3 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 1) | — | — |
+| stmt_4 | StmtNode | assignment | 0x59ba28 | 2 |
+| expr_5 | ExprNode | (register, 0x4000, 1) (register, 0x4000, 1) | — | — |
+| stmt_6 | StmtNode | assignment | 0x59ba28 | 3 |
+| expr_7 | ExprNode | (unique, 0x10000009, 8) (const, 0x0, 8), (const, 0x96797c, 8) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x59ba28 | (register, 0x4000, 1) = (ram, 0x3227d0, 8)((unique, 0x10000009, 8)) | (register, 0x4000, 1) | (ram, 0x3227d0, 8), (unique, 0x10000009, 8) | inferred |
+| 1 | 0x59ba28 | return (register, 0x4000, 1) |  | (const, 0x0, 8), (register, 0x4000, 1) | inferred |
+| 2 | 0x59ba28 | (register, 0x4000, 1) = copy((register, 0x4000, 1)) | (register, 0x4000, 1) | (register, 0x4000, 1) | inferred |
+| 3 | 0x59ba28 | (unique, 0x10000009, 8) = ptrsub((const, 0x0, 8), (const, 0x96797c, 8)) | (unique, 0x10000009, 8) | (const, 0x0, 8), (const, 0x96797c, 8) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x59ba20\n0x59ba28"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x59ba20 | 0x59ba28 | 0 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x59ba20\n0x59ba2b"]
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x59ba20 | 0x59ba2b | 3 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | this | CAudioEngine * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x3227d0, 8) |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    IsAmbienceRadioActive["IsAmbienceRadioActive"]
+    IsAmbienceRadioActive_caller["IsAmbienceRadioActive"]
+    IsAmbienceRadioActive_caller --> IsAmbienceRadioActive
+    IsAmbienceRadioActive_callee["IsAmbienceRadioActive"]
+    IsAmbienceRadioActive -->|"call"| IsAmbienceRadioActive_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `IsAmbienceRadioActive` | `CAudioEngine` | `0x31af40` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `IsAmbienceRadioActive` | `CAEAmbienceTrackManager` | `0x3227d0` | `0x59ba28` | No | Yes | IsAmbienceRadioActive |
+
+## Reference Graph
+
+**Incoming:** 5 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x93e850` | — | — | DATA | No | Yes |
+| `0x31af4c` | CAudioEngine::IsAmbienceRadioActive | CAudioEngine | COMPUTED_CALL | Yes | Yes |
+| `0x8776c0` | — | — | INDIRECTION | No | Yes |
+| `0x8cb8e0` | — | — | DATA | No | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0x94a000` | — | CAudioEngine::IsAmbienceRadioActive | CAudioEngine | DATA | Yes | Yes |
+
+## Class Context: `CAudioEngine`
+
+```mermaid
+classDiagram
+    class CAudioEngine {
+        Bool8 m_bPlayingMissionCompleteTrack
+        Bool8 m_bStoppingMissionCompleteTrack
+        Int8 m_nActiveRadioStationBeforeCutscene
+        undefined ?
+        int m_nAudioStreamClientHandle
+        SetMusicFaderScalingFactor()
+        ReportMissionAudioEvent()
+        ReportWeaponEvent()
+        ServiceLoadingTune()
+        IsAmbienceRadioActive()
+    }
+    note "No inheritance relations found"
+```
+

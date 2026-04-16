@@ -1,0 +1,157 @@
+# Function: `sysconf`
+
+> **Qualified Name:** `<EXTERNAL>::sysconf`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0xe3e550` |
+| **Signature** | `long sysconf(int __name)` |
+| **Return Type** | `long` |
+| **Namespace** | `<EXTERNAL>` |
+| **Class** | `<EXTERNAL>` |
+| **Section** | `EXTERNAL` |
+| **Block Flags** | `rw` |
+| **Is Thunk** | Yes |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 0 |
+| **Body Range** | `0xe3e550` .. `0xe3e550` |
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0xe3e550
+ * Qualified namespace: <EXTERNAL>
+ * Class / struct (namespace): <EXTERNAL>
+ * Signature: long sysconf(int __name)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * TYPE: int | int
+ */
+
+/* WARNING: Control flow encountered bad instruction data */
+/* WARNING: Unknown calling convention -- yet parameter storage is locked */
+
+long sysconf(int __name)
+
+{
+                    /* WARNING: Bad instruction - Truncating control flow here */
+                    /* sysconf@@LIBC */
+  halt_baddata();
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0xe3e550` | **RETURN** | `` | `(const, 0x1, 4)` | Return from current function |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| RETURN | Return from current function |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| __name | (register, 0x4000, 4) | ? | — | — | — | — |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| __name | int | 1 |
+
+## Decompiler AST
+
+Nodes: 4 | Edges: 3
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0xe3e550 | — |
+| stmt_0 | StmtNode | return | 0xe3e550 | 0 |
+| expr_1 | ExprNode | None (const, 0x1, 4) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0xe3e550 | return  |  | (const, 0x1, 4) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0xe3e550\n0xe3e550"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0xe3e550 | 0xe3e550 | 0 | 0 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | __name | int |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| return | ['(const, 0x1, 4)'] |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    sysconf["sysconf"]
+    sysconf_caller["sysconf"]
+    sysconf_caller --> sysconf
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `sysconf` | `<EXTERNAL>` | `0x3285b0` |
+
+## Reference Graph
+
+**Incoming:** 2 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x945388` | — | — | DATA | No | Yes |
+| `0x3285bc` | <EXTERNAL>::sysconf | <EXTERNAL> | COMPUTED_CALL | Yes | Yes |
+
+## Class Context: `<EXTERNAL>`
+
+```mermaid
+classDiagram
+    class _EXTERNAL_ {
+        SetJNEEnvFunc()
+        exp2()
+        time()
+        cloudStartDownload()
+        modf()
+    }
+    note "No inheritance relations found"
+```
+

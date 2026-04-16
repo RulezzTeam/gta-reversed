@@ -1,0 +1,210 @@
+# Function: `GetRQFormat`
+
+> **Qualified Name:** `TextureListing::GetRQFormat`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x329770` |
+| **Signature** | `RQTextureFormat GetRQFormat(TextureListing * this)` |
+| **Return Type** | `RQTextureFormat` |
+| **Namespace** | `TextureListing` |
+| **Class** | `TextureListing` |
+| **Section** | `.plt` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | Yes |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 4 |
+| **Body Range** | `0x329770` .. `0x32977f` |
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x329770
+ * Qualified namespace: TextureListing
+ * Class / struct (namespace): TextureListing
+ * Signature: RQTextureFormat GetRQFormat(TextureListing * this)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: GetRQFormat @ 0x3836a4 | TextureListing
+ * TYPE: RQTextureFormat | RQTextureFormat
+ * TYPE: TextureListing * | TextureListing
+ */
+
+RQTextureFormat __thiscall TextureListing::GetRQFormat(TextureListing *this)
+
+{
+  RQTextureFormat RVar1;
+  
+  RVar1 = GetRQFormat(this);
+  return RVar1;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x32977c` | **CALL** | `(register, 0x4000, 4)` | `(ram, 0x3836a4, 8), (register, 0x4000, 8)` | Direct function call |
+| 1 | `0x32977c` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 4)` | Return from current function |
+| 2 | `0x32977c` | **COPY** | `(register, 0x4000, 4)` | `(register, 0x4000, 4)` | Direct copy/assignment of a value |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| CALL | Direct function call |
+| RETURN | Return from current function |
+| COPY | Direct copy/assignment of a value |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| RVar1 | (register, 0x4000, 4) | ? | — | 11 | 21 | 10 |
+| this | (register, 0x4000, 8) | ? | — | 11 | 11 | 0 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| this | TextureListing * | 1 |
+
+### SSA Return Variables
+
+| Name | Type | SSA Node |
+| --- | --- | --- |
+| RVar1 | RQTextureFormat | (register, 0x4000, 4) |
+
+### SSA Def-Use Graph
+
+Nodes: 2 | Edges: 3
+
+## Decompiler AST
+
+Nodes: 8 | Edges: 7
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x329770 | — |
+| stmt_0 | StmtNode | call | 0x32977c | 0 |
+| expr_1 | ExprNode | (register, 0x4000, 4) (ram, 0x3836a4, 8), (register, 0x4000, 8) | — | — |
+| stmt_2 | StmtNode | return | 0x32977c | 1 |
+| expr_3 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 4) | — | — |
+| stmt_4 | StmtNode | assignment | 0x32977c | 2 |
+| expr_5 | ExprNode | (register, 0x4000, 4) (register, 0x4000, 4) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x32977c | (register, 0x4000, 4) = (ram, 0x3836a4, 8)((register, 0x4000, 8)) | (register, 0x4000, 4) | (ram, 0x3836a4, 8), (register, 0x4000, 8) | inferred |
+| 1 | 0x32977c | return (register, 0x4000, 4) |  | (const, 0x0, 8), (register, 0x4000, 4) | inferred |
+| 2 | 0x32977c | (register, 0x4000, 4) = copy((register, 0x4000, 4)) | (register, 0x4000, 4) | (register, 0x4000, 4) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x329770\n0x32977c"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x329770 | 0x32977c | 0 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x329770\n0x32977f"]
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x329770 | 0x32977f | 4 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | this | TextureListing * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x3836a4, 8) |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    GetRQFormat["GetRQFormat"]
+    CreateRaster_caller["CreateRaster"]
+    CreateRaster_caller --> GetRQFormat
+    GetRQFormat_callee["GetRQFormat"]
+    GetRQFormat -->|"call"| GetRQFormat_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `CreateRaster` | `TextureListingContainer` | `0x3851dc` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `GetRQFormat` | `TextureListing` | `0x3836a4` | `0x32977c` | No | No |  |
+
+## Reference Graph
+
+**Incoming:** 1 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x385278` | TextureListingContainer::CreateRaster | TextureListingContainer | UNCONDITIONAL_CALL | Yes | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0x945000` | — | TextureListing::GetRQFormat | TextureListing | DATA | Yes | Yes |
+
+## Class Context: `TextureListing`
+
+```mermaid
+classDiagram
+    class TextureListing {
+        unsigned short nameHash
+        unsigned short format
+        unsigned short width
+        unsigned short:15 height
+        unsigned short:1 hasMipChain
+        GetMipCount()
+        GetTotalSize()
+        GetMipSize()
+        GetRQFormat()
+        GetRLESegSize()
+    }
+    note "No inheritance relations found"
+```
+

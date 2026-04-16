@@ -1,0 +1,290 @@
+# Function: `png_get_sPLT`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x3920a4` |
+| **Signature** | `int png_get_sPLT(png_const_structrp png_ptr, png_inforp info_ptr, png_sPLT_tpp spalettes)` |
+| **Return Type** | `int` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 9 |
+| **Body Range** | `0x3920a4` .. `0x3920c7` |
+
+## Function Metadata
+
+**Comment:**
+
+pngget.c:763
+DWARF DIE: 170bba
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg31(sp)=???
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x3920a4
+ * Signature: int png_get_sPLT(png_const_structrp png_ptr, png_inforp info_ptr, png_sPLT_tpp spalettes)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * TYPE: typedef png_const_structrp png_struct.conflict * | typedef png_const_structrp png_struct.conflict
+ * TYPE: typedef png_inforp png_info * | typedef png_inforp png_info
+ * TYPE: typedef png_sPLT_tpp png_sPLT_t * * | typedef png_sPLT_tpp png_sPLT_t
+ * TYPE: int | int
+ */
+
+/* pngget.c:763
+   DWARF DIE: 170bba
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg31(sp)=??? */
+
+int png_get_sPLT(png_const_structrp png_ptr,png_inforp info_ptr,png_sPLT_tpp spalettes)
+
+{
+  int iVar1;
+  
+  iVar1 = 0;
+  if (((png_ptr != (png_const_structrp)0x0) && (info_ptr != (png_inforp)0x0)) &&
+     (spalettes != (png_sPLT_tpp)0x0)) {
+    *spalettes = info_ptr->splt_palettes;
+    iVar1 = info_ptr->splt_palettes_num;
+  }
+  return iVar1;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x3920a8` | **COPY** | `(register, 0x4000, 4)` | `(const, 0x0, 4)` | Direct copy/assignment of a value |
+| 1 | `0x3920ac` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4000, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 2 | `0x3920ac` | **CBRANCH** | `` | `(ram, 0x3920c4, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 3 | `0x3920b0` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4008, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 4 | `0x3920b0` | **CBRANCH** | `` | `(ram, 0x3920c4, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 5 | `0x3920b4` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4010, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 6 | `0x3920b4` | **CBRANCH** | `` | `(ram, 0x3920c4, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 7 | `0x3920b8` | **LOAD** | `(register, 0x4040, 8)` | `(const, 0x1b1, 4), (unique, 0xc200, 8)` | Load value from memory address |
+| 8 | `0x3920b8` | **PTRSUB** | `(unique, 0xc200, 8)` | `(register, 0x4008, 8), (const, 0x140, 8)` | Pointer subtraction or struct field offset access |
+| 9 | `0x3920bc` | **STORE** | `` | `(const, 0x1b1, 4), (register, 0x4010, 8), (register, 0x4040, 8)` | Store value to memory address |
+| 10 | `0x3920c0` | **LOAD** | `(unique, 0x48f00, 4)` | `(const, 0x1b1, 4), (unique, 0xc000, 8)` | Load value from memory address |
+| 11 | `0x3920c0` | **PTRSUB** | `(unique, 0xc000, 8)` | `(register, 0x4008, 8), (const, 0x148, 8)` | Pointer subtraction or struct field offset access |
+| 12 | `0x3920c4` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 4)` | Return from current function |
+| 13 | `0x3920c4` | **COPY** | `(register, 0x4000, 4)` | `(register, 0x4000, 4)` | Direct copy/assignment of a value |
+| 14 | `0x3920c4` | **MULTIEQUAL** | `(register, 0x4000, 4)` | `(register, 0x4000, 4), (register, 0x4000, 4), (register, 0x4000, 4), ...` | SSA phi-node: merge values from multiple control-flow paths |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| COPY | Direct copy/assignment of a value |
+| INT_NOTEQUAL | Integer inequality comparison (!=) |
+| CBRANCH | Conditional branch based on boolean condition |
+| LOAD | Load value from memory address |
+| PTRSUB | Pointer subtraction or struct field offset access |
+| STORE | Store value to memory address |
+| RETURN | Return from current function |
+| MULTIEQUAL | SSA phi-node: merge values from multiple control-flow paths |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| png_ptr | (register, 0x4000, 8) | ? | — | 3 | 3 | 0 |
+| info_ptr | (register, 0x4008, 8) | ? | — | 5 | 33 | 28 |
+| spalettes | (register, 0x4010, 8) | ? | — | 7 | 12 | 5 |
+| iVar1 | (unique, 0x48f00, 4) | ? | — | 14 | 27 | 13 |
+| iVar1 | (register, 0x4000, 4) | ? | — | 23 | 27 | 4 |
+| iVar1 | (register, 0x4000, 4) | ? | — | 26 | 27 | 1 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| png_ptr | typedef png_const_structrp png_struct.conflict * | 1 |
+| info_ptr | typedef png_inforp png_info * | 1 |
+| spalettes | typedef png_sPLT_tpp png_sPLT_t * * | 1 |
+
+### SSA Return Variables
+
+| Name | Type | SSA Node |
+| --- | --- | --- |
+| iVar1 | int | (register, 0x4000, 4) |
+| iVar1 | int | (register, 0x4000, 4) |
+
+### SSA Phi Nodes
+
+| Variable | Output | Address | Inputs |
+| --- | --- | --- | --- |
+| iVar1 | (register, 0x4000, 4) | 0x3920c4 | COPY@0x3920c4 |
+
+### SSA Def-Use Graph
+
+Nodes: 6 | Edges: 14
+
+## Decompiler AST
+
+Nodes: 36 | Edges: 35
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x3920a4 | — |
+| block_1 | BlockNode | B1 | 0x3920b0 | — |
+| block_2 | BlockNode | B2 | 0x3920b4 | — |
+| block_3 | BlockNode | B3 | 0x3920b8 | — |
+| block_4 | BlockNode | B4 | 0x3920c4 | — |
+| stmt_0 | StmtNode | assignment | 0x3920a8 | 0 |
+| expr_1 | ExprNode | (register, 0x4000, 4) (const, 0x0, 4) | — | — |
+| stmt_2 | StmtNode | assignment | 0x3920ac | 1 |
+| expr_3 | ExprNode | (unique, 0x31600, 1) (register, 0x4000, 8), (const, 0x0, 8) | — | — |
+| stmt_4 | StmtNode | branch | 0x3920ac | 2 |
+| expr_5 | ExprNode | None (ram, 0x3920c4, 1), (unique, 0x31600, 1) | — | — |
+| stmt_6 | StmtNode | assignment | 0x3920b0 | 3 |
+| expr_7 | ExprNode | (unique, 0x31600, 1) (register, 0x4008, 8), (const, 0x0, 8) | — | — |
+| stmt_8 | StmtNode | branch | 0x3920b0 | 4 |
+| expr_9 | ExprNode | None (ram, 0x3920c4, 1), (unique, 0x31600, 1) | — | — |
+| stmt_10 | StmtNode | assignment | 0x3920b4 | 5 |
+| expr_11 | ExprNode | (unique, 0x31600, 1) (register, 0x4010, 8), (const, 0x0, 8) | — | — |
+| stmt_12 | StmtNode | branch | 0x3920b4 | 6 |
+| expr_13 | ExprNode | None (ram, 0x3920c4, 1), (unique, 0x31600, 1) | — | — |
+| stmt_14 | StmtNode | load | 0x3920b8 | 7 |
+| expr_15 | ExprNode | (register, 0x4040, 8) (const, 0x1b1, 4), (unique, 0xc200, 8) | — | — |
+| stmt_16 | StmtNode | assignment | 0x3920b8 | 8 |
+| expr_17 | ExprNode | (unique, 0xc200, 8) (register, 0x4008, 8), (const, 0x140, 8) | — | — |
+| stmt_18 | StmtNode | store | 0x3920bc | 9 |
+| expr_19 | ExprNode | None (const, 0x1b1, 4), (register, 0x4010, 8), (register, 0x4040, 8) | — | — |
+| stmt_20 | StmtNode | load | 0x3920c0 | 10 |
+| expr_21 | ExprNode | (unique, 0x48f00, 4) (const, 0x1b1, 4), (unique, 0xc000, 8) | — | — |
+| stmt_22 | StmtNode | assignment | 0x3920c0 | 11 |
+| expr_23 | ExprNode | (unique, 0xc000, 8) (register, 0x4008, 8), (const, 0x148, 8) | — | — |
+| stmt_24 | StmtNode | return | 0x3920c4 | 12 |
+| expr_25 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 4) | — | — |
+| stmt_26 | StmtNode | assignment | 0x3920c4 | 13 |
+| expr_27 | ExprNode | (register, 0x4000, 4) (register, 0x4000, 4) | — | — |
+| stmt_28 | StmtNode | assignment | 0x3920c4 | 14 |
+| expr_29 | ExprNode | (register, 0x4000, 4) (register, 0x4000, 4), (register, 0x4000, 4), (register... | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x3920a8 | (register, 0x4000, 4) = copy((const, 0x0, 4)) | (register, 0x4000, 4) | (const, 0x0, 4) | inferred |
+| 1 | 0x3920ac | (unique, 0x31600, 1) = int_notequal((register, 0x4000, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4000, 8), (const, 0x0, 8) | inferred |
+| 2 | 0x3920ac | if ((unique, 0x31600, 1)) goto (ram, 0x3920c4, 1) |  | (ram, 0x3920c4, 1), (unique, 0x31600, 1) | inferred |
+| 3 | 0x3920b0 | (unique, 0x31600, 1) = int_notequal((register, 0x4008, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4008, 8), (const, 0x0, 8) | inferred |
+| 4 | 0x3920b0 | if ((unique, 0x31600, 1)) goto (ram, 0x3920c4, 1) |  | (ram, 0x3920c4, 1), (unique, 0x31600, 1) | inferred |
+| 5 | 0x3920b4 | (unique, 0x31600, 1) = int_notequal((register, 0x4010, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4010, 8), (const, 0x0, 8) | inferred |
+| 6 | 0x3920b4 | if ((unique, 0x31600, 1)) goto (ram, 0x3920c4, 1) |  | (ram, 0x3920c4, 1), (unique, 0x31600, 1) | inferred |
+| 7 | 0x3920b8 | (register, 0x4040, 8) = *((const, 0x1b1, 4)) | (register, 0x4040, 8) | (const, 0x1b1, 4), (unique, 0xc200, 8) | exact |
+| 8 | 0x3920b8 | (unique, 0xc200, 8) = ptrsub((register, 0x4008, 8), (const, 0x140, 8)) | (unique, 0xc200, 8) | (register, 0x4008, 8), (const, 0x140, 8) | inferred |
+| 9 | 0x3920bc | *((register, 0x4010, 8)) = (register, 0x4040, 8) |  | (const, 0x1b1, 4), (register, 0x4010, 8), (register, 0x4040, 8) | exact |
+| 10 | 0x3920c0 | (unique, 0x48f00, 4) = *((const, 0x1b1, 4)) | (unique, 0x48f00, 4) | (const, 0x1b1, 4), (unique, 0xc000, 8) | exact |
+| 11 | 0x3920c0 | (unique, 0xc000, 8) = ptrsub((register, 0x4008, 8), (const, 0x148, 8)) | (unique, 0xc000, 8) | (register, 0x4008, 8), (const, 0x148, 8) | inferred |
+| 12 | 0x3920c4 | return (register, 0x4000, 4) |  | (const, 0x0, 8), (register, 0x4000, 4) | inferred |
+| 13 | 0x3920c4 | (register, 0x4000, 4) = copy((register, 0x4000, 4)) | (register, 0x4000, 4) | (register, 0x4000, 4) | inferred |
+| 14 | 0x3920c4 | (register, 0x4000, 4) = phi((register, 0x4000, 4), (register, 0x4000, 4), (register, 0x4000, 4), (unique, 0x48f00, 4)) | (register, 0x4000, 4) | (register, 0x4000, 4), (register, 0x4000, 4), (register, 0x4000, 4)... | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 5 | **Edges:** 7
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x3920a4\n0x3920ac"]
+    BB1["Block 1\n0x3920b0\n0x3920b0"]
+    BB2["Block 2\n0x3920b4\n0x3920b4"]
+    BB3["Block 3\n0x3920b8\n0x3920c0"]
+    BB4["Block 4\n0x3920c4\n0x3920c4"]
+    BB0 -->|"branch false"| BB4
+    BB0 -->|"branch true"| BB1
+    BB1 -->|"branch false"| BB4
+    BB1 -->|"branch true"| BB2
+    BB2 -->|"branch false"| BB4
+    BB2 -->|"branch true"| BB3
+    BB3 -->|"fallthrough"| BB4
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x3920a4 | 0x3920ac | 0 | 2 |
+| 1 | 0x3920b0 | 0x3920b0 | 1 | 2 |
+| 2 | 0x3920b4 | 0x3920b4 | 1 | 2 |
+| 3 | 0x3920b8 | 0x3920c0 | 1 | 1 |
+| 4 | 0x3920c4 | 0x3920c4 | 4 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 5 | **Edges:** 7
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x3920a4\n0x3920af"]
+    BB1["Block 1\n0x3920b0\n0x3920b3"]
+    BB2["Block 2\n0x3920b4\n0x3920b7"]
+    BB3["Block 3\n0x3920b8\n0x3920c3"]
+    BB4["Block 4\n0x3920c4\n0x3920c7"]
+    BB0 -->|"CONDITIONAL JUMP"| BB4
+    BB0 -->|"FALL THROUGH"| BB1
+    BB1 -->|"CONDITIONAL JUMP"| BB4
+    BB1 -->|"FALL THROUGH"| BB2
+    BB2 -->|"CONDITIONAL JUMP"| BB4
+    BB2 -->|"FALL THROUGH"| BB3
+    BB3 -->|"FALL THROUGH"| BB4
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x3920a4 | 0x3920af | 3 |
+| 1 | 0x3920b0 | 0x3920b3 | 1 |
+| 2 | 0x3920b4 | 0x3920b7 | 1 |
+| 3 | 0x3920b8 | 0x3920c3 | 3 |
+| 4 | 0x3920c4 | 0x3920c7 | 1 |
+
+## Dominance Tree
+
+| Immediate Dominator | Dominated Block |
+| --- | --- |
+| 0 | 1 |
+| 1 | 2 |
+| 2 | 3 |
+| 0 | 4 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | png_ptr | typedef png_const_structrp png_struct... |
+| parameter | info_ptr | typedef png_inforp png_info * |
+| parameter | spalettes | typedef png_sPLT_tpp png_sPLT_t * * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| global_write | addr: (register, 0x4010, 8) |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Reference Graph
+
+**Incoming:** 3 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x869f60` | — | — | INDIRECTION | No | Yes |
+| `0x894680` | — | — | DATA | No | Yes |

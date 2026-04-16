@@ -1,0 +1,622 @@
+# Function: `RxPipelineNodeReplaceCluster`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x3785c0` |
+| **Signature** | `RxPipeline * RxPipelineNodeReplaceCluster(RxPipeline * pipeline, RxPipelineNode * node, RxClusterDefinition * oldClusterDef, RxClusterDefinition * newClusterDef)` |
+| **Return Type** | `RxPipeline *` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 47 |
+| **Body Range** | `0x3785c0` .. `0x37867b` |
+
+## Function Metadata
+
+**Comment:**
+
+p2define.cpp:1419
+DWARF DIE: 1081f3
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg29(x29)=???
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x3785c0
+ * Signature: RxPipeline * RxPipelineNodeReplaceCluster(RxPipeline * pipeline, RxPipelineNode * node, RxClusterDefinition * oldClusterDef, RxClusterDefinition * newClusterDef)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: _NodeClone @ 0x3780d8 | (global)
+ * TYPE: RxNodeDefinition * | RxNodeDefinition
+ * TYPE: RxPipeline * | RxPipeline
+ * TYPE: RxPipelineNode * | RxPipelineNode
+ * TYPE: RxClusterRef * | RxClusterRef
+ * TYPE: RxClusterDefinition * | RxClusterDefinition
+ * TYPE: uint | uint
+ */
+
+/* p2define.cpp:1419
+   DWARF DIE: 1081f3
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg29(x29)=??? */
+
+RxPipeline *
+RxPipelineNodeReplaceCluster
+          (RxPipeline *pipeline,RxPipelineNode *node,RxClusterDefinition *oldClusterDef,
+          RxClusterDefinition *newClusterDef)
+
+{
+  uint uVar1;
+  RxNodeDefinition *pRVar2;
+  RxClusterRef *pRVar3;
+  uint uVar4;
+  
+                    /* Begin: lexical_block_0
+                       Unresolved local var: RwUInt32 i@[???]
+                       Unresolved local var: RxIoSpec * iospec@[???] */
+  if ((((pipeline != (RxPipeline *)0x0) && (node != (RxPipelineNode *)0x0)) &&
+      (pipeline->locked != 0)) &&
+     (((newClusterDef != (RxClusterDefinition *)0x0 && (oldClusterDef != (RxClusterDefinition *)0x0)
+       ) && ((pRVar2 = node->nodeDef, pRVar2 != (RxNodeDefinition *)0x0 &&
+             (uVar1 = (pRVar2->io).numClustersOfInterest, uVar1 != 0)))))) {
+    pRVar3 = (pRVar2->io).clustersOfInterest;
+    uVar4 = 0;
+    do {
+      if (pRVar3->clusterDef == oldClusterDef) break;
+      uVar4 = uVar4 + 1;
+      pRVar3 = pRVar3 + 1;
+    } while (uVar4 < uVar1);
+    if (uVar4 != uVar1) {
+                    /* Begin: lexical_block_0_0
+                       Unresolved local var: RxNodeDefinition * nodespec@[???] */
+      pRVar2 = _NodeClone(node,(RxClusterDefinition *)0x0);
+      if (pRVar2 != (RxNodeDefinition *)0x0) {
+        (pRVar2->io).clustersOfInterest[uVar4].clusterDef = newClusterDef;
+        return pipeline;
+      }
+      return (RxPipeline *)0x0;
+    }
+  }
+  return (RxPipeline *)0x0;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x3785d8` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4000, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 1 | `0x3785d8` | **CBRANCH** | `` | `(ram, 0x37866c, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 2 | `0x3785e0` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4008, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 3 | `0x3785e0` | **CBRANCH** | `` | `(ram, 0x37866c, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 4 | `0x3785e4` | **LOAD** | `(unique, 0x48f00, 4)` | `(const, 0x1b1, 4), (unique, 0x10000029, 8)` | Load value from memory address |
+| 5 | `0x3785e4` | **PTRSUB** | `(unique, 0x10000029, 8)` | `(register, 0x4000, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 6 | `0x3785e8` | **INT_NOTEQUAL** | `(unique, 0x31500, 1)` | `(unique, 0x48f00, 4), (const, 0x0, 4)` | Integer inequality comparison (!=) |
+| 7 | `0x3785e8` | **CBRANCH** | `` | `(ram, 0x37866c, 1), (unique, 0x31500, 1)` | Conditional branch based on boolean condition |
+| 8 | `0x3785f0` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4018, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 9 | `0x3785f0` | **CBRANCH** | `` | `(ram, 0x37866c, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 10 | `0x3785f4` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4010, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 11 | `0x3785f4` | **CBRANCH** | `` | `(ram, 0x37866c, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 12 | `0x3785f8` | **LOAD** | `(register, 0x4048, 8)` | `(const, 0x1b1, 4), (unique, 0x10000031, 8)` | Load value from memory address |
+| 13 | `0x3785f8` | **PTRSUB** | `(unique, 0x10000031, 8)` | `(register, 0x4008, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 14 | `0x3785fc` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4048, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 15 | `0x3785fc` | **CBRANCH** | `` | `(ram, 0x37866c, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 16 | `0x378600` | **LOAD** | `(unique, 0x48f00, 4)` | `(const, 0x1b1, 4), (unique, 0x1000006a, 8)` | Load value from memory address |
+| 17 | `0x378600` | **PTRSUB** | `(unique, 0xc000, 8)` | `(register, 0x4048, 8), (const, 0x40, 8)` | Pointer subtraction or struct field offset access |
+| 18 | `0x378600` | **PTRSUB** | `(unique, 0x1000006a, 8)` | `(unique, 0xc000, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 19 | `0x378604` | **INT_NOTEQUAL** | `(unique, 0x31500, 1)` | `(unique, 0x48f00, 4), (const, 0x0, 4)` | Integer inequality comparison (!=) |
+| 20 | `0x378604` | **CBRANCH** | `` | `(ram, 0x37863c, 1), (unique, 0x31500, 1)` | Conditional branch based on boolean condition |
+| 21 | `0x378608` | **LOAD** | `(register, 0x4048, 8)` | `(const, 0x1b1, 4), (unique, 0xc200, 8)` | Load value from memory address |
+| 22 | `0x378608` | **PTRSUB** | `(unique, 0x10000072, 8)` | `(register, 0x4048, 8), (const, 0x40, 8)` | Pointer subtraction or struct field offset access |
+| 23 | `0x378608` | **PTRSUB** | `(unique, 0xc200, 8)` | `(unique, 0x10000072, 8), (const, 0x8, 8)` | Pointer subtraction or struct field offset access |
+| 24 | `0x37860c` | **COPY** | `(register, 0x40a8, 4)` | `(const, 0x0, 4)` | Direct copy/assignment of a value |
+| 25 | `0x378610` | **LOAD** | `(register, 0x4050, 8)` | `(const, 0x1b1, 4), (unique, 0x10000082, 8)` | Load value from memory address |
+| 26 | `0x378610` | **MULTIEQUAL** | `(register, 0x4048, 8)` | `(register, 0x4048, 8), (unique, 0x23700, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 27 | `0x378610` | **MULTIEQUAL** | `(register, 0x40a8, 4)` | `(register, 0x40a8, 4), (unique, 0x22f00, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 28 | `0x378610` | **PTRSUB** | `(unique, 0x10000082, 8)` | `(register, 0x4048, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 29 | `0x378614` | **INT_EQUAL** | `(register, 0x108, 1)` | `(register, 0x4050, 8), (register, 0x4010, 8)` | Integer equality comparison (==) |
+| 30 | `0x378618` | **CBRANCH** | `` | `(ram, 0x37862c, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 31 | `0x37861c` | **INT_ADD** | `(unique, 0x22f00, 4)` | `(register, 0x40a8, 4), (const, 0x1, 4)` | Integer addition |
+| 32 | `0x378620` | **INT_LESS** | `(register, 0x105, 1)` | `(unique, 0x22f00, 4), (unique, 0x48f00, 4)` | Unsigned integer less-than (<) |
+| 33 | `0x378624` | **PTRADD** | `(unique, 0x23700, 8)` | `(register, 0x4048, 8), (const, 0x1, 8), (const, 0x10, 8)` | Pointer arithmetic with element-size scaling |
+| 34 | `0x378628` | **CBRANCH** | `` | `(ram, 0x378610, 1), (register, 0x105, 1)` | Conditional branch based on boolean condition |
+| 35 | `0x37862c` | **INT_NOTEQUAL** | `(register, 0x108, 1)` | `(register, 0x40a8, 4), (unique, 0x48f00, 4)` | Integer inequality comparison (!=) |
+| 36 | `0x37862c` | **MULTIEQUAL** | `(register, 0x40a8, 4)` | `(register, 0x40a8, 4), (unique, 0x22f00, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 37 | `0x378630` | **CBRANCH** | `` | `(ram, 0x378648, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 38 | `0x378650` | **CALL** | `(register, 0x4000, 8)` | `(ram, 0x3780d8, 8), (register, 0x4008, 8), (const, 0x0, 8)` | Direct function call |
+| 39 | `0x378654` | **INT_NOTEQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4000, 8), (const, 0x0, 8)` | Integer inequality comparison (!=) |
+| 40 | `0x378654` | **CBRANCH** | `` | `(ram, 0x37866c, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 41 | `0x378658` | **LOAD** | `(register, 0x4040, 8)` | `(const, 0x1b1, 4), (unique, 0xc200, 8)` | Load value from memory address |
+| 42 | `0x378658` | **PTRSUB** | `(unique, 0x10000041, 8)` | `(register, 0x4000, 8), (const, 0x40, 8)` | Pointer subtraction or struct field offset access |
+| 43 | `0x378658` | **PTRSUB** | `(unique, 0xc200, 8)` | `(unique, 0x10000041, 8), (const, 0x8, 8)` | Pointer subtraction or struct field offset access |
+| 44 | `0x37865c` | **INT_ZEXT** | `(register, 0x4048, 8)` | `(register, 0x40a8, 4)` | Zero-extend integer to a larger bit-width |
+| 45 | `0x378668` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x10000059, 8), (register, 0x4018, 8)` | Store value to memory address |
+| 46 | `0x378668` | **PTRADD** | `(unique, 0xe300, 8)` | `(register, 0x4040, 8), (register, 0x4048, 8), (const, 0x10, 8)` | Pointer arithmetic with element-size scaling |
+| 47 | `0x378668` | **PTRSUB** | `(unique, 0x10000059, 8)` | `(unique, 0xe300, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 48 | `0x37866c` | **COPY** | `(register, 0x4000, 8)` | `(const, 0x0, 8)` | Direct copy/assignment of a value |
+| 49 | `0x37866c` | **COPY** | `(register, 0x4000, 8)` | `(register, 0x4000, 8)` | Direct copy/assignment of a value |
+| 50 | `0x37866c` | **COPY** | `(register, 0x4000, 8)` | `(const, 0x0, 8)` | Direct copy/assignment of a value |
+| 51 | `0x378678` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 8)` | Return from current function |
+| 52 | `0x378678` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 8)` | Return from current function |
+| 53 | `0x378678` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 8)` | Return from current function |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| INT_NOTEQUAL | Integer inequality comparison (!=) |
+| CBRANCH | Conditional branch based on boolean condition |
+| LOAD | Load value from memory address |
+| PTRSUB | Pointer subtraction or struct field offset access |
+| COPY | Direct copy/assignment of a value |
+| MULTIEQUAL | SSA phi-node: merge values from multiple control-flow paths |
+| INT_EQUAL | Integer equality comparison (==) |
+| INT_ADD | Integer addition |
+| INT_LESS | Unsigned integer less-than (<) |
+| PTRADD | Pointer arithmetic with element-size scaling |
+| CALL | Direct function call |
+| INT_ZEXT | Zero-extend integer to a larger bit-width |
+| STORE | Store value to memory address |
+| RETURN | Return from current function |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| pRVar2 | (register, 0x4000, 8) | ? | — | 122 | 339 | 217 |
+| pRVar2 | (register, 0x4048, 8) | ? | — | 40 | 346 | 306 |
+| pipeline | (register, 0x4000, 8) | ? | — | 24 | 352 | 328 |
+| node | (register, 0x4008, 8) | ? | — | 27 | 337 | 310 |
+| pRVar3 | (unique, 0x23700, 8) | ? | — | 277 | 349 | 72 |
+| pRVar3 | (register, 0x4048, 8) | ? | — | 277 | 349 | 72 |
+| pRVar3 | (register, 0x4048, 8) | ? | — | 49 | 277 | 228 |
+| oldClusterDef | (register, 0x4010, 8) | ? | — | 37 | 58 | 21 |
+| newClusterDef | (register, 0x4018, 8) | ? | — | 35 | 135 | 100 |
+| uVar1 | (unique, 0x48f00, 4) | ? | — | 44 | 93 | 49 |
+| uVar4 | (unique, 0x22f00, 4) | ? | — | 67 | 310 | 243 |
+| uVar4 | (register, 0x40a8, 4) | ? | — | 93 | 310 | 217 |
+| uVar4 | (register, 0x40a8, 4) | ? | — | 67 | 310 | 243 |
+| uVar4 | (register, 0x40a8, 4) | ? | — | 308 | 309 | 1 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| pipeline | RxPipeline * | 1 |
+| node | RxPipelineNode * | 1 |
+| oldClusterDef | RxClusterDefinition * | 1 |
+| newClusterDef | RxClusterDefinition * | 1 |
+
+### SSA Return Variables
+
+| Name | Type | SSA Node |
+| --- | --- | --- |
+| pRVar2 | RxNodeDefinition * | (register, 0x4000, 8) |
+| pipeline | RxPipeline * | (register, 0x4000, 8) |
+
+### SSA Phi Nodes
+
+| Variable | Output | Address | Inputs |
+| --- | --- | --- | --- |
+| pRVar3 | (register, 0x4048, 8) | 0x378610 | PTRSUB@0x378610, PTRADD@0x378624 |
+| uVar4 | (register, 0x40a8, 4) | 0x37862c | INT_NOTEQUAL@0x37862c, INT_ZEXT@0x37865c |
+| uVar4 | (register, 0x40a8, 4) | 0x378610 | INT_ADD@0x37861c, MULTIEQUAL@0x37862c |
+
+### SSA Def-Use Graph
+
+Nodes: 14 | Edges: 40
+
+## Decompiler AST
+
+Nodes: 124 | Edges: 123
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x3785c0 | — |
+| block_1 | BlockNode | B1 | 0x3785dc | — |
+| block_2 | BlockNode | B2 | 0x3785e4 | — |
+| block_3 | BlockNode | B3 | 0x3785ec | — |
+| block_4 | BlockNode | B4 | 0x3785f4 | — |
+| block_5 | BlockNode | B5 | 0x3785f8 | — |
+| block_6 | BlockNode | B6 | 0x378600 | — |
+| block_7 | BlockNode | B7 | 0x378608 | — |
+| block_8 | BlockNode | B8 | 0x378610 | — |
+| block_9 | BlockNode | B9 | 0x37861c | — |
+| block_10 | BlockNode | B10 | 0x37862c | — |
+| block_11 | BlockNode | B11 | 0x378648 | — |
+| block_12 | BlockNode | B12 | 0x37866c | — |
+| block_13 | BlockNode | B13 | 0x378658 | — |
+| block_14 | BlockNode | B14 | 0x37866c | — |
+| stmt_0 | StmtNode | assignment | 0x3785d8 | 0 |
+| expr_1 | ExprNode | (unique, 0x31600, 1) (register, 0x4000, 8), (const, 0x0, 8) | — | — |
+| stmt_2 | StmtNode | branch | 0x3785d8 | 1 |
+| expr_3 | ExprNode | None (ram, 0x37866c, 1), (unique, 0x31600, 1) | — | — |
+| stmt_4 | StmtNode | assignment | 0x3785e0 | 2 |
+| expr_5 | ExprNode | (unique, 0x31600, 1) (register, 0x4008, 8), (const, 0x0, 8) | — | — |
+| stmt_6 | StmtNode | branch | 0x3785e0 | 3 |
+| expr_7 | ExprNode | None (ram, 0x37866c, 1), (unique, 0x31600, 1) | — | — |
+| stmt_8 | StmtNode | load | 0x3785e4 | 4 |
+| expr_9 | ExprNode | (unique, 0x48f00, 4) (const, 0x1b1, 4), (unique, 0x10000029, 8) | — | — |
+| stmt_10 | StmtNode | assignment | 0x3785e4 | 5 |
+| expr_11 | ExprNode | (unique, 0x10000029, 8) (register, 0x4000, 8), (const, 0x0, 8) | — | — |
+| stmt_12 | StmtNode | assignment | 0x3785e8 | 6 |
+| expr_13 | ExprNode | (unique, 0x31500, 1) (unique, 0x48f00, 4), (const, 0x0, 4) | — | — |
+| stmt_14 | StmtNode | branch | 0x3785e8 | 7 |
+| expr_15 | ExprNode | None (ram, 0x37866c, 1), (unique, 0x31500, 1) | — | — |
+| stmt_16 | StmtNode | assignment | 0x3785f0 | 8 |
+| expr_17 | ExprNode | (unique, 0x31600, 1) (register, 0x4018, 8), (const, 0x0, 8) | — | — |
+| stmt_18 | StmtNode | branch | 0x3785f0 | 9 |
+| expr_19 | ExprNode | None (ram, 0x37866c, 1), (unique, 0x31600, 1) | — | — |
+| stmt_20 | StmtNode | assignment | 0x3785f4 | 10 |
+| expr_21 | ExprNode | (unique, 0x31600, 1) (register, 0x4010, 8), (const, 0x0, 8) | — | — |
+| stmt_22 | StmtNode | branch | 0x3785f4 | 11 |
+| expr_23 | ExprNode | None (ram, 0x37866c, 1), (unique, 0x31600, 1) | — | — |
+| stmt_24 | StmtNode | load | 0x3785f8 | 12 |
+| expr_25 | ExprNode | (register, 0x4048, 8) (const, 0x1b1, 4), (unique, 0x10000031, 8) | — | — |
+| stmt_26 | StmtNode | assignment | 0x3785f8 | 13 |
+| expr_27 | ExprNode | (unique, 0x10000031, 8) (register, 0x4008, 8), (const, 0x0, 8) | — | — |
+| stmt_28 | StmtNode | assignment | 0x3785fc | 14 |
+| expr_29 | ExprNode | (unique, 0x31600, 1) (register, 0x4048, 8), (const, 0x0, 8) | — | — |
+| stmt_30 | StmtNode | branch | 0x3785fc | 15 |
+| expr_31 | ExprNode | None (ram, 0x37866c, 1), (unique, 0x31600, 1) | — | — |
+| stmt_32 | StmtNode | load | 0x378600 | 16 |
+| expr_33 | ExprNode | (unique, 0x48f00, 4) (const, 0x1b1, 4), (unique, 0x1000006a, 8) | — | — |
+| stmt_34 | StmtNode | assignment | 0x378600 | 17 |
+| expr_35 | ExprNode | (unique, 0xc000, 8) (register, 0x4048, 8), (const, 0x40, 8) | — | — |
+| stmt_36 | StmtNode | assignment | 0x378600 | 18 |
+| expr_37 | ExprNode | (unique, 0x1000006a, 8) (unique, 0xc000, 8), (const, 0x0, 8) | — | — |
+| stmt_38 | StmtNode | assignment | 0x378604 | 19 |
+| expr_39 | ExprNode | (unique, 0x31500, 1) (unique, 0x48f00, 4), (const, 0x0, 4) | — | — |
+| stmt_40 | StmtNode | branch | 0x378604 | 20 |
+| expr_41 | ExprNode | None (ram, 0x37863c, 1), (unique, 0x31500, 1) | — | — |
+| stmt_42 | StmtNode | load | 0x378608 | 21 |
+| expr_43 | ExprNode | (register, 0x4048, 8) (const, 0x1b1, 4), (unique, 0xc200, 8) | — | — |
+| stmt_44 | StmtNode | assignment | 0x378608 | 22 |
+| expr_45 | ExprNode | (unique, 0x10000072, 8) (register, 0x4048, 8), (const, 0x40, 8) | — | — |
+| stmt_46 | StmtNode | assignment | 0x378608 | 23 |
+| expr_47 | ExprNode | (unique, 0xc200, 8) (unique, 0x10000072, 8), (const, 0x8, 8) | — | — |
+| stmt_48 | StmtNode | assignment | 0x37860c | 24 |
+| expr_49 | ExprNode | (register, 0x40a8, 4) (const, 0x0, 4) | — | — |
+| stmt_50 | StmtNode | load | 0x378610 | 25 |
+| expr_51 | ExprNode | (register, 0x4050, 8) (const, 0x1b1, 4), (unique, 0x10000082, 8) | — | — |
+| stmt_52 | StmtNode | assignment | 0x378610 | 26 |
+| expr_53 | ExprNode | (register, 0x4048, 8) (register, 0x4048, 8), (unique, 0x23700, 8) | — | — |
+| stmt_54 | StmtNode | assignment | 0x378610 | 27 |
+| expr_55 | ExprNode | (register, 0x40a8, 4) (register, 0x40a8, 4), (unique, 0x22f00, 4) | — | — |
+| stmt_56 | StmtNode | assignment | 0x378610 | 28 |
+| expr_57 | ExprNode | (unique, 0x10000082, 8) (register, 0x4048, 8), (const, 0x0, 8) | — | — |
+| stmt_58 | StmtNode | assignment | 0x378614 | 29 |
+| expr_59 | ExprNode | (register, 0x108, 1) (register, 0x4050, 8), (register, 0x4010, 8) | — | — |
+| stmt_60 | StmtNode | branch | 0x378618 | 30 |
+| expr_61 | ExprNode | None (ram, 0x37862c, 1), (register, 0x108, 1) | — | — |
+| stmt_62 | StmtNode | assignment | 0x37861c | 31 |
+| expr_63 | ExprNode | (unique, 0x22f00, 4) (register, 0x40a8, 4), (const, 0x1, 4) | — | — |
+| stmt_64 | StmtNode | assignment | 0x378620 | 32 |
+| expr_65 | ExprNode | (register, 0x105, 1) (unique, 0x22f00, 4), (unique, 0x48f00, 4) | — | — |
+| stmt_66 | StmtNode | assignment | 0x378624 | 33 |
+| expr_67 | ExprNode | (unique, 0x23700, 8) (register, 0x4048, 8), (const, 0x1, 8), (const, 0x10, 8) | — | — |
+| stmt_68 | StmtNode | branch | 0x378628 | 34 |
+| expr_69 | ExprNode | None (ram, 0x378610, 1), (register, 0x105, 1) | — | — |
+| stmt_70 | StmtNode | assignment | 0x37862c | 35 |
+| expr_71 | ExprNode | (register, 0x108, 1) (register, 0x40a8, 4), (unique, 0x48f00, 4) | — | — |
+| stmt_72 | StmtNode | assignment | 0x37862c | 36 |
+| expr_73 | ExprNode | (register, 0x40a8, 4) (register, 0x40a8, 4), (unique, 0x22f00, 4) | — | — |
+| stmt_74 | StmtNode | branch | 0x378630 | 37 |
+| expr_75 | ExprNode | None (ram, 0x378648, 1), (register, 0x108, 1) | — | — |
+| stmt_76 | StmtNode | call | 0x378650 | 38 |
+| expr_77 | ExprNode | (register, 0x4000, 8) (ram, 0x3780d8, 8), (register, 0x4008, 8), (const, 0x0, 8) | — | — |
+| stmt_78 | StmtNode | assignment | 0x378654 | 39 |
+| expr_79 | ExprNode | (unique, 0x31600, 1) (register, 0x4000, 8), (const, 0x0, 8) | — | — |
+| stmt_80 | StmtNode | branch | 0x378654 | 40 |
+| expr_81 | ExprNode | None (ram, 0x37866c, 1), (unique, 0x31600, 1) | — | — |
+| stmt_82 | StmtNode | load | 0x378658 | 41 |
+| expr_83 | ExprNode | (register, 0x4040, 8) (const, 0x1b1, 4), (unique, 0xc200, 8) | — | — |
+| stmt_84 | StmtNode | assignment | 0x378658 | 42 |
+| expr_85 | ExprNode | (unique, 0x10000041, 8) (register, 0x4000, 8), (const, 0x40, 8) | — | — |
+| stmt_86 | StmtNode | assignment | 0x378658 | 43 |
+| expr_87 | ExprNode | (unique, 0xc200, 8) (unique, 0x10000041, 8), (const, 0x8, 8) | — | — |
+| stmt_88 | StmtNode | assignment | 0x37865c | 44 |
+| expr_89 | ExprNode | (register, 0x4048, 8) (register, 0x40a8, 4) | — | — |
+| stmt_90 | StmtNode | store | 0x378668 | 45 |
+| expr_91 | ExprNode | None (const, 0x1b1, 4), (unique, 0x10000059, 8), (register, 0x4018, 8) | — | — |
+| stmt_92 | StmtNode | assignment | 0x378668 | 46 |
+| expr_93 | ExprNode | (unique, 0xe300, 8) (register, 0x4040, 8), (register, 0x4048, 8), (const, 0x1... | — | — |
+| stmt_94 | StmtNode | assignment | 0x378668 | 47 |
+| expr_95 | ExprNode | (unique, 0x10000059, 8) (unique, 0xe300, 8), (const, 0x0, 8) | — | — |
+| stmt_96 | StmtNode | assignment | 0x37866c | 48 |
+| expr_97 | ExprNode | (register, 0x4000, 8) (const, 0x0, 8) | — | — |
+| stmt_98 | StmtNode | assignment | 0x37866c | 49 |
+| expr_99 | ExprNode | (register, 0x4000, 8) (register, 0x4000, 8) | — | — |
+| stmt_100 | StmtNode | assignment | 0x37866c | 50 |
+| expr_101 | ExprNode | (register, 0x4000, 8) (const, 0x0, 8) | — | — |
+| stmt_102 | StmtNode | return | 0x378678 | 51 |
+| expr_103 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 8) | — | — |
+| stmt_104 | StmtNode | return | 0x378678 | 52 |
+| expr_105 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 8) | — | — |
+| stmt_106 | StmtNode | return | 0x378678 | 53 |
+| expr_107 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 8) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x3785d8 | (unique, 0x31600, 1) = int_notequal((register, 0x4000, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4000, 8), (const, 0x0, 8) | inferred |
+| 1 | 0x3785d8 | if ((unique, 0x31600, 1)) goto (ram, 0x37866c, 1) |  | (ram, 0x37866c, 1), (unique, 0x31600, 1) | inferred |
+| 2 | 0x3785e0 | (unique, 0x31600, 1) = int_notequal((register, 0x4008, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4008, 8), (const, 0x0, 8) | inferred |
+| 3 | 0x3785e0 | if ((unique, 0x31600, 1)) goto (ram, 0x37866c, 1) |  | (ram, 0x37866c, 1), (unique, 0x31600, 1) | inferred |
+| 4 | 0x3785e4 | (unique, 0x48f00, 4) = *((const, 0x1b1, 4)) | (unique, 0x48f00, 4) | (const, 0x1b1, 4), (unique, 0x10000029, 8) | exact |
+| 5 | 0x3785e4 | (unique, 0x10000029, 8) = ptrsub((register, 0x4000, 8), (const, 0x0, 8)) | (unique, 0x10000029, 8) | (register, 0x4000, 8), (const, 0x0, 8) | inferred |
+| 6 | 0x3785e8 | (unique, 0x31500, 1) = int_notequal((unique, 0x48f00, 4), (const, 0x0, 4)) | (unique, 0x31500, 1) | (unique, 0x48f00, 4), (const, 0x0, 4) | inferred |
+| 7 | 0x3785e8 | if ((unique, 0x31500, 1)) goto (ram, 0x37866c, 1) |  | (ram, 0x37866c, 1), (unique, 0x31500, 1) | inferred |
+| 8 | 0x3785f0 | (unique, 0x31600, 1) = int_notequal((register, 0x4018, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4018, 8), (const, 0x0, 8) | inferred |
+| 9 | 0x3785f0 | if ((unique, 0x31600, 1)) goto (ram, 0x37866c, 1) |  | (ram, 0x37866c, 1), (unique, 0x31600, 1) | inferred |
+| 10 | 0x3785f4 | (unique, 0x31600, 1) = int_notequal((register, 0x4010, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4010, 8), (const, 0x0, 8) | inferred |
+| 11 | 0x3785f4 | if ((unique, 0x31600, 1)) goto (ram, 0x37866c, 1) |  | (ram, 0x37866c, 1), (unique, 0x31600, 1) | inferred |
+| 12 | 0x3785f8 | (register, 0x4048, 8) = *((const, 0x1b1, 4)) | (register, 0x4048, 8) | (const, 0x1b1, 4), (unique, 0x10000031, 8) | exact |
+| 13 | 0x3785f8 | (unique, 0x10000031, 8) = ptrsub((register, 0x4008, 8), (const, 0x0, 8)) | (unique, 0x10000031, 8) | (register, 0x4008, 8), (const, 0x0, 8) | inferred |
+| 14 | 0x3785fc | (unique, 0x31600, 1) = int_notequal((register, 0x4048, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4048, 8), (const, 0x0, 8) | inferred |
+| 15 | 0x3785fc | if ((unique, 0x31600, 1)) goto (ram, 0x37866c, 1) |  | (ram, 0x37866c, 1), (unique, 0x31600, 1) | inferred |
+| 16 | 0x378600 | (unique, 0x48f00, 4) = *((const, 0x1b1, 4)) | (unique, 0x48f00, 4) | (const, 0x1b1, 4), (unique, 0x1000006a, 8) | exact |
+| 17 | 0x378600 | (unique, 0xc000, 8) = ptrsub((register, 0x4048, 8), (const, 0x40, 8)) | (unique, 0xc000, 8) | (register, 0x4048, 8), (const, 0x40, 8) | inferred |
+| 18 | 0x378600 | (unique, 0x1000006a, 8) = ptrsub((unique, 0xc000, 8), (const, 0x0, 8)) | (unique, 0x1000006a, 8) | (unique, 0xc000, 8), (const, 0x0, 8) | inferred |
+| 19 | 0x378604 | (unique, 0x31500, 1) = int_notequal((unique, 0x48f00, 4), (const, 0x0, 4)) | (unique, 0x31500, 1) | (unique, 0x48f00, 4), (const, 0x0, 4) | inferred |
+| 20 | 0x378604 | if ((unique, 0x31500, 1)) goto (ram, 0x37863c, 1) |  | (ram, 0x37863c, 1), (unique, 0x31500, 1) | inferred |
+| 21 | 0x378608 | (register, 0x4048, 8) = *((const, 0x1b1, 4)) | (register, 0x4048, 8) | (const, 0x1b1, 4), (unique, 0xc200, 8) | exact |
+| 22 | 0x378608 | (unique, 0x10000072, 8) = ptrsub((register, 0x4048, 8), (const, 0x40, 8)) | (unique, 0x10000072, 8) | (register, 0x4048, 8), (const, 0x40, 8) | inferred |
+| 23 | 0x378608 | (unique, 0xc200, 8) = ptrsub((unique, 0x10000072, 8), (const, 0x8, 8)) | (unique, 0xc200, 8) | (unique, 0x10000072, 8), (const, 0x8, 8) | inferred |
+| 24 | 0x37860c | (register, 0x40a8, 4) = copy((const, 0x0, 4)) | (register, 0x40a8, 4) | (const, 0x0, 4) | inferred |
+| 25 | 0x378610 | (register, 0x4050, 8) = *((const, 0x1b1, 4)) | (register, 0x4050, 8) | (const, 0x1b1, 4), (unique, 0x10000082, 8) | exact |
+| 26 | 0x378610 | (register, 0x4048, 8) = phi((register, 0x4048, 8), (unique, 0x23700, 8)) | (register, 0x4048, 8) | (register, 0x4048, 8), (unique, 0x23700, 8) | inferred |
+| 27 | 0x378610 | (register, 0x40a8, 4) = phi((register, 0x40a8, 4), (unique, 0x22f00, 4)) | (register, 0x40a8, 4) | (register, 0x40a8, 4), (unique, 0x22f00, 4) | inferred |
+| 28 | 0x378610 | (unique, 0x10000082, 8) = ptrsub((register, 0x4048, 8), (const, 0x0, 8)) | (unique, 0x10000082, 8) | (register, 0x4048, 8), (const, 0x0, 8) | inferred |
+| 29 | 0x378614 | (register, 0x108, 1) = int_equal((register, 0x4050, 8), (register, 0x4010, 8)) | (register, 0x108, 1) | (register, 0x4050, 8), (register, 0x4010, 8) | inferred |
+| 30 | 0x378618 | if ((register, 0x108, 1)) goto (ram, 0x37862c, 1) |  | (ram, 0x37862c, 1), (register, 0x108, 1) | inferred |
+| 31 | 0x37861c | (unique, 0x22f00, 4) = (register, 0x40a8, 4) + (const, 0x1, 4) | (unique, 0x22f00, 4) | (register, 0x40a8, 4), (const, 0x1, 4) | exact |
+| 32 | 0x378620 | (register, 0x105, 1) = int_less((unique, 0x22f00, 4), (unique, 0x48f00, 4)) | (register, 0x105, 1) | (unique, 0x22f00, 4), (unique, 0x48f00, 4) | inferred |
+| 33 | 0x378624 | (unique, 0x23700, 8) = ptradd((register, 0x4048, 8), (const, 0x1, 8), (const, 0x10, 8)) | (unique, 0x23700, 8) | (register, 0x4048, 8), (const, 0x1, 8), (const, 0x10, 8) | inferred |
+| 34 | 0x378628 | if ((register, 0x105, 1)) goto (ram, 0x378610, 1) |  | (ram, 0x378610, 1), (register, 0x105, 1) | inferred |
+| 35 | 0x37862c | (register, 0x108, 1) = int_notequal((register, 0x40a8, 4), (unique, 0x48f00, 4)) | (register, 0x108, 1) | (register, 0x40a8, 4), (unique, 0x48f00, 4) | inferred |
+| 36 | 0x37862c | (register, 0x40a8, 4) = phi((register, 0x40a8, 4), (unique, 0x22f00, 4)) | (register, 0x40a8, 4) | (register, 0x40a8, 4), (unique, 0x22f00, 4) | inferred |
+| 37 | 0x378630 | if ((register, 0x108, 1)) goto (ram, 0x378648, 1) |  | (ram, 0x378648, 1), (register, 0x108, 1) | inferred |
+| 38 | 0x378650 | (register, 0x4000, 8) = (ram, 0x3780d8, 8)((register, 0x4008, 8), (const, 0x0, 8)) | (register, 0x4000, 8) | (ram, 0x3780d8, 8), (register, 0x4008, 8), (const, 0x0, 8) | inferred |
+| 39 | 0x378654 | (unique, 0x31600, 1) = int_notequal((register, 0x4000, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4000, 8), (const, 0x0, 8) | inferred |
+| 40 | 0x378654 | if ((unique, 0x31600, 1)) goto (ram, 0x37866c, 1) |  | (ram, 0x37866c, 1), (unique, 0x31600, 1) | inferred |
+| 41 | 0x378658 | (register, 0x4040, 8) = *((const, 0x1b1, 4)) | (register, 0x4040, 8) | (const, 0x1b1, 4), (unique, 0xc200, 8) | exact |
+| 42 | 0x378658 | (unique, 0x10000041, 8) = ptrsub((register, 0x4000, 8), (const, 0x40, 8)) | (unique, 0x10000041, 8) | (register, 0x4000, 8), (const, 0x40, 8) | inferred |
+| 43 | 0x378658 | (unique, 0xc200, 8) = ptrsub((unique, 0x10000041, 8), (const, 0x8, 8)) | (unique, 0xc200, 8) | (unique, 0x10000041, 8), (const, 0x8, 8) | inferred |
+| 44 | 0x37865c | (register, 0x4048, 8) = int_zext((register, 0x40a8, 4)) | (register, 0x4048, 8) | (register, 0x40a8, 4) | inferred |
+| 45 | 0x378668 | *((unique, 0x10000059, 8)) = (register, 0x4018, 8) |  | (const, 0x1b1, 4), (unique, 0x10000059, 8), (register, 0x4018, 8) | exact |
+| 46 | 0x378668 | (unique, 0xe300, 8) = ptradd((register, 0x4040, 8), (register, 0x4048, 8), (const, 0x10, 8)) | (unique, 0xe300, 8) | (register, 0x4040, 8), (register, 0x4048, 8), (const, 0x10, 8) | inferred |
+| 47 | 0x378668 | (unique, 0x10000059, 8) = ptrsub((unique, 0xe300, 8), (const, 0x0, 8)) | (unique, 0x10000059, 8) | (unique, 0xe300, 8), (const, 0x0, 8) | inferred |
+| 48 | 0x37866c | (register, 0x4000, 8) = copy((const, 0x0, 8)) | (register, 0x4000, 8) | (const, 0x0, 8) | inferred |
+| 49 | 0x37866c | (register, 0x4000, 8) = copy((register, 0x4000, 8)) | (register, 0x4000, 8) | (register, 0x4000, 8) | inferred |
+| 50 | 0x37866c | (register, 0x4000, 8) = copy((const, 0x0, 8)) | (register, 0x4000, 8) | (const, 0x0, 8) | inferred |
+| 51 | 0x378678 | return (register, 0x4000, 8) |  | (const, 0x0, 8), (register, 0x4000, 8) | inferred |
+| 52 | 0x378678 | return (register, 0x4000, 8) |  | (const, 0x0, 8), (register, 0x4000, 8) | inferred |
+| 53 | 0x378678 | return (register, 0x4000, 8) |  | (const, 0x0, 8), (register, 0x4000, 8) | inferred |
+
+## Stack Variables
+
+| Offset | Name | Type | Source | SSA Instances | Reads | Writes |
+| --- | --- | --- | --- | --- | --- | --- |
+| -48 | local_30 | undefined8 | local | 0 | 0 | 0 |
+| -32 | local_20 | undefined8 | local | 0 | 0 | 0 |
+| -16 | local_10 | undefined8 | local | 0 | 0 | 0 |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 15 | **Edges:** 23
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x3785c0\n0x3785d8"]
+    BB1["Block 1\n0x3785dc\n0x3785e0"]
+    BB2["Block 2\n0x3785e4\n0x3785e8"]
+    BB3["Block 3\n0x3785ec\n0x3785f0"]
+    BB4["Block 4\n0x3785f4\n0x3785f4"]
+    BB5["Block 5\n0x3785f8\n0x3785fc"]
+    BB6["Block 6\n0x378600\n0x378604"]
+    BB7["Block 7\n0x378608\n0x37860c"]
+    BB8["Block 8\n0x378610\n0x378618"]
+    BB9["Block 9\n0x37861c\n0x378628"]
+    BB10["Block 10\n0x37862c\n0x378630"]
+    BB11["Block 11\n0x378648\n0x378654"]
+    BB12["Block 12\n0x37866c\n0x378678"]
+    BB13["Block 13\n0x378658\n0x378678"]
+    BB14["Block 14\n0x37866c\n0x378678"]
+    BB0 -->|"branch false"| BB14
+    BB0 -->|"branch true"| BB1
+    BB1 -->|"branch false"| BB14
+    BB1 -->|"branch true"| BB2
+    BB2 -->|"branch false"| BB14
+    BB2 -->|"branch true"| BB3
+    BB3 -->|"branch false"| BB14
+    BB3 -->|"branch true"| BB4
+    BB4 -->|"branch false"| BB14
+    BB4 -->|"branch true"| BB5
+    BB5 -->|"branch false"| BB14
+    BB5 -->|"branch true"| BB6
+    BB6 -->|"branch false"| BB14
+    BB6 -->|"branch true"| BB7
+    BB7 -->|"fallthrough"| BB8
+    BB8 -->|"branch false"| BB9
+    BB8 -->|"branch true"| BB10
+    BB9 -->|"branch false"| BB10
+    BB9 -->|"branch true"| BB8
+    BB10 -->|"branch false"| BB14
+    BB10 -->|"branch true"| BB11
+    BB11 -->|"branch false"| BB14
+    BB11 -->|"branch true"| BB13
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x3785c0 | 0x3785d8 | 0 | 2 |
+| 1 | 0x3785dc | 0x3785e0 | 1 | 2 |
+| 2 | 0x3785e4 | 0x3785e8 | 1 | 2 |
+| 3 | 0x3785ec | 0x3785f0 | 1 | 2 |
+| 4 | 0x3785f4 | 0x3785f4 | 1 | 2 |
+| 5 | 0x3785f8 | 0x3785fc | 1 | 2 |
+| 6 | 0x378600 | 0x378604 | 1 | 2 |
+| 7 | 0x378608 | 0x37860c | 1 | 1 |
+| 8 | 0x378610 | 0x378618 | 2 | 2 |
+| 9 | 0x37861c | 0x378628 | 1 | 2 |
+| 10 | 0x37862c | 0x378630 | 2 | 2 |
+| 11 | 0x378648 | 0x378654 | 1 | 2 |
+| 12 | 0x37866c | 0x378678 | 1 | 0 |
+| 13 | 0x378658 | 0x378678 | 1 | 0 |
+| 14 | 0x37866c | 0x378678 | 8 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 16 | **Edges:** 27
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x3785c0\n0x3785db"]
+    BB1["Block 1\n0x3785dc\n0x3785e3"]
+    BB2["Block 2\n0x3785e4\n0x3785eb"]
+    BB3["Block 3\n0x3785ec\n0x3785f3"]
+    BB4["Block 4\n0x3785f4\n0x3785f7"]
+    BB5["Block 5\n0x3785f8\n0x3785ff"]
+    BB6["Block 6\n0x378600\n0x378607"]
+    BB7["Block 7\n0x378608\n0x37860f"]
+    BB8["Block 8\n0x378610\n0x37861b"]
+    BB9["Block 9\n0x37861c\n0x37862b"]
+    BB10["Block 10\n0x37862c\n0x378633"]
+    BB11["Block 11\n0x378634\n0x37863b"]
+    BB12["Block 12\n0x37863c\n0x378647"]
+    BB13["Block 13\n0x378648\n0x378657"]
+    BB14["Block 14\n0x378658\n0x37866b"]
+    BB15["Block 15\n0x37866c\n0x37867b"]
+    BB0 -->|"CONDITIONAL JUMP"| BB15
+    BB0 -->|"FALL THROUGH"| BB1
+    BB1 -->|"CONDITIONAL JUMP"| BB15
+    BB1 -->|"FALL THROUGH"| BB2
+    BB2 -->|"CONDITIONAL JUMP"| BB15
+    BB2 -->|"FALL THROUGH"| BB3
+    BB3 -->|"CONDITIONAL JUMP"| BB15
+    BB3 -->|"FALL THROUGH"| BB4
+    BB4 -->|"CONDITIONAL JUMP"| BB15
+    BB4 -->|"FALL THROUGH"| BB5
+    BB5 -->|"CONDITIONAL JUMP"| BB15
+    BB5 -->|"FALL THROUGH"| BB6
+    BB6 -->|"CONDITIONAL JUMP"| BB12
+    BB6 -->|"FALL THROUGH"| BB7
+    BB7 -->|"FALL THROUGH"| BB8
+    BB8 -->|"CONDITIONAL JUMP"| BB10
+    BB8 -->|"FALL THROUGH"| BB9
+    BB9 -->|"CONDITIONAL JUMP"| BB8
+    BB9 -->|"FALL THROUGH"| BB10
+    BB10 -->|"CONDITIONAL JUMP"| BB13
+    BB10 -->|"FALL THROUGH"| BB11
+    BB11 -->|"UNCONDITIONAL JUMP"| BB15
+    BB12 -->|"CONDITIONAL JUMP"| BB11
+    BB12 -->|"FALL THROUGH"| BB13
+    BB13 -->|"CONDITIONAL JUMP"| BB15
+    BB13 -->|"FALL THROUGH"| BB14
+    BB14 -->|"FALL THROUGH"| BB15
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x3785c0 | 0x3785db | 7 |
+| 1 | 0x3785dc | 0x3785e3 | 2 |
+| 2 | 0x3785e4 | 0x3785eb | 2 |
+| 3 | 0x3785ec | 0x3785f3 | 2 |
+| 4 | 0x3785f4 | 0x3785f7 | 1 |
+| 5 | 0x3785f8 | 0x3785ff | 2 |
+| 6 | 0x378600 | 0x378607 | 2 |
+| 7 | 0x378608 | 0x37860f | 2 |
+| 8 | 0x378610 | 0x37861b | 3 |
+| 9 | 0x37861c | 0x37862b | 4 |
+| 10 | 0x37862c | 0x378633 | 2 |
+| 11 | 0x378634 | 0x37863b | 2 |
+| 12 | 0x37863c | 0x378647 | 3 |
+| 13 | 0x378648 | 0x378657 | 4 |
+| 14 | 0x378658 | 0x37866b | 5 |
+| 15 | 0x37866c | 0x37867b | 4 |
+
+## Dominance Tree
+
+| Immediate Dominator | Dominated Block |
+| --- | --- |
+| 0 | 1 |
+| 1 | 2 |
+| 2 | 3 |
+| 3 | 4 |
+| 4 | 5 |
+| 5 | 6 |
+| 6 | 7 |
+| 7 | 8 |
+| 8 | 9 |
+| 8 | 10 |
+| 10 | 11 |
+| 11 | 13 |
+| 0 | 14 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | pipeline | RxPipeline * |
+| parameter | node | RxPipelineNode * |
+| parameter | oldClusterDef | RxClusterDefinition * |
+| parameter | newClusterDef | RxClusterDefinition * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x3780d8, 8) |
+| global_write | addr: (unique, 0x10000059, 8) |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    RxPipelineNodeReplaceCluster["RxPipelineNodeReplaceCluster"]
+    _NodeClone_callee["_NodeClone"]
+    RxPipelineNodeReplaceCluster -->|"call"| _NodeClone_callee
+```
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `_NodeClone` | `—` | `0x3780d8` | `0x378650` | No | No |  |
+
+## Reference Graph
+
+**Incoming:** 3 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x8690c8` | — | — | INDIRECTION | No | Yes |
+| `0x890cf8` | — | — | DATA | No | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0xffffffffffffffd0` | — | RxPipelineNodeReplaceCluster | — | WRITE | Yes | Yes |

@@ -1,0 +1,500 @@
+# Function: `OS_MutexRelease`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x31c310` |
+| **Signature** | `void OS_MutexRelease(OSMutex fromMutex)` |
+| **Return Type** | `void` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.plt` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | Yes |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 4 |
+| **Body Range** | `0x31c310` .. `0x31c31f` |
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x31c310
+ * Signature: void OS_MutexRelease(OSMutex fromMutex)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: OS_MutexRelease @ 0x41b5b4 | (global)
+ * TYPE: typedef OSMutex void * | typedef OSMutex void
+ */
+
+void OS_MutexRelease(OSMutex fromMutex)
+
+{
+  OS_MutexRelease(fromMutex);
+  return;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x31c31c` | **CALL** | `` | `(ram, 0x41b5b4, 8), (register, 0x4000, 8)` | Direct function call |
+| 1 | `0x31c31c` | **RETURN** | `` | `(const, 0x0, 8)` | Return from current function |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| CALL | Direct function call |
+| RETURN | Return from current function |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| fromMutex | (register, 0x4000, 8) | ? | — | 11 | 11 | 0 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| fromMutex | typedef OSMutex void * | 1 |
+
+### SSA Def-Use Graph
+
+Nodes: 1 | Edges: 1
+
+## Decompiler AST
+
+Nodes: 6 | Edges: 5
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x31c310 | — |
+| stmt_0 | StmtNode | call | 0x31c31c | 0 |
+| expr_1 | ExprNode | None (ram, 0x41b5b4, 8), (register, 0x4000, 8) | — | — |
+| stmt_2 | StmtNode | return | 0x31c31c | 1 |
+| expr_3 | ExprNode | None (const, 0x0, 8) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x31c31c | (ram, 0x41b5b4, 8)((register, 0x4000, 8)) |  | (ram, 0x41b5b4, 8), (register, 0x4000, 8) | inferred |
+| 1 | 0x31c31c | return  |  | (const, 0x0, 8) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x31c310\n0x31c31c"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x31c310 | 0x31c31c | 0 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x31c310\n0x31c31f"]
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x31c310 | 0x31c31f | 4 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | fromMutex | typedef OSMutex void * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x41b5b4, 8) |
+| return | ['(const, 0x0, 8)'] |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    OS_MutexRelease["OS_MutexRelease"]
+    Create_caller["Create"]
+    Create_caller --> OS_MutexRelease
+    Process_caller["Process"]
+    Process_caller --> OS_MutexRelease
+    RQSetDescription_caller["RQSetDescription"]
+    RQSetDescription_caller --> OS_MutexRelease
+    Select_caller["Select"]
+    Select_caller --> OS_MutexRelease
+    OS_ApplicationStartup_caller["OS_ApplicationStartup"]
+    OS_ApplicationStartup_caller --> OS_MutexRelease
+    EvaluateRenderFlags_caller["EvaluateRenderFlags"]
+    EvaluateRenderFlags_caller --> OS_MutexRelease
+    Check_caller["Check"]
+    Check_caller --> OS_MutexRelease
+    SetScissor_caller["SetScissor"]
+    SetScissor_caller --> OS_MutexRelease
+    Create_caller["Create"]
+    Create_caller --> OS_MutexRelease
+    Set_caller["Set"]
+    Set_caller --> OS_MutexRelease
+    Flush_caller["Flush"]
+    Flush_caller --> OS_MutexRelease
+    Release_caller["Release"]
+    Release_caller --> OS_MutexRelease
+    Set_caller["Set"]
+    Set_caller --> OS_MutexRelease
+    BankLoadingThread_caller["BankLoadingThread"]
+    BankLoadingThread_caller --> OS_MutexRelease
+    CdStreamRemoveImages_caller["CdStreamRemoveImages"]
+    CdStreamRemoveImages_caller --> OS_MutexRelease
+    PlayTrack_caller["PlayTrack"]
+    PlayTrack_caller --> OS_MutexRelease
+    Delete_caller["Delete"]
+    Delete_caller --> OS_MutexRelease
+    AddLoaderTask_caller["AddLoaderTask"]
+    AddLoaderTask_caller --> OS_MutexRelease
+    emu_FlushAltRenderTarget_caller["emu_FlushAltRenderTarget"]
+    emu_FlushAltRenderTarget_caller --> OS_MutexRelease
+    Delete_caller["Delete"]
+    Delete_caller --> OS_MutexRelease
+    OpenGLRasterRenderFunc_caller["OpenGLRasterRenderFunc"]
+    OpenGLRasterRenderFunc_caller --> OS_MutexRelease
+    RQDrawNonIndexed_caller["RQDrawNonIndexed"]
+    RQDrawNonIndexed_caller --> OS_MutexRelease
+    GraphicsThread_caller["GraphicsThread"]
+    GraphicsThread_caller --> OS_MutexRelease
+    Resume_caller["Resume"]
+    Resume_caller --> OS_MutexRelease
+    HandleForceZOff_caller["HandleForceZOff"]
+    HandleForceZOff_caller --> OS_MutexRelease
+    Viewport_caller["Viewport"]
+    Viewport_caller --> OS_MutexRelease
+    RestoreCameraAfterMirror_caller["RestoreCameraAfterMirror"]
+    RestoreCameraAfterMirror_caller --> OS_MutexRelease
+    _rwOpenGLSetRenderState_caller["_rwOpenGLSetRenderState"]
+    _rwOpenGLSetRenderState_caller --> OS_MutexRelease
+    emu_glEnable_caller["emu_glEnable"]
+    emu_glEnable_caller --> OS_MutexRelease
+    LoadRequest_caller["LoadRequest"]
+    LoadRequest_caller --> OS_MutexRelease
+    RQCreateShader_caller["RQCreateShader"]
+    RQCreateShader_caller --> OS_MutexRelease
+    Delete_caller["Delete"]
+    Delete_caller --> OS_MutexRelease
+    Apply_caller["Apply"]
+    Apply_caller --> OS_MutexRelease
+    _rwOpenGLRasterShowRaster_caller["_rwOpenGLRasterShowRaster"]
+    _rwOpenGLRasterShowRaster_caller --> OS_MutexRelease
+    AssignShader_caller["AssignShader"]
+    AssignShader_caller --> OS_MutexRelease
+    Select_caller["Select"]
+    Select_caller --> OS_MutexRelease
+    emu_ShaderListCompile_caller["emu_ShaderListCompile"]
+    emu_ShaderListCompile_caller --> OS_MutexRelease
+    _rwOpenGLRasterClearRect_caller["_rwOpenGLRasterClearRect"]
+    _rwOpenGLRasterClearRect_caller --> OS_MutexRelease
+    HasLoadTask_caller["HasLoadTask"]
+    HasLoadTask_caller --> OS_MutexRelease
+    _CAEAudioChannel_caller["~CAEAudioChannel"]
+    _CAEAudioChannel_caller --> OS_MutexRelease
+    Delete_caller["Delete"]
+    Delete_caller --> OS_MutexRelease
+    Update_caller["Update"]
+    Update_caller --> OS_MutexRelease
+    CdStreamThread_caller["CdStreamThread"]
+    CdStreamThread_caller --> OS_MutexRelease
+    Select_caller["Select"]
+    Select_caller --> OS_MutexRelease
+    Create_caller["Create"]
+    Create_caller --> OS_MutexRelease
+    FlushChannels_caller["FlushChannels"]
+    FlushChannels_caller --> OS_MutexRelease
+    emu_ResolveShadowTarget_caller["emu_ResolveShadowTarget"]
+    emu_ResolveShadowTarget_caller --> OS_MutexRelease
+    CdStreamSync_caller["CdStreamSync"]
+    CdStreamSync_caller --> OS_MutexRelease
+    RQDeleteShader_caller["RQDeleteShader"]
+    RQDeleteShader_caller --> OS_MutexRelease
+    Set_caller["Set"]
+    Set_caller --> OS_MutexRelease
+    emu_glDisable_caller["emu_glDisable"]
+    emu_glDisable_caller --> OS_MutexRelease
+    UploadMip_caller["UploadMip"]
+    UploadMip_caller --> OS_MutexRelease
+    SetBonesConstant_caller["SetBonesConstant"]
+    SetBonesConstant_caller --> OS_MutexRelease
+    Delete_caller["Delete"]
+    Delete_caller --> OS_MutexRelease
+    Service_caller["Service"]
+    Service_caller --> OS_MutexRelease
+    Create_caller["Create"]
+    Create_caller --> OS_MutexRelease
+    _rwOpenGLSetInitialRenderState_caller["_rwOpenGLSetInitialRenderState"]
+    _rwOpenGLSetInitialRenderState_caller --> OS_MutexRelease
+    MainLoop_caller["MainLoop"]
+    MainLoop_caller --> OS_MutexRelease
+    Set_caller["Set"]
+    Set_caller --> OS_MutexRelease
+    OALService_caller["OALService"]
+    OALService_caller --> OS_MutexRelease
+    _rwOpenGLCameraClear_caller["_rwOpenGLCameraClear"]
+    _rwOpenGLCameraClear_caller --> OS_MutexRelease
+    SetCameraUpForMirror_caller["SetCameraUpForMirror"]
+    SetCameraUpForMirror_caller --> OS_MutexRelease
+    HandleTextureEnhancements_caller["HandleTextureEnhancements"]
+    HandleTextureEnhancements_caller --> OS_MutexRelease
+    HandleDecalZ_caller["HandleDecalZ"]
+    HandleDecalZ_caller --> OS_MutexRelease
+    Create_caller["Create"]
+    Create_caller --> OS_MutexRelease
+    SetMipMode_caller["SetMipMode"]
+    SetMipMode_caller --> OS_MutexRelease
+    Clear_caller["Clear"]
+    Clear_caller --> OS_MutexRelease
+    OS_MutexRelease_callee["OS_MutexRelease"]
+    OS_MutexRelease -->|"call"| OS_MutexRelease_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `Create` | `RQVertexBuffer` | `0x360420` |
+| `Process` | `RenderQueue` | `0x3677d4` |
+| `RQSetDescription` | `—` | `0x368b18` |
+| `Select` | `ES2Shader` | `0x362590` |
+| `OS_ApplicationStartup` | `—` | `0x80addc` |
+| `EvaluateRenderFlags` | `EmuShader` | `0x353368` |
+| `Check` | `CAEStreamThread` | `0x586cbc` |
+| `SetScissor` | `CWidget` | `0x473290` |
+| `Create` | `RQIndexBuffer` | `0x360740` |
+| `Set` | `RQIndexBuffer` | `0x368748` |
+| `Flush` | `RenderQueue` | `0x367878` |
+| `Release` | `OALBase` | `0x43a974` |
+| `Set` | `RQIndexBuffer` | `0x368644` |
+| `BankLoadingThread` | `—` | `0x4377d8` |
+| `CdStreamRemoveImages` | `—` | `0x48aee8` |
+| `PlayTrack` | `CAEStreamThread` | `0x586fe0` |
+| `Delete` | `RQVertexState` | `0x368c64` |
+| `AddLoaderTask` | `—` | `0x43764c` |
+| `emu_FlushAltRenderTarget` | `—` | `0x34f5b8` |
+| `Delete` | `RQRenderTarget` | `0x366250` |
+| `OpenGLRasterRenderFunc` | `—` | `0x341e10` |
+| `RQDrawNonIndexed` | `—` | `0x368e78` |
+| `GraphicsThread` | `—` | `0x367968` |
+| `Resume` | `CAEStreamThread` | `0x586ca4` |
+| `HandleForceZOff` | `—` | `0x34191c` |
+| `Viewport` | `RQRenderTarget` | `0x369728` |
+| `RestoreCameraAfterMirror` | `CCamera` | `0x5bd168` |
+| `_rwOpenGLSetRenderState` | `—` | `0x3406fc` |
+| `emu_glEnable` | `—` | `0x34e374` |
+| `LoadRequest` | `CAEMP3BankLoader` | `0x4382cc` |
+| `RQCreateShader` | `—` | `0x362a9c` |
+| `Delete` | `RQIndexBuffer` | `0x36897c` |
+| `Apply` | `RQVertexState` | `0x367fd8` |
+| `_rwOpenGLRasterShowRaster` | `—` | `0x3430b0` |
+| `AssignShader` | `EmuShader` | `0x352d60` |
+| `Select` | `RQRenderTarget` | `0x366024` |
+| `emu_ShaderListCompile` | `—` | `0x354060` |
+| `_rwOpenGLRasterClearRect` | `—` | `0x3423e8` |
+| `HasLoadTask` | `—` | `0x437728` |
+| `~CAEAudioChannel` | `CAEAudioChannel` | `0x56bce8` |
+| `Delete` | `RQVertexBuffer` | `0x368328` |
+| `Update` | `RQIndexBuffer` | `0x3684c0` |
+| `CdStreamThread` | `—` | `0x48aa00` |
+| `Select` | `ES2Texture` | `0x366ea0` |
+| `Create` | `RQRenderTarget` | `0x365d88` |
+| `FlushChannels` | `CStreaming` | `0x496d1c` |
+| `emu_ResolveShadowTarget` | `—` | `0x34ee78` |
+| `CdStreamSync` | `—` | `0x48ae10` |
+| `RQDeleteShader` | `—` | `0x362bd4` |
+| `Set` | `RQVertexBuffer` | `0x3680f4` |
+| `emu_glDisable` | `—` | `0x34e5f8` |
+| `UploadMip` | `ES2Texture` | `0x366c48` |
+| `SetBonesConstant` | `ES2Shader` | `0x3623f0` |
+| `Delete` | `RQTexture` | `0x365564` |
+| `Service` | `CAEMP3BankLoader` | `0x437f74` |
+| `Create` | `RQTexture` | `0x365438` |
+| `_rwOpenGLSetInitialRenderState` | `—` | `0x340f98` |
+| `MainLoop` | `CAEStreamThread` | `0x586b9c` |
+| `Set` | `RQVertexBuffer` | `0x367ec8` |
+| `OALService` | `—` | `0x439c5c` |
+| `_rwOpenGLCameraClear` | `—` | `0x33f03c` |
+| `SetCameraUpForMirror` | `CCamera` | `0x5bcfd4` |
+| `HandleTextureEnhancements` | `—` | `0x341688` |
+| `HandleDecalZ` | `—` | `0x341ae0` |
+| `Create` | `RQRenderTarget` | `0x365ed4` |
+| `SetMipMode` | `RQTexture` | `0x369208` |
+| `Clear` | `RQRenderTarget` | `0x369840` |
+| `emu_glReadPixels` | `—` | `0x347e98` |
+| `Update` | `RQVertexBuffer` | `0x367d5c` |
+| `RQDrawIndexed` | `—` | `0x368d54` |
+| `Create` | `RQVertexState` | `0x360a6c` |
+| `Reset` | `RenderQueue` | `0x367730` |
+| `FUN_00369004` | `—` | `0x369004` |
+| `SetWrap` | `RQTexture` | `0x3690e4` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `OS_MutexRelease` | `—` | `0x41b5b4` | `0x31c31c` | No | No |  |
+
+## Reference Graph
+
+**Incoming:** 125 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x3417a4` | HandleTextureEnhancements | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3419d0` | HandleForceZOff | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x341a9c` | HandleForceZOff | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x341b84` | HandleDecalZ | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x341c44` | HandleDecalZ | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x341d04` | HandleDecalZ | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x341db0` | HandleDecalZ | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x342120` | OpenGLRasterRenderFunc | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x342220` | OpenGLRasterRenderFunc | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3422e8` | OpenGLRasterRenderFunc | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x347fb8` | emu_glReadPixels | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34e4dc` | emu_glEnable | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34e5b8` | emu_glEnable | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x366d70` | ES2Texture::UploadMip | ES2Texture | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x366e54` | ES2Texture::UploadMip | ES2Texture | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x366f50` | ES2Texture::Select | ES2Texture | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x367e7c` | RQVertexBuffer::Update | RQVertexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x367f94` | RQVertexBuffer::Set | RQVertexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x368080` | RQVertexState::Apply | RQVertexState | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x368e2c` | RQDrawIndexed | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3690a0` | FUN_00369004 | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x439ccc` | OALService | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x33f25c` | _rwOpenGLCameraClear | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x33f30c` | _rwOpenGLCameraClear | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x341108` | _rwOpenGLSetInitialRenderState | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3411b4` | _rwOpenGLSetInitialRenderState | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34127c` | _rwOpenGLSetInitialRenderState | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x341324` | _rwOpenGLSetInitialRenderState | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3415f0` | _rwOpenGLSetInitialRenderState | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3426e8` | _rwOpenGLRasterClearRect | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x343154` | _rwOpenGLRasterShowRaster | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34e774` | emu_glDisable | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34e848` | emu_glDisable | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34efc8` | emu_ResolveShadowTarget | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34f07c` | emu_ResolveShadowTarget | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34f14c` | emu_ResolveShadowTarget | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34f1f4` | emu_ResolveShadowTarget | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34f364` | emu_ResolveShadowTarget | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34f420` | emu_ResolveShadowTarget | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34f4dc` | emu_ResolveShadowTarget | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34f75c` | emu_FlushAltRenderTarget | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34f80c` | emu_FlushAltRenderTarget | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34f8b8` | emu_FlushAltRenderTarget | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34fa20` | emu_FlushAltRenderTarget | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34fad8` | emu_FlushAltRenderTarget | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x34fb94` | emu_FlushAltRenderTarget | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x352e34` | EmuShader::AssignShader | EmuShader | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x353064` | EmuShader::AssignShader | EmuShader | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3534d0` | EmuShader::EvaluateRenderFlags | EmuShader | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x354270` | emu_ShaderListCompile | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3543ac` | emu_ShaderListCompile | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x354470` | emu_ShaderListCompile | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3545b0` | emu_ShaderListCompile | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x354688` | emu_ShaderListCompile | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x354740` | emu_ShaderListCompile | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3604e0` | RQVertexBuffer::Create | RQVertexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x36080c` | RQIndexBuffer::Create | RQIndexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x360b7c` | RQVertexState::Create | RQVertexState | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x36253c` | ES2Shader::SetBonesConstant | ES2Shader | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x362a58` | ES2Shader::Select | ES2Shader | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x362b90` | RQCreateShader | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x362c60` | RQDeleteShader | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x36551c` | RQTexture::Create | RQTexture | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x365638` | RQTexture::Delete | RQTexture | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x365e8c` | RQRenderTarget::Create | RQRenderTarget | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x365fdc` | RQRenderTarget::Create | RQRenderTarget | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3660d4` | RQRenderTarget::Select | RQRenderTarget | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x366204` | RQRenderTarget::Select | RQRenderTarget | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3662f8` | RQRenderTarget::Delete | RQRenderTarget | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3663ac` | RQRenderTarget::Delete | RQRenderTarget | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x36784c` | RenderQueue::Process | RenderQueue | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x367860` | RenderQueue::Process | RenderQueue | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x367be4` | GraphicsThread | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x367bf8` | GraphicsThread | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x367a10` | GraphicsThread | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x367a24` | GraphicsThread | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x367ab0` | GraphicsThread | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x367b24` | GraphicsThread | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x367b38` | GraphicsThread | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3681b8` | RQVertexBuffer::Set | RQVertexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3682d8` | RQVertexBuffer::Set | RQVertexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3683cc` | RQVertexBuffer::Delete | RQVertexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x36847c` | RQVertexBuffer::Delete | RQVertexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3685f0` | RQIndexBuffer::Update | RQIndexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x368704` | RQIndexBuffer::Set | RQIndexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x36881c` | RQIndexBuffer::Set | RQIndexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x368930` | RQIndexBuffer::Set | RQIndexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x368a24` | RQIndexBuffer::Delete | RQIndexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x368ad4` | RQIndexBuffer::Delete | RQIndexBuffer | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x368c20` | RQSetDescription | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x368d10` | RQVertexState::Delete | RQVertexState | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x368f50` | RQDrawNonIndexed | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3691c4` | RQTexture::SetWrap | RQTexture | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3692cc` | RQTexture::SetMipMode | RQTexture | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3697fc` | RQRenderTarget::Viewport | RQRenderTarget | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x369920` | RQRenderTarget::Clear | RQRenderTarget | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x437700` | AddLoaderTask | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x4377bc` | HasLoadTask | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x43787c` | BankLoadingThread | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x437960` | BankLoadingThread | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x4380ac` | CAEMP3BankLoader::Service | CAEMP3BankLoader | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x438358` | CAEMP3BankLoader::LoadRequest | CAEMP3BankLoader | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x47339c` | CWidget::SetScissor | CWidget | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x48aa44` | CdStreamThread | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x48ae5c` | CdStreamSync | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x48ae80` | CdStreamSync | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x48af40` | CdStreamRemoveImages | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x48af5c` | CdStreamRemoveImages | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x496d90` | CStreaming::FlushChannels | CStreaming | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x56bdd4` | CAEAudioChannel::~CAEAudioChannel | CAEAudioChannel | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x586c08` | CAEStreamThread::MainLoop | CAEStreamThread | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x586bcc` | CAEStreamThread::MainLoop | CAEStreamThread | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x5bd128` | CCamera::SetCameraUpForMirror | CCamera | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x5bd2a4` | CCamera::RestoreCameraAfterMirror | CCamera | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x80aed4` | OS_ApplicationStartup | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x43aa60` | OALBase::Release | OALBase | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x3677c4` | RenderQueue::Reset | RenderQueue | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x367934` | RenderQueue::Flush | RenderQueue | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x43826c` | CAEMP3BankLoader::Service | CAEMP3BankLoader | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x4383a4` | CAEMP3BankLoader::LoadRequest | CAEMP3BankLoader | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x586ca8` | CAEStreamThread::Resume | CAEStreamThread | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x586cf8` | CAEStreamThread::Check | CAEStreamThread | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x5870a4` | CAEStreamThread::PlayTrack | CAEStreamThread | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x340dd0` | _rwOpenGLSetRenderState | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x340cbc` | _rwOpenGLSetRenderState | — | UNCONDITIONAL_CALL | Yes | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0x93f000` | — | OS_MutexRelease | — | DATA | Yes | Yes |

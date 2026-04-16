@@ -1,0 +1,54 @@
+# Global `MI_OBJECTFORMAGNOCRANE5`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x9862c2` |
+| **Type** | `UInt16` |
+| **Section** | `.data` |
+| **Base Type** | `word` |
+| **Block Flags** | `rw` |
+| **Initialized** | Yes |
+| **Size** | 2 bytes |
+
+## Comments
+
+**EOL Comment:** ModelIndices.cpp:172
+
+**Memory Block Comment:** SHT_PROGBITS  [0x852000 - 0x88f890]
+
+## Value & Representation
+
+**Hex Dump:** `ff ff`
+
+**Decoded Value:** `0xffff`
+
+### C-like Declaration
+
+```c
+// Global Variable: MI_OBJECTFORMAGNOCRANE5
+// Address:  0x9862c2
+// Type:     UInt16
+// Base type: word
+// Size:     2 bytes
+// Section:  .data
+// Initialized: Yes
+// Comment:  ModelIndices.cpp:172
+
+// Raw bytes (hex): ff ff
+// Decoded value:   0xffff
+
+word MI_OBJECTFORMAGNOCRANE5 = 0xffff;
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 6 | **Outgoing:** 0
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No |
+| `0x94c178` | — | — | DATA | No |
+| `0x6533c0` | MatchAllModelStrings | — | PARAM | No |
+| `0x5f7ea8` | CRope::Update | CRope | READ | No |
+| `0x5f8c68` | CRope::Update | CRope | READ | No |
+| `0x5f8df0` | CRope::Update | CRope | READ | No |

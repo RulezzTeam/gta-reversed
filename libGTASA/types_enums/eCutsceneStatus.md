@@ -1,0 +1,21 @@
+# Enum `eCutsceneStatus`
+
+| Property | Value |
+| -------- | ----- |
+| **Category** | `/DWARF/AECutsceneTrackManager.h` |
+| **Size** | 4 bytes (32 bits) |
+| **Values** | 9 |
+
+## Values
+
+| Name | Decimal | Hex | Binary |
+| --- | --- | --- | --- |
+| `CUTSCENE_STARTING` | 0 | 0x00000000 | 0b0000000000000000... |
+| `CUTSCENE_WAITING_TO_PLAY` | 1 | 0x00000001 | 0b0000000000000000... |
+| `CUTSCENE_READY_TO_PLAY` | 2 | 0x00000002 | 0b0000000000000000... |
+| `CUTSCENE_PLAYING` | 3 | 0x00000003 | 0b0000000000000000... |
+| `CUTSCENE_STOPPING` | 4 | 0x00000004 | 0b0000000000000000... |
+| `CUTSCENE_STOPPING_SILENCED` | 5 | 0x00000005 | 0b0000000000000000... |
+| `CUTSCENE_STOPPING_CHANNELS_STOPPED` | 6 | 0x00000006 | 0b0000000000000000... |
+| `CUTSCENE_WAITING_TO_STOP` | 7 | 0x00000007 | 0b0000000000000000... |
+| `CUTSCENE_STOPPED` | 8 | 0x00000008 | 0b0000000000000000... |

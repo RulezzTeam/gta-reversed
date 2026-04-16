@@ -1,0 +1,186 @@
+# Function: `_rpSkinSplitDataStreamGetSize`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x324df0` |
+| **Signature** | `RwInt32 _rpSkinSplitDataStreamGetSize(RpSkin * skin)` |
+| **Return Type** | `typedef RwInt32 sdword` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.plt` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | Yes |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 4 |
+| **Body Range** | `0x324df0` .. `0x324dff` |
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x324df0
+ * Signature: RwInt32 _rpSkinSplitDataStreamGetSize(RpSkin * skin)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: _rpSkinSplitDataStreamGetSize @ 0x35baa4 | (global)
+ * TYPE: RpSkin * | RpSkin
+ * TYPE: typedef RwInt32 sdword | typedef RwInt32 sdword
+ */
+
+RwInt32 _rpSkinSplitDataStreamGetSize(RpSkin *skin)
+
+{
+  RwInt32 RVar1;
+  
+  RVar1 = _rpSkinSplitDataStreamGetSize(skin);
+  return RVar1;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x324dfc` | **CALL** | `(register, 0x4000, 4)` | `(ram, 0x35baa4, 8), (register, 0x4000, 8)` | Direct function call |
+| 1 | `0x324dfc` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 4)` | Return from current function |
+| 2 | `0x324dfc` | **COPY** | `(register, 0x4000, 4)` | `(register, 0x4000, 4)` | Direct copy/assignment of a value |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| CALL | Direct function call |
+| RETURN | Return from current function |
+| COPY | Direct copy/assignment of a value |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| skin | (register, 0x4000, 8) | ? | — | 11 | 11 | 0 |
+| RVar1 | (register, 0x4000, 4) | ? | — | 11 | 21 | 10 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| skin | RpSkin * | 1 |
+
+### SSA Return Variables
+
+| Name | Type | SSA Node |
+| --- | --- | --- |
+| RVar1 | typedef RwInt32 sdword | (register, 0x4000, 4) |
+
+### SSA Def-Use Graph
+
+Nodes: 2 | Edges: 3
+
+## Decompiler AST
+
+Nodes: 8 | Edges: 7
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x324df0 | — |
+| stmt_0 | StmtNode | call | 0x324dfc | 0 |
+| expr_1 | ExprNode | (register, 0x4000, 4) (ram, 0x35baa4, 8), (register, 0x4000, 8) | — | — |
+| stmt_2 | StmtNode | return | 0x324dfc | 1 |
+| expr_3 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 4) | — | — |
+| stmt_4 | StmtNode | assignment | 0x324dfc | 2 |
+| expr_5 | ExprNode | (register, 0x4000, 4) (register, 0x4000, 4) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x324dfc | (register, 0x4000, 4) = (ram, 0x35baa4, 8)((register, 0x4000, 8)) | (register, 0x4000, 4) | (ram, 0x35baa4, 8), (register, 0x4000, 8) | inferred |
+| 1 | 0x324dfc | return (register, 0x4000, 4) |  | (const, 0x0, 8), (register, 0x4000, 4) | inferred |
+| 2 | 0x324dfc | (register, 0x4000, 4) = copy((register, 0x4000, 4)) | (register, 0x4000, 4) | (register, 0x4000, 4) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x324df0\n0x324dfc"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x324df0 | 0x324dfc | 0 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x324df0\n0x324dff"]
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x324df0 | 0x324dff | 4 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | skin | RpSkin * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x35baa4, 8) |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    _rpSkinSplitDataStreamGetSize["_rpSkinSplitDataStreamGetSize"]
+    SkinGeometrySize_caller["SkinGeometrySize"]
+    SkinGeometrySize_caller --> _rpSkinSplitDataStreamGetSize
+    _rpSkinSplitDataStreamGetSize_callee["_rpSkinSplitDataStreamGetSize"]
+    _rpSkinSplitDataStreamGetSize -->|"call"| _rpSkinSplitDataStreamGetSize_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `SkinGeometrySize` | `—` | `0x35de10` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `_rpSkinSplitDataStreamGetSize` | `—` | `0x35baa4` | `0x324dfc` | No | No |  |
+
+## Reference Graph
+
+**Incoming:** 1 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x35de48` | SkinGeometrySize | — | UNCONDITIONAL_CALL | Yes | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0x943000` | — | _rpSkinSplitDataStreamGetSize | — | DATA | Yes | Yes |

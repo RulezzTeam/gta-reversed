@@ -1,0 +1,50 @@
+{
+  "executableFormat": "Executable and Linking Format (ELF)", 
+  "schemaVersion": 3, 
+  "languageId": "AARCH64:LE:64:v8A", 
+  "entitiesByKind": {
+    "functions": 23796, 
+    "types_enums": 529, 
+    "global_constants": 213753, 
+    "types_classes": 14, 
+    "global_variables": 36026, 
+    "types_funcdefs": 17523, 
+    "types_typedefs": 900, 
+    "types_unions": 63, 
+    "types_structs": 2196
+  }, 
+  "compilerSpec": "default", 
+  "imageBase": "0x100000", 
+  "executablePath": "/C:/Workspace/gta-sa-android/libGTASA.so", 
+  "ghidraVersion": "12.0.4", 
+  "analysisPasses": [
+    "collect", 
+    "normalize", 
+    "merge", 
+    "enrich", 
+    "resolve", 
+    "render", 
+    "validate"
+  ], 
+  "programName": "libGTASA.so", 
+  "exportLayoutVersion": 3, 
+  "exportTimestamp": "2026-04-16T14:41:26Z", 
+  "processorName": "AARCH64", 
+  "projectId": "libGTASA.so", 
+  "elapsedSeconds": 4900.62, 
+  "statistics": {
+    "Memory sections": 35, 
+    "Functions": 23796, 
+    "Structs": 2196, 
+    "Call edges": 102424, 
+    "Unions": 63, 
+    "Function Definitions": 17523, 
+    "Decompile errors": 6, 
+    "Enums": 529, 
+    "Global symbols": 158647, 
+    "Typedefs": 900, 
+    "RTTI symbols": 678, 
+    "Classes (detected)": 1151, 
+    "Global data items": 249779
+  }
+}

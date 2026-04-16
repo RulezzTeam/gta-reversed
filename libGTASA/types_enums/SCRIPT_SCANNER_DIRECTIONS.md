@@ -1,0 +1,17 @@
+# Enum `SCRIPT_SCANNER_DIRECTIONS`
+
+| Property | Value |
+| -------- | ----- |
+| **Category** | `/DWARF/Sounds.h` |
+| **Size** | 4 bytes (32 bits) |
+| **Values** | 5 |
+
+## Values
+
+| Name | Decimal | Hex | Binary |
+| --- | --- | --- | --- |
+| `SND_SCRIPT_SCANNER_DIRECTIONS_CENTRAL` | 0 | 0x00000000 | 0b0000000000000000... |
+| `SND_SCRIPT_SCANNER_DIRECTIONS_EAST` | 1 | 0x00000001 | 0b0000000000000000... |
+| `SND_SCRIPT_SCANNER_DIRECTIONS_NORTH` | 2 | 0x00000002 | 0b0000000000000000... |
+| `SND_SCRIPT_SCANNER_DIRECTIONS_SOUTH` | 3 | 0x00000003 | 0b0000000000000000... |
+| `SND_SCRIPT_SCANNER_DIRECTIONS_WEST` | 4 | 0x00000004 | 0b0000000000000000... |

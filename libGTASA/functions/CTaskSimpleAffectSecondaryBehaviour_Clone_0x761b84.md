@@ -1,0 +1,499 @@
+# Function: `Clone`
+
+> **Qualified Name:** `CTaskSimpleAffectSecondaryBehaviour::Clone`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x761b84` |
+| **Signature** | `CTask * Clone(CTaskSimpleAffectSecondaryBehaviour * this)` |
+| **Return Type** | `CTask *` |
+| **Namespace** | `CTaskSimpleAffectSecondaryBehaviour` |
+| **Class** | `CTaskSimpleAffectSecondaryBehaviour` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 31 |
+| **Body Range** | `0x761b84` .. `0x761bff` |
+
+## Function Metadata
+
+**Comment:**
+
+TaskSecondary.h:312
+DWARF DIE: 106b07d
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg29(x29)=???
+DWARF original prototype: CTask * Clone(CTaskSimpleAffectSecondaryBehaviour * this)
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x761b84
+ * Qualified namespace: CTaskSimpleAffectSecondaryBehaviour
+ * Class / struct (namespace): CTaskSimpleAffectSecondaryBehaviour
+ * Signature: CTask * Clone(CTaskSimpleAffectSecondaryBehaviour * this)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * CALLEE: ? @ (register, 0x4040, 8) | (global)
+ * CALLEE: operator_new @ 0x32c460 | CTask
+ * CALLEE: CTaskSimple @ 0x32b7f0 | CTaskSimple
+ * TYPE: uint | uint
+ * TYPE: bool | bool
+ * TYPE: int | int
+ * TYPE: CTaskSimpleAffectSecondaryBehaviour * | CTaskSimpleAffectSecondaryBehaviour
+ * TYPE: CTask * | CTask
+ */
+
+/* TaskSecondary.h:312
+   DWARF DIE: 106b07d
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg29(x29)=???
+   DWARF original prototype: CTask * Clone(CTaskSimpleAffectSecondaryBehaviour * this) */
+
+CTask * __thiscall
+CTaskSimpleAffectSecondaryBehaviour::Clone(CTaskSimpleAffectSecondaryBehaviour *this)
+
+{
+  int iVar1;
+  bool bVar2;
+  uint uVar3;
+  CTask *this_00;
+  CTask *pCVar4;
+  
+                    /* Unresolved local var: CTask * pClone@[???] */
+  if (this->m_pTask == (CTask *)0x0) {
+    pCVar4 = (CTask *)0x0;
+  }
+  else {
+    uVar3 = (*this->m_pTask->_vptr_CTask[2])();
+    pCVar4 = (CTask *)(ulong)uVar3;
+  }
+  this_00 = CTask::operator_new(0x20);
+  bVar2 = this->m_bAdd;
+  iVar1 = this->m_iType;
+                    /* Begin: inline void
+                       CTaskSimpleAffectSecondaryBehaviour(CTaskSimpleAffectSecondaryBehaviour *
+                       this, bool bAdd, int iType, CTask * pTask) */
+  CTaskSimple::CTaskSimple((CTaskSimple *)this_00);
+  *(bool *)&((CTask *)&this_00[1]._vptr_CTask)->_vptr_CTask = bVar2;
+  *(int *)((long)&((CTask *)&this_00[1]._vptr_CTask)->_vptr_CTask + 4) = iVar1;
+  this_00[1].m_pParent = pCVar4;
+  ((CTask *)&this_00->_vptr_CTask)->_vptr_CTask =
+       (_func_int **)&PTR__CTaskSimpleAffectSecondaryBehaviour_0093b110;
+  return this_00;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x761b98` | **LOAD** | `(register, 0x4000, 8)` | `(const, 0x1b1, 4), (unique, 0xc200, 8)` | Load value from memory address |
+| 1 | `0x761b98` | **PTRSUB** | `(unique, 0xc200, 8)` | `(register, 0x4000, 8), (const, 0x18, 8)` | Pointer subtraction or struct field offset access |
+| 2 | `0x761b9c` | **INT_EQUAL** | `(unique, 0x31600, 1)` | `(register, 0x4000, 8), (const, 0x0, 8)` | Integer equality comparison (==) |
+| 3 | `0x761b9c` | **CBRANCH** | `` | `(ram, 0x761bb4, 1), (unique, 0x31600, 1)` | Conditional branch based on boolean condition |
+| 4 | `0x761ba0` | **LOAD** | `(register, 0x4040, 8)` | `(const, 0x1b1, 4), (unique, 0x1000002b, 8)` | Load value from memory address |
+| 5 | `0x761ba0` | **PTRSUB** | `(unique, 0x1000002b, 8)` | `(register, 0x4000, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 6 | `0x761ba4` | **LOAD** | `(register, 0x4040, 8)` | `(const, 0x1b1, 4), (unique, 0xc200, 8)` | Load value from memory address |
+| 7 | `0x761ba4` | **PTRADD** | `(unique, 0xc200, 8)` | `(register, 0x4040, 8), (const, 0x2, 8), (const, 0x8, 8)` | Pointer arithmetic with element-size scaling |
+| 8 | `0x761ba8` | **CALLIND** | `(register, 0x4000, 4)` | `(register, 0x4040, 8)` | Indirect (virtual/computed) function call |
+| 9 | `0x761ba8` | **INT_ZEXT** | `(unique, 0x100000ab, 8)` | `(register, 0x4000, 4)` | Zero-extend integer to a larger bit-width |
+| 10 | `0x761ba8` | **CAST** | `(register, 0x4000, 8)` | `(unique, 0x100000ab, 8)` | Type cast without changing bit representation |
+| 11 | `0x761bb0` | **BRANCH** | `` | `(ram, 0x761bb8, 1)` | Unconditional jump to target address |
+| 12 | `0x761bb4` | **COPY** | `(register, 0x40a0, 8)` | `(const, 0x0, 8)` | Direct copy/assignment of a value |
+| 13 | `0x761bb8` | **MULTIEQUAL** | `(register, 0x40a0, 8)` | `(register, 0x4000, 8), (register, 0x40a0, 8)` | SSA phi-node: merge values from multiple control-flow paths |
+| 14 | `0x761bbc` | **CALL** | `(register, 0x4000, 8)` | `(ram, 0x32c460, 8), (const, 0x20, 8)` | Direct function call |
+| 15 | `0x761bc0` | **LOAD** | `(unique, 0x4a100, 1)` | `(const, 0x1b1, 4), (unique, 0xbc00, 8)` | Load value from memory address |
+| 16 | `0x761bc0` | **PTRSUB** | `(unique, 0xbc00, 8)` | `(register, 0x4000, 8), (const, 0x10, 8)` | Pointer subtraction or struct field offset access |
+| 17 | `0x761bc4` | **LOAD** | `(unique, 0x48f00, 4)` | `(const, 0x1b1, 4), (unique, 0xc000, 8)` | Load value from memory address |
+| 18 | `0x761bc4` | **PTRSUB** | `(unique, 0xc000, 8)` | `(register, 0x4000, 8), (const, 0x14, 8)` | Pointer subtraction or struct field offset access |
+| 19 | `0x761bcc` | **CALL** | `` | `(ram, 0x32b7f0, 8), (unique, 0x100000b3, 8)` | Direct function call |
+| 20 | `0x761bcc` | **CAST** | `(unique, 0x100000b3, 8)` | `(register, 0x4000, 8)` | Type cast without changing bit representation |
+| 21 | `0x761bd8` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100000c3, 8), (unique, 0x4a100, 1)` | Store value to memory address |
+| 22 | `0x761bd8` | **PTRADD** | `(unique, 0xbc00, 8)` | `(register, 0x4000, 8), (const, 0x1, 8), (const, 0x10, 8)` | Pointer arithmetic with element-size scaling |
+| 23 | `0x761bd8` | **PTRSUB** | `(unique, 0x100000bb, 8)` | `(unique, 0xbc00, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 24 | `0x761bd8` | **PTRSUB** | `(unique, 0x1000008b, 8)` | `(unique, 0x1000004b, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 25 | `0x761bd8` | **CAST** | `(unique, 0x1000004b, 8)` | `(unique, 0x100000bb, 8)` | Type cast without changing bit representation |
+| 26 | `0x761bd8` | **CAST** | `(unique, 0x100000c3, 8)` | `(unique, 0x1000008b, 8)` | Type cast without changing bit representation |
+| 27 | `0x761bdc` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0xc000, 8), (unique, 0x48f00, 4)` | Store value to memory address |
+| 28 | `0x761bdc` | **PTRADD** | `(unique, 0x10000053, 8)` | `(register, 0x4000, 8), (const, 0x1, 8), (const, 0x10, 8)` | Pointer arithmetic with element-size scaling |
+| 29 | `0x761bdc` | **PTRSUB** | `(unique, 0x100000cb, 8)` | `(unique, 0x10000053, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 30 | `0x761bdc` | **PTRSUB** | `(unique, 0x10000093, 8)` | `(unique, 0x1000005b, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 31 | `0x761bdc` | **INT_ADD** | `(unique, 0x100000db, 8)` | `(unique, 0x100000d3, 8), (const, 0x4, 8)` | Integer addition |
+| 32 | `0x761bdc` | **CAST** | `(unique, 0x1000005b, 8)` | `(unique, 0x100000cb, 8)` | Type cast without changing bit representation |
+| 33 | `0x761bdc` | **CAST** | `(unique, 0x100000d3, 8)` | `(unique, 0x10000093, 8)` | Type cast without changing bit representation |
+| 34 | `0x761bdc` | **CAST** | `(unique, 0xc000, 8)` | `(unique, 0x100000db, 8)` | Type cast without changing bit representation |
+| 35 | `0x761be0` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0xc200, 8), (register, 0x40a0, 8)` | Store value to memory address |
+| 36 | `0x761be0` | **PTRADD** | `(unique, 0x1000006b, 8)` | `(register, 0x4000, 8), (const, 0x1, 8), (const, 0x10, 8)` | Pointer arithmetic with element-size scaling |
+| 37 | `0x761be0` | **PTRSUB** | `(unique, 0xc200, 8)` | `(unique, 0x1000006b, 8), (const, 0x8, 8)` | Pointer subtraction or struct field offset access |
+| 38 | `0x761be8` | **STORE** | `` | `(const, 0x1b1, 4), (unique, 0x100000a3, 8), (unique, 0x100000eb, 8)` | Store value to memory address |
+| 39 | `0x761be8` | **PTRSUB** | `(unique, 0x1000001b, 8)` | `(const, 0x0, 8), (const, 0x93b110, 8)` | Pointer subtraction or struct field offset access |
+| 40 | `0x761be8` | **PTRSUB** | `(unique, 0x100000e3, 8)` | `(register, 0x4000, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 41 | `0x761be8` | **PTRSUB** | `(unique, 0x100000a3, 8)` | `(unique, 0x1000007b, 8), (const, 0x0, 8)` | Pointer subtraction or struct field offset access |
+| 42 | `0x761be8` | **CAST** | `(unique, 0x1000007b, 8)` | `(unique, 0x100000e3, 8)` | Type cast without changing bit representation |
+| 43 | `0x761be8` | **CAST** | `(unique, 0x100000eb, 8)` | `(unique, 0x1000001b, 8)` | Type cast without changing bit representation |
+| 44 | `0x761bec` | **COPY** | `(register, 0x4000, 8)` | `(register, 0x4000, 8)` | Direct copy/assignment of a value |
+| 45 | `0x761bfc` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 8)` | Return from current function |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| LOAD | Load value from memory address |
+| PTRSUB | Pointer subtraction or struct field offset access |
+| INT_EQUAL | Integer equality comparison (==) |
+| CBRANCH | Conditional branch based on boolean condition |
+| PTRADD | Pointer arithmetic with element-size scaling |
+| CALLIND | Indirect (virtual/computed) function call |
+| INT_ZEXT | Zero-extend integer to a larger bit-width |
+| CAST | Type cast without changing bit representation |
+| BRANCH | Unconditional jump to target address |
+| COPY | Direct copy/assignment of a value |
+| MULTIEQUAL | SSA phi-node: merge values from multiple control-flow paths |
+| CALL | Direct function call |
+| STORE | Store value to memory address |
+| INT_ADD | Integer addition |
+| RETURN | Return from current function |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| uVar3 | (register, 0x4000, 4) | ? | — | 36 | 125 | 89 |
+| bVar2 | (unique, 0x4a100, 1) | ? | — | 43 | 56 | 13 |
+| iVar1 | (unique, 0x48f00, 4) | ? | — | 46 | 58 | 12 |
+| this | (register, 0x4000, 8) | ? | — | 166 | 169 | 3 |
+| pCVar4 | (register, 0x4000, 8) | ? | — | 133 | 183 | 50 |
+| pCVar4 | (register, 0x40a0, 8) | ? | — | 60 | 133 | 73 |
+| pCVar4 | (register, 0x40a0, 8) | ? | — | 92 | 133 | 41 |
+| this_00 | (register, 0x4000, 8) | ? | — | 41 | 184 | 143 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| this | CTaskSimpleAffectSecondaryBehaviour * | 1 |
+
+### SSA Return Variables
+
+| Name | Type | SSA Node |
+| --- | --- | --- |
+| this | CTaskSimpleAffectSecondaryBehaviour * | (register, 0x4000, 8) |
+| pCVar4 | CTask * | (register, 0x4000, 8) |
+| this_00 | CTask * | (register, 0x4000, 8) |
+
+### SSA Phi Nodes
+
+| Variable | Output | Address | Inputs |
+| --- | --- | --- | --- |
+| pCVar4 | (register, 0x40a0, 8) | 0x761bb8 | STORE@0x761be0 |
+
+### SSA Def-Use Graph
+
+Nodes: 8 | Edges: 22
+
+## Decompiler AST
+
+Nodes: 97 | Edges: 96
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x761b84 | — |
+| block_1 | BlockNode | B1 | 0x761bb4 | — |
+| block_2 | BlockNode | B2 | 0x761ba0 | — |
+| block_3 | BlockNode | B3 | 0x761bb8 | — |
+| stmt_0 | StmtNode | load | 0x761b98 | 0 |
+| expr_1 | ExprNode | (register, 0x4000, 8) (const, 0x1b1, 4), (unique, 0xc200, 8) | — | — |
+| stmt_2 | StmtNode | assignment | 0x761b98 | 1 |
+| expr_3 | ExprNode | (unique, 0xc200, 8) (register, 0x4000, 8), (const, 0x18, 8) | — | — |
+| stmt_4 | StmtNode | assignment | 0x761b9c | 2 |
+| expr_5 | ExprNode | (unique, 0x31600, 1) (register, 0x4000, 8), (const, 0x0, 8) | — | — |
+| stmt_6 | StmtNode | branch | 0x761b9c | 3 |
+| expr_7 | ExprNode | None (ram, 0x761bb4, 1), (unique, 0x31600, 1) | — | — |
+| stmt_8 | StmtNode | load | 0x761ba0 | 4 |
+| expr_9 | ExprNode | (register, 0x4040, 8) (const, 0x1b1, 4), (unique, 0x1000002b, 8) | — | — |
+| stmt_10 | StmtNode | assignment | 0x761ba0 | 5 |
+| expr_11 | ExprNode | (unique, 0x1000002b, 8) (register, 0x4000, 8), (const, 0x0, 8) | — | — |
+| stmt_12 | StmtNode | load | 0x761ba4 | 6 |
+| expr_13 | ExprNode | (register, 0x4040, 8) (const, 0x1b1, 4), (unique, 0xc200, 8) | — | — |
+| stmt_14 | StmtNode | assignment | 0x761ba4 | 7 |
+| expr_15 | ExprNode | (unique, 0xc200, 8) (register, 0x4040, 8), (const, 0x2, 8), (const, 0x8, 8) | — | — |
+| stmt_16 | StmtNode | call | 0x761ba8 | 8 |
+| expr_17 | ExprNode | (register, 0x4000, 4) (register, 0x4040, 8) | — | — |
+| stmt_18 | StmtNode | assignment | 0x761ba8 | 9 |
+| expr_19 | ExprNode | (unique, 0x100000ab, 8) (register, 0x4000, 4) | — | — |
+| stmt_20 | StmtNode | assignment | 0x761ba8 | 10 |
+| expr_21 | ExprNode | (register, 0x4000, 8) (unique, 0x100000ab, 8) | — | — |
+| stmt_22 | StmtNode | branch | 0x761bb0 | 11 |
+| expr_23 | ExprNode | None (ram, 0x761bb8, 1) | — | — |
+| stmt_24 | StmtNode | assignment | 0x761bb4 | 12 |
+| expr_25 | ExprNode | (register, 0x40a0, 8) (const, 0x0, 8) | — | — |
+| stmt_26 | StmtNode | assignment | 0x761bb8 | 13 |
+| expr_27 | ExprNode | (register, 0x40a0, 8) (register, 0x4000, 8), (register, 0x40a0, 8) | — | — |
+| stmt_28 | StmtNode | call | 0x761bbc | 14 |
+| expr_29 | ExprNode | (register, 0x4000, 8) (ram, 0x32c460, 8), (const, 0x20, 8) | — | — |
+| stmt_30 | StmtNode | load | 0x761bc0 | 15 |
+| expr_31 | ExprNode | (unique, 0x4a100, 1) (const, 0x1b1, 4), (unique, 0xbc00, 8) | — | — |
+| stmt_32 | StmtNode | assignment | 0x761bc0 | 16 |
+| expr_33 | ExprNode | (unique, 0xbc00, 8) (register, 0x4000, 8), (const, 0x10, 8) | — | — |
+| stmt_34 | StmtNode | load | 0x761bc4 | 17 |
+| expr_35 | ExprNode | (unique, 0x48f00, 4) (const, 0x1b1, 4), (unique, 0xc000, 8) | — | — |
+| stmt_36 | StmtNode | assignment | 0x761bc4 | 18 |
+| expr_37 | ExprNode | (unique, 0xc000, 8) (register, 0x4000, 8), (const, 0x14, 8) | — | — |
+| stmt_38 | StmtNode | call | 0x761bcc | 19 |
+| expr_39 | ExprNode | None (ram, 0x32b7f0, 8), (unique, 0x100000b3, 8) | — | — |
+| stmt_40 | StmtNode | assignment | 0x761bcc | 20 |
+| expr_41 | ExprNode | (unique, 0x100000b3, 8) (register, 0x4000, 8) | — | — |
+| stmt_42 | StmtNode | store | 0x761bd8 | 21 |
+| expr_43 | ExprNode | None (const, 0x1b1, 4), (unique, 0x100000c3, 8), (unique, 0x4a100, 1) | — | — |
+| stmt_44 | StmtNode | assignment | 0x761bd8 | 22 |
+| expr_45 | ExprNode | (unique, 0xbc00, 8) (register, 0x4000, 8), (const, 0x1, 8), (const, 0x10, 8) | — | — |
+| stmt_46 | StmtNode | assignment | 0x761bd8 | 23 |
+| expr_47 | ExprNode | (unique, 0x100000bb, 8) (unique, 0xbc00, 8), (const, 0x0, 8) | — | — |
+| stmt_48 | StmtNode | assignment | 0x761bd8 | 24 |
+| expr_49 | ExprNode | (unique, 0x1000008b, 8) (unique, 0x1000004b, 8), (const, 0x0, 8) | — | — |
+| stmt_50 | StmtNode | assignment | 0x761bd8 | 25 |
+| expr_51 | ExprNode | (unique, 0x1000004b, 8) (unique, 0x100000bb, 8) | — | — |
+| stmt_52 | StmtNode | assignment | 0x761bd8 | 26 |
+| expr_53 | ExprNode | (unique, 0x100000c3, 8) (unique, 0x1000008b, 8) | — | — |
+| stmt_54 | StmtNode | store | 0x761bdc | 27 |
+| expr_55 | ExprNode | None (const, 0x1b1, 4), (unique, 0xc000, 8), (unique, 0x48f00, 4) | — | — |
+| stmt_56 | StmtNode | assignment | 0x761bdc | 28 |
+| expr_57 | ExprNode | (unique, 0x10000053, 8) (register, 0x4000, 8), (const, 0x1, 8), (const, 0x10, 8) | — | — |
+| stmt_58 | StmtNode | assignment | 0x761bdc | 29 |
+| expr_59 | ExprNode | (unique, 0x100000cb, 8) (unique, 0x10000053, 8), (const, 0x0, 8) | — | — |
+| stmt_60 | StmtNode | assignment | 0x761bdc | 30 |
+| expr_61 | ExprNode | (unique, 0x10000093, 8) (unique, 0x1000005b, 8), (const, 0x0, 8) | — | — |
+| stmt_62 | StmtNode | assignment | 0x761bdc | 31 |
+| expr_63 | ExprNode | (unique, 0x100000db, 8) (unique, 0x100000d3, 8), (const, 0x4, 8) | — | — |
+| stmt_64 | StmtNode | assignment | 0x761bdc | 32 |
+| expr_65 | ExprNode | (unique, 0x1000005b, 8) (unique, 0x100000cb, 8) | — | — |
+| stmt_66 | StmtNode | assignment | 0x761bdc | 33 |
+| expr_67 | ExprNode | (unique, 0x100000d3, 8) (unique, 0x10000093, 8) | — | — |
+| stmt_68 | StmtNode | assignment | 0x761bdc | 34 |
+| expr_69 | ExprNode | (unique, 0xc000, 8) (unique, 0x100000db, 8) | — | — |
+| stmt_70 | StmtNode | store | 0x761be0 | 35 |
+| expr_71 | ExprNode | None (const, 0x1b1, 4), (unique, 0xc200, 8), (register, 0x40a0, 8) | — | — |
+| stmt_72 | StmtNode | assignment | 0x761be0 | 36 |
+| expr_73 | ExprNode | (unique, 0x1000006b, 8) (register, 0x4000, 8), (const, 0x1, 8), (const, 0x10, 8) | — | — |
+| stmt_74 | StmtNode | assignment | 0x761be0 | 37 |
+| expr_75 | ExprNode | (unique, 0xc200, 8) (unique, 0x1000006b, 8), (const, 0x8, 8) | — | — |
+| stmt_76 | StmtNode | store | 0x761be8 | 38 |
+| expr_77 | ExprNode | None (const, 0x1b1, 4), (unique, 0x100000a3, 8), (unique, 0x100000eb, 8) | — | — |
+| stmt_78 | StmtNode | assignment | 0x761be8 | 39 |
+| expr_79 | ExprNode | (unique, 0x1000001b, 8) (const, 0x0, 8), (const, 0x93b110, 8) | — | — |
+| stmt_80 | StmtNode | assignment | 0x761be8 | 40 |
+| expr_81 | ExprNode | (unique, 0x100000e3, 8) (register, 0x4000, 8), (const, 0x0, 8) | — | — |
+| stmt_82 | StmtNode | assignment | 0x761be8 | 41 |
+| expr_83 | ExprNode | (unique, 0x100000a3, 8) (unique, 0x1000007b, 8), (const, 0x0, 8) | — | — |
+| stmt_84 | StmtNode | assignment | 0x761be8 | 42 |
+| expr_85 | ExprNode | (unique, 0x1000007b, 8) (unique, 0x100000e3, 8) | — | — |
+| stmt_86 | StmtNode | assignment | 0x761be8 | 43 |
+| expr_87 | ExprNode | (unique, 0x100000eb, 8) (unique, 0x1000001b, 8) | — | — |
+| stmt_88 | StmtNode | assignment | 0x761bec | 44 |
+| expr_89 | ExprNode | (register, 0x4000, 8) (register, 0x4000, 8) | — | — |
+| stmt_90 | StmtNode | return | 0x761bfc | 45 |
+| expr_91 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 8) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x761b98 | (register, 0x4000, 8) = *((const, 0x1b1, 4)) | (register, 0x4000, 8) | (const, 0x1b1, 4), (unique, 0xc200, 8) | exact |
+| 1 | 0x761b98 | (unique, 0xc200, 8) = ptrsub((register, 0x4000, 8), (const, 0x18, 8)) | (unique, 0xc200, 8) | (register, 0x4000, 8), (const, 0x18, 8) | inferred |
+| 2 | 0x761b9c | (unique, 0x31600, 1) = int_equal((register, 0x4000, 8), (const, 0x0, 8)) | (unique, 0x31600, 1) | (register, 0x4000, 8), (const, 0x0, 8) | inferred |
+| 3 | 0x761b9c | if ((unique, 0x31600, 1)) goto (ram, 0x761bb4, 1) |  | (ram, 0x761bb4, 1), (unique, 0x31600, 1) | inferred |
+| 4 | 0x761ba0 | (register, 0x4040, 8) = *((const, 0x1b1, 4)) | (register, 0x4040, 8) | (const, 0x1b1, 4), (unique, 0x1000002b, 8) | exact |
+| 5 | 0x761ba0 | (unique, 0x1000002b, 8) = ptrsub((register, 0x4000, 8), (const, 0x0, 8)) | (unique, 0x1000002b, 8) | (register, 0x4000, 8), (const, 0x0, 8) | inferred |
+| 6 | 0x761ba4 | (register, 0x4040, 8) = *((const, 0x1b1, 4)) | (register, 0x4040, 8) | (const, 0x1b1, 4), (unique, 0xc200, 8) | exact |
+| 7 | 0x761ba4 | (unique, 0xc200, 8) = ptradd((register, 0x4040, 8), (const, 0x2, 8), (const, 0x8, 8)) | (unique, 0xc200, 8) | (register, 0x4040, 8), (const, 0x2, 8), (const, 0x8, 8) | inferred |
+| 8 | 0x761ba8 | (register, 0x4000, 4) = (register, 0x4040, 8)() | (register, 0x4000, 4) | (register, 0x4040, 8) | inferred |
+| 9 | 0x761ba8 | (unique, 0x100000ab, 8) = int_zext((register, 0x4000, 4)) | (unique, 0x100000ab, 8) | (register, 0x4000, 4) | inferred |
+| 10 | 0x761ba8 | (register, 0x4000, 8) = cast((unique, 0x100000ab, 8)) | (register, 0x4000, 8) | (unique, 0x100000ab, 8) | inferred |
+| 11 | 0x761bb0 | branch((ram, 0x761bb8, 1)) |  | (ram, 0x761bb8, 1) | inferred |
+| 12 | 0x761bb4 | (register, 0x40a0, 8) = copy((const, 0x0, 8)) | (register, 0x40a0, 8) | (const, 0x0, 8) | inferred |
+| 13 | 0x761bb8 | (register, 0x40a0, 8) = phi((register, 0x4000, 8), (register, 0x40a0, 8)) | (register, 0x40a0, 8) | (register, 0x4000, 8), (register, 0x40a0, 8) | inferred |
+| 14 | 0x761bbc | (register, 0x4000, 8) = (ram, 0x32c460, 8)((const, 0x20, 8)) | (register, 0x4000, 8) | (ram, 0x32c460, 8), (const, 0x20, 8) | inferred |
+| 15 | 0x761bc0 | (unique, 0x4a100, 1) = *((const, 0x1b1, 4)) | (unique, 0x4a100, 1) | (const, 0x1b1, 4), (unique, 0xbc00, 8) | exact |
+| 16 | 0x761bc0 | (unique, 0xbc00, 8) = ptrsub((register, 0x4000, 8), (const, 0x10, 8)) | (unique, 0xbc00, 8) | (register, 0x4000, 8), (const, 0x10, 8) | inferred |
+| 17 | 0x761bc4 | (unique, 0x48f00, 4) = *((const, 0x1b1, 4)) | (unique, 0x48f00, 4) | (const, 0x1b1, 4), (unique, 0xc000, 8) | exact |
+| 18 | 0x761bc4 | (unique, 0xc000, 8) = ptrsub((register, 0x4000, 8), (const, 0x14, 8)) | (unique, 0xc000, 8) | (register, 0x4000, 8), (const, 0x14, 8) | inferred |
+| 19 | 0x761bcc | (ram, 0x32b7f0, 8)((unique, 0x100000b3, 8)) |  | (ram, 0x32b7f0, 8), (unique, 0x100000b3, 8) | inferred |
+| 20 | 0x761bcc | (unique, 0x100000b3, 8) = cast((register, 0x4000, 8)) | (unique, 0x100000b3, 8) | (register, 0x4000, 8) | inferred |
+| 21 | 0x761bd8 | *((unique, 0x100000c3, 8)) = (unique, 0x4a100, 1) |  | (const, 0x1b1, 4), (unique, 0x100000c3, 8), (unique, 0x4a100, 1) | exact |
+| 22 | 0x761bd8 | (unique, 0xbc00, 8) = ptradd((register, 0x4000, 8), (const, 0x1, 8), (const, 0x10, 8)) | (unique, 0xbc00, 8) | (register, 0x4000, 8), (const, 0x1, 8), (const, 0x10, 8) | inferred |
+| 23 | 0x761bd8 | (unique, 0x100000bb, 8) = ptrsub((unique, 0xbc00, 8), (const, 0x0, 8)) | (unique, 0x100000bb, 8) | (unique, 0xbc00, 8), (const, 0x0, 8) | inferred |
+| 24 | 0x761bd8 | (unique, 0x1000008b, 8) = ptrsub((unique, 0x1000004b, 8), (const, 0x0, 8)) | (unique, 0x1000008b, 8) | (unique, 0x1000004b, 8), (const, 0x0, 8) | inferred |
+| 25 | 0x761bd8 | (unique, 0x1000004b, 8) = cast((unique, 0x100000bb, 8)) | (unique, 0x1000004b, 8) | (unique, 0x100000bb, 8) | inferred |
+| 26 | 0x761bd8 | (unique, 0x100000c3, 8) = cast((unique, 0x1000008b, 8)) | (unique, 0x100000c3, 8) | (unique, 0x1000008b, 8) | inferred |
+| 27 | 0x761bdc | *((unique, 0xc000, 8)) = (unique, 0x48f00, 4) |  | (const, 0x1b1, 4), (unique, 0xc000, 8), (unique, 0x48f00, 4) | exact |
+| 28 | 0x761bdc | (unique, 0x10000053, 8) = ptradd((register, 0x4000, 8), (const, 0x1, 8), (const, 0x10, 8)) | (unique, 0x10000053, 8) | (register, 0x4000, 8), (const, 0x1, 8), (const, 0x10, 8) | inferred |
+| 29 | 0x761bdc | (unique, 0x100000cb, 8) = ptrsub((unique, 0x10000053, 8), (const, 0x0, 8)) | (unique, 0x100000cb, 8) | (unique, 0x10000053, 8), (const, 0x0, 8) | inferred |
+| 30 | 0x761bdc | (unique, 0x10000093, 8) = ptrsub((unique, 0x1000005b, 8), (const, 0x0, 8)) | (unique, 0x10000093, 8) | (unique, 0x1000005b, 8), (const, 0x0, 8) | inferred |
+| 31 | 0x761bdc | (unique, 0x100000db, 8) = (unique, 0x100000d3, 8) + (const, 0x4, 8) | (unique, 0x100000db, 8) | (unique, 0x100000d3, 8), (const, 0x4, 8) | exact |
+| 32 | 0x761bdc | (unique, 0x1000005b, 8) = cast((unique, 0x100000cb, 8)) | (unique, 0x1000005b, 8) | (unique, 0x100000cb, 8) | inferred |
+| 33 | 0x761bdc | (unique, 0x100000d3, 8) = cast((unique, 0x10000093, 8)) | (unique, 0x100000d3, 8) | (unique, 0x10000093, 8) | inferred |
+| 34 | 0x761bdc | (unique, 0xc000, 8) = cast((unique, 0x100000db, 8)) | (unique, 0xc000, 8) | (unique, 0x100000db, 8) | inferred |
+| 35 | 0x761be0 | *((unique, 0xc200, 8)) = (register, 0x40a0, 8) |  | (const, 0x1b1, 4), (unique, 0xc200, 8), (register, 0x40a0, 8) | exact |
+| 36 | 0x761be0 | (unique, 0x1000006b, 8) = ptradd((register, 0x4000, 8), (const, 0x1, 8), (const, 0x10, 8)) | (unique, 0x1000006b, 8) | (register, 0x4000, 8), (const, 0x1, 8), (const, 0x10, 8) | inferred |
+| 37 | 0x761be0 | (unique, 0xc200, 8) = ptrsub((unique, 0x1000006b, 8), (const, 0x8, 8)) | (unique, 0xc200, 8) | (unique, 0x1000006b, 8), (const, 0x8, 8) | inferred |
+| 38 | 0x761be8 | *((unique, 0x100000a3, 8)) = (unique, 0x100000eb, 8) |  | (const, 0x1b1, 4), (unique, 0x100000a3, 8), (unique, 0x100000eb, 8) | exact |
+| 39 | 0x761be8 | (unique, 0x1000001b, 8) = ptrsub((const, 0x0, 8), (const, 0x93b110, 8)) | (unique, 0x1000001b, 8) | (const, 0x0, 8), (const, 0x93b110, 8) | inferred |
+| 40 | 0x761be8 | (unique, 0x100000e3, 8) = ptrsub((register, 0x4000, 8), (const, 0x0, 8)) | (unique, 0x100000e3, 8) | (register, 0x4000, 8), (const, 0x0, 8) | inferred |
+| 41 | 0x761be8 | (unique, 0x100000a3, 8) = ptrsub((unique, 0x1000007b, 8), (const, 0x0, 8)) | (unique, 0x100000a3, 8) | (unique, 0x1000007b, 8), (const, 0x0, 8) | inferred |
+| 42 | 0x761be8 | (unique, 0x1000007b, 8) = cast((unique, 0x100000e3, 8)) | (unique, 0x1000007b, 8) | (unique, 0x100000e3, 8) | inferred |
+| 43 | 0x761be8 | (unique, 0x100000eb, 8) = cast((unique, 0x1000001b, 8)) | (unique, 0x100000eb, 8) | (unique, 0x1000001b, 8) | inferred |
+| 44 | 0x761bec | (register, 0x4000, 8) = copy((register, 0x4000, 8)) | (register, 0x4000, 8) | (register, 0x4000, 8) | inferred |
+| 45 | 0x761bfc | return (register, 0x4000, 8) |  | (const, 0x0, 8), (register, 0x4000, 8) | inferred |
+
+## Stack Variables
+
+| Offset | Name | Type | Source | SSA Instances | Reads | Writes |
+| --- | --- | --- | --- | --- | --- | --- |
+| -48 | local_30 | undefined8 | local | 0 | 0 | 0 |
+| -32 | local_20 | undefined8 | local | 0 | 0 | 0 |
+| -16 | local_10 | undefined8 | local | 0 | 0 | 0 |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 4 | **Edges:** 4
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x761b84\n0x761b9c"]
+    BB1["Block 1\n0x761bb4\n0x761bb4"]
+    BB2["Block 2\n0x761ba0\n0x761bb0"]
+    BB3["Block 3\n0x761bb8\n0x761bfc"]
+    BB0 -->|"branch false"| BB2
+    BB0 -->|"branch true"| BB1
+    BB1 -->|"fallthrough"| BB3
+    BB2 -->|"fallthrough"| BB3
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x761b84 | 0x761b9c | 0 | 2 |
+| 1 | 0x761bb4 | 0x761bb4 | 1 | 1 |
+| 2 | 0x761ba0 | 0x761bb0 | 1 | 1 |
+| 3 | 0x761bb8 | 0x761bfc | 2 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 4 | **Edges:** 4
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x761b84\n0x761b9f"]
+    BB1["Block 1\n0x761ba0\n0x761bb3"]
+    BB2["Block 2\n0x761bb4\n0x761bb7"]
+    BB3["Block 3\n0x761bb8\n0x761bff"]
+    BB0 -->|"CONDITIONAL JUMP"| BB2
+    BB0 -->|"FALL THROUGH"| BB1
+    BB1 -->|"UNCONDITIONAL JUMP"| BB3
+    BB2 -->|"FALL THROUGH"| BB3
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x761b84 | 0x761b9f | 7 |
+| 1 | 0x761ba0 | 0x761bb3 | 5 |
+| 2 | 0x761bb4 | 0x761bb7 | 1 |
+| 3 | 0x761bb8 | 0x761bff | 18 |
+
+## Dominance Tree
+
+| Immediate Dominator | Dominated Block |
+| --- | --- |
+| 0 | 1 |
+| 0 | 2 |
+| 0 | 3 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | this | CTaskSimpleAffectSecondaryBehaviour * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (register, 0x4040, 8) |
+| call_arg | callee: (ram, 0x32c460, 8) |
+| call_arg | callee: (ram, 0x32b7f0, 8) |
+| global_write | addr: (unique, 0x100000c3, 8) |
+| global_write | addr: (unique, 0xc000, 8) |
+| global_write | addr: (unique, 0xc200, 8) |
+| global_write | addr: (unique, 0x100000a3, 8) |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    Clone["Clone"]
+    None_callee[""]
+    Clone --->|"indirect"| None_callee
+    operator_new_callee["operator_new"]
+    Clone -->|"call"| operator_new_callee
+    CTaskSimple_callee["CTaskSimple"]
+    Clone -->|"call"| CTaskSimple_callee
+```
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `(register, 0x4040, 8)` | `—` | `(register, 0x4040, 8)` | `0x761ba8` | Yes | No |  |
+| `operator_new` | `CTask` | `0x32c460` | `0x761bbc` | No | Yes | operator_new |
+| `CTaskSimple` | `CTaskSimple` | `0x32b7f0` | `0x761bcc` | No | Yes | CTaskSimple |
+
+## Reference Graph
+
+**Incoming:** 4 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x884108` | — | — | INDIRECTION | No | Yes |
+| `0x900650` | — | — | DATA | No | Yes |
+| `0x93b120` | — | — | DATA | No | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0xffffffffffffffd0` | — | CTaskSimpleAffectSecondaryBehaviour::Clone | CTaskSimpleAffectSecondaryBehaviour | WRITE | Yes | Yes |
+
+## Class Context: `CTaskSimpleAffectSecondaryBehaviour`
+
+```mermaid
+classDiagram
+    class CTaskSimpleAffectSecondaryBehaviour {
+        CTaskSimple super_CTaskSimple
+        bool m_bAdd
+        int m_iType
+        CTask * m_pTask
+        CTaskSimpleAffectSecondaryBehaviour()
+        CTaskSimpleAffectSecondaryBehaviour()
+        virtual ~CTaskSimpleAffectSecondaryBehaviour()
+        virtual ~CTaskSimpleAffectSecondaryBehaviour()
+        virtual ProcessPed()
+    }
+    note "No inheritance relations found"
+```
+
+**Vtable:** `0x93b100`

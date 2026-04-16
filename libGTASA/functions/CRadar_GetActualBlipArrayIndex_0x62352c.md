@@ -1,0 +1,385 @@
+# Function: `GetActualBlipArrayIndex`
+
+> **Qualified Name:** `CRadar::GetActualBlipArrayIndex`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x62352c` |
+| **Signature** | `int32 GetActualBlipArrayIndex(int32 Index)` |
+| **Return Type** | `typedef int32 sdword` |
+| **Namespace** | `CRadar` |
+| **Class** | `CRadar` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 19 |
+| **Body Range** | `0x62352c` .. `0x623577` |
+
+## Function Metadata
+
+**Comment:**
+
+Radar.cpp:326
+DWARF DIE: b26fa7
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg31(sp)=???
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x62352c
+ * Qualified namespace: CRadar
+ * Class / struct (namespace): CRadar
+ * Signature: int32 GetActualBlipArrayIndex(int32 Index)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * TYPE: uint | uint
+ * TYPE: typedef int32 sdword | typedef int32 sdword
+ */
+
+/* Radar.cpp:326
+   DWARF DIE: b26fa7
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg31(sp)=??? */
+
+int32 CRadar::GetActualBlipArrayIndex(int32 Index)
+
+{
+  uint uVar1;
+  
+                    /* Unresolved local var: int32 ArrayIndex@[???]
+                       Unresolved local var: UInt32 ReferenceIndexOfThisBlip@[???] */
+  uVar1 = Index;
+  if (Index != -1) {
+    uVar1 = Index & 0xffff;
+    if ((uint)Index >> 0x10 != (uint)ms_RadarTrace[uVar1].ReferenceIndex) {
+      return -1;
+    }
+    if ((ms_RadarTrace[uVar1].field_0x29 & 2) == 0) {
+      uVar1 = 0xffffffff;
+    }
+  }
+  return uVar1;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x62352c` | **INT_NOTEQUAL** | `(register, 0x108, 1)` | `(register, 0x4000, 4), (const, 0xffffffff, 4)` | Integer inequality comparison (!=) |
+| 1 | `0x623530` | **CBRANCH** | `` | `(ram, 0x62356c, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 2 | `0x623530` | **COPY** | `(unique, 0x1000005f, 4)` | `(register, 0x4000, 4)` | Direct copy/assignment of a value |
+| 3 | `0x62353c` | **INT_AND** | `(unique, 0x24300, 4)` | `(register, 0x4000, 4), (const, 0xffff, 4)` | Bitwise AND |
+| 4 | `0x62353c` | **INT_ZEXT** | `(register, 0x4040, 8)` | `(unique, 0x24300, 4)` | Zero-extend integer to a larger bit-width |
+| 5 | `0x62353c` | **INT_ZEXT** | `(register, 0x4040, 8)` | `(unique, 0x24300, 4)` | Zero-extend integer to a larger bit-width |
+| 6 | `0x623544` | **INT_RIGHT** | `(unique, 0x50c00, 4)` | `(unique, 0x10000063, 4), (const, 0x10, 4)` | Unsigned (logical) right bit shift |
+| 7 | `0x623544` | **CAST** | `(unique, 0x10000063, 4)` | `(register, 0x4000, 4)` | Type cast without changing bit representation |
+| 8 | `0x62354c` | **LOAD** | `(unique, 0x4a500, 2)` | `(const, 0x1b1, 4), (unique, 0xbe00, 8)` | Load value from memory address |
+| 9 | `0x62354c` | **PTRSUB** | `(unique, 0x1000000f, 8)` | `(const, 0x0, 8), (const, 0xd21728, 8)` | Pointer subtraction or struct field offset access |
+| 10 | `0x62354c` | **PTRADD** | `(unique, 0x1000003f, 8)` | `(unique, 0x1000000f, 8), (register, 0x4040, 8), (const, 0x30, 8)` | Pointer arithmetic with element-size scaling |
+| 11 | `0x62354c` | **PTRSUB** | `(unique, 0xbe00, 8)` | `(unique, 0x1000003f, 8), (const, 0x14, 8)` | Pointer subtraction or struct field offset access |
+| 12 | `0x623550` | **INT_NOTEQUAL** | `(register, 0x108, 1)` | `(unique, 0x50c00, 4), (register, 0x4050, 4)` | Integer inequality comparison (!=) |
+| 13 | `0x623550` | **INT_ZEXT** | `(register, 0x4050, 4)` | `(unique, 0x4a500, 2)` | Zero-extend integer to a larger bit-width |
+| 14 | `0x623554` | **CBRANCH** | `` | `(ram, 0x623570, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 15 | `0x623560` | **LOAD** | `(unique, 0x4a100, 1)` | `(const, 0x1b1, 4), (unique, 0xbc00, 8)` | Load value from memory address |
+| 16 | `0x623560` | **PTRSUB** | `(unique, 0x1000001f, 8)` | `(const, 0x0, 8), (const, 0xd21728, 8)` | Pointer subtraction or struct field offset access |
+| 17 | `0x623560` | **PTRADD** | `(unique, 0x1000004f, 8)` | `(unique, 0x1000001f, 8), (register, 0x4040, 8), (const, 0x30, 8)` | Pointer arithmetic with element-size scaling |
+| 18 | `0x623560` | **PTRSUB** | `(unique, 0xbc00, 8)` | `(unique, 0x1000004f, 8), (const, 0x29, 8)` | Pointer subtraction or struct field offset access |
+| 19 | `0x623564` | **INT_EQUAL** | `(register, 0x108, 1)` | `(unique, 0x1000000c, 1), (const, 0x0, 1)` | Integer equality comparison (==) |
+| 20 | `0x623564` | **INT_AND** | `(unique, 0x1000000c, 1)` | `(unique, 0x4a100, 1), (const, 0x2, 1)` | Bitwise AND |
+| 21 | `0x623568` | **CBRANCH** | `` | `(const, 0x2, 1), (register, 0x108, 1)` | Conditional branch based on boolean condition |
+| 22 | `0x623568` | **COPY** | `(unique, 0x3cc00, 4)` | `(const, 0xffffffff, 4)` | Direct copy/assignment of a value |
+| 23 | `0x62356c` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 4)` | Return from current function |
+| 24 | `0x62356c` | **COPY** | `(register, 0x4000, 4)` | `(register, 0x4000, 4)` | Direct copy/assignment of a value |
+| 25 | `0x62356c` | **MULTIEQUAL** | `(register, 0x4000, 4)` | `(unique, 0x1000005f, 4), (unique, 0x24300, 4), (unique, 0x3cc00, 4)` | SSA phi-node: merge values from multiple control-flow paths |
+| 26 | `0x623574` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 4)` | Return from current function |
+| 27 | `0x623574` | **COPY** | `(register, 0x4000, 4)` | `(const, 0xffffffff, 4)` | Direct copy/assignment of a value |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| INT_NOTEQUAL | Integer inequality comparison (!=) |
+| CBRANCH | Conditional branch based on boolean condition |
+| COPY | Direct copy/assignment of a value |
+| INT_AND | Bitwise AND |
+| INT_ZEXT | Zero-extend integer to a larger bit-width |
+| INT_RIGHT | Unsigned (logical) right bit shift |
+| CAST | Type cast without changing bit representation |
+| LOAD | Load value from memory address |
+| PTRSUB | Pointer subtraction or struct field offset access |
+| PTRADD | Pointer arithmetic with element-size scaling |
+| INT_EQUAL | Integer equality comparison (==) |
+| RETURN | Return from current function |
+| MULTIEQUAL | SSA phi-node: merge values from multiple control-flow paths |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| uVar1 | (unique, 0x24300, 4) | ? | — | 14 | 138 | 124 |
+| uVar1 | (unique, 0x3cc00, 4) | ? | — | 58 | 118 | 60 |
+| uVar1 | (unique, 0x1000005f, 4) | ? | — | 118 | 139 | 21 |
+| uVar1 | (register, 0x4000, 4) | ? | — | 100 | 118 | 18 |
+| Index | (register, 0x4000, 4) | ? | — | 5 | 140 | 135 |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| Index | typedef int32 sdword | 1 |
+
+### SSA Return Variables
+
+| Name | Type | SSA Node |
+| --- | --- | --- |
+| uVar1 | uint | (register, 0x4000, 4) |
+| Index | typedef int32 sdword | (register, 0x4000, 4) |
+
+### SSA Phi Nodes
+
+| Variable | Output | Address | Inputs |
+| --- | --- | --- | --- |
+| uVar1 | (register, 0x4000, 4) | 0x62356c | COPY@0x62356c |
+
+### SSA Def-Use Graph
+
+Nodes: 5 | Edges: 14
+
+## Decompiler AST
+
+Nodes: 63 | Edges: 62
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x62352c | — |
+| block_1 | BlockNode | B1 | 0x623534 | — |
+| block_2 | BlockNode | B2 | 0x623570 | — |
+| block_3 | BlockNode | B3 | 0x623558 | — |
+| block_4 | BlockNode | B4 | 0x623568 | — |
+| block_5 | BlockNode | B5 | 0x62356c | — |
+| stmt_0 | StmtNode | assignment | 0x62352c | 0 |
+| expr_1 | ExprNode | (register, 0x108, 1) (register, 0x4000, 4), (const, 0xffffffff, 4) | — | — |
+| stmt_2 | StmtNode | branch | 0x623530 | 1 |
+| expr_3 | ExprNode | None (ram, 0x62356c, 1), (register, 0x108, 1) | — | — |
+| stmt_4 | StmtNode | assignment | 0x623530 | 2 |
+| expr_5 | ExprNode | (unique, 0x1000005f, 4) (register, 0x4000, 4) | — | — |
+| stmt_6 | StmtNode | assignment | 0x62353c | 3 |
+| expr_7 | ExprNode | (unique, 0x24300, 4) (register, 0x4000, 4), (const, 0xffff, 4) | — | — |
+| stmt_8 | StmtNode | assignment | 0x62353c | 4 |
+| expr_9 | ExprNode | (register, 0x4040, 8) (unique, 0x24300, 4) | — | — |
+| stmt_10 | StmtNode | assignment | 0x62353c | 5 |
+| expr_11 | ExprNode | (register, 0x4040, 8) (unique, 0x24300, 4) | — | — |
+| stmt_12 | StmtNode | assignment | 0x623544 | 6 |
+| expr_13 | ExprNode | (unique, 0x50c00, 4) (unique, 0x10000063, 4), (const, 0x10, 4) | — | — |
+| stmt_14 | StmtNode | assignment | 0x623544 | 7 |
+| expr_15 | ExprNode | (unique, 0x10000063, 4) (register, 0x4000, 4) | — | — |
+| stmt_16 | StmtNode | load | 0x62354c | 8 |
+| expr_17 | ExprNode | (unique, 0x4a500, 2) (const, 0x1b1, 4), (unique, 0xbe00, 8) | — | — |
+| stmt_18 | StmtNode | assignment | 0x62354c | 9 |
+| expr_19 | ExprNode | (unique, 0x1000000f, 8) (const, 0x0, 8), (const, 0xd21728, 8) | — | — |
+| stmt_20 | StmtNode | assignment | 0x62354c | 10 |
+| expr_21 | ExprNode | (unique, 0x1000003f, 8) (unique, 0x1000000f, 8), (register, 0x4040, 8), (cons... | — | — |
+| stmt_22 | StmtNode | assignment | 0x62354c | 11 |
+| expr_23 | ExprNode | (unique, 0xbe00, 8) (unique, 0x1000003f, 8), (const, 0x14, 8) | — | — |
+| stmt_24 | StmtNode | assignment | 0x623550 | 12 |
+| expr_25 | ExprNode | (register, 0x108, 1) (unique, 0x50c00, 4), (register, 0x4050, 4) | — | — |
+| stmt_26 | StmtNode | assignment | 0x623550 | 13 |
+| expr_27 | ExprNode | (register, 0x4050, 4) (unique, 0x4a500, 2) | — | — |
+| stmt_28 | StmtNode | branch | 0x623554 | 14 |
+| expr_29 | ExprNode | None (ram, 0x623570, 1), (register, 0x108, 1) | — | — |
+| stmt_30 | StmtNode | load | 0x623560 | 15 |
+| expr_31 | ExprNode | (unique, 0x4a100, 1) (const, 0x1b1, 4), (unique, 0xbc00, 8) | — | — |
+| stmt_32 | StmtNode | assignment | 0x623560 | 16 |
+| expr_33 | ExprNode | (unique, 0x1000001f, 8) (const, 0x0, 8), (const, 0xd21728, 8) | — | — |
+| stmt_34 | StmtNode | assignment | 0x623560 | 17 |
+| expr_35 | ExprNode | (unique, 0x1000004f, 8) (unique, 0x1000001f, 8), (register, 0x4040, 8), (cons... | — | — |
+| stmt_36 | StmtNode | assignment | 0x623560 | 18 |
+| expr_37 | ExprNode | (unique, 0xbc00, 8) (unique, 0x1000004f, 8), (const, 0x29, 8) | — | — |
+| stmt_38 | StmtNode | assignment | 0x623564 | 19 |
+| expr_39 | ExprNode | (register, 0x108, 1) (unique, 0x1000000c, 1), (const, 0x0, 1) | — | — |
+| stmt_40 | StmtNode | assignment | 0x623564 | 20 |
+| expr_41 | ExprNode | (unique, 0x1000000c, 1) (unique, 0x4a100, 1), (const, 0x2, 1) | — | — |
+| stmt_42 | StmtNode | branch | 0x623568 | 21 |
+| expr_43 | ExprNode | None (const, 0x2, 1), (register, 0x108, 1) | — | — |
+| stmt_44 | StmtNode | assignment | 0x623568 | 22 |
+| expr_45 | ExprNode | (unique, 0x3cc00, 4) (const, 0xffffffff, 4) | — | — |
+| stmt_46 | StmtNode | return | 0x62356c | 23 |
+| expr_47 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 4) | — | — |
+| stmt_48 | StmtNode | assignment | 0x62356c | 24 |
+| expr_49 | ExprNode | (register, 0x4000, 4) (register, 0x4000, 4) | — | — |
+| stmt_50 | StmtNode | assignment | 0x62356c | 25 |
+| expr_51 | ExprNode | (register, 0x4000, 4) (unique, 0x1000005f, 4), (unique, 0x24300, 4), (unique,... | — | — |
+| stmt_52 | StmtNode | return | 0x623574 | 26 |
+| expr_53 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 4) | — | — |
+| stmt_54 | StmtNode | assignment | 0x623574 | 27 |
+| expr_55 | ExprNode | (register, 0x4000, 4) (const, 0xffffffff, 4) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x62352c | (register, 0x108, 1) = int_notequal((register, 0x4000, 4), (const, 0xffffffff, 4)) | (register, 0x108, 1) | (register, 0x4000, 4), (const, 0xffffffff, 4) | inferred |
+| 1 | 0x623530 | if ((register, 0x108, 1)) goto (ram, 0x62356c, 1) |  | (ram, 0x62356c, 1), (register, 0x108, 1) | inferred |
+| 2 | 0x623530 | (unique, 0x1000005f, 4) = copy((register, 0x4000, 4)) | (unique, 0x1000005f, 4) | (register, 0x4000, 4) | inferred |
+| 3 | 0x62353c | (unique, 0x24300, 4) = int_and((register, 0x4000, 4), (const, 0xffff, 4)) | (unique, 0x24300, 4) | (register, 0x4000, 4), (const, 0xffff, 4) | inferred |
+| 4 | 0x62353c | (register, 0x4040, 8) = int_zext((unique, 0x24300, 4)) | (register, 0x4040, 8) | (unique, 0x24300, 4) | inferred |
+| 5 | 0x62353c | (register, 0x4040, 8) = int_zext((unique, 0x24300, 4)) | (register, 0x4040, 8) | (unique, 0x24300, 4) | inferred |
+| 6 | 0x623544 | (unique, 0x50c00, 4) = int_right((unique, 0x10000063, 4), (const, 0x10, 4)) | (unique, 0x50c00, 4) | (unique, 0x10000063, 4), (const, 0x10, 4) | inferred |
+| 7 | 0x623544 | (unique, 0x10000063, 4) = cast((register, 0x4000, 4)) | (unique, 0x10000063, 4) | (register, 0x4000, 4) | inferred |
+| 8 | 0x62354c | (unique, 0x4a500, 2) = *((const, 0x1b1, 4)) | (unique, 0x4a500, 2) | (const, 0x1b1, 4), (unique, 0xbe00, 8) | exact |
+| 9 | 0x62354c | (unique, 0x1000000f, 8) = ptrsub((const, 0x0, 8), (const, 0xd21728, 8)) | (unique, 0x1000000f, 8) | (const, 0x0, 8), (const, 0xd21728, 8) | inferred |
+| 10 | 0x62354c | (unique, 0x1000003f, 8) = ptradd((unique, 0x1000000f, 8), (register, 0x4040, 8), (const, 0x30, 8)) | (unique, 0x1000003f, 8) | (unique, 0x1000000f, 8), (register, 0x4040, 8), (const, 0x30, 8) | inferred |
+| 11 | 0x62354c | (unique, 0xbe00, 8) = ptrsub((unique, 0x1000003f, 8), (const, 0x14, 8)) | (unique, 0xbe00, 8) | (unique, 0x1000003f, 8), (const, 0x14, 8) | inferred |
+| 12 | 0x623550 | (register, 0x108, 1) = int_notequal((unique, 0x50c00, 4), (register, 0x4050, 4)) | (register, 0x108, 1) | (unique, 0x50c00, 4), (register, 0x4050, 4) | inferred |
+| 13 | 0x623550 | (register, 0x4050, 4) = int_zext((unique, 0x4a500, 2)) | (register, 0x4050, 4) | (unique, 0x4a500, 2) | inferred |
+| 14 | 0x623554 | if ((register, 0x108, 1)) goto (ram, 0x623570, 1) |  | (ram, 0x623570, 1), (register, 0x108, 1) | inferred |
+| 15 | 0x623560 | (unique, 0x4a100, 1) = *((const, 0x1b1, 4)) | (unique, 0x4a100, 1) | (const, 0x1b1, 4), (unique, 0xbc00, 8) | exact |
+| 16 | 0x623560 | (unique, 0x1000001f, 8) = ptrsub((const, 0x0, 8), (const, 0xd21728, 8)) | (unique, 0x1000001f, 8) | (const, 0x0, 8), (const, 0xd21728, 8) | inferred |
+| 17 | 0x623560 | (unique, 0x1000004f, 8) = ptradd((unique, 0x1000001f, 8), (register, 0x4040, 8), (const, 0x30, 8)) | (unique, 0x1000004f, 8) | (unique, 0x1000001f, 8), (register, 0x4040, 8), (const, 0x30, 8) | inferred |
+| 18 | 0x623560 | (unique, 0xbc00, 8) = ptrsub((unique, 0x1000004f, 8), (const, 0x29, 8)) | (unique, 0xbc00, 8) | (unique, 0x1000004f, 8), (const, 0x29, 8) | inferred |
+| 19 | 0x623564 | (register, 0x108, 1) = int_equal((unique, 0x1000000c, 1), (const, 0x0, 1)) | (register, 0x108, 1) | (unique, 0x1000000c, 1), (const, 0x0, 1) | inferred |
+| 20 | 0x623564 | (unique, 0x1000000c, 1) = int_and((unique, 0x4a100, 1), (const, 0x2, 1)) | (unique, 0x1000000c, 1) | (unique, 0x4a100, 1), (const, 0x2, 1) | inferred |
+| 21 | 0x623568 | if ((register, 0x108, 1)) goto (const, 0x2, 1) |  | (const, 0x2, 1), (register, 0x108, 1) | inferred |
+| 22 | 0x623568 | (unique, 0x3cc00, 4) = copy((const, 0xffffffff, 4)) | (unique, 0x3cc00, 4) | (const, 0xffffffff, 4) | inferred |
+| 23 | 0x62356c | return (register, 0x4000, 4) |  | (const, 0x0, 8), (register, 0x4000, 4) | inferred |
+| 24 | 0x62356c | (register, 0x4000, 4) = copy((register, 0x4000, 4)) | (register, 0x4000, 4) | (register, 0x4000, 4) | inferred |
+| 25 | 0x62356c | (register, 0x4000, 4) = phi((unique, 0x1000005f, 4), (unique, 0x24300, 4), (unique, 0x3cc00, 4)) | (register, 0x4000, 4) | (unique, 0x1000005f, 4), (unique, 0x24300, 4), (unique, 0x3cc00, 4) | inferred |
+| 26 | 0x623574 | return (register, 0x4000, 4) |  | (const, 0x0, 8), (register, 0x4000, 4) | inferred |
+| 27 | 0x623574 | (register, 0x4000, 4) = copy((const, 0xffffffff, 4)) | (register, 0x4000, 4) | (const, 0xffffffff, 4) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 6 | **Edges:** 7
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x62352c\n0x623530"]
+    BB1["Block 1\n0x623534\n0x623554"]
+    BB2["Block 2\n0x623570\n0x623574"]
+    BB3["Block 3\n0x623558\n0x623568"]
+    BB4["Block 4\n0x623568\n0x623568"]
+    BB5["Block 5\n0x62356c\n0x62356c"]
+    BB0 -->|"branch false"| BB5
+    BB0 -->|"branch true"| BB1
+    BB1 -->|"branch false"| BB3
+    BB1 -->|"branch true"| BB2
+    BB3 -->|"branch false"| BB5
+    BB3 -->|"branch true"| BB4
+    BB4 -->|"fallthrough"| BB5
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x62352c | 0x623530 | 0 | 2 |
+| 1 | 0x623534 | 0x623554 | 1 | 2 |
+| 2 | 0x623570 | 0x623574 | 1 | 0 |
+| 3 | 0x623558 | 0x623568 | 1 | 2 |
+| 4 | 0x623568 | 0x623568 | 1 | 1 |
+| 5 | 0x62356c | 0x62356c | 3 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 5 | **Edges:** 5
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x62352c\n0x623533"]
+    BB1["Block 1\n0x623534\n0x623557"]
+    BB2["Block 2\n0x623558\n0x62356b"]
+    BB3["Block 3\n0x62356c\n0x62356f"]
+    BB4["Block 4\n0x623570\n0x623577"]
+    BB0 -->|"CONDITIONAL JUMP"| BB3
+    BB0 -->|"FALL THROUGH"| BB1
+    BB1 -->|"CONDITIONAL JUMP"| BB4
+    BB1 -->|"FALL THROUGH"| BB2
+    BB2 -->|"FALL THROUGH"| BB3
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x62352c | 0x623533 | 2 |
+| 1 | 0x623534 | 0x623557 | 9 |
+| 2 | 0x623558 | 0x62356b | 5 |
+| 3 | 0x62356c | 0x62356f | 1 |
+| 4 | 0x623570 | 0x623577 | 2 |
+
+## Dominance Tree
+
+| Immediate Dominator | Dominated Block |
+| --- | --- |
+| 0 | 1 |
+| 1 | 2 |
+| 1 | 3 |
+| 3 | 4 |
+| 0 | 5 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | Index | typedef int32 sdword |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    GetActualBlipArrayIndex["GetActualBlipArrayIndex"]
+    GetActualBlipArrayIndex_caller["GetActualBlipArrayIndex"]
+    GetActualBlipArrayIndex_caller --> GetActualBlipArrayIndex
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `GetActualBlipArrayIndex` | `CRadar` | `0x31c8c0` |
+
+## Reference Graph
+
+**Incoming:** 5 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x93f510` | — | — | DATA | No | Yes |
+| `0x31c8cc` | CRadar::GetActualBlipArrayIndex | CRadar | COMPUTED_CALL | Yes | Yes |
+| `0x87a3a0` | — | — | INDIRECTION | No | Yes |
+| `0x8d75a0` | — | — | DATA | No | Yes |
+
+## Class Context: `CRadar`
+
+```mermaid
+classDiagram
+    class CRadar {
+        undefined ?
+        RequestMapSection()
+        Save()
+        DrawBlips()
+        ChangeBlipDisplay()
+        Load()
+    }
+    note "No inheritance relations found"
+```
+

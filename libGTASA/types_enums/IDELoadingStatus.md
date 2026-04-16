@@ -1,0 +1,24 @@
+# Enum `IDELoadingStatus`
+
+| Property | Value |
+| -------- | ----- |
+| **Category** | `/DWARF/FileLoader_overlay.cpp/CFileLoader/LoadObjectTypes` |
+| **Size** | 4 bytes (32 bits) |
+| **Values** | 12 |
+
+## Values
+
+| Name | Decimal | Hex | Binary |
+| --- | --- | --- | --- |
+| `LOADING_NOTHING` | 0 | 0x00000000 | 0b0000000000000000... |
+| `LOADING_OBJECTS` | 1 | 0x00000001 | 0b0000000000000000... |
+| `LOADING_MLO` | 2 | 0x00000002 | 0b0000000000000000... |
+| `LOADING_TIMEOBJS` | 3 | 0x00000003 | 0b0000000000000000... |
+| `LOADING_WEAPONS` | 4 | 0x00000004 | 0b0000000000000000... |
+| `LOADING_CLUMP` | 5 | 0x00000005 | 0b0000000000000000... |
+| `LOADING_ANIMATED_CLUMP` | 6 | 0x00000006 | 0b0000000000000000... |
+| `LOADING_VEHICLES` | 7 | 0x00000007 | 0b0000000000000000... |
+| `LOADING_PEDS` | 8 | 0x00000008 | 0b0000000000000000... |
+| `LOADING_PATHS` | 9 | 0x00000009 | 0b0000000000000000... |
+| `LOADING_2DEFFECTS` | 10 | 0x0000000a | 0b0000000000000000... |
+| `LOADING_TXDPARENTS` | 11 | 0x0000000b | 0b0000000000000000... |

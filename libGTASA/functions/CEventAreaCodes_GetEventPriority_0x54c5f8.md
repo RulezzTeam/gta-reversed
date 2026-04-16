@@ -1,0 +1,179 @@
+# Function: `GetEventPriority`
+
+> **Qualified Name:** `CEventAreaCodes::GetEventPriority`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x54c5f8` |
+| **Signature** | `int GetEventPriority(CEventAreaCodes * this)` |
+| **Return Type** | `int` |
+| **Namespace** | `CEventAreaCodes` |
+| **Class** | `CEventAreaCodes` |
+| **Section** | `.text` |
+| **Block Flags** | `rx` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+| **Instruction Count** | 2 |
+| **Body Range** | `0x54c5f8` .. `0x54c5ff` |
+
+## Function Metadata
+
+**Comment:**
+
+Events.h:3540
+DWARF DIE: 7c18ed
+DWARF signature update mode: FORMAL
+DWARF frame base: DW_OP_reg31(sp)=???
+DWARF original prototype: int GetEventPriority(CEventAreaCodes * this)
+
+## Decompiled C
+
+```c
+/*
+ * Decompiled function
+ * Entry address: 0x54c5f8
+ * Qualified namespace: CEventAreaCodes
+ * Class / struct (namespace): CEventAreaCodes
+ * Signature: int GetEventPriority(CEventAreaCodes * this)
+ *
+ * --- Related symbols (rendered in function doc) ---
+ * TYPE: CEventAreaCodes * | CEventAreaCodes
+ */
+
+/* WARNING: Struct "CPhysical": ignoring overlapping field "m_fPrevDistFromCam" */
+/* WARNING: Struct "CCopPed": ignoring multiple overlapping fields */
+/* Events.h:3540
+   DWARF DIE: 7c18ed
+   DWARF signature update mode: FORMAL
+   DWARF frame base: DW_OP_reg31(sp)=???
+   DWARF original prototype: int GetEventPriority(CEventAreaCodes * this) */
+
+int __thiscall CEventAreaCodes::GetEventPriority(CEventAreaCodes *this)
+
+{
+  return 0x37;
+}
+
+
+```
+
+## P-code Listing
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x54c5fc` | **RETURN** | `` | `(const, 0x0, 8), (register, 0x4000, 4)` | Return from current function |
+| 1 | `0x54c5fc` | **COPY** | `(register, 0x4000, 4)` | `(const, 0x37, 4)` | Direct copy/assignment of a value |
+
+### P-code Mnemonics
+
+| Mnemonic | Description |
+| --- | --- |
+| RETURN | Return from current function |
+| COPY | Direct copy/assignment of a value |
+
+## SSA Analysis
+
+| Variable | SSA Node | Space | Stack Offset | First Seq | Last Seq | Lifetime Span |
+| --- | --- | --- | --- | --- | --- | --- |
+| this | (register, 0x4000, 8) | ? | — | — | — | — |
+
+### SSA Arguments
+
+| Name | Type | SSA Instances |
+| --- | --- | --- |
+| this | CEventAreaCodes * | 1 |
+
+## Decompiler AST
+
+Nodes: 6 | Edges: 5
+
+| Node ID | Kind | Label | Address | Seq |
+| --- | --- | --- | --- | --- |
+| fn_0 | FunctionNode | function | — | — |
+| block_0 | BlockNode | B0 | 0x54c5f8 | — |
+| stmt_0 | StmtNode | return | 0x54c5fc | 0 |
+| expr_1 | ExprNode | None (const, 0x0, 8), (register, 0x4000, 4) | — | — |
+| stmt_2 | StmtNode | assignment | 0x54c5fc | 1 |
+| expr_3 | ExprNode | (register, 0x4000, 4) (const, 0x37, 4) | — | — |
+
+## HLIL-like IR
+
+| Seq | Address | Statement | Defines | Uses | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0x54c5fc | return (register, 0x4000, 4) |  | (const, 0x0, 8), (register, 0x4000, 4) | inferred |
+| 1 | 0x54c5fc | (register, 0x4000, 4) = copy((const, 0x37, 4)) | (register, 0x4000, 4) | (const, 0x37, 4) | inferred |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x54c5f8\n0x54c5fc"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x54c5f8 | 0x54c5fc | 0 | 0 |
+
+## Assembly CFG
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x54c5f8\n0x54c5ff"]
+```
+
+| Block | Start | End | Instructions |
+| --- | --- | --- | --- |
+| 0 | 0x54c5f8 | 0x54c5ff | 2 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | this | CEventAreaCodes * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| return | ['(const, 0x0, 8)', '(register, 0x4000,  |
+
+## Reference Graph
+
+**Incoming:** 5 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No | No |
+| `0x874a48` | — | — | INDIRECTION | No | Yes |
+| `0x8c0c78` | — | — | DATA | No | Yes |
+| `0x92e7d0` | — | — | DATA | No | Yes |
+| `0x92ea48` | — | — | DATA | No | Yes |
+
+## Class Context: `CEventAreaCodes`
+
+```mermaid
+classDiagram
+    class CEventAreaCodes {
+        CEvent super_CEvent
+        CPed * m_pTargetPed
+        CEventAreaCodes()
+        ~CEventAreaCodes()
+        CEventAreaCodes()
+        CEventAreaCodes()
+        virtual ~CEventAreaCodes()
+    }
+    note "No inheritance relations found"
+```
+
+**Vtable:** `0x92e7a8`
