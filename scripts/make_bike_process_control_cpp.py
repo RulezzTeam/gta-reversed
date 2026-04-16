@@ -1,4 +1,9 @@
-"""Emit source/game_sa/Entity/Vehicle/Bike_ProcessControl.cpp from structured Ghidra C."""
+"""Emit C++ preview from structured Ghidra C (`_bike_pc_structured.c`).
+
+DEPRECATED as a path into the game tree: `CBike::ProcessControl` lives in
+`source/game_sa/Entity/Vehicle/Bike.cpp` only. This script writes a **preview** file under
+`scripts/` for diffing; it does **not** overwrite `Bike.cpp`. Merge any changes manually.
+"""
 from __future__ import annotations
 
 import pathlib
@@ -6,7 +11,7 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STRUCTURED = ROOT / "scripts/_bike_pc_structured.c"
-OUT = ROOT / "source/game_sa/Entity/Vehicle/Bike_ProcessControl.cpp"
+OUT = ROOT / "scripts/_bike_pc_process_control_emit_preview.cpp"
 
 
 def xform(s: str) -> str:

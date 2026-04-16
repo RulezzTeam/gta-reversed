@@ -6,6 +6,9 @@
 */
 #include "StdInc.h"
 
+#include <array>
+#include <bit>
+
 #include "Bike.h"
 
 #include "ModelIndices.h"
@@ -52,9 +55,22 @@
 namespace {
 
 // PC .bss @ 0x8D3238: balance damping multipliers for 0x6B9250 (see Windows `FUN_006b9250_0x6b9250/code.c`, Android bike static init).
-[[maybe_unused]] static inline auto& vecTestResistance = StaticRef<CVector>(0x8D3238);
+static inline auto& vecTestResistance = StaticRef<CVector>(0x8D3238);
+
+// Same packing as original `bikepc_GetEntityInfo` / Android CBike::ProcessControl.
+[[nodiscard]] static uint8 BikePC_EntityTypeStatusByte(CEntity* entity) {
+    return (uint8)entity->GetType() | ((uint8)entity->GetStatus() << 3);
+}
 
 constexpr float BIKE_BURST_TYRE_FORCE = 0.02f;
+// Pad shake clamp limits (PC ProcessControl float immediates).
+constexpr float BIKE_PAD_SHAKE_CAP_SLOW = 150.0f;
+constexpr float BIKE_PAD_SHAKE_CAP_FAST = 250.0f;
+
+// Matches CBike::bikeFlags bit layout in Bike.h (first byte of nBikeFlags).
+constexpr uint8 kBikeFlags_GettingPickedUp_Bit = 1u << 3; // bikeFlags.bGettingPickedUp
+constexpr uint8 kBikeFlags_OnSideStand_Bit      = 1u << 4; // bikeFlags.bOnSideStand
+constexpr uint8 kBikeFlagsMask_PickupOrStand    = kBikeFlags_GettingPickedUp_Bit | kBikeFlags_OnSideStand_Bit;
 
 // World position of bike wheel frame, accumulated up to chassis (matches Android / PC 0x6B67E0 walk).
 [[nodiscard]] CVector GetBikeWheelWorldPos(const CBike* bike, eBikeNodes wheelNode) {
@@ -1266,16 +1282,1852 @@ int32 CBike::ProcessEntityCollision(CEntity* entity, CColPoint* outColPoints) {
     return numColPts;
 }
 
-// 0x6B9250 — full listing and callees:
+// 0x6B9250 — full listing and callees (implementation lives only in this file; no separate TU):
 // - Windows (raw offsets, `this` in ECX): `reversed/gta_sa_exe/functions/FUN_006b9250_0x6b9250/code.c`
 // - Android (DWARF names; same logic, different addresses): `libGTASA/functions/CBike_ProcessControl_0x782bc8.md` (```c block ~L230–2239)
 // Restore port: map Android names to this tree — e.g. `fNoRiderCOMz`→`m_fNoPlayerCOMz`,
 // `fWheelieBalancePoint`/`fStoppieBalancePoint`→`m_fWheelieAng`/`m_fStoppieAng`, `fWheelieSteerMult`→`m_fWheelieSteer`,
 // `(this->RideAnimData).m_fBarSteerAngle`→`m_RideAnimData.BarSteerAngle`, `super_CVehicle` fields→`CVehicle`/`CPhysical` members,
 // replace ~21 `goto` labels with structured control flow (project rule). `vecTestResistance`: anonymous namespace above @ 0x8D3238.
+#pragma warning(push)
+#pragma warning(disable: 4101 4244 4305 4554 4293 4700)
+// NOLINTBEGIN(readability-function-cognitive-complexity, bugprone-narrowing-conversions,
+//             cppcoreguidelines-narrowing-conversions, cppcoreguidelines-pro-type-cstyle-cast)
 void CBike::ProcessControl() {
-    notsa::bike_pc::Run(this);
+  float wheelThrust = 0.f;
+  std::array<tWheelState, 2> wheelStatesForProcess{};
+
+  tWheelState rearWheelStateResolved;
+  CSimpleTransform *pCVar2;
+  uint32 physicalFlagsBefore;
+  uint32 uVar4;
+  uint32 UVar5;
+  uint8 UVar6;
+  CVector vecOffset;
+  CVector vecOffset_00;
+  CVector vecOffset_01;
+  float *pfVar7;
+  bool forceProcessControlWorld;
+  RwReal testResistanceY;
+  tWheelState rearWheelStateAfterProcess;
+  bool bVar12;
+  bool bVar13;
+  bool bVar14;
+  bool bVar15;
+  bool bVar16;
+  eSkidmarkType eVar17;
+  int32 iVar18;
+  CPed* driverOrPassengerPed;
+  CAnimBlendAssociation *pCVar21;
+  FxSystem_c *pFVar22;
+  CPad *pad;
+  CPlayerPed *pCVar23;
+  uint8 entityInfo;
+  uint64 vehicleUpperFlagsSnapshot;
+  RwObject *pRVar26;
+  uint8 bikeFlagsSnapshot;
+  uint32 uVar28;
+  int32 lVar30;
+  CPhysical* groundPhysical;
+  uint32 uVar32;
+  uint32 uVar33;
+  CMatrix* mat;
+  CVector* vecPtrA;
+  CVector* vecPtrB;
+  CPlayerPed *pCVar38;
+  float *pfVar39;
+  uint8 bVar40;
+  uint8 *puVar41;
+  RwReal *pRVar42;
+  CBaseModelInfo* modelInfo;
+  float *pfVar44;
+  int32 lVar45;
+  CCollisionData* collisionData;
+  int32 lVar47;
+  float fVar48;
+  float fVar49;
+  float fVar50;
+  float fVar51;
+  uint32 uVar52;
+  float fVar53;
+  uint32 uVar54;
+  uint32 uVar55;
+  uint32 uVar56;
+  float fVar57;
+  uint32 uVar58;
+  float fVar59;
+  uint32 uVar60;
+  float fVar61;
+  uint32 uVar62;
+  uint32 uVar63;
+  float fVar64;
+  uint32 uVar65;
+  float fVar66;
+  float fVar67;
+  uint32 uVar68;
+  float fVar69;
+  uint32 uVar70;
+  float fVar71;
+  uint32 uVar72;
+  RwReal testResistanceX;
+  float fVar74;
+  float fVar75;
+  CVector comResistanceTurnForce;
+  CVector forwardResistanceImpulse;
+  CVector scratchVec;
+  CVector vecOffset_02;
+  CVector vecOffset_03;
+  CVector vecOffset_04;
+  CVector vecOffset_05;
+  CVector vecForce_01;
+  CVector vecForce_02;
+  CVector vecForce_03;
+  CVector vecForce_04;
+  CVector vecForce_05;
+  CVector vecForce_06;
+  CVector vecForce_07;
+  CVector vecOffset_06;
+  CVector vecOffset_07;
+  CVector vecOffset_08;
+  CVector vecOffset_09;
+  CVector vecOffset_10;
+  CVector vecOffset_11;
+  CVector vecOffset_12;
+  CVector vecOffset_13;
+  CVector vecOffset_14;
+  CVector vecOffset_15;
+  CVector wheelSideAxis;
+  CVector wheelFwdAxis;
+  CColPoint colPointScratch;
+  CVector frontWheelContactPos;
+  CVector rearWheelContactPos;
+  float forwardSpeedAlongGround;
+  std::array<CVector, CBike::NUM_SUSP_LINES> suspLineStabilizerDir{};
+  std::array<CVector, CBike::NUM_SUSP_LINES> suspensionContactWorld{};
+  CVector suspensionDampContactFlFr{};
+  CVector suspensionDampContactRearLeft{};
+  CVector suspensionDampContactRearRight{};
+  CVector handlingTorqueRefAxis{};
+  std::array<CVector, CBike::NUM_SUSP_LINES> wheelRelativeSurfaceSpeed{};
+  CVector suspDampRelVel_FR{};
+  CVector suspDampRelVel_RL{};
+  CVector suspDampRelVel_RR{};
+
+  CVector local_dc;
+  CVector local_d0;
+  CVector local_c4;
+  std::array<float, CBike::NUM_SUSP_LINES> springDampScalarLine{};
+  uint32 extraHandlingFlags = 0;
+  modelInfo = CModelInfo::GetModelInfo(this->m_nModelIndex);
+  collisionData = modelInfo->GetColModel()->m_pColData;
+  this->m_vehicleAudio.Service();
+  vehicleUpperFlagsSnapshot = this->m_nVehicleUpperFlags;
+  this->m_bLeanMatrixCalculated = false;
+  this->m_nBrakesOn = 0;
+  this->nBikeFlags = (uint8)((uint8)this->nBikeFlags & 0xdf);
+  this->m_nVehicleUpperFlags = (uint64)((uint32)vehicleUpperFlagsSnapshot & 0xfffffffdffffdfff);
+  this->ProcessCarAlarm();
+  this->ActivateBombWhenEntered();
+  this->UpdateClumpAlpha();
+  driverOrPassengerPed = this->m_pDriver;
+  if ((driverOrPassengerPed == nullptr) ||
+     ((bVar15 = driverOrPassengerPed->IsPlayer(), !bVar15 &&
+      ((driverOrPassengerPed = this->m_apPassengers[0], driverOrPassengerPed == nullptr ||
+       (bVar15 = driverOrPassengerPed->IsPlayer(), !bVar15)))))) {
+    this->m_nTestPedCollision = '\0';
+  }
+  else if (this->m_nTestPedCollision == '\0') {
+    this->m_nTestPedCollision = '\x01';
+  }
+  else if (this->m_nTestPedCollision == '\x01') {
+    this->m_nTestPedCollision = '\x02';
+  }
+  if (this->ProcessAI(extraHandlingFlags)) return;
+  entityInfo = BikePC_EntityTypeStatusByte(this);
+  if (((uint8)entityInfo & 0xf8) == 0x10) {
+    return;
+  }
+  bikeFlagsSnapshot = this->nBikeFlags;
+                    
+  if ((((bikeFlagsSnapshot & kBikeFlags_OnSideStand_Bit) != 0)) &&
+     ((mat = this->m_matrix,
+      0.35 < std::fabs(mat->GetRight().z) || (0.5 < std::fabs(mat->GetForward().z))))) {
+    bikeFlagsSnapshot = (uint8)((uint8)bikeFlagsSnapshot & 0xef);
+    this->nBikeFlags = bikeFlagsSnapshot;
+  }
+  testResistanceY = vecTestResistance.y;
+  testResistanceX = vecTestResistance.x;
+  if (((extraHandlingFlags >> 1 & 1) == 0) && (((uint8)bikeFlagsSnapshot & kBikeFlagsMask_PickupOrStand) == 0)) {
+    this->m_vecCentreOfMass.x =
+         (this->m_pHandlingData->m_vecCentreOfMass).x;
+    this->m_vecCentreOfMass.y =
+         (this->m_pHandlingData->m_vecCentreOfMass).y;
+    this->m_vecCentreOfMass.z = this->m_BikeHandling->m_fNoPlayerCOMz;
+  }
+  else {
+                    
+    scratchVec = this->m_matrix->TransformVector(this->m_vecTurnSpeed);
+    fVar57 = scratchVec.y;
+    fVar48 = scratchVec.x;
+    if (entityInfo < 8) {
+      if ((this->m_aWheelRatios[0] < 1.0) || (this->m_aWheelRatios[1] < 1.0)) {
+        fVar61 = 1.0;
+        if ((this->m_WheelCounts[2] <= 0.0) && (fVar61 = 1.0, this->m_WheelCounts[3] <= 0.0)) {
+                    
+          fVar64 = CStats::GetFatAndMuscleModifier(STAT_MOD_13);
+          fVar71 = CStats::GetFatAndMuscleModifier(STAT_MOD_13);
+          fVar74 = this->m_matrix->GetForward().z;
+          fVar61 = 88.0;
+          if (fVar74 < 0.0) {
+            fVar64 = std::min(fVar64 * 0.075f, fVar71 * 0.25f *
+                                        (float)std::fabs(this->m_BikeHandling->m_fStoppieAng - fVar74));
+            testResistanceX = testResistanceX * (fVar64 + 0.9f);
+          }
+        }
+      }
+      else {
+                    
+        fVar64 = CStats::GetFatAndMuscleModifier(STAT_MOD_13);
+        if ((this->m_aWheelRatios[2] < 1.0) || (this->m_aWheelRatios[3] < 1.0)) {
+          fVar71 = this->m_matrix->GetForward().z;
+          fVar61 = 88.0f;
+          if (fVar71 <= 0.0f) {
+            testResistanceX = 0.88f;
+          }
+          else {
+            fVar64 = std::min(fVar64 * 0.2f *
+                                        (float)std::fabs(this->m_BikeHandling->m_fWheelieAng - fVar71), 0.05f);
+            testResistanceX = testResistanceX - fVar64;
+          }
+        }
+        else {
+          fVar61 = 88.0f;
+          testResistanceX = 0.88f;
+        }
+      }
+    }
+    else {
+      fVar61 = 1.0f;
+    }
+                    
+    fVar64 = CTimer::ms_fTimeStep;
+                    
+    fVar61 = powf(testResistanceX * (1.0f / (fVar48 * fVar61 * fVar48 + 1.0f)),CTimer::ms_fTimeStep);
+                    
+    fVar64 = powf(testResistanceY * (1.0f / (fVar57 * 1000.0f * fVar57 + 1.0f)),fVar64);
+    mat = this->m_matrix;
+    fVar75 = this->m_fTurnMass;
+    fVar57 = fVar57 * fVar64 - fVar57;
+    vecPtrB = &this->m_vecCentreOfMass;
+                    
+    fVar64 = mat->GetUp().x;
+    fVar71 = mat->GetUp().y;
+    fVar74 = mat->GetUp().z;
+                    
+    fVar48 = fVar48 * fVar61 - fVar48;
+                    
+    scratchVec = mat->TransformVector(*vecPtrB);
+                    
+    vecOffset_06.x = mat->GetRight().x + scratchVec.x;
+    vecOffset_06.y = mat->GetRight().y + scratchVec.y;
+    vecOffset_06.z = scratchVec.z + mat->GetRight().z;
+    scratchVec.y = -(fVar57 * fVar71 * fVar75);
+    scratchVec.x = -(fVar64 * fVar57 * fVar75);
+    scratchVec.z = -(fVar57 * fVar74 * fVar75);
+    this->ApplyTurnForce(scratchVec,vecOffset_06);
+    mat = this->m_matrix;
+    fVar71 = this->m_fTurnMass;
+                    
+    fVar57 = mat->GetUp().x;
+    fVar61 = mat->GetUp().y;
+    fVar64 = mat->GetUp().z;
+                    
+    scratchVec = mat->TransformVector(*vecPtrB);
+                    
+    vecOffset_07.x = mat->GetForward().x + scratchVec.x;
+    vecOffset_07.y = mat->GetForward().y + scratchVec.y;
+    vecOffset_07.z = scratchVec.z + mat->GetForward().z;
+    comResistanceTurnForce.y = fVar48 * fVar61 * fVar71;
+    comResistanceTurnForce.x = fVar48 * fVar57 * fVar71;
+    comResistanceTurnForce.z = fVar48 * fVar64 * fVar71;
+    this->ApplyTurnForce(comResistanceTurnForce,vecOffset_07);
+    entityInfo = BikePC_EntityTypeStatusByte(this);
+    if (7 < (uint8)entityInfo) {
+      this->m_vecCentreOfMass.z =
+           (this->m_pHandlingData->m_vecCentreOfMass).z;
+      testResistanceX = (this->m_pHandlingData->m_vecCentreOfMass).y;
+      vecPtrB->x = (this->m_pHandlingData->m_vecCentreOfMass).x;
+      vecPtrB->y = testResistanceX;
+    }
+  }
+                    
+  bVar15 = false;
+  if ((((uint32)(this->m_nFlags) >> 4 & 1) == 0) &&
+     (((uint8)entityInfo & 0xf0) == 0x20)) {
+    bool bikePcSkipPostStuckBlockClear = false;
+    if (((this->nBikeFlags & kBikeFlags_GettingPickedUp_Bit) == 0)) {
+                    
+      if ((this->m_nVehicleUpperFlags & 1) == 0) {
+        fVar48 = this->m_vecMoveSpeed.x;
+        if ((((fVar48 == 0.0) &&
+             (this->m_vecMoveSpeed.y == 0.0)) &&
+            (this->m_vecMoveSpeed.z == 0.0)) &&
+           (this->m_aRatioHistory[3] != 1.0)) {
+          bVar15 = true;
+        }
+        else {
+          bVar15 = false;
+        }
+      }
+      else {
+        fVar48 = this->m_vecMoveSpeed.x;
+        bVar15 = false;
+      }
+                    
+                    
+                    
+                    
+      lVar30 = (uint32)(((uint8)entityInfo & 0xf8) == 0x28) * 4;
+      fVar74 = (this->m_vecForce.x + fVar48)
+               * 0.5f;
+      fVar75 = (this->m_vecForce.y +
+               this->m_vecMoveSpeed.y) * 0.5f;
+      fVar64 = (this->m_vecForce.z +
+               this->m_vecMoveSpeed.z) * 0.5f;
+      fVar48 = (this->m_vecTorque.x +
+               this->m_vecTurnSpeed.x) * 0.5f;
+      fVar57 = (this->m_vecTorque.y + this->m_vecTurnSpeed.y) * 0.5f;
+      fVar61 = (this->m_vecTorque.z + this->m_vecTurnSpeed.z) * 0.5f;
+      fVar71 = StaticRef<float>(0x840e2c + lVar30);
+      this->m_vecForce.x = fVar74;
+      this->m_vecForce.y = fVar75;
+      this->m_vecForce.z = fVar64;
+      this->m_vecTorque.x = fVar48;
+      this->m_vecTorque.y = fVar57;
+      this->m_vecTorque.z = fVar61;
+                    
+                    
+                    
+      {
+        if ((fVar71 * CTimer::ms_fTimeStep * fVar71 * CTimer::ms_fTimeStep <
+             fVar75 * fVar75 + fVar74 * fVar74 + fVar64 * fVar64) ||
+           (StaticRef<float>(0x8618a0 + (uint32)(((uint8)entityInfo & 0xf8) == 0x28) * 4) *
+            CTimer::ms_fTimeStep *
+            StaticRef<float>(0x8618a0 + (uint32)(((uint8)entityInfo & 0xf8) == 0x28) * 4) *
+            CTimer::ms_fTimeStep < fVar57 * fVar57 + fVar48 * fVar48 + fVar61 * fVar61)) {
+          if (!bVar15) {
+            bVar15 = false;
+            this->m_nFakePhysics = '\0';
+            bikePcSkipPostStuckBlockClear = true;
+          } else {
+            puVar41 = &this->m_nFakePhysics;
+            *puVar41 = *puVar41 + '\x01';
+            puVar41 = &this->m_nFakePhysics;
+                        
+            mat = this->m_matrix;
+            pCVar2 = &this->m_placement;
+            if (mat != nullptr) {
+              pCVar2 = (CSimpleTransform *)(CSimpleTransform*)&mat->GetPosition();
+            }
+            bVar16 = CCarCtrl::MapCouldMoveInThisArea
+                               ((pCVar2->m_vPosn.x),
+                                (pCVar2->m_vPosn.y));
+            if (!bVar16) {
+              if ((!bVar15) || (10 < *puVar41)) {
+                *puVar41 = '\n';
+              }
+              this->m_vecMoveSpeed.x = 0.0;
+              this->m_vecTurnSpeed.z = 0.0;
+              this->m_vecMoveSpeed.y = 0.0;
+              this->m_vecMoveSpeed.z = 0.0;
+              this->m_vecTurnSpeed.x = 0.0;
+              this->m_vecTurnSpeed.y = 0.0;
+              bVar15 = true;
+              bikePcSkipPostStuckBlockClear = true;
+            }
+          }
+        }
+        else {
+          if (!bVar15 &&
+              StaticRef<float>(0x861898 + lVar30) <=
+              this->m_fMovingSpeed) {
+            bVar15 = false;
+            this->m_nFakePhysics = '\0';
+            bikePcSkipPostStuckBlockClear = true;
+          } else {
+            puVar41 = &this->m_nFakePhysics;
+            bVar40 = *puVar41 + 1;
+            *puVar41 = bVar40;
+            if ((bool)(bVar15 | (10 < bVar40))) {
+              puVar41 = &this->m_nFakePhysics;
+                          
+              mat = this->m_matrix;
+              pCVar2 = &this->m_placement;
+              if (mat != nullptr) {
+                pCVar2 = (CSimpleTransform *)(CSimpleTransform*)&mat->GetPosition();
+              }
+              bVar16 = CCarCtrl::MapCouldMoveInThisArea
+                                 ((pCVar2->m_vPosn.x),
+                                  (pCVar2->m_vPosn.y));
+              if (!bVar16) {
+                if ((!bVar15) || (10 < *puVar41)) {
+                  *puVar41 = '\n';
+                }
+                this->m_vecMoveSpeed.x = 0.0;
+                this->m_vecTurnSpeed.z = 0.0;
+                this->m_vecMoveSpeed.y = 0.0;
+                this->m_vecMoveSpeed.z = 0.0;
+                this->m_vecTurnSpeed.x = 0.0;
+                this->m_vecTurnSpeed.y = 0.0;
+                bVar15 = true;
+                bikePcSkipPostStuckBlockClear = true;
+              }
+            }
+          }
+        }
+      }
+    }
+    if (!bikePcSkipPostStuckBlockClear) {
+      bVar15 = false;
+    }
+  }
+  forceProcessControlWorld = CWorld::bForceProcessControl;
+  groundPhysical = this->m_aGroundPhysicalPtrs[0];
+  if (((((groundPhysical == nullptr) ||
+        (this->m_nVehicleUpperFlags =
+              (uint64)((uint32)this->m_nVehicleUpperFlags | 0x200000000),
+        forceProcessControlWorld == '\0')) || ((*(uint8 *)&groundPhysical->m_nFlags >> 5 & 1) == 0)) &&
+      (((groundPhysical = this->m_aGroundPhysicalPtrs[1], groundPhysical == nullptr ||
+        (this->m_nVehicleUpperFlags =
+              (uint64)((uint32)this->m_nVehicleUpperFlags | 0x200000000),
+        forceProcessControlWorld == '\0')) || ((*(uint8 *)&groundPhysical->m_nFlags >> 5 & 1) == 0)))) &&
+     (((groundPhysical = this->m_aGroundPhysicalPtrs[2], groundPhysical == nullptr ||
+       (this->m_nVehicleUpperFlags =
+             (uint64)((uint32)this->m_nVehicleUpperFlags | 0x200000000),
+       forceProcessControlWorld == '\0')) || ((*(uint8 *)&groundPhysical->m_nFlags >> 5 & 1) == 0)))) {
+    groundPhysical = this->m_aGroundPhysicalPtrs[3];
+    vehicleUpperFlagsSnapshot = this->m_nVehicleUpperFlags;
+    if (groundPhysical != nullptr) {
+      vehicleUpperFlagsSnapshot = (uint64)((uint32)vehicleUpperFlagsSnapshot | 0x200000000);
+      this->m_nVehicleUpperFlags = vehicleUpperFlagsSnapshot;
+      if ((forceProcessControlWorld != '\0') && ((*(uint8 *)&groundPhysical->m_nFlags >> 5 & 1) != 0)) {
+        this->m_nFlags =
+             (uint32)((uint32)this->m_nFlags | 0x40);
+        return;
+      }
+    }
+    if (((uint32)vehicleUpperFlagsSnapshot >> 0x21 & 1) != 0) {
+      bVar15 = false;
+      this->m_nFakePhysics = '\0';
+    }
+    this->SkipPhysics();
+                    
+                    
+    if (((this->m_fDamageIntensity <= 0.0) ||
+        (mat = this->m_matrix,
+        uVar52 = this->m_vecLastCollisionImpactVelocity.y,
+        uVar55 = this->m_vecLastCollisionImpactVelocity.z,
+        uVar58 = mat->GetRight().y, uVar62 = mat->GetRight().z,
+        std::fabs((float)uVar52 * (float)uVar58 +
+            mat->GetRight().x * this->m_vecLastCollisionImpactVelocity.x +
+            (float)uVar55 * (float)uVar62) <= 0.5)) ||
+       (fVar48 = this->m_vecMoveSpeed.x,
+       fVar57 = this->m_vecMoveSpeed.y,
+       fVar61 = this->m_vecMoveSpeed.z,
+       0.1 <= fVar57 * fVar57 + fVar48 * fVar48 + fVar61 * fVar61)) {
+      bVar40 = (this->nBikeFlags & kBikeFlags_GettingPickedUp_Bit) != 0;
+    }
+    else {
+      bVar40 = 1;
+    }
+    if (!bVar15) {
+                    
+      if ((this->m_nVehicleUpperFlags & 1) == 0) {
+        this->ProcessControlInputs(1u);
+      }
+      if ((((uint8)extraHandlingFlags >> 1 & 1) == 0) && (((uint8)this->nBikeFlags & kBikeFlagsMask_PickupOrStand) == 0)) {
+                    
+        fVar48 = this->m_fSteerAngle;
+        {
+          bool bikePcSkipSteerDelta = false;
+          if (0.0 <= this->m_matrix->GetRight().z) {
+            if (0.43633232 <= fVar48) {
+              bikePcSkipSteerDelta = true;
+            } else {
+              fVar57 = 0.008726646f;
+            }
+          } else {
+            if (fVar48 <= -0.43633232f) {
+              bikePcSkipSteerDelta = true;
+            } else {
+              fVar57 = -0.008726646f;
+            }
+          }
+          if (!bikePcSkipSteerDelta) {
+            this->m_fSteerAngle = fVar48 + fVar57 * CTimer::ms_fTimeStep;
+          }
+        }
+      }
+      fVar48 = this->m_fAirResistance;
+                    
+      if (((entityInfo < 8) &&
+          (driverOrPassengerPed = this->m_pDriver, driverOrPassengerPed != nullptr)) &&
+         ((pCVar21 = RpAnimBlendClumpGetAssociation
+                               ((RpClump *)driverOrPassengerPed->m_pRwObject,199)
+          , pCVar21 != nullptr &&
+          (((0.5 < pCVar21->m_BlendAmount && (0.06 < pCVar21->m_CurrentTime)) &&
+           (pCVar21->m_CurrentTime < 0.14)))))) {
+        bVar16 = CCullZones::DoExtraAirResistanceForPlayer();
+        fVar61 = this->m_GasPedal;
+        fVar57 = 0.85;
+        if (!bVar16) {
+          fVar57 = 0.6;
+        }
+        this->m_fAirResistance =
+             this->m_fAirResistance * fVar57;
+        if (0.5 < fVar61) {
+          mat = this->m_matrix;
+                    
+          if (0.25 < this->m_vecMoveSpeed.y *
+                     mat->GetForward().y +
+                     mat->GetForward().x *
+                     this->m_vecMoveSpeed.x +
+                     mat->GetForward().z *
+                     this->m_vecMoveSpeed.z) {
+                    
+            fVar57 = CTimer::ms_fTimeStep *
+                     this->m_fMass * 0.2 * 0.008;
+                    
+            forwardResistanceImpulse.x = mat->GetForward().x * fVar57;
+            forwardResistanceImpulse.y = mat->GetForward().y * fVar57;
+            forwardResistanceImpulse.z = mat->GetForward().z * fVar57;
+            this->ApplyMoveForce(forwardResistanceImpulse);
+            this->nBikeFlags = (uint8)((uint8)this->nBikeFlags | 0x20);
+          }
+        }
+      }
+      physicalFlagsBefore = this->m_nPhysicalFlags;
+      this->CPhysical::ProcessControl();
+      this->m_fAirResistance = fVar48;
+      this->ProcessBuoyancy();
+      if (((physicalFlagsBefore >> 8 & 1) == 0) &&
+         (((this->m_nPhysicalFlags >> 8) & 1) != 0)) {
+        driverOrPassengerPed = this->m_pDriver;
+        if ((driverOrPassengerPed == nullptr) || (bVar16 = driverOrPassengerPed->IsPlayer(), !bVar16)) {
+                    
+          if (this->m_nMaxPassengers != '\0') {
+            for (int32 passengerIdx = 0; passengerIdx < (long)(uint32)this->m_nMaxPassengers; ++passengerIdx) {
+              driverOrPassengerPed = this->m_apPassengers[passengerIdx];
+              if ((driverOrPassengerPed != nullptr) && (bVar16 = driverOrPassengerPed->IsPlayer(), bVar16)) {
+                static_cast<CPlayerPed*>(this->m_apPassengers[passengerIdx])->ResetPlayerBreath();
+              }
+            }
+          }
+        }
+        else {
+          static_cast<CPlayerPed*>(this->m_pDriver)->ResetPlayerBreath();
+        }
+      }
+      {
+      fVar75 = 1.0;
+      fVar48 = 1.0 - this->m_fSuspensionLength[0] / this->m_fLineLength[0];
+      fVar61 = 1.0 - this->m_fSuspensionLength[1] / this->m_fLineLength[1];
+      fVar48 = (this->m_aWheelRatios[0] - fVar48) / (1.0 - fVar48);
+      fVar71 = this->m_aWheelRatios[2];
+      fVar74 = this->m_aWheelRatios[3];
+      fVar64 = 1.0 - this->m_fSuspensionLength[2] / this->m_fLineLength[2];
+      fVar57 = 1.0 - this->m_fSuspensionLength[3] / this->m_fLineLength[3];
+      this->m_aWheelRatios[1] = (this->m_aWheelRatios[1] - fVar61) / (1.0 - fVar61);
+      pfVar39 = this->m_aWheelRatios.data() + 1;
+      pRVar42 = &this->m_aWheelColPoints[0].m_vecPoint.z;
+      lVar30 = 0x18;
+      this->m_aWheelRatios[0] = fVar48;
+      this->m_aWheelRatios[2] = (fVar71 - fVar64) / (1.0 - fVar64);
+      this->m_aWheelRatios[3] = (fVar74 - fVar57) / (1.0 - fVar57);
+      pfVar7 = pfVar39;
+      {
+        bool bikePcNeedSuspLine = (fVar48 < 1.0f);
+        for (;;) {
+          if (bikePcNeedSuspLine) {
+            bikePcNeedSuspLine = false;
+                    
+            mat = this->m_matrix;
+                    
+            fVar48 = pRVar42[-1];
+            fVar57 = *pRVar42;
+            pCVar2 = &this->m_placement;
+            if (mat != nullptr) {
+              pCVar2 = (CSimpleTransform *)(CSimpleTransform*)&mat->GetPosition();
+            }
+            fVar61 = (pCVar2->m_vPosn).y;
+            fVar64 = (pCVar2->m_vPosn).z;
+            const auto suspIdx = static_cast<size_t>((static_cast<uint32>(lVar30) - 0x18u) / 0x20u);
+            CVector& suspCont = suspensionContactWorld[suspIdx];
+            suspCont.x = ((RwV3d *)(pRVar42 + -2))->x - (pCVar2->m_vPosn).x;
+            suspCont.y = fVar48 - fVar61;
+            suspCont.z = fVar57 - fVar64;
+                    
+            pfVar7 = (float *)((long)&((collisionData->m_pLines)->m_vecStart).x +
+                              lVar30);
+            RwV3d lineSegLocal{
+                pfVar7[-2] - pfVar7[-6],
+                pfVar7[-1] - pfVar7[-5],
+                *pfVar7 - pfVar7[-4],
+            };
+            scratchVec = mat->TransformVector(*reinterpret_cast<CVector*>(&lineSegLocal));
+            CVector& stab = suspLineStabilizerDir[suspIdx];
+            stab.x = scratchVec.x;
+            stab.y = scratchVec.y;
+            stab.z = scratchVec.z;
+            stab.Normalise();
+            pfVar7 = pfVar39;
+          }
+          if (lVar30 == 0x78) {
+            break;
+          }
+          pfVar39 = pfVar7 + 1;
+          fVar48 = *pfVar7;
+          lVar30 = lVar30 + 0x20;
+          pRVar42 = pRVar42 + 0xb;
+          pfVar7 = pfVar39;
+          if (fVar48 < 1.0f) {
+            bikePcNeedSuspLine = true;
+            continue;
+          }
+        }
+      }
+      this->m_aWheelSkidmarkType[1] = eSkidmarkType::DEFAULT;
+      this->m_aWheelSkidmarkType[0] = eSkidmarkType::DEFAULT;
+      this->m_bMoreSkidMarks[0] = false;
+      this->m_bMoreSkidMarks[1] = false;
+      lVar47 = 0;
+      lVar30 = 0;
+      vecPtrA = suspLineStabilizerDir.data();
+      vecPtrB = suspensionContactWorld.data();
+      pfVar39 = springDampScalarLine.data();
+      lVar45 = 0x10;
+      do {
+        fVar48 = this->m_aWheelRatios[lVar30];
+        if (1.0 <= fVar48) {
+                    
+          scratchVec = this->m_matrix->TransformVector(*(CVector *)
+                                       ((long)&((collisionData->m_pLines)->m_vecStart).x + lVar45));
+          vecPtrB->x = scratchVec.x;
+          vecPtrB->y = scratchVec.y;
+          vecPtrB->z = scratchVec.z;
+        }
+        else {
+          fVar64 = m_pHandlingData->m_fSuspensionBiasBetweenFrontAndRear;
+          fVar61 = m_pHandlingData->m_fSuspensionForceLevel;
+          fVar57 = 1.0 - fVar64;
+          if ((lVar30 | 1) != 3) {
+            fVar57 = fVar64;
+          }
+          if (*(float *)((long)&this->m_aWheelColPoints[0].m_vecNormal.z + lVar47) <=
+              0.35) {
+            this->ApplySpringCollision(fVar61,*vecPtrA,*vecPtrB,fVar48,fVar57,*pfVar39);
+          }
+          else {
+            this->ApplySpringCollisionAlt(fVar61,*vecPtrA,*vecPtrB,fVar48,fVar57,
+                       *(CVector *)
+                       ((long)&this->m_aWheelColPoints[0].m_vecNormal.x + lVar47),
+                       *pfVar39);
+          }
+          eVar17 = (eSkidmarkType)g_surfaceInfos.GetSkidmarkType(
+                              (SurfaceId)(*(&this->m_aWheelColPoints[0].m_nSurfaceTypeB + lVar47)));
+          this->m_aWheelSkidmarkType[1 < lVar30] = eVar17;
+          if (eVar17 == eSkidmarkType::SANDY) {
+            this->m_bMoreSkidMarks[1 < lVar30] = true;
+          }
+        }
+        lVar30 = lVar30 + 1;
+        vecPtrA = vecPtrA + 1;
+        vecPtrB = vecPtrB + 1;
+        pfVar39 = pfVar39 + 1;
+        lVar45 = lVar45 + 0x20;
+        lVar47 = lVar47 + 0x2c;
+      } while (lVar30 != 4);
+      lVar45 = 0;
+      lVar30 = 0;
+      do {
+        const size_t wheelSurfIdx = static_cast<size_t>(lVar45 / 0xc);
+        vecOffset_02 = suspensionContactWorld[wheelSurfIdx];
+        scratchVec = this->GetSpeed(vecOffset_02);
+        wheelRelativeSurfaceSpeed[wheelSurfIdx] = scratchVec;
+        groundPhysical = *(CPhysical **)((char*)this->m_aGroundPhysicalPtrs.data() + lVar30);
+        if (groundPhysical != nullptr) {
+          pRVar42 = (RwReal *)((long)&this->m_aGroundOffsets[0].z + lVar45);
+          vecOffset_03.z = *pRVar42;
+          vecOffset_03.x = pRVar42[-2];
+          vecOffset_03.y = pRVar42[-1];
+          scratchVec = groundPhysical->GetSpeed(vecOffset_03);
+          wheelRelativeSurfaceSpeed[wheelSurfIdx].x -= scratchVec.x;
+          wheelRelativeSurfaceSpeed[wheelSurfIdx].y -= scratchVec.y;
+          wheelRelativeSurfaceSpeed[wheelSurfIdx].z -= scratchVec.z;
+        }
+        lVar30 = lVar30 + 8;
+        lVar45 = lVar45 + 0xc;
+      } while (lVar30 != 0x20);
+      fVar48 = this->m_aWheelRatios[0];
+      if ((fVar48 < 1.0) || (fVar57 = this->m_aWheelRatios[1], fVar57 < 1.0)) {
+        bVar16 = 1.0 <= fVar48;
+        fVar57 = this->m_aWheelColPoints[bVar16].m_vecNormal.z;
+        if (0.35 < fVar57) {
+                    
+          suspLineStabilizerDir[0].z = -fVar57;
+          suspLineStabilizerDir[0].x = -this->m_aWheelColPoints[bVar16].m_vecNormal.x;
+          suspLineStabilizerDir[0].y = -this->m_aWheelColPoints[bVar16].m_vecNormal.y;
+        }
+        fVar57 = this->m_aWheelRatios[1];
+        bVar16 = fVar57 < 1.0;
+        fVar61 = this->m_aWheelColPoints[bVar16].m_vecNormal.z;
+        if (0.35 < fVar61) {
+                    
+          local_dc.z = -fVar61;
+          local_dc.x = -this->m_aWheelColPoints[bVar16].m_vecNormal.x;
+          local_dc.y = -this->m_aWheelColPoints[bVar16].m_vecNormal.y;
+        }
+      }
+      if ((this->m_aWheelRatios[2] < 1.0) || (this->m_aWheelRatios[3] < 1.0)) {
+        lVar30 = 2;
+        if (1.0 <= this->m_aWheelRatios[2]) {
+          lVar30 = 3;
+        }
+        fVar61 = this->m_aWheelColPoints[lVar30].m_vecNormal.z;
+        if (0.35 < fVar61) {
+                    
+          local_d0.z = -fVar61;
+          local_d0.x = -this->m_aWheelColPoints[lVar30].m_vecNormal.x;
+          local_d0.y = -this->m_aWheelColPoints[lVar30].m_vecNormal.y;
+        }
+        lVar30 = 3;
+        if (1.0 <= this->m_aWheelRatios[3]) {
+          lVar30 = 2;
+        }
+        fVar61 = this->m_aWheelColPoints[lVar30].m_vecNormal.z;
+        if (0.35 < fVar61) {
+                    
+          local_c4.z = -fVar61;
+          local_c4.x = -this->m_aWheelColPoints[lVar30].m_vecNormal.x;
+          local_c4.y = -this->m_aWheelColPoints[lVar30].m_vecNormal.y;
+        }
+      }
+      if (fVar48 < 1.0) {
+        this->ApplySpringDampening((this->m_pHandlingData)->m_fSuspensionDampingLevel,springDampScalarLine[0]
+                   ,suspLineStabilizerDir[0],suspensionContactWorld[0],wheelRelativeSurfaceSpeed[0]);
+        fVar57 = this->m_aWheelRatios[1];
+      }
+      if (fVar57 < 1.0) {
+        this->ApplySpringDampening((this->m_pHandlingData)->m_fSuspensionDampingLevel,springDampScalarLine[1]
+                   ,local_dc,suspensionDampContactFlFr,suspDampRelVel_FR);
+      }
+      if (this->m_aWheelRatios[2] < 1.0) {
+        this->ApplySpringDampening((this->m_pHandlingData)->m_fSuspensionDampingLevel,springDampScalarLine[2]
+                   ,local_d0,suspensionDampContactRearLeft,suspDampRelVel_RL);
+      }
+      if (this->m_aWheelRatios[3] < 1.0) {
+        this->ApplySpringDampening((this->m_pHandlingData)->m_fSuspensionDampingLevel,springDampScalarLine[3]
+                   ,local_c4,suspensionDampContactRearRight,suspDampRelVel_RR);
+      }
+      lVar45 = 0;
+      lVar30 = 0;
+      do {
+        const size_t wheelSurfIdxB = static_cast<size_t>(lVar45 / 0xc);
+        vecOffset_04 = suspensionContactWorld[wheelSurfIdxB];
+        scratchVec = this->GetSpeed(vecOffset_04);
+        wheelRelativeSurfaceSpeed[wheelSurfIdxB] = scratchVec;
+        groundPhysical = *(CPhysical **)((char*)this->m_aGroundPhysicalPtrs.data() + lVar30);
+        if (groundPhysical != nullptr) {
+          pRVar42 = (RwReal *)((long)&this->m_aGroundOffsets[0].z + lVar45);
+          vecOffset_05.z = *pRVar42;
+          vecOffset_05.x = pRVar42[-2];
+          vecOffset_05.y = pRVar42[-1];
+          scratchVec = groundPhysical->GetSpeed(vecOffset_05);
+          wheelRelativeSurfaceSpeed[wheelSurfIdxB].x -= scratchVec.x;
+          wheelRelativeSurfaceSpeed[wheelSurfIdxB].y -= scratchVec.y;
+          wheelRelativeSurfaceSpeed[wheelSurfIdxB].z -= scratchVec.z;
+        }
+        lVar30 = lVar30 + 8;
+        lVar45 = lVar45 + 0xc;
+      } while (lVar30 != 0x20);
+      }
+      mat = this->m_matrix;
+                    
+      pfVar39 = &this->m_GasPedal;
+                    
+      forwardSpeedAlongGround = this->m_vecMoveSpeed.y * mat->GetForward().y
+                  + mat->GetForward().x *
+                    this->m_vecMoveSpeed.x +
+                  mat->GetForward().z * this->m_vecMoveSpeed.z;
+      fVar57 = (this->m_pHandlingData)->m_transmissionData.CalculateDriveAcceleration(
+                          *pfVar39, this->m_nCurrentGear,
+                          this->m_fGearChangeCount, forwardSpeedAlongGround, (float *)0x0,
+                          (float *)0x0, this->m_NumDriveWheelsOnGround, CCheat::IsActive(CHEAT_PERFECT_HANDLING));
+      fVar48 = CTimer::ms_fTimeStep;
+      if (((uint8)(entityInfo >> 3 | 8) == 8)
+         || (((uint8)m_pHandlingData->m_nHandlingFlags >> 3 & 1) == 0)) {
+        fVar64 = m_pHandlingData->m_fBrakeBias;
+        bVar16 = false;
+        fVar75 = m_pHandlingData->m_fTractionBias + m_pHandlingData->m_fTractionBias;
+        fVar61 = fVar64 + fVar64;
+        fVar64 = (1.0 - fVar64) + (1.0 - fVar64);
+      }
+      else {
+        bVar16 = true;
+        fVar61 = fVar75;
+        fVar64 = fVar75;
+      }
+      fVar57 = fVar57 / this->m_fVelocityFrequency;
+      uVar32 = 0;
+      fVar71 = this->m_BrakePedal * m_pHandlingData->m_fBrakeDeceleration *
+               CTimer::ms_fTimeStep;
+      vecPtrB = &this->m_vecAveGroundNormal;
+      pfVar44 = this->m_WheelCounts.data();
+      vecPtrA = &this->m_aWheelColPoints[0].m_vecNormal;
+      this->m_NumDriveWheelsOnGroundLastFrame = this->m_NumDriveWheelsOnGround;
+      this->m_nNoOfContactWheels = '\0';
+      this->m_NumDriveWheelsOnGround = '\0';
+      do {
+        fVar74 = 4.0;
+        if ((pfVar44[-8] < 1.0) || (fVar74 = *pfVar44 - fVar48, 0.0 < fVar74)) {
+          *pfVar44 = fVar74;
+          UVar6 = this->m_nNoOfContactWheels;
+          this->m_nNoOfContactWheels = UVar6 + '\x01';
+          if ((uVar32 & 0xfffe) == 2) {
+            this->m_NumDriveWheelsOnGround = '\x01';
+          }
+          if (UVar6 == '\0') {
+            (this->m_vecAveGroundNormal).z = vecPtrA->z;
+            testResistanceX = vecPtrA->y;
+            vecPtrB->x = vecPtrA->x;
+            vecPtrB->y = testResistanceX;
+          }
+          else {
+                    
+            fVar66 = (this->m_vecAveGroundNormal).y;
+            (this->m_vecAveGroundNormal).x =
+                 vecPtrA->x + (this->m_vecAveGroundNormal).x;
+            fVar74 = (this->m_vecAveGroundNormal).z;
+            (this->m_vecAveGroundNormal).y = vecPtrA->y + fVar66;
+            (this->m_vecAveGroundNormal).z = vecPtrA->z + fVar74;
+          }
+        }
+        else {
+          *pfVar44 = 0.0;
+        }
+        uVar32 = uVar32 + 1;
+        pfVar44 = pfVar44 + 1;
+        vecPtrA = (CVector *)((long)(vecPtrA + 3) + 8);
+      } while (uVar32 != 4);
+      fVar74 = 1.0;
+      fVar48 = fVar74;
+      if (!bVar16) {
+        fVar48 = 2.0 - fVar75;
+      }
+      if (this->m_nNoOfContactWheels == 0) {
+        (this->m_vecAveGroundNormal).x = 0.0;
+        (this->m_vecAveGroundNormal).y = 0.0;
+        mat = this->m_matrix;
+        (this->m_vecAveGroundNormal).z = 1.0;
+      }
+      else {
+                    
+        mat = this->m_matrix;
+        fVar66 = 1.0 / (float)this->m_nNoOfContactWheels;
+        fVar59 = fVar66 * (this->m_vecAveGroundNormal).x;
+        fVar53 = fVar66 * (this->m_vecAveGroundNormal).y;
+        fVar66 = fVar66 * (this->m_vecAveGroundNormal).z;
+        (this->m_vecAveGroundNormal).x = fVar59;
+        (this->m_vecAveGroundNormal).y = fVar53;
+        (this->m_vecAveGroundNormal).z = fVar66;
+                    
+        if (fVar53 * mat->GetUp().y + mat->GetUp().x * fVar59 + mat->GetUp().z * fVar66 < -0.5) {
+                    
+          (this->m_vecAveGroundNormal).x = -fVar59;
+          (this->m_vecAveGroundNormal).y = -fVar53;
+          (this->m_vecAveGroundNormal).z = -fVar66;
+        }
+      }
+      frontWheelContactPos.x = 0.0;
+      bVar16 = this->m_aWheelRatios[1] <= this->m_aWheelRatios[0];
+      frontWheelContactPos.y = ((collisionData->m_pLines)->m_vecStart).y;
+      frontWheelContactPos.z =
+           (((collisionData->m_pLines)->m_vecStart).z -
+           this->m_fSuspensionLength[0] * this->m_aWheelRatios[bVar16]) -
+           static_cast<CVehicleModelInfo*>(modelInfo)->m_fWheelSizeFront * 0.5f;
+      scratchVec = mat->TransformVector(frontWheelContactPos);
+      frontWheelContactPos.z = scratchVec.z;
+      frontWheelContactPos.y = scratchVec.y;
+      frontWheelContactPos.x = scratchVec.x;
+      rearWheelContactPos.x = 0.0;
+      rearWheelContactPos.y = collisionData->m_pLines[3].m_vecStart.y;
+      lVar30 = 2;
+      if (this->m_aWheelRatios[3] <= this->m_aWheelRatios[2]) {
+        lVar30 = 3;
+      }
+      rearWheelContactPos.z =
+           (collisionData->m_pLines[2].m_vecStart.z -
+           this->m_fSuspensionLength[2] * this->m_aWheelRatios[lVar30]) -
+           static_cast<CVehicleModelInfo*>(modelInfo)->m_fWheelSizeRear * 0.5f;
+      scratchVec = this->m_matrix->TransformVector(rearWheelContactPos);
+      rearWheelContactPos.z = scratchVec.z;
+      rearWheelContactPos.y = scratchVec.y;
+      rearWheelContactPos.x = scratchVec.x;
+      entityInfo = BikePC_EntityTypeStatusByte(this);
+      fVar66 = this->m_fExtraTractionMult * 0.0039999997 * m_pHandlingData->m_fTractionMultiplier * 0.25;
+      if (((uint8)entityInfo < 8) ||
+          (((uint8)this->nBikeFlags & kBikeFlagsMask_PickupOrStand) != kBikeFlags_OnSideStand_Bit)) {
+        if ((0.01 <= std::fabs(this->m_vecMoveSpeed.x)) ||
+           ((0.01 <= std::fabs(this->m_vecMoveSpeed.y) ||
+            (this->m_fSteerAngle != 0.0)))) {
+                    
+          if ((forwardSpeedAlongGround <= 0.01) ||
+             ((this->m_WheelCounts[0] <= 0.0 && (this->m_WheelCounts[1] <= 0.0)))) {
+            fVar53 = 1.0;
+          }
+          else {
+            fVar53 = 1.0;
+            if ((uint8)entityInfo < 8) {
+                    
+                    
+              colPointScratch.m_nSurfaceTypeA = static_cast<eSurfaceType>('<');
+              colPointScratch.m_nSurfaceTypeB = static_cast<eSurfaceType>(1);
+              fVar53 = this->m_BikeHandling->m_fSpeedSteer;
+              fVar59 = g_surfaceInfos.GetAdhesiveLimit(&colPointScratch);
+                    
+              fVar59 = fVar59 * fVar66 * fVar53 * 4.0;
+              iVar18 = g_surfaceInfos.GetAdhesionGroup(
+                                  (SurfaceId)this->m_aWheelColPoints[lVar30].m_nSurfaceTypeB);
+              if ((iVar18 == 3) ||
+                 (iVar18 = g_surfaceInfos.GetAdhesionGroup(
+                                      (SurfaceId)this->m_aWheelColPoints[lVar30].m_nSurfaceTypeB),
+                 iVar18 == 4)) {
+                fVar59 = fVar59 * this->m_BikeHandling->m_fSlipSteer;
+              }
+              fVar53 = std::min(fVar59 / (forwardSpeedAlongGround * forwardSpeedAlongGround), 1.0f);
+              fVar53 = asinf(fVar53);
+              fVar59 = this->m_fSteerAngle;
+              fVar53 = fVar53 / ((m_pHandlingData->m_fSteeringLock * 3.1415927) / 180.0);
+              if (((fVar59 < 0.0) && (this->m_RideAnimData.LeanAngle < 0.0)) ||
+                 ((0.0 < fVar59 && (0.0 < this->m_RideAnimData.LeanAngle)))) {
+                fVar53 = fVar53 + fVar53;
+              }
+              entityInfo = BikePC_EntityTypeStatusByte(this);
+              fVar53 = std::min(fVar53, 1.0f);
+            }
+          }
+          if (7 < (uint8)entityInfo) {
+            fVar53 = 1.0;
+          }
+          fVar53 = this->m_fSteerAngle * fVar53;
+        }
+        else {
+                    
+          fVar53 = powf(0.96,CTimer::ms_fTimeStep);
+          fVar53 = fVar53 * this->m_RideAnimData.BarSteerAngle;
+        }
+        this->m_RideAnimData.BarSteerAngle = fVar53;
+      }
+      else {
+        fVar53 = this->m_RideAnimData.BarSteerAngle;
+        if (fVar53 < 0.34906587) {
+          fVar53 = fVar53 + CTimer::ms_fTimeStep * 0.02617994;
+        }
+        this->m_RideAnimData.BarSteerAngle = fVar53;
+      }
+      fVar49 = this->m_vecMoveSpeed.x;
+      fVar59 = this->m_vecMoveSpeed.y;
+      uVar4 = m_pHandlingData->m_nHandlingFlags;
+      fVar50 = this->m_vecMoveSpeed.z;
+      if ((uVar4 >> 0x17 & 1) == 0) {
+        if ((0.0 < this->m_WheelCounts[0]) || (0.0 < this->m_WheelCounts[1])) {
+                    
+          fVar51 = sinf(fVar53);
+                    
+          colPointScratch.m_vecPoint.y = cosf(fVar53);
+          colPointScratch.m_vecPoint.x = -fVar51;
+                    
+          colPointScratch.m_vecPoint.z = 0.0;
+          scratchVec = this->m_matrix->TransformVector(colPointScratch.m_vecPoint);
+                    
+          fVar53 = this->m_aWheelColPoints[bVar16].m_vecNormal.y;
+          fVar51 = this->m_aWheelColPoints[bVar16].m_vecNormal.x;
+          fVar67 = this->m_aWheelColPoints[bVar16].m_vecNormal.z;
+          fVar69 = scratchVec.y * fVar53 + fVar51 * scratchVec.x +
+                   fVar67 * scratchVec.z;
+                    
+          wheelFwdAxis.z = scratchVec.z - fVar69 * fVar67;
+          wheelFwdAxis.y = scratchVec.y - fVar69 * fVar53;
+          wheelFwdAxis.x = scratchVec.x - fVar69 * fVar51;
+          wheelFwdAxis.Normalise();
+          scratchVec = CrossProduct(wheelFwdAxis, this->m_aWheelColPoints[bVar16].m_vecNormal);
+          wheelSideAxis.x = scratchVec.x;
+          wheelSideAxis.y = scratchVec.y;
+          wheelSideAxis.z = scratchVec.z;
+          wheelSideAxis.Normalise();
+          if (bVar40 != 0) {
+            wheelSideAxis.z = 0.0;
+          }
+                    
+          wheelThrust = 0.0;
+          this->m_aWheelColPoints[bVar16].m_nSurfaceTypeA = static_cast<eSurfaceType>('<');
+          fVar53 = g_surfaceInfos.GetAdhesiveLimit(
+                              &this->m_aWheelColPoints[bVar16]);
+          if (0.0 < this->m_fBrakingSlide) {
+                    
+            iVar18 = g_surfaceInfos.GetAdhesionGroup(
+                                (SurfaceId)this->m_aWheelColPoints[bVar16].m_nSurfaceTypeB);
+            fVar74 = 0.7;
+            if (2 < iVar18 - 1U) {
+              fVar74 = 1.0;
+            }
+          }
+          fVar53 = fVar66 * fVar53;
+          if (entityInfo < 8) {
+                    
+            fVar51 = g_surfaceInfos.GetWetMultiplier(
+                                (SurfaceId)this->m_aWheelColPoints[bVar16].m_nSurfaceTypeB);
+            fVar53 = fVar53 * fVar51;
+          }
+          wheelStatesForProcess[0] = this->m_WheelStates[0];
+          vecOffset.y = frontWheelContactPos.y;
+          vecOffset.x = frontWheelContactPos.x;
+          vecOffset.z = frontWheelContactPos.z;
+          fVar51 = fVar53 * 0.4;
+          if (this->m_nWheelStatus[0] != '\x01') {
+            fVar51 = fVar53;
+          }
+          scratchVec = this->GetSpeed(vecOffset);
+          colPointScratch.m_vecPoint.z = scratchVec.z;
+          colPointScratch.m_vecPoint.y = scratchVec.y;
+          colPointScratch.m_vecPoint.x = scratchVec.x;
+          if (this->m_aGroundPhysicalPtrs[bVar16] != nullptr) {
+            scratchVec = this->m_aGroundPhysicalPtrs[bVar16]->GetSpeed(this->m_aGroundOffsets[bVar16]);
+                    
+            colPointScratch.m_vecPoint.x =
+                 colPointScratch.m_vecPoint.x - scratchVec.x;
+            colPointScratch.m_vecPoint.y =
+                 colPointScratch.m_vecPoint.y - scratchVec.y;
+            colPointScratch.m_vecPoint.z =
+                 colPointScratch.m_vecPoint.z - scratchVec.z;
+          }
+          this->ProcessBikeWheel(wheelFwdAxis,wheelSideAxis,
+                     colPointScratch.m_vecPoint,frontWheelContactPos,2,wheelThrust,fVar71 * fVar61,
+                     fVar75 * fVar51,fVar74,'\0',this->m_aWheelAngularVelocity.data(),
+                     wheelStatesForProcess.data(),(eBikeWheelSpecial)0,(uint16)this->m_nWheelStatus[0]);
+          if ((((uint8)extraHandlingFlags >> 2 & 1) != 0) && (wheelStatesForProcess[0] - WHEEL_STATE_SPINNING < 2))
+          {
+            wheelStatesForProcess[0] = WHEEL_STATE_NORMAL;
+          }
+        }
+        else {
+          fVar74 = this->m_aWheelAngularVelocity[0] * 0.95;
+          this->m_aWheelAngularVelocity[0] = fVar74;
+          this->m_aWheelPitchAngles[0] = fVar74 + this->m_aWheelPitchAngles[0];
+        }
+      }
+      if ((0.0 < this->m_WheelCounts[2]) || (0.0 < this->m_WheelCounts[3])) {
+                    
+        mat = this->m_matrix;
+        uVar28 = mat->GetForward().x;
+        uVar33 = mat->GetForward().y;
+                    
+        wheelSideAxis.x = mat->GetRight().x;
+        wheelSideAxis.y = mat->GetRight().y;
+        wheelSideAxis.z = mat->GetRight().z;
+        fVar74 = this->m_aWheelColPoints[lVar30].m_vecNormal.y;
+        fVar53 = this->m_aWheelColPoints[lVar30].m_vecNormal.x;
+        fVar51 = this->m_aWheelColPoints[lVar30].m_vecNormal.z;
+        fVar67 = (float)uVar33 * fVar74 + fVar53 * (float)uVar28 + fVar51 * mat->GetForward().z;
+                    
+        wheelFwdAxis.z = mat->GetForward().z - fVar67 * fVar51;
+        wheelFwdAxis.y = (float)uVar33 - fVar67 * fVar74;
+        wheelFwdAxis.x = (float)uVar28 - fVar67 * fVar53;
+        wheelFwdAxis.Normalise();
+        scratchVec = CrossProduct(wheelFwdAxis, this->m_aWheelColPoints[lVar30].m_vecNormal);
+        wheelSideAxis.x = scratchVec.x;
+        wheelSideAxis.y = scratchVec.y;
+        wheelSideAxis.z = scratchVec.z;
+        wheelSideAxis.Normalise();
+        if (bVar40 != 0) {
+          wheelSideAxis.z = 0.0;
+        }
+        fVar74 = fVar66;
+        if ((*(uint8 *)&this->m_nVehicleUpperFlags >> 5 & 1) == 0) {
+          if (this->m_nBrakesOn == 0) {
+            fVar51 = this->m_fTyreTemp;
+            fVar53 = fVar71;
+            if ((fVar51 < 1.0) && (0.75 < *pfVar39)) {
+              fVar74 = this->m_fSteerAngle;
+              mat = this->m_matrix
+              ;
+                    
+              fVar74 = (fVar74 - fVar74 * fVar51) *
+                       this->m_fTurnMass * -0.0007;
+                    
+              vecOffset_09.x = mat->GetRight().x * fVar74 * CTimer::ms_fTimeStep;
+              vecOffset_09.y = fVar74 * mat->GetRight().y * CTimer::ms_fTimeStep;
+              vecOffset_09.z = fVar74 * mat->GetRight().z * CTimer::ms_fTimeStep;
+              this->ApplyTurnForce(handlingTorqueRefAxis,vecOffset_09);
+              fVar74 = fVar66 * fVar51;
+            }
+          }
+          else {
+            mat = this->m_matrix;
+            fVar74 = this->m_fSteerAngle *
+                     this->m_fTurnMass * -0.0007;
+                    
+                    
+            vecOffset_08.x = mat->GetRight().x * fVar74 * CTimer::ms_fTimeStep;
+            vecOffset_08.y = fVar74 * mat->GetRight().y * CTimer::ms_fTimeStep;
+            vecOffset_08.z = fVar74 * mat->GetRight().z * CTimer::ms_fTimeStep;
+            this->ApplyTurnForce(handlingTorqueRefAxis,vecOffset_08);
+            fVar53 = 0.0;
+            fVar74 = 0.0;
+          }
+        }
+        else {
+          fVar53 = 20000.0;
+          this->m_fTyreTemp = 1.0;
+        }
+        fVar51 = wheelThrust;
+        wheelThrust = fVar57;
+                    
+        this->m_aWheelColPoints[lVar30].m_nSurfaceTypeA = static_cast<eSurfaceType>('<');
+        bVar12 = false;
+        bVar13 = true;
+        bVar14 = false;
+        if (0.0 < fVar51) {
+          bVar12 = false;
+          bVar13 = false;
+          bVar14 = true;
+          if (fVar71 == fVar71) {
+            bVar12 = fVar71 < 0.0;
+            bVar13 = fVar71 == 0.0;
+            bVar14 = false;
+          }
+        }
+        fVar57 = 0.0;
+        if (bVar13 || bVar12 != bVar14) {
+          fVar57 = fVar71;
+        }
+        fVar71 = fVar57;
+        fVar57 = g_surfaceInfos.GetAdhesiveLimit(
+                            &this->m_aWheelColPoints[lVar30]);
+        if (this->m_fBrakingSlide <= 0.0) {
+          fVar51 = 1.0;
+        }
+        else {
+                    
+          iVar18 = g_surfaceInfos.GetAdhesionGroup(
+                              (SurfaceId)this->m_aWheelColPoints[lVar30].m_nSurfaceTypeB);
+          fVar51 = 0.7;
+          if (2 < iVar18 - 1U) {
+            fVar51 = 1.0;
+          }
+        }
+        fVar74 = fVar74 * fVar57;
+        if (entityInfo < 8) {
+                    
+          fVar57 = g_surfaceInfos.GetWetMultiplier(
+                              (SurfaceId)this->m_aWheelColPoints[lVar30].m_nSurfaceTypeB);
+          fVar74 = fVar74 * fVar57;
+        }
+        wheelStatesForProcess[1] = this->m_WheelStates[1];
+        vecOffset_01.y = rearWheelContactPos.y;
+        vecOffset_01.x = rearWheelContactPos.x;
+        vecOffset_01.z = rearWheelContactPos.z;
+        fVar57 = fVar74 * 0.4;
+        if (this->m_nWheelStatus[1] != '\x01') {
+          fVar57 = fVar74;
+        }
+        scratchVec = this->GetSpeed(vecOffset_01);
+        colPointScratch.m_vecPoint.z = scratchVec.z;
+        colPointScratch.m_vecPoint.y = scratchVec.y;
+        colPointScratch.m_vecPoint.x = scratchVec.x;
+        if (this->m_aGroundPhysicalPtrs[lVar30] != nullptr) {
+          scratchVec = this->m_aGroundPhysicalPtrs[lVar30]->GetSpeed(this->m_aGroundOffsets[lVar30]);
+                    
+          colPointScratch.m_vecPoint.x =
+               colPointScratch.m_vecPoint.x - scratchVec.x;
+          colPointScratch.m_vecPoint.y =
+               colPointScratch.m_vecPoint.y - scratchVec.y;
+          colPointScratch.m_vecPoint.z =
+               colPointScratch.m_vecPoint.z - scratchVec.z;
+        }
+        this->ProcessBikeWheel(wheelFwdAxis,wheelSideAxis,
+                   colPointScratch.m_vecPoint,rearWheelContactPos,2,wheelThrust,fVar64 * fVar53,
+                   fVar48 * fVar57,fVar51,'\x01',this->m_aWheelAngularVelocity.data() + 1,
+                   wheelStatesForProcess.data() + 1,(eBikeWheelSpecial)1,(uint16)this->m_nWheelStatus[1]);
+        if (!((((uint8)extraHandlingFlags >> 2 & 1) == 0) || (1 < wheelStatesForProcess[1] - WHEEL_STATE_SPINNING))) {
+          wheelStatesForProcess[1] = WHEEL_STATE_NORMAL;
+          if (this->m_nBrakesOn == 0) {
+            if (this->m_fTyreTemp < 1.0) {
+              this->m_fTyreTemp = this->m_fTyreTemp + CTimer::ms_fTimeStep * 0.005;
+            }
+          }
+        }
+      }
+      else {
+        if ((*(uint8 *)&this->m_nVehicleUpperFlags >> 5 & 1) == 0) {
+          if (fVar57 == 0.0) {
+            fVar48 = this->m_aWheelAngularVelocity[1];
+          }
+          else {
+            fVar48 = this->m_aWheelAngularVelocity[1];
+            if (fVar57 <= 0.0) {
+              if (-1.0 < fVar48) {
+                fVar57 = 0.05;
+                fVar48 = fVar48 + fVar57;
+                this->m_aWheelAngularVelocity[1] = fVar48;
+              }
+            }
+            else if (fVar48 < 1.0) {
+              fVar57 = -0.1;
+              fVar48 = fVar48 + fVar57;
+              this->m_aWheelAngularVelocity[1] = fVar48;
+            }
+          }
+        }
+        else {
+          this->m_aWheelAngularVelocity[1] = 0.0;
+          fVar48 = 0.0;
+        }
+        this->m_aWheelPitchAngles[1] = this->m_aWheelPitchAngles[1] + CTimer::ms_fTimeStep * fVar48;
+        if ((this->m_nBrakesOn == 0) || (this->m_WheelStates[1] != WHEEL_STATE_SPINNING)) {
+          if (this->m_fTyreTemp < 1.0) {
+            this->m_fTyreTemp = this->m_fTyreTemp + CTimer::ms_fTimeStep * 0.005;
+          }
+        }
+        else {
+          fVar48 = this->m_fTyreTemp + CTimer::ms_fTimeStep * -0.002;
+          this->m_fTyreTemp = fVar48;
+          if (fVar48 < 0.0) {
+            this->m_fTyreTemp = 0.0;
+          }
+        }
+      }
+      if ((uVar4 >> 0x17 & 1) != 0) {
+        if ((0.0 < this->m_WheelCounts[0]) || (0.0 < this->m_WheelCounts[1])) {
+                    
+          fVar57 = this->m_RideAnimData.BarSteerAngle;
+                    
+          fVar48 = sinf(fVar57);
+                    
+          wheelFwdAxis.y = cosf(fVar57);
+          wheelFwdAxis.x = -fVar48;
+                    
+          wheelFwdAxis.z = 0.0;
+          scratchVec = this->m_matrix->TransformVector(wheelFwdAxis);
+                    
+          fVar48 = this->m_aWheelColPoints[bVar16].m_vecNormal.y;
+          fVar57 = this->m_aWheelColPoints[bVar16].m_vecNormal.x;
+          fVar64 = this->m_aWheelColPoints[bVar16].m_vecNormal.z;
+          fVar74 = scratchVec.y * fVar48 + fVar57 * scratchVec.x +
+                   fVar64 * scratchVec.z;
+                    
+          wheelFwdAxis.z = scratchVec.z - fVar74 * fVar64;
+          wheelFwdAxis.y = scratchVec.y - fVar74 * fVar48;
+          wheelFwdAxis.x = scratchVec.x - fVar74 * fVar57;
+          wheelFwdAxis.Normalise();
+          scratchVec = CrossProduct(wheelFwdAxis, this->m_aWheelColPoints[bVar16].m_vecNormal);
+          wheelSideAxis.x = scratchVec.x;
+          wheelSideAxis.y = scratchVec.y;
+          wheelSideAxis.z = scratchVec.z;
+          wheelSideAxis.Normalise();
+                    
+          wheelThrust = 0.0;
+          this->m_aWheelColPoints[bVar16].m_nSurfaceTypeA = static_cast<eSurfaceType>('<');
+          fVar48 = g_surfaceInfos.GetAdhesiveLimit(
+                              &this->m_aWheelColPoints[bVar16]);
+          if (this->m_fBrakingSlide <= 0.0) {
+            fVar57 = 1.0;
+          }
+          else {
+                    
+            iVar18 = g_surfaceInfos.GetAdhesionGroup(
+                                (SurfaceId)this->m_aWheelColPoints[bVar16].m_nSurfaceTypeB);
+            fVar57 = 0.7;
+            if (2 < iVar18 - 1U) {
+              fVar57 = 1.0;
+            }
+          }
+          fVar66 = fVar66 * fVar48;
+          if (entityInfo < 8) {
+                    
+            fVar48 = g_surfaceInfos.GetWetMultiplier(
+                                (SurfaceId)this->m_aWheelColPoints[bVar16].m_nSurfaceTypeB);
+            fVar66 = fVar66 * fVar48;
+          }
+          wheelStatesForProcess[0] = this->m_WheelStates[0];
+          vecOffset_00.y = frontWheelContactPos.y;
+          vecOffset_00.x = frontWheelContactPos.x;
+          vecOffset_00.z = frontWheelContactPos.z;
+          fVar48 = fVar66 * 0.4;
+          if (this->m_nWheelStatus[0] != '\x01') {
+            fVar48 = fVar66;
+          }
+          scratchVec = this->GetSpeed(vecOffset_00);
+          colPointScratch.m_vecPoint.z = scratchVec.z;
+          colPointScratch.m_vecPoint.y = scratchVec.y;
+          colPointScratch.m_vecPoint.x = scratchVec.x;
+          if (this->m_aGroundPhysicalPtrs[bVar16] != nullptr) {
+            scratchVec = this->m_aGroundPhysicalPtrs[bVar16]->GetSpeed(this->m_aGroundOffsets[bVar16]);
+                    
+            colPointScratch.m_vecPoint.x =
+                 colPointScratch.m_vecPoint.x - scratchVec.x;
+            colPointScratch.m_vecPoint.y =
+                 colPointScratch.m_vecPoint.y - scratchVec.y;
+            colPointScratch.m_vecPoint.z =
+                 colPointScratch.m_vecPoint.z - scratchVec.z;
+          }
+          this->ProcessBikeWheel(wheelFwdAxis,wheelSideAxis,
+                     colPointScratch.m_vecPoint,frontWheelContactPos,2,wheelThrust,fVar61 * fVar71,
+                     fVar75 * fVar48,fVar57,'\0',this->m_aWheelAngularVelocity.data(),
+                     wheelStatesForProcess.data(),(eBikeWheelSpecial)0,(uint16)this->m_nWheelStatus[0]);
+          if ((((uint8)extraHandlingFlags >> 2 & 1) != 0) && (wheelStatesForProcess[0] - WHEEL_STATE_SPINNING < 2))
+          {
+            wheelStatesForProcess[0] = WHEEL_STATE_NORMAL;
+          }
+        }
+        else {
+          fVar48 = this->m_aWheelAngularVelocity[0] * 0.95;
+          this->m_aWheelAngularVelocity[0] = fVar48;
+          this->m_aWheelPitchAngles[0] =
+               this->m_aWheelPitchAngles[0] + CTimer::ms_fTimeStep * fVar48;
+        }
+      }
+      fVar48 = 0.0;
+      this->m_aGroundPhysicalPtrs[1] = nullptr;
+      this->m_aGroundPhysicalPtrs[0] = nullptr;
+      this->m_aGroundPhysicalPtrs[3] = nullptr;
+      this->m_aGroundPhysicalPtrs[2] = nullptr;
+      driverOrPassengerPed = this->m_pDriver;
+      if ((driverOrPassengerPed != nullptr) &&
+         (pCVar21 = RpAnimBlendClumpGetAssociation
+                              ((RpClump *)driverOrPassengerPed->m_pRwObject,0xc3)
+         , pCVar21 != nullptr)) {
+        fVar48 = pCVar21->m_BlendAmount * 0.17453294;
+      }
+      if (bVar40 != 0) {
+                    
+        (this->m_vecAveGroundNormal).x = 0.0;
+        (this->m_vecAveGroundNormal).y = 0.0;
+        mat = this->m_matrix;
+        (this->m_vecAveGroundNormal).z = 1.0;
+        scratchVec = CrossProduct(mat->GetForward(), *vecPtrB);
+        wheelFwdAxis.x = scratchVec.x;
+        wheelFwdAxis.y = scratchVec.y;
+        wheelFwdAxis.z = scratchVec.z;
+        wheelFwdAxis.Normalise();
+        scratchVec = CrossProduct(wheelFwdAxis,
+                              this->m_matrix->GetForward());
+        (this->m_vecAveGroundNormal).x = scratchVec.x;
+        (this->m_vecAveGroundNormal).y = scratchVec.y;
+        (this->m_vecAveGroundNormal).z = scratchVec.z;
+        vecPtrB->Normalise();
+      }
+      if ((((uint8)extraHandlingFlags >> 1 & 1) == 0) &&
+          ((this->nBikeFlags & kBikeFlags_GettingPickedUp_Bit) == 0)) {
+        if ((this->nBikeFlags & kBikeFlags_OnSideStand_Bit) == 0) {
+                    
+          fVar48 = powf(0.95,CTimer::ms_fTimeStep);
+          fVar48 = fVar48 * this->m_RideAnimData.DesiredLeanAngle;
+        }
+        else {
+                    
+          fVar57 = powf(0.97,CTimer::ms_fTimeStep);
+          fVar64 = this->m_RideAnimData.DesiredLeanAngle;
+                    
+          fVar61 = asinf(this->m_matrix->GetRight().z);
+          fVar48 = fVar48 + fVar61 + 0.2617994;
+          fVar48 = fVar57 * fVar64 - (fVar48 - fVar48 * fVar57);
+        }
+        this->m_RideAnimData.DesiredLeanAngle = fVar48;
+      }
+      else {
+                    
+        scratchVec = CrossProduct(this->m_matrix->GetForward(), *vecPtrB);
+        (this->m_vecGroundRight).x = scratchVec.x;
+        (this->m_vecGroundRight).y = scratchVec.y;
+        (this->m_vecGroundRight).z = scratchVec.z;
+        this->m_vecGroundRight.Normalise();
+        fVar57 = 0.0;
+        if (this->m_pAttachedTo == (CEntity *)0x0) {
+          if (this->m_nNoOfContactWheels == '\0') {
+            fVar57 = CTimer::ms_fTimeStep *
+                     (this->m_fSteerAngle /
+                     (((this->m_pHandlingData)->m_fSteeringLock * 3.1415927) / 180.0)) *
+                     -0.5 * 0.008;
+          }
+          else {
+            if ((*(uint8 *)&this->m_nPhysicalFlags >> 2 & 1) == 0) {
+                    
+              fVar49 = this->m_vecMoveSpeed.x - fVar49;
+              fVar59 = this->m_vecMoveSpeed.y - fVar59;
+              fVar64 = this->m_vecMoveSpeed.z - fVar50;
+            }
+            else {
+                    
+              fVar57 = (this->m_vecOldSpeedForPlayback).x;
+              fVar61 = (this->m_vecOldSpeedForPlayback).y;
+              fVar64 = (this->m_vecOldSpeedForPlayback).z;
+              (this->m_vecOldSpeedForPlayback).x = fVar49;
+              fVar49 = fVar49 - fVar57;
+              (this->m_vecOldSpeedForPlayback).y = fVar59;
+              fVar59 = fVar59 - fVar61;
+              fVar64 = fVar50 - fVar64;
+              (this->m_vecOldSpeedForPlayback).z = fVar50;
+            }
+                    
+            fVar57 = fVar59 * (this->m_vecGroundRight).y +
+                     (this->m_vecGroundRight).x * fVar49 +
+                     (this->m_vecGroundRight).z * fVar64;
+          }
+        }
+        fVar61 = this->m_BikeHandling->m_fMaxLean;
+        fVar57 = fVar57 / (CTimer::ms_fTimeStep * 0.008);
+        if (this->m_nWheelStatus[0] == '\x01') {
+          fVar64 = fVar61 * 0.4;
+          if (fVar57 <= fVar61 * 0.4) {
+            fVar61 = fVar61 * -0.4;
+            fVar64 = fVar57;
+            if (fVar57 < fVar61) {
+              fVar64 = fVar61;
+            }
+          }
+        }
+        else {
+          if (fVar57 <= fVar61) {
+            fVar61 = -fVar61;
+            fVar64 = fVar57;
+            if (fVar57 < fVar61) {
+              fVar64 = fVar61;
+            }
+          }
+          else {
+            fVar64 = fVar61;
+          }
+        }
+                    
+        fVar57 = powf(this->m_BikeHandling->m_fDesLean,CTimer::ms_fTimeStep);
+        fVar71 = this->m_RideAnimData.DesiredLeanAngle;
+                    
+        fVar61 = asinf(fVar64);
+        fVar48 = ((fVar61 - fVar48) - (fVar61 - fVar48) * fVar57) + fVar71 * fVar57;
+        this->m_RideAnimData.DesiredLeanAngle = fVar48;
+      }
+      this->m_RideAnimData.LeanAngle = fVar48;
+      rearWheelStateAfterProcess = wheelStatesForProcess[1];
+      fVar48 = this->m_GasPedal;
+      this->m_WheelStates[0] = wheelStatesForProcess[0];
+      entityInfo = BikePC_EntityTypeStatusByte(this);
+      bVar16 = false;
+      bVar12 = false;
+      if (rearWheelStateAfterProcess == WHEEL_STATE_SPINNING) {
+        bVar16 = false;
+        bVar12 = true;
+        if (fVar48 == fVar48) {
+          bVar16 = fVar48 < 0.0;
+          bVar12 = false;
+        }
+      }
+      this->m_WheelStates[1] = rearWheelStateAfterProcess;
+      rearWheelStateResolved = WHEEL_STATE_NORMAL;
+      if (bVar16 == bVar12) {
+        rearWheelStateResolved = rearWheelStateAfterProcess;
+      }
+      this->m_WheelStates[1] = rearWheelStateResolved;
+      if ((uint8)entityInfo < 8) {
+        this->ProcessSirenAndHorn(true);
+      }
+      else {
+                    
+        UVar5 = this->m_HornCounter;
+        if (UVar5 != 0) {
+          this->m_HornCounter = UVar5 - 1;
+        }
+      }
+    }
+    else {
+    this->SkipPhysics();
+    bikeFlagsSnapshot = this->nBikeFlags;
+    this->m_nVehicleUpperFlags =
+         (uint64)((uint32)this->m_nVehicleUpperFlags & 0xffffffffdeffffff);
+    if ((bikeFlagsSnapshot & kBikeFlags_OnSideStand_Bit) != 0) {
+      fVar48 = this->m_RideAnimData.BarSteerAngle;
+      if (fVar48 < 0.34906587) {
+                    
+        this->m_RideAnimData.BarSteerAngle = fVar48 + CTimer::ms_fTimeStep * 0.017453292;
+      }
+                    
+                    
+      fVar48 = powf(0.97,CTimer::ms_fTimeStep);
+      fVar57 = this->m_matrix->GetRight().z;
+      if ((1.0 < fVar57) || (-1.0 <= fVar57)) {
+        fVar61 = 1.0;
+        if (fVar57 <= 1.0) {
+          fVar61 = fVar57;
+        }
+      }
+      else {
+        fVar61 = -1.0;
+      }
+      fVar64 = this->m_RideAnimData.DesiredLeanAngle;
+                    
+      fVar57 = asinf(fVar61);
+      fVar48 = fVar48 * fVar64 - ((fVar57 + 0.2617994) - (fVar57 + 0.2617994) * fVar48);
+      this->m_RideAnimData.DesiredLeanAngle = fVar48;
+      this->m_RideAnimData.LeanAngle = fVar48;
+    }
+    }
+    if ((250.0 <= this->m_fHealth) ||
+       ((entityInfo & 0xf8) == 0x28)) {
+      pFVar22 = this->m_pFireParticle;
+      this->m_BlowUpTimer = 0.0;
+      if (pFVar22 != nullptr) {
+        pFVar22->Kill();
+        this->m_pFireParticle = nullptr;
+      }
+    }
+    else {
+                    
+      if (((this->m_nVehicleType != 10) &&
+          (pRVar26 = this->m_pRwObject,
+          pRVar26 != nullptr)) &&
+         (this->m_pFireParticle == nullptr)) {
+                    
+        auto* pExhaustPos = (RwV3d*)((char*)CModelInfo::GetModelInfo(this->m_nModelIndex) + 0x54);
+        const CVector fireBikeFxPos{pExhaustPos->x, pExhaustPos->y, pExhaustPos->z};
+        pFVar22 = g_fxMan.CreateFxSystem("fire_bike", fireBikeFxPos,
+                             (RwMatrix *)((char*)pRVar26->parent + 0x20),false);
+        this->m_pFireParticle = pFVar22;
+        if (pFVar22 != nullptr) {
+                    
+          pFVar22->Play();
+          {
+            CEventVehicleOnFire evt{(CVehicle*)this};
+            GetEventGlobalGroup()->Add(&evt, false);
+          }
+        }
+      }
+                    
+      fVar48 = this->m_BlowUpTimer + (float)(uint32)(int)((CTimer::ms_fTimeStep / 50.0) * 1000.0);
+      this->m_BlowUpTimer = fVar48;
+      if (5000.0 < fVar48) {
+        this->BlowUpCar(this->m_Damager, 0);
+      }
+    }
+    this->ProcessDelayedExplosion();
+    vecPtrB = &this->m_vecMoveSpeed;
+                    
+    fVar61 = vecPtrB->x;
+    fVar64 = this->m_vecMoveSpeed.y;
+    fVar71 = this->m_vecMoveSpeed.z;
+    lVar30 = 0;
+    fVar57 = 0.0;
+    fVar48 = 0.0;
+    pfVar39 = this->m_aWheelRatios.data();
+    do {
+      fVar74 = *pfVar39;
+      if (((0.040000003 < fVar64 * fVar64 + fVar61 * fVar61 + fVar71 * fVar71) && (lVar30 == 0)) &&
+         (fVar75 = pfVar39[4] - fVar74, 0.3 < fVar75)) {
+                    
+        bVar40 = entityInfo >> 3;
+        if (bVar40 == 0) {
+                    
+          if (fVar57 < fVar75) {
+            fVar57 = fVar75;
+          }
+        }
+        else if ((fVar57 < fVar75) && (bVar40 == 3)) {
+          fVar57 = fVar75;
+        }
+      }
+      if ((fVar74 < 1.0) && (entityInfo < 8))
+      {
+                    
+        iVar18 = g_surfaceInfos.GetRoughness(
+                            (SurfaceId)(*(&this->m_aWheelColPoints[0].m_nSurfaceTypeB + lVar30)));
+        fVar74 = *pfVar39;
+        if (fVar48 <= (float)iVar18 * 0.1) {
+          fVar48 = (float)iVar18 * 0.1;
+        }
+      }
+      lVar30 = lVar30 + 0x2c;
+      pfVar39[4] = fVar74;
+      *pfVar39 = 1.0;
+      pfVar39 = pfVar39 + 1;
+    } while (lVar30 != 0xb0);
+                    
+    fVar61 = fVar57;
+    if (0.29 <= fVar48) {
+      fVar61 = 0.0;
+    }
+    fVar64 = 0.0;
+    if ((CTimer::m_snTimeInMilliseconds & 0x7ff) < 0x321) {
+      fVar61 = fVar57;
+      fVar64 = fVar48;
+    }
+                    
+    if ((((0.0 < fVar61) || (0.0 < fVar64)) &&
+        (entityInfo < 8)) &&
+       (fVar48 = this->m_vecMoveSpeed.x,
+       fVar57 = this->m_vecMoveSpeed.y,
+       fVar71 = this->m_vecMoveSpeed.z,
+       fVar48 = fVar57 * fVar57 + fVar48 * fVar48 + fVar71 * fVar71, 0.010000001 < fVar48)) {
+                    
+      fVar48 = std::sqrt(fVar48);
+      if (fVar61 <= 0.0) {
+                    
+                    
+        fVar57 = std::min((float)((fVar64 * 200.0 * fVar48 * 2000.0) /
+                                    this->m_fMass + 40.0), BIKE_PAD_SHAKE_CAP_SLOW);
+        fVar48 = CTimer::ms_fTimeStep * 5000.0;
+      }
+      else {
+                    
+                    
+        fVar57 = std::min((float)((fVar61 * 200.0 * fVar48 * 2000.0) /
+                                    this->m_fMass + 100.0), BIKE_PAD_SHAKE_CAP_FAST);
+        fVar48 = CTimer::ms_fTimeStep * 20000.0;
+      }
+      pad = CPad::GetPad(0);
+      pad->StartShake((int16)(int)(fVar48 / (float)(uint32)(int)fVar57),(uint8)(int)fVar57,0);
+    }
+    vehicleUpperFlagsSnapshot = this->m_nVehicleUpperFlags;
+    this->m_nVehicleUpperFlags = (uint64)((uint32)vehicleUpperFlagsSnapshot & 0xffffffffdeffffff);
+    if (((uint32)vehicleUpperFlagsSnapshot >> 0xd & 1) == 0) {
+      CCarCtrl::ScanForPedDanger((CVehicle*)this);
+    }
+    if ((~this->m_nPhysicalFlags & 0xc) == 0) {
+      this->m_vecFrictionMoveSpeed.x = 0.0;
+      this->m_vecFrictionMoveSpeed.y = 0.0;
+      this->m_vecTurnSpeed.y = 0.0;
+      this->m_vecTurnSpeed.z = 0.0;
+      this->m_vecFrictionTurnSpeed.y = 0.0;
+      this->m_vecFrictionTurnSpeed.z = 0.0;
+      *(uint64 *)&this->m_vecFrictionMoveSpeed.z = 0;
+      *(uint64 *)&this->m_vecMoveSpeed.z = 0;
+      vecPtrB->x = 0.0;
+      vecPtrB->y = 0.0;
+    }
+    else {
+      if ((((!bVar15) &&
+           ((this->m_GasPedal == 0.0 ||
+            ((entityInfo & 0xf8) == 0x28))))
+          && (std::fabs(vecPtrB->x) < 0.005)) &&
+         (((std::fabs(this->m_vecMoveSpeed.y) < 0.005 &&
+           (std::fabs(this->m_vecMoveSpeed.z) < 0.005)) &&
+          ((this->m_fDamageIntensity <= 0.0 ||
+           (pCVar38 = (CPlayerPed *)this->m_pDamageEntity,
+           pCVar23 = FindPlayerPed(-1), pCVar38 != pCVar23)))))) {
+        this->m_vecMoveSpeed.x = 0.0;
+        this->m_vecMoveSpeed.y = 0.0;
+        this->m_vecMoveSpeed.z = 0.0;
+        this->m_vecTurnSpeed.z = 0.0;
+      }
+    }
+    if ((((uint8)extraHandlingFlags >> 1 & 1) != 0) ||
+        (((uint8)this->nBikeFlags & kBikeFlagsMask_PickupOrStand) != 0)) {
+                    
+      mat = this->m_matrix;
+                    
+      uVar54 = (this->m_vecAveGroundNormal).y;
+      uVar56 = (this->m_vecAveGroundNormal).z;
+      uVar60 = mat->GetRight().y;
+      uVar63 = mat->GetRight().z;
+      fVar57 = (float)uVar60 * (float)uVar54 +
+               (this->m_vecAveGroundNormal).x * mat->GetRight().x +
+               (float)uVar63 * (float)uVar56;
+      fVar48 = 1.0;
+      if ((fVar57 <= 1.0) && (fVar48 = fVar57, fVar57 < -1.0)) {
+        fVar48 = -1.0;
+      }
+      scratchVec = mat->TransformVector(this->m_vecCentreOfMass);
+      fVar64 = scratchVec.z;
+      fVar61 = scratchVec.y;
+      fVar57 = scratchVec.x;
+      if (((uint8)extraHandlingFlags >> 1 & 1) == 0) {
+                    
+        mat = this->m_matrix;
+                    
+                    
+        fVar48 = fVar48 * -0.1 * this->m_fTurnMass;
+                    
+                    
+        vecForce_01.x = fVar48 * mat->GetUp().x * CTimer::ms_fTimeStep;
+        vecForce_01.y = fVar48 * mat->GetUp().y * CTimer::ms_fTimeStep;
+        vecForce_01.z = fVar48 * mat->GetUp().z * CTimer::ms_fTimeStep;
+        vecOffset_10.x = fVar57 + mat->GetRight().x;
+        vecOffset_10.y = fVar61 + mat->GetRight().y;
+        vecOffset_10.z = fVar64 + mat->GetRight().z;
+        this->ApplyTurnForce(vecForce_01,vecOffset_10);
+      }
+      else {
+                    
+        mat = this->m_matrix;
+                    
+                    
+        fVar48 = fVar48 * -0.07 * this->m_fTurnMass;
+                    
+                    
+        vecForce_02.x = fVar48 * mat->GetUp().x * CTimer::ms_fTimeStep;
+        vecForce_02.y = fVar48 * mat->GetUp().y * CTimer::ms_fTimeStep;
+        vecForce_02.z = fVar48 * mat->GetUp().z * CTimer::ms_fTimeStep;
+        vecOffset_11.x = fVar57 + mat->GetRight().x;
+        vecOffset_11.y = fVar61 + mat->GetRight().y;
+        vecOffset_11.z = fVar64 + mat->GetRight().z;
+        this->ApplyTurnForce(vecForce_02,vecOffset_11);
+        this->nBikeFlags = (uint8)((uint8)this->nBikeFlags & 0xef);
+      }
+      if (entityInfo < 8) {
+                    
+        if ((((0.0 < this->m_WheelCounts[0]) || (0.0 < this->m_WheelCounts[1])) ||
+            (fVar48 = this->m_matrix->GetForward().z, fVar48 <= 0.0)) ||
+           ((this->m_WheelCounts[2] <= 0.0 && (this->m_WheelCounts[3] <= 0.0)))) {
+          if (((this->m_WheelCounts[2] <= 0.0) &&
+              ((this->m_WheelCounts[3] <= 0.0 &&
+               (fVar48 = this->m_matrix->GetForward().z, fVar48 < 0.0)))) &&
+             ((0.0 < this->m_WheelCounts[0] || (0.0 < this->m_WheelCounts[1])))) {
+                    
+            fVar48 = this->m_BikeHandling->m_fStoppieAng - fVar48;
+            if (fVar48 <= 0.15) {
+              if (fVar48 < -0.15) {
+                fVar48 = std::min(-0.3f - fVar48, 0.0f);
+              }
+            }
+            else {
+              fVar48 = 0.3f - fVar48;
+              if (fVar48 <= 0.0) {
+                fVar48 = 0.0;
+              }
+            }
+                    
+            fVar74 = this->m_vecMoveSpeed.x;
+            fVar71 = this->m_vecMoveSpeed.y;
+            fVar66 = this->m_vecMoveSpeed.z;
+            fVar75 = this->m_BikeHandling->m_fStoppieStabMult;
+            fVar74 = std::min((float)std::sqrt(fVar71 * fVar71 + fVar74 * fVar74 + fVar66 * fVar66), 0.1f);
+            fVar71 = CStats::GetFatAndMuscleModifier(STAT_MOD_12);
+                    
+            mat = this->m_matrix;
+                    
+                    
+            fVar48 = this->m_fTurnMass *
+                     CTimer::ms_fTimeStep * 0.5 * fVar71 * fVar48 * fVar75 * fVar74;
+            vecForce_06.x = mat->GetUp().x * fVar48;
+            vecForce_06.y = mat->GetUp().y * fVar48;
+            vecForce_06.z = mat->GetUp().z * fVar48;
+            vecOffset_14.x = fVar57 + mat->GetForward().x;
+            vecOffset_14.y = fVar61 + mat->GetForward().y;
+            vecOffset_14.z = fVar64 + mat->GetForward().z;
+            this->ApplyTurnForce(vecForce_06,vecOffset_14);
+            mat = this->m_matrix;
+                    
+            const CVector stoppieWorldUpRef{0.0f, 0.0f, 1.0f};
+                    
+            fVar48 = (this->m_vecMoveSpeed.y *
+                      mat->GetRight().y +
+                      mat->GetRight().x *
+                      this->m_vecMoveSpeed.x +
+                     mat->GetRight().z *
+                     this->m_vecMoveSpeed.z) *
+                     this->m_fTurnMass * -0.05 *
+                     CTimer::ms_fTimeStep;
+            CVector stoppieLateralStabAxis = CrossProduct(stoppieWorldUpRef, mat->GetRight());
+            stoppieLateralStabAxis.Normalise();
+            mat = this->m_matrix;
+                    
+                    
+            vecOffset_15.x = -stoppieLateralStabAxis.x;
+            vecOffset_15.y = -stoppieLateralStabAxis.y;
+            vecForce_07.x = mat->GetRight().x * fVar48;
+            vecForce_07.y = mat->GetRight().y * fVar48;
+            vecForce_07.z = mat->GetRight().z * fVar48;
+            vecOffset_15.z = -stoppieLateralStabAxis.z;
+            this->ApplyTurnForce(vecForce_07,vecOffset_15);
+          }
+        }
+        else {
+                    
+          fVar48 = this->m_BikeHandling->m_fWheelieAng - fVar48;
+          if (fVar48 <= 0.15) {
+            if (fVar48 < -0.08) {
+              fVar48 = std::min(-0.14f - fVar48, 0.0f);
+            }
+          }
+          else {
+            fVar48 = 0.3f - fVar48;
+            if (fVar48 <= 0.0) {
+              fVar48 = 0.0;
+            }
+          }
+                    
+          fVar74 = this->m_vecMoveSpeed.x;
+          fVar71 = this->m_vecMoveSpeed.y;
+          fVar75 = this->m_vecMoveSpeed.z;
+          fVar66 = this->m_BikeHandling->m_fWheelieStabMult;
+          fVar74 = std::min((float)std::sqrt(fVar71 * fVar71 + fVar74 * fVar74 + fVar75 * fVar75), 0.1f);
+          fVar71 = CStats::GetFatAndMuscleModifier(STAT_MOD_12);
+                    
+          mat = this->m_matrix;
+                    
+                    
+          fVar48 = this->m_fTurnMass *
+                   CTimer::ms_fTimeStep * 0.5 * fVar71 * fVar48 * fVar66 * fVar74;
+          vecForce_03.x = mat->GetUp().x * fVar48;
+          vecForce_03.y = mat->GetUp().y * fVar48;
+          vecForce_03.z = mat->GetUp().z * fVar48;
+          vecOffset_12.x = fVar57 + mat->GetForward().x;
+          vecOffset_12.y = fVar61 + mat->GetForward().y;
+          vecOffset_12.z = fVar64 + mat->GetForward().z;
+          this->ApplyTurnForce(vecForce_03,vecOffset_12);
+          mat = this->m_matrix;
+                    
+                    
+          fVar48 = CTimer::ms_fTimeStep * 0.5 * this->m_RideAnimData.BarSteerAngle *
+                   this->m_BikeHandling->m_fWheelieSteer *
+                   this->m_fTurnMass;
+          vecOffset_13.y = fVar61 + mat->GetForward().y;
+          vecOffset_13.x = fVar57 + mat->GetForward().x;
+          vecForce_04.x = fVar48 * mat->GetRight().x;
+          vecForce_04.y = fVar48 * mat->GetRight().y;
+          vecForce_04.z = fVar48 * mat->GetRight().z;
+          vecOffset_13.z = fVar64 + mat->GetForward().z;
+          this->ApplyTurnForce(vecForce_04,vecOffset_13);
+                    
+          fVar48 = this->m_vecMoveSpeed.x;
+          fVar57 = this->m_vecMoveSpeed.y;
+          fVar61 = this->m_vecMoveSpeed.z;
+          mat = this->m_matrix;
+          fVar57 = std::sqrt(fVar57 * fVar57 + fVar48 * fVar48 + fVar61 * fVar61);
+                    
+          fVar48 = this->m_fMass *
+                   this->m_BikeHandling->m_fWheelieSteer *
+                   this->m_RideAnimData.BarSteerAngle * CTimer::ms_fTimeStep * fVar57 * 0.01;
+                    
+          vecForce_05.x = fVar57 * mat->GetRight().x * fVar48;
+          vecForce_05.y = fVar57 * mat->GetRight().y * fVar48;
+          vecForce_05.z = fVar57 * fVar48 * mat->GetRight().z;
+          this->ApplyMoveForce(vecForce_05);
+          this->m_RideAnimData.LeanAngle =
+               this->m_RideAnimData.LeanAngle +
+               this->m_RideAnimData.BarSteerAngle * CTimer::ms_fTimeStep * -0.1;
+        }
+      }
+    }
+  }
+  else {
+                    
+    this->m_nFlags =
+         (uint32)((uint32)this->m_nFlags | 0x40);
+  }
 }
+// NOLINTEND(readability-function-cognitive-complexity, bugprone-narrowing-conversions,
+//           cppcoreguidelines-narrowing-conversions, cppcoreguidelines-pro-type-cstyle-cast)
+#pragma warning(pop)
+
 
 // 0x6B6740 (Android: pitch zero, wheel state rolling, ratios 1, counts 0)
 void CBike::ResetSuspension() {

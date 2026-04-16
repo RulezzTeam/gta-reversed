@@ -162,7 +162,5 @@ public: // NOTSA
     CBike* Destructor() {this->CBike::~CBike(); return this; }
                                                                                     };
 
-namespace notsa::bike_pc { void Run(CBike* self); }
-
 VALIDATE_SIZE(CBike, 0x814);
 VALIDATE_OFFSET(CBike, m_GasPedalAudioRevs, 0x808);
