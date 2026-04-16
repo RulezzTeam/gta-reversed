@@ -3,6 +3,14 @@
 #include "AEPedAudioEntity.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
+#include "AESoundManager.h"
+#include "AECollisionAudioEntity.h"
+#include "AudioEngine.h"
+#include "Entity.h"
+#include "Enums/eSoundBank.h"
+#include "Enums/SoundIDs.h"
+#include "Ped.h"
+#include "Timer.h"
 
 void CAEPedAudioEntity::InjectHooks() {
     RH_ScopedClass(CAEPedAudioEntity);
@@ -23,9 +31,9 @@ void CAEPedAudioEntity::InjectHooks() {
     RH_ScopedInstall(HandleFootstepEvent, 0x4E13A0);
     RH_ScopedInstall(HandleSkateEvent, 0x4E17E0);
     RH_ScopedInstall(HandleLandingEvent, 0x4E18E0);
-    RH_ScopedInstall(HandlePedSwing, 0x4E1A40, { .reversed = false });
-    RH_ScopedInstall(HandlePedHit, 0x4E1CC0, { .reversed = false });
-    RH_ScopedInstall(HandlePedJacked, 0x4E2350, { .reversed = false });
+    RH_ScopedInstall(HandlePedSwing, 0x4E1A40);
+    RH_ScopedInstall(HandlePedHit, 0x4E1CC0);
+    RH_ScopedInstall(HandlePedJacked, 0x4E2350);
     RH_ScopedInstall(HandleSwimSplash, 0x4E26A0);
     RH_ScopedInstall(HandleSwimWake, 0x4E2790);
     RH_ScopedInstall(PlayShirtFlap, 0x4E2A90);
@@ -494,18 +502,793 @@ void CAEPedAudioEntity::HandleLandingEvent(eAudioEvents event) {
 }
 
 // 0x4E1A40
-void CAEPedAudioEntity::HandlePedSwing(eAudioEvents event, int32 a3, uint32 volume) {
-    plugin::CallMethod<0x4E1A40, CAEPedAudioEntity*, int32, int32, uint32>(this, event, a3, volume);
+void CAEPedAudioEntity::HandlePedSwing(eAudioEvents event, int32 secondaryEvent, uint32 playDelayMs) {
+    if (!m_pPed) {
+        return;
+    }
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN)) {
+        if (AudioEngine.IsLoadingTuneActive()) {
+            return;
+        }
+        AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN);
+        return;
+    }
+
+    int16      soundId = -1;
+    float      volumeOffsetdB = 0.0f;
+    float      relativeFrequency = 1.0f;
+    const auto wtype = m_pPed->GetActiveWeapon().GetType();
+
+    switch (wtype) {
+    case WEAPON_UNARMED:
+    case WEAPON_BRASSKNUCKLE:
+    case WEAPON_CHAINSAW:
+    case WEAPON_FLOWERS:
+    case WEAPON_GRENADE:
+    case WEAPON_TEARGAS:
+    case WEAPON_MOLOTOV:
+    case WEAPON_PISTOL:
+    case WEAPON_PISTOL_SILENCED:
+    case WEAPON_DESERT_EAGLE:
+    case WEAPON_SHOTGUN:
+    case WEAPON_SAWNOFF_SHOTGUN:
+    case WEAPON_SPAS12_SHOTGUN:
+    case WEAPON_MICRO_UZI:
+    case WEAPON_MP5:
+    case WEAPON_AK47:
+    case WEAPON_M4:
+    case WEAPON_TEC9:
+    case WEAPON_COUNTRYRIFLE:
+    case WEAPON_SNIPERRIFLE:
+    case WEAPON_FLAMETHROWER:
+    case WEAPON_MINIGUN:
+    case WEAPON_REMOTE_SATCHEL_CHARGE:
+    case WEAPON_DETONATOR:
+    case WEAPON_SPRAYCAN:
+    case WEAPON_EXTINGUISHER:
+    case WEAPON_CAMERA:
+    case WEAPON_NIGHTVISION:
+    case WEAPON_INFRARED:
+        soundId = SND_GENRL_WEAPONS_WEAPON_SWIPE_FIST;
+        goto setSwipeFistDefaults;
+    case WEAPON_GOLFCLUB:
+    case WEAPON_CANE:
+        soundId = SND_GENRL_WEAPONS_CANE_SWISH;
+        break;
+    case WEAPON_NIGHTSTICK:
+    case WEAPON_POOL_CUE:
+        relativeFrequency = 0.84f;
+        soundId = SND_GENRL_WEAPONS_WEAPON_SWIPE;
+        break;
+    case WEAPON_KNIFE:
+    case WEAPON_KATANA:
+        soundId = SND_GENRL_WEAPONS_WEAPON_SWIPE_METAL;
+        volumeOffsetdB = -3.0f;
+        break;
+    case WEAPON_BASEBALLBAT:
+    case WEAPON_SHOVEL:
+        relativeFrequency = 0.67f;
+        soundId = SND_GENRL_WEAPONS_WEAPON_SWIPE;
+        break;
+    case WEAPON_DILDO1:
+    case WEAPON_DILDO2:
+    case WEAPON_VIBE1:
+    case WEAPON_VIBE2:
+        soundId = SND_GENRL_WEAPONS_WEAPON_SWIPE;
+    setSwipeFistDefaults:
+        relativeFrequency = 0.84f;
+        volumeOffsetdB = -6.0f;
+        break;
+    default:
+        break;
+    }
+
+    const auto sec = static_cast<eAudioEvents>(secondaryEvent);
+    bool       keepWeaponSound = false;
+    if (sec - AE_PED_HIT_GROUND_KICK < 3) {
+        volumeOffsetdB = -6.0f;
+    } else if (sec - AE_PED_HIT_MARTIAL_PUNCH > 1) {
+        if (soundId < 0) {
+            return;
+        }
+        keepWeaponSound = true;
+    } else {
+        volumeOffsetdB = -2.0f;
+    }
+    if (!keepWeaponSound) {
+        soundId           = SND_GENRL_WEAPONS_WEAPON_SWIPE_FIST;
+        relativeFrequency = 0.84f;
+    }
+
+    const CVector pos = m_pPed->GetMatrix().GetPosition();
+
+    m_tempSound.Initialise(
+        SND_BANK_SLOT_WEAPON_GEN,
+        static_cast<eSoundID>(soundId),
+        this,
+        pos,
+        volumeOffsetdB + CAEAudioEntity::GetDefaultVolume(event),
+        1.0f,
+        relativeFrequency,
+        1.0f,
+        0,
+        SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY,
+        0.04f,
+        0
+    );
+    m_tempSound.RegisterWithPhysicalEntity(m_pPed);
+
+    if (playDelayMs != 0) {
+        m_tempSound.SetSpeed(0.0f);
+        m_tempSound.m_SpeedVariance = 0.0f;
+        m_tempSound.m_Event           = static_cast<int32>(event);
+        m_tempSound.m_ClientVariable  = static_cast<float>(CTimer::GetTimeInMS() + playDelayMs);
+        m_tempSound.SetFlags(static_cast<uint16>(SOUND_REQUEST_UPDATES), 1);
+    }
+    AESoundManager.RequestNewSound(&m_tempSound);
 }
 
-// 0x4E1CC0
+// 0x4E1CC0 — ported from CAEPedAudioEntity_HandlePedHit_0x574114 (Android); PC DirectSound / AESound field names
 void CAEPedAudioEntity::HandlePedHit(eAudioEvents event, CPhysical* physical, uint8 surfaceId, float volume, uint32 maxVol) {
-    plugin::CallMethod<0x4E1CC0, CAEPedAudioEntity*, int32, CPhysical*, uint8, float, uint32>(this, event, physical, surfaceId, volume, maxVol);
+    if (!m_pPed) {
+        return;
+    }
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN)) {
+        if (AudioEngine.IsLoadingTuneActive()) {
+            return;
+        }
+        AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN);
+        return;
+    }
+
+    const auto wtype = m_pPed->GetActiveWeapon().GetType();
+
+    int16 swipeSfx   = SND_GENRL_WEAPONS_WEAPON_SWIPE_FIST;
+    float freqVar    = 0.0588f;
+    bool  joinUnarmedGroup = false;
+
+    switch (wtype) {
+    case WEAPON_BRASSKNUCKLE:
+    case WEAPON_GRENADE:
+    case WEAPON_TEARGAS:
+    case WEAPON_MOLOTOV:
+    case WEAPON_PISTOL:
+    case WEAPON_PISTOL_SILENCED:
+    case WEAPON_DESERT_EAGLE:
+    case WEAPON_SHOTGUN:
+    case WEAPON_SAWNOFF_SHOTGUN:
+    case WEAPON_SPAS12_SHOTGUN:
+    case WEAPON_MICRO_UZI:
+    case WEAPON_MP5:
+    case WEAPON_AK47:
+    case WEAPON_M4:
+    case WEAPON_TEC9:
+    case WEAPON_COUNTRYRIFLE:
+    case WEAPON_SNIPERRIFLE:
+    case WEAPON_FLAMETHROWER:
+    case WEAPON_MINIGUN:
+    case WEAPON_REMOTE_SATCHEL_CHARGE:
+    case WEAPON_DETONATOR:
+    case WEAPON_SPRAYCAN:
+    case WEAPON_EXTINGUISHER:
+    case WEAPON_CAMERA:
+        swipeSfx = SND_GENRL_WEAPONS_BRASS_KNUCKLES;
+        [[fallthrough]];
+    case WEAPON_UNARMED:
+    case WEAPON_NIGHTVISION:
+    case WEAPON_INFRARED:
+        joinUnarmedGroup = true;
+        break;
+    case WEAPON_GOLFCLUB:
+        swipeSfx         = SND_GENRL_WEAPONS_CLUB_STRIKE;
+        joinUnarmedGroup = true;
+        break;
+    case WEAPON_NIGHTSTICK:
+        swipeSfx = SND_GENRL_WEAPONS_BAT_STRIKE;
+        break;
+    case WEAPON_KNIFE:
+        freqVar  = 0.03f;
+        swipeSfx = SND_GENRL_WEAPONS_KNIFE;
+        break;
+    case WEAPON_BASEBALLBAT:
+        swipeSfx = SND_GENRL_WEAPONS_BASEBALL_BAT;
+        break;
+    case WEAPON_SHOVEL:
+        swipeSfx = SND_GENRL_WEAPONS_SHOVEL;
+        break;
+    case WEAPON_POOL_CUE:
+        swipeSfx = SND_GENRL_WEAPONS_POOLCUE;
+        break;
+    case WEAPON_KATANA:
+        swipeSfx = SND_GENRL_WEAPONS_KATANA_SWORD;
+        break;
+    case WEAPON_DILDO1:
+    case WEAPON_DILDO2:
+    case WEAPON_VIBE1:
+    case WEAPON_VIBE2:
+        swipeSfx = SND_GENRL_WEAPONS_DILDO;
+        break;
+    case WEAPON_FLOWERS:
+        freqVar  = 0.07f;
+        swipeSfx = SND_GENRL_WEAPONS_FLOWER_STRIKE;
+        break;
+    case WEAPON_CANE:
+        swipeSfx = SND_GENRL_WEAPONS_CANE_STRIKE;
+        break;
+    default:
+        swipeSfx         = -1;
+        joinUnarmedGroup = true;
+        break;
+    }
+
+    const CVector pos      = m_pPed->GetMatrix().GetPosition();
+    const float   baseVol  = GetDefaultVolume(event);
+    const auto    playDelay = maxVol;
+
+    const auto queueSwipe = [&](float volExtra) {
+        if (swipeSfx < 0) {
+            return;
+        }
+        m_tempSound.Initialise(
+            SND_BANK_SLOT_WEAPON_GEN,
+            static_cast<eSoundID>(swipeSfx),
+            this,
+            pos,
+            baseVol + volume + volExtra,
+            1.0f,
+            1.0f,
+            1.0f,
+            0,
+            SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY,
+            freqVar,
+            0
+        );
+        m_tempSound.RegisterWithPhysicalEntity(m_pPed);
+        if (playDelay != 0) {
+            m_tempSound.SetSpeed(0.0f);
+            m_tempSound.m_SpeedVariance = 0.0f;
+            m_tempSound.m_Event          = static_cast<int32>(event);
+            m_tempSound.m_ClientVariable = static_cast<float>(CTimer::GetTimeInMS() + playDelay);
+            m_tempSound.SetFlags(static_cast<uint16>(SOUND_REQUEST_UPDATES), 1);
+        }
+        AESoundManager.RequestNewSound(&m_tempSound);
+    };
+
+    const auto queueHit = [&](eSoundBankSlot bank, eSoundID sfx, float volExtra) {
+        m_tempSound.Initialise(
+            bank,
+            sfx,
+            this,
+            pos,
+            baseVol + volume + volExtra,
+            1.0f,
+            1.0f,
+            1.0f,
+            0,
+            SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY,
+            0.0588f,
+            0
+        );
+        m_tempSound.RegisterWithPhysicalEntity(m_pPed);
+        if (playDelay != 0) {
+            m_tempSound.SetSpeed(0.0f);
+            m_tempSound.m_SpeedVariance = 0.0f;
+            m_tempSound.m_Event          = static_cast<int32>(event);
+            m_tempSound.m_ClientVariable = static_cast<float>(CTimer::GetTimeInMS() + playDelay);
+            m_tempSound.SetFlags(static_cast<uint16>(SOUND_REQUEST_UPDATES), 1);
+        }
+        AESoundManager.RequestNewSound(&m_tempSound);
+    };
+
+    const auto rndBoxHi = []() {
+        return static_cast<int16>(CAEAudioUtility::GetRandomNumberInRange(
+            static_cast<int32>(SND_GENRL_WEAPONS_BOX_FACE1),
+            static_cast<int32>(SND_GENRL_WEAPONS_BOX_FACE4)));
+    };
+    const auto rndBoxLo = []() {
+        return static_cast<int16>(CAEAudioUtility::GetRandomNumberInRange(
+            static_cast<int32>(SND_GENRL_WEAPONS_BODY_PUNCH1),
+            static_cast<int32>(SND_GENRL_WEAPONS_BODY_PUNCH4)));
+    };
+
+    const auto doWorldOrProp = [&]() {
+        constexpr float kFloor = -3.0f;
+        if (static_cast<uint32>(event - AE_PED_HIT_HIGH) > 7u) {
+            queueSwipe(0.0f);
+            return;
+        }
+        const uint32 bit = 1u << (static_cast<uint32>(event - AE_PED_HIT_HIGH) & 31u);
+        if ((bit & 7u) != 0u) {
+            const float h = CAECollisionAudioEntity::GetSurfaceHardnessVolumeOffset(surfaceId);
+            if (physical) {
+                AudioEngine.ReportCollision(
+                    m_pPed,
+                    physical,
+                    SURFACE_PED,
+                    static_cast<eSurfaceType>(surfaceId),
+                    m_pPed->GetPosition(),
+                    nullptr,
+                    1.0f,
+                    1.0f,
+                    true,
+                    false
+                );
+            }
+            queueSwipe(h);
+            return;
+        }
+        if ((bit & 0x70u) == 0u) {
+            if (physical) {
+                AudioEngine.ReportCollision(
+                    m_pPed,
+                    physical,
+                    SURFACE_PED,
+                    static_cast<eSurfaceType>(surfaceId),
+                    m_pPed->GetPosition(),
+                    nullptr,
+                    1.0f,
+                    1.0f,
+                    true,
+                    false
+                );
+            }
+            return;
+        }
+        const float h = CAECollisionAudioEntity::GetSurfaceHardnessVolumeOffset(surfaceId);
+        if (physical) {
+            AudioEngine.ReportCollision(
+                m_pPed,
+                physical,
+                SURFACE_PED,
+                static_cast<eSurfaceType>(surfaceId),
+                m_pPed->GetPosition(),
+                nullptr,
+                1.0f,
+                1.0f,
+                true,
+                false
+            );
+        }
+        queueSwipe(h);
+        queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STOMP1, kFloor);
+    };
+
+    if (joinUnarmedGroup) {
+        if (physical && physical->GetIsTypePed()) {
+            int16 sVar8  = -1;
+            float fVar14 = 0.0f;
+            float fVar16 = -3.0f;
+            int16 soundId = SND_GENRL_WEAPONS_STOMP1;
+            eSoundBankSlot hitBank = SND_BANK_SLOT_WEAPON_GEN;
+            float fVar15 = -6.0f;
+
+            auto chainsawPed = [&]() -> bool {
+                if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS)) {
+                    return true;
+                }
+                const auto sid = static_cast<eSoundID>(CAEAudioUtility::GetRandomNumberInRange(
+                    static_cast<int32>(SND_GENRL_BULLET_HITS_BULPED1L),
+                    static_cast<int32>(SND_GENRL_BULLET_HITS_BULPED3L)));
+                queueHit(SND_BANK_SLOT_BULLET_HITS, sid, -3.0f);
+                return true;
+            };
+
+            switch (event) {
+            case AE_PED_HIT_HIGH:
+                soundId = SND_GENRL_WEAPONS_STAB;
+                fVar15  = -9.0f;
+                sVar8   = -1;
+                switch (wtype) {
+                case WEAPON_BRASSKNUCKLE:
+                    sVar8  = rndBoxHi();
+                    fVar14 = 1.0f;
+                    break;
+                case WEAPON_KNIFE:
+                case WEAPON_KATANA:
+                    queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STAB, -9.0f);
+                    return;
+                case WEAPON_BASEBALLBAT:
+                    sVar8  = rndBoxHi();
+                    fVar14 = -10.0f;
+                    break;
+                case WEAPON_CHAINSAW:
+                    if (chainsawPed()) {
+                        return;
+                    }
+                    break;
+                case WEAPON_FLOWERS:
+                    break;
+                default:
+                    sVar8  = rndBoxHi();
+                    fVar14 = -15.0f;
+                    break;
+                }
+                soundId = sVar8;
+                if (swipeSfx >= 0) {
+                    queueSwipe(fVar14);
+                }
+                fVar15 = fVar16;
+                if (soundId >= 0) {
+                    queueHit(hitBank, static_cast<eSoundID>(soundId), fVar15);
+                }
+                return;
+
+            case AE_PED_HIT_LOW:
+                soundId = SND_GENRL_WEAPONS_STAB;
+                fVar15  = -9.0f;
+                sVar8   = -1;
+                switch (wtype) {
+                case WEAPON_BRASSKNUCKLE:
+                    sVar8  = rndBoxLo();
+                    fVar14 = 1.0f;
+                    break;
+                case WEAPON_KNIFE:
+                case WEAPON_KATANA:
+                    queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STAB, -9.0f);
+                    return;
+                case WEAPON_BASEBALLBAT:
+                    sVar8  = rndBoxLo();
+                    fVar14 = -10.0f;
+                    break;
+                case WEAPON_CHAINSAW:
+                    if (chainsawPed()) {
+                        return;
+                    }
+                    break;
+                case WEAPON_FLOWERS:
+                    break;
+                default:
+                    sVar8  = rndBoxLo();
+                    fVar14 = -15.0f;
+                    break;
+                }
+                [[fallthrough]];
+            case AE_PED_HIT_GROUND:
+                soundId = SND_GENRL_WEAPONS_STAB;
+                fVar15  = -9.0f;
+                sVar8   = -1;
+                switch (wtype) {
+                case WEAPON_KNIFE:
+                case WEAPON_KATANA:
+                    queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STAB, -9.0f);
+                    return;
+                case WEAPON_BASEBALLBAT:
+                    fVar14 = -10.0f;
+                    break;
+                default:
+                    fVar14 = -15.0f;
+                    break;
+                case WEAPON_CHAINSAW:
+                    if (chainsawPed()) {
+                        return;
+                    }
+                    break;
+                case WEAPON_FLOWERS:
+                    soundId = sVar8;
+                    if (swipeSfx >= 0) {
+                        queueSwipe(fVar14);
+                    }
+                    fVar15 = fVar16;
+                    if (soundId >= 0) {
+                        queueHit(hitBank, static_cast<eSoundID>(soundId), fVar15);
+                    }
+                    return;
+                }
+                fVar16 = -6.0f;
+                sVar8  = SND_GENRL_WEAPONS_STOMP1;
+                soundId = sVar8;
+                if (swipeSfx >= 0) {
+                    queueSwipe(fVar14);
+                }
+                fVar15 = fVar16;
+                if (soundId >= 0) {
+                    queueHit(hitBank, static_cast<eSoundID>(soundId), fVar15);
+                }
+                return;
+
+            case AE_PED_HIT_GROUND_KICK:
+                queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STAB, fVar15);
+                return;
+
+            case AE_PED_HIT_HIGH_UNARMED:
+            case AE_PED_HIT_MARTIAL_PUNCH: {
+                const int16 face = rndBoxHi();
+                queueSwipe(0.0f);
+                queueHit(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(face), fVar16);
+                return;
+            }
+            case AE_PED_HIT_LOW_UNARMED: {
+                const int16 face = rndBoxLo();
+                queueSwipe(0.0f);
+                queueHit(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(face), fVar16);
+                return;
+            }
+            case AE_PED_HIT_MARTIAL_KICK: {
+                const auto sid = static_cast<eSoundID>(CAEAudioUtility::GetRandomNumberInRange(
+                    static_cast<int32>(SND_GENRL_WEAPONS_MARTIAL_STRIKE1),
+                    static_cast<int32>(SND_GENRL_WEAPONS_MARTIAL_STRIKE4)));
+                queueHit(SND_BANK_SLOT_WEAPON_GEN, sid, -3.0f);
+                return;
+            }
+            default:
+                sVar8 = -1;
+                soundId = sVar8;
+                if (swipeSfx >= 0) {
+                    queueSwipe(fVar14);
+                }
+                fVar15 = fVar16;
+                if (soundId >= 0) {
+                    queueHit(hitBank, static_cast<eSoundID>(soundId), fVar15);
+                }
+                return;
+            }
+        }
+        doWorldOrProp();
+        return;
+    }
+
+    if (!physical || !physical->GetIsTypePed()) {
+        doWorldOrProp();
+        return;
+    }
+
+    int16 sVar8  = -1;
+    float fVar14 = 0.0f;
+    float fVar16 = -3.0f;
+    int16 soundId = SND_GENRL_WEAPONS_STOMP1;
+    eSoundBankSlot hitBank = SND_BANK_SLOT_WEAPON_GEN;
+    float fVar15 = -6.0f;
+
+    auto chainsawPed = [&]() -> bool {
+        if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS)) {
+            return true;
+        }
+        const auto sid = static_cast<eSoundID>(CAEAudioUtility::GetRandomNumberInRange(
+            static_cast<int32>(SND_GENRL_BULLET_HITS_BULPED1L),
+            static_cast<int32>(SND_GENRL_BULLET_HITS_BULPED3L)));
+        queueHit(SND_BANK_SLOT_BULLET_HITS, sid, -3.0f);
+        return true;
+    };
+
+    switch (event) {
+    case AE_PED_HIT_HIGH:
+        soundId = SND_GENRL_WEAPONS_STAB;
+        fVar15  = -9.0f;
+        sVar8   = -1;
+        switch (wtype) {
+        case WEAPON_BRASSKNUCKLE:
+            sVar8  = rndBoxHi();
+            fVar14 = 1.0f;
+            break;
+        case WEAPON_KNIFE:
+        case WEAPON_KATANA:
+            queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STAB, -9.0f);
+            return;
+        case WEAPON_BASEBALLBAT:
+            sVar8  = rndBoxHi();
+            fVar14 = -10.0f;
+            break;
+        case WEAPON_CHAINSAW:
+            if (chainsawPed()) {
+                return;
+            }
+            break;
+        case WEAPON_FLOWERS:
+            break;
+        default:
+            sVar8  = rndBoxHi();
+            fVar14 = -15.0f;
+            break;
+        }
+        soundId = sVar8;
+        if (swipeSfx >= 0) {
+            queueSwipe(fVar14);
+        }
+        fVar15 = fVar16;
+        if (soundId >= 0) {
+            queueHit(hitBank, static_cast<eSoundID>(soundId), fVar15);
+        }
+        return;
+
+    case AE_PED_HIT_LOW:
+        soundId = SND_GENRL_WEAPONS_STAB;
+        fVar15  = -9.0f;
+        sVar8   = -1;
+        switch (wtype) {
+        case WEAPON_BRASSKNUCKLE:
+            sVar8  = rndBoxLo();
+            fVar14 = 1.0f;
+            break;
+        case WEAPON_KNIFE:
+        case WEAPON_KATANA:
+            queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STAB, -9.0f);
+            return;
+        case WEAPON_BASEBALLBAT:
+            sVar8  = rndBoxLo();
+            fVar14 = -10.0f;
+            break;
+        case WEAPON_CHAINSAW:
+            if (chainsawPed()) {
+                return;
+            }
+            break;
+        case WEAPON_FLOWERS:
+            break;
+        default:
+            sVar8  = rndBoxLo();
+            fVar14 = -15.0f;
+            break;
+        }
+        [[fallthrough]];
+    case AE_PED_HIT_GROUND:
+        soundId = SND_GENRL_WEAPONS_STAB;
+        fVar15  = -9.0f;
+        sVar8   = -1;
+        switch (wtype) {
+        case WEAPON_KNIFE:
+        case WEAPON_KATANA:
+            queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STAB, -9.0f);
+            return;
+        case WEAPON_BASEBALLBAT:
+            fVar14 = -10.0f;
+            break;
+        default:
+            fVar14 = -15.0f;
+            break;
+        case WEAPON_CHAINSAW:
+            if (chainsawPed()) {
+                return;
+            }
+            break;
+        case WEAPON_FLOWERS:
+            soundId = sVar8;
+            if (swipeSfx >= 0) {
+                queueSwipe(fVar14);
+            }
+            fVar15 = fVar16;
+            if (soundId >= 0) {
+                queueHit(hitBank, static_cast<eSoundID>(soundId), fVar15);
+            }
+            return;
+        }
+        fVar16 = -6.0f;
+        sVar8  = SND_GENRL_WEAPONS_STOMP1;
+        soundId = sVar8;
+        if (swipeSfx >= 0) {
+            queueSwipe(fVar14);
+        }
+        fVar15 = fVar16;
+        if (soundId >= 0) {
+            queueHit(hitBank, static_cast<eSoundID>(soundId), fVar15);
+        }
+        return;
+
+    case AE_PED_HIT_GROUND_KICK:
+        queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STAB, fVar15);
+        return;
+
+    case AE_PED_HIT_HIGH_UNARMED:
+    case AE_PED_HIT_MARTIAL_PUNCH: {
+        const int16 face = rndBoxHi();
+        queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_KNUCKLE, fVar16);
+        queueHit(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(face), fVar16);
+        return;
+    }
+    case AE_PED_HIT_LOW_UNARMED: {
+        const int16 face = rndBoxLo();
+        queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_KNUCKLE, fVar16);
+        queueHit(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(face), fVar16);
+        return;
+    }
+    case AE_PED_HIT_MARTIAL_KICK: {
+        const auto sid = static_cast<eSoundID>(CAEAudioUtility::GetRandomNumberInRange(
+            static_cast<int32>(SND_GENRL_WEAPONS_MARTIAL_STRIKE1),
+            static_cast<int32>(SND_GENRL_WEAPONS_MARTIAL_STRIKE4)));
+        queueHit(SND_BANK_SLOT_WEAPON_GEN, sid, -3.0f);
+        return;
+    }
+    default:
+        sVar8 = -1;
+        soundId = sVar8;
+        if (swipeSfx >= 0) {
+            queueSwipe(fVar14);
+        }
+        fVar15 = fVar16;
+        if (soundId >= 0) {
+            queueHit(hitBank, static_cast<eSoundID>(soundId), fVar15);
+        }
+        return;
+    }
 }
 
-// 0x4E2350
+// 0x4E2350 — CAEPedAudioEntity_HandlePedJacked_0x57477c
 void CAEPedAudioEntity::HandlePedJacked(eAudioEvents event) {
-    plugin::CallMethod<0x4E2350, CAEPedAudioEntity*, int32>(this, event);
+    if (!m_pPed) {
+        return;
+    }
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN)) {
+        if (AudioEngine.IsLoadingTuneActive()) {
+            return;
+        }
+        AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN);
+        return;
+    }
+
+    const float   baseVol = GetDefaultVolume(event);
+    const uint32  now     = CTimer::GetTimeInMS();
+    const CVector pos     = m_pPed->GetMatrix().GetPosition();
+    constexpr auto kJackFlags =
+        static_cast<uint16>(SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY | SOUND_REQUEST_UPDATES);
+
+    const auto queueAt = [&](eSoundBankSlot bank, eSoundID sfx, uint32 atMs) {
+        m_tempSound.Initialise(bank, sfx, this, pos, baseVol, 2.0f, 0.0f, 1.0f, 0, kJackFlags, 0.0f, 0);
+        m_tempSound.RegisterWithPhysicalEntity(m_pPed);
+        m_tempSound.m_Event          = static_cast<int32>(event);
+        m_tempSound.m_ClientVariable = static_cast<float>(atMs);
+        AESoundManager.RequestNewSound(&m_tempSound);
+    };
+
+    int16  sndId     = -1;
+    uint32 footTime  = now;
+    bool   didDozerBody = false;
+
+    switch (event) {
+    case AE_PED_JACKED_CAR_PUNCH:
+        queueAt(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_KNUCKLE, now + 500);
+        sndId    = static_cast<int16>(CAEAudioUtility::GetRandomNumberInRange(
+            static_cast<int32>(SND_GENRL_WEAPONS_BOX_FACE1),
+            static_cast<int32>(SND_GENRL_WEAPONS_BOX_FACE4)));
+        footTime = now + 0x855;
+        break;
+    case AE_PED_JACKED_CAR_HEAD_BANG:
+        queueAt(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_DILDO, now + 0x3a5);
+        sndId    = static_cast<int16>(CAEAudioUtility::GetRandomNumberInRange(
+            static_cast<int32>(SND_GENRL_WEAPONS_BODY_PUNCH1),
+            static_cast<int32>(SND_GENRL_WEAPONS_BODY_PUNCH4)));
+        footTime = now + 0xa49;
+        break;
+    case AE_PED_JACKED_CAR_KICK:
+        sndId = static_cast<int16>(CAEAudioUtility::GetRandomNumberInRange(
+            static_cast<int32>(SND_GENRL_WEAPONS_BOX_FACE1),
+            static_cast<int32>(SND_GENRL_WEAPONS_BOX_FACE4)));
+        queueAt(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(sndId), now + 900);
+        sndId    = -1;
+        footTime = now + 0xaf0;
+        break;
+    case AE_PED_JACKED_BIKE:
+        queueAt(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_KNUCKLE, now + 0x21);
+        sndId    = static_cast<int16>(CAEAudioUtility::GetRandomNumberInRange(
+            static_cast<int32>(SND_GENRL_WEAPONS_BOX_FACE1),
+            static_cast<int32>(SND_GENRL_WEAPONS_BOX_FACE4)));
+        footTime = now + 0x16e;
+        break;
+    case AE_PED_JACKED_DOZER:
+        sndId = static_cast<int16>(CAEAudioUtility::GetRandomNumberInRange(
+            static_cast<int32>(SND_GENRL_WEAPONS_BODY_PUNCH1),
+            static_cast<int32>(SND_GENRL_WEAPONS_BODY_PUNCH4)));
+        queueAt(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(sndId), now + 0x10a);
+        didDozerBody = true;
+        footTime     = now + 0x341;
+        sndId        = -1;
+        break;
+    default:
+        break;
+    }
+
+    if (sndId >= 0) {
+        queueAt(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(sndId), footTime);
+    }
+
+    if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC)) {
+        queueAt(SND_BANK_SLOT_FOOTSTEPS_GENERIC, static_cast<eSoundID>(0), footTime);
+    } else {
+        AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
+    }
+
+    (void)didDozerBody;
 }
 
 // 0x4E26A0
