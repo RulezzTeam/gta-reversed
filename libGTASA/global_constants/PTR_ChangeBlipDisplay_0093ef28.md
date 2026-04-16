@@ -1,0 +1,49 @@
+# Global `PTR_ChangeBlipDisplay_0093ef28`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x93ef28` |
+| **Type** | `pointer` |
+| **Section** | `.got` |
+| **Block Flags** | `r` |
+| **Initialized** | Yes |
+| **Size** | 8 bytes |
+
+## Comments
+
+
+**Memory Block Comment:** SHT_PROGBITS  [0x83d7f0 - 0x851fff]
+
+## Value & Representation
+
+**Hex Dump:** `d4 7d 62 00 00 00 00 00`
+
+**Decoded Value:** `00627dd4`
+
+### C-like Declaration
+
+```c
+// Global Variable: PTR_ChangeBlipDisplay_0093ef28
+// Address:  0x93ef28
+// Type:     pointer
+// Size:     8 bytes
+// Section:  .got
+// Initialized: Yes
+
+// Raw bytes (hex): d4 7d 62 00 00 00 00 00
+// Decoded value:   00627dd4
+
+pointer PTR_ChangeBlipDisplay_0093ef28 = 00627dd4;
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 1 | **Outgoing:** 1
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x31bcf4` | CRadar::ChangeBlipDisplay | CRadar | READ | No |
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- | --- |
+| `0x627dd4` | CRadar::ChangeBlipDisplay | — | — | DATA | No |

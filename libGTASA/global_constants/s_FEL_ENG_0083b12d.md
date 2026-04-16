@@ -1,0 +1,47 @@
+# Global `s_FEL_ENG_0083b12d`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x83b12d` |
+| **Type** | `TerminatedCString` |
+| **Section** | `.rodata` |
+| **Block Flags** | `r` |
+| **Initialized** | Yes |
+| **Size** | 8 bytes |
+
+## Comments
+
+
+**Memory Block Comment:** SHT_PROGBITS  [0x70bd90 - 0x76670b]
+
+## Value & Representation
+
+**Hex Dump:** `46 45 4c 5f 45 4e 47 00`
+
+**Decoded Value:** `FEL_ENG`
+
+### C-like Declaration
+
+```c
+// Global Variable: s_FEL_ENG_0083b12d
+// Address:  0x83b12d
+// Type:     TerminatedCString
+// Size:     8 bytes
+// Section:  .rodata
+// Initialized: Yes
+
+// Raw bytes (hex): 46 45 4c 5f 45 4e 47 00
+// Decoded value:   FEL_ENG
+
+const char* s_FEL_ENG_0083b12d = "FEL_ENG";
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 3 | **Outgoing:** 0
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x95e0f8` | — | — | DATA | No |
+| `0x615534` | CMenuManager::DrawStandardMenus | CMenuManager | PARAM | No |
+| `0x464774` | LanguageScreen::LanguageScreen | LanguageScreen | DATA | No |

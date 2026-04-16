@@ -1,0 +1,45 @@
+# Global `s_GL_LEQUAL_0080ea6e`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x80ea6e` |
+| **Type** | `string` |
+| **Section** | `.rodata` |
+| **Block Flags** | `r` |
+| **Initialized** | Yes |
+| **Size** | 10 bytes |
+
+## Comments
+
+
+**Memory Block Comment:** SHT_PROGBITS  [0x70bd90 - 0x76670b]
+
+## Value & Representation
+
+**Hex Dump:** `47 4c 5f 4c 45 51 55 41 4c 00`
+
+**Decoded Value:** `GL_LEQUAL`
+
+### C-like Declaration
+
+```c
+// Global Variable: s_GL_LEQUAL_0080ea6e
+// Address:  0x80ea6e
+// Type:     string
+// Size:     10 bytes
+// Section:  .rodata
+// Initialized: Yes
+
+// Raw bytes (hex): 47 4c 5f 4c 45 51 55 41 4c 00
+// Decoded value:   GL_LEQUAL
+
+const char* s_GL_LEQUAL_0080ea6e = "GL_LEQUAL";
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 1 | **Outgoing:** 0
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x352564` | EnumString | — | DATA | No |

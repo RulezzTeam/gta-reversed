@@ -1,0 +1,50 @@
+# Global `ms_iTime`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x85fb38` |
+| **Type** | `int` |
+| **Section** | `.rodata` |
+| **Block Flags** | `r` |
+| **Initialized** | Yes |
+| **Size** | 4 bytes |
+
+## Comments
+
+**EOL Comment:** TaskCar.h:553
+
+**Memory Block Comment:** SHT_PROGBITS  [0x70bd90 - 0x76670b]
+
+## Value & Representation
+
+**Hex Dump:** `20 4e 00 00`
+
+**Decoded Value:** `0x4e20`
+
+### C-like Declaration
+
+```c
+// Global Variable: ms_iTime
+// Address:  0x85fb38
+// Type:     int
+// Size:     4 bytes
+// Section:  .rodata
+// Initialized: Yes
+// Comment:  TaskCar.h:553
+
+// Raw bytes (hex): 20 4e 00 00
+// Decoded value:   0x4e20
+
+int ms_iTime = 0x4e20;
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 4 | **Outgoing:** 0
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x0` | — | — | EXTERNAL | No |
+| `0x950a18` | — | — | DATA | No |
+| `0x5215b0` | CRunningScript::ProcessCommands1400To1499 | CRunningScript | READ | No |
+| `0x687860` | CTaskComplexEnterCarAsPassengerTimed::CreateTask | CTaskComplexEnterCarAsPassengerTimed | READ | No |

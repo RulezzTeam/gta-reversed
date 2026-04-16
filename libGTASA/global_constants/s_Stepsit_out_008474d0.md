@@ -1,0 +1,45 @@
+# Global `s_Stepsit_out_008474d0`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x8474d0` |
+| **Type** | `string` |
+| **Section** | `.rodata` |
+| **Block Flags** | `r` |
+| **Initialized** | Yes |
+| **Size** | 12 bytes |
+
+## Comments
+
+
+**Memory Block Comment:** SHT_PROGBITS  [0x70bd90 - 0x76670b]
+
+## Value & Representation
+
+**Hex Dump:** `53 74 65 70 73 69 74 5f 6f 75 74 00`
+
+**Decoded Value:** `Stepsit_out`
+
+### C-like Declaration
+
+```c
+// Global Variable: s_Stepsit_out_008474d0
+// Address:  0x8474d0
+// Type:     string
+// Size:     12 bytes
+// Section:  .rodata
+// Initialized: Yes
+
+// Raw bytes (hex): 53 74 65 70 73 69 74 5f 6f 75 74 00
+// Decoded value:   Stepsit_out
+
+const char* s_Stepsit_out_008474d0 = "Stepsit_out";
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 1 | **Outgoing:** 0
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x962ac0` | — | — | DATA | No |

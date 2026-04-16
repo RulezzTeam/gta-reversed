@@ -1,0 +1,45 @@
+# Global `DAT_00863afc`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x863afc` |
+| **Type** | `undefined4` |
+| **Section** | `.rodata` |
+| **Block Flags** | `r` |
+| **Initialized** | Yes |
+| **Size** | 4 bytes |
+
+## Comments
+
+
+**Memory Block Comment:** SHT_PROGBITS  [0x70bd90 - 0x76670b]
+
+## Value & Representation
+
+**Hex Dump:** `00 94 72 48`
+
+**Decoded Value:** `0x48729400`
+
+### C-like Declaration
+
+```c
+// Global Variable: DAT_00863afc
+// Address:  0x863afc
+// Type:     undefined4
+// Size:     4 bytes
+// Section:  .rodata
+// Initialized: Yes
+
+// Raw bytes (hex): 00 94 72 48
+// Decoded value:   0x48729400
+
+undefined4 DAT_00863afc = 0x48729400;
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 1 | **Outgoing:** 0
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x7c9c40` | CCustomRoadsignMgr::RenderRoadsignAtomic | CCustomRoadsignMgr | READ | No |

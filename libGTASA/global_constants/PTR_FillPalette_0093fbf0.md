@@ -1,0 +1,49 @@
+# Global `PTR_FillPalette_0093fbf0`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x93fbf0` |
+| **Type** | `pointer` |
+| **Section** | `.got` |
+| **Block Flags** | `r` |
+| **Initialized** | Yes |
+| **Size** | 8 bytes |
+
+## Comments
+
+
+**Memory Block Comment:** SHT_PROGBITS  [0x83d7f0 - 0x851fff]
+
+## Value & Representation
+
+**Hex Dump:** `e8 78 64 00 00 00 00 00`
+
+**Decoded Value:** `006478e8`
+
+### C-like Declaration
+
+```c
+// Global Variable: PTR_FillPalette_0093fbf0
+// Address:  0x93fbf0
+// Type:     pointer
+// Size:     8 bytes
+// Section:  .got
+// Initialized: Yes
+
+// Raw bytes (hex): e8 78 64 00 00 00 00 00
+// Decoded value:   006478e8
+
+pointer PTR_FillPalette_0093fbf0 = 006478e8;
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 1 | **Outgoing:** 1
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x31d684` | COctTreeBase::FillPalette | COctTreeBase | READ | No |
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- | --- |
+| `0x6478e8` | COctTreeBase::FillPalette | — | — | DATA | No |

@@ -1,0 +1,45 @@
+# Global `switchdataD_00860988`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x860988` |
+| **Type** | `uint` |
+| **Section** | `.rodata` |
+| **Block Flags** | `r` |
+| **Initialized** | Yes |
+| **Size** | 4 bytes |
+
+## Comments
+
+
+**Memory Block Comment:** SHT_PROGBITS  [0x70bd90 - 0x76670b]
+
+## Value & Representation
+
+**Hex Dump:** `60 5d ed ff`
+
+**Decoded Value:** `0xffed5d60`
+
+### C-like Declaration
+
+```c
+// Global Variable: switchdataD_00860988
+// Address:  0x860988
+// Type:     uint
+// Size:     4 bytes
+// Section:  .rodata
+// Initialized: Yes
+
+// Raw bytes (hex): 60 5d ed ff
+// Decoded value:   0xffed5d60
+
+uint switchdataD_00860988 = 0xffed5d60;
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 1 | **Outgoing:** 0
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x7366dc` | CTaskComplexWander::GetWanderTaskByPedType | CTaskComplexWander | DATA | No |

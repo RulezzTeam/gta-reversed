@@ -1,0 +1,49 @@
+# Global `PTR__rpMaterialOpen_009510d0`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x9510d0` |
+| **Type** | `pointer` |
+| **Section** | `.got` |
+| **Block Flags** | `r` |
+| **Initialized** | Yes |
+| **Size** | 8 bytes |
+
+## Comments
+
+
+**Memory Block Comment:** SHT_PROGBITS  [0x83d7f0 - 0x851fff]
+
+## Value & Representation
+
+**Hex Dump:** `34 e4 3b 00 00 00 00 00`
+
+**Decoded Value:** `003be434`
+
+### C-like Declaration
+
+```c
+// Global Variable: PTR__rpMaterialOpen_009510d0
+// Address:  0x9510d0
+// Type:     pointer
+// Size:     8 bytes
+// Section:  .got
+// Initialized: Yes
+
+// Raw bytes (hex): 34 e4 3b 00 00 00 00 00
+// Decoded value:   003be434
+
+pointer PTR__rpMaterialOpen_009510d0 = 003be434;
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 1 | **Outgoing:** 1
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x3c6c5c` | RpWorldPluginAttach | — | READ | No |
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- | --- |
+| `0x3be434` | _rpMaterialOpen | — | — | DATA | No |

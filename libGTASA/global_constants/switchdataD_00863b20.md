@@ -1,0 +1,45 @@
+# Global `switchdataD_00863b20`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x863b20` |
+| **Type** | `uint` |
+| **Section** | `.rodata` |
+| **Block Flags** | `r` |
+| **Initialized** | Yes |
+| **Size** | 4 bytes |
+
+## Comments
+
+
+**Memory Block Comment:** SHT_PROGBITS  [0x70bd90 - 0x76670b]
+
+## Value & Representation
+
+**Hex Dump:** `6c 5d f6 ff`
+
+**Decoded Value:** `0xfff65d6c`
+
+### C-like Declaration
+
+```c
+// Global Variable: switchdataD_00863b20
+// Address:  0x863b20
+// Type:     uint
+// Size:     4 bytes
+// Section:  .rodata
+// Initialized: Yes
+
+// Raw bytes (hex): 6c 5d f6 ff
+// Decoded value:   0xfff65d6c
+
+uint switchdataD_00863b20 = 0xfff65d6c;
+```
+
+## Cross-References (Ghidra Reference Manager)
+
+**Incoming:** 1 | **Outgoing:** 0
+
+| From Address | Function / qualified | Class / namespace | Ref Type | Is Call? |
+| --- | --- | --- | --- | --- |
+| `0x7c9868` | CCustomRoadsignMgr::CreateRoadsignAtomicA | CCustomRoadsignMgr | READ | No |
