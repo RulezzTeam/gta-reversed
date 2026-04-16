@@ -37,6 +37,10 @@
 #include "Heli.h"
 #include "Camera.h"
 #include "FxSystem.h"
+#include "Coronas.h"
+#include "PointLights.h"
+#include "DamageManager.h"
+#include "Automobile.h"
 
 static_assert(offsetof(CVehicle, m_nGunFiringTime) == 0x4D4, "SA layout: Hydra flare cooldown uses m_nGunFiringTime (see FUN_006e3440 @ 0x6E3440)");
 
@@ -213,13 +217,13 @@ void CVehicle::InjectHooks() {
     // RH_ScopedInstall(ScanAndMarkTargetForHeatSeekingMissile, 0x6E0400);
     // RH_ScopedInstall(FireHeatSeakingMissile, 0x6E05C0);
     // RH_ScopedInstall(PossiblyDropFreeFallBombForPlayer, 0x6E07E0);
-    // RH_ScopedInstall(ProcessSirenAndHorn, 0x6E0950);
-    // RH_ScopedInstall(DoHeadLightEffect, 0x6E0A50);
+    RH_ScopedInstall(ProcessSirenAndHorn, 0x6E0950, { .reversed = true });
+    RH_ScopedInstall(DoHeadLightEffect, 0x6E0A50, { .reversed = true });
     RH_ScopedInstall(DoHeadLightReflectionSingle, 0x6E1440);
     RH_ScopedInstall(DoHeadLightReflectionTwin, 0x6E1600);
     RH_ScopedInstall(DoHeadLightReflection, 0x6E1720);
     // RH_ScopedInstall(DoTailLightEffect, 0x6E1780);
-    // RH_ScopedInstall(DoVehicleLights, 0x6E1A60);
+    RH_ScopedInstall(DoVehicleLights, 0x6E1A60, { .reversed = true });
     RH_ScopedInstall(FillVehicleWithPeds, 0x6E2900);
     RH_ScopedInstall(DoBladeCollision, 0x6E2E50);
     RH_ScopedInstall(AddVehicleUpgrade, 0x6E3290, { .reversed = true });
@@ -4544,14 +4548,200 @@ void CVehicle::PossiblyDropFreeFallBombForPlayer(eOrdnanceType type, bool arg1) 
     ((void(__thiscall*)(CVehicle*, eOrdnanceType, bool))0x6E07E0)(this, type, arg1);
 }
 
-// 0x6E0950
-void CVehicle::ProcessSirenAndHorn(bool arg0) {
-    ((void(__thiscall*)(CVehicle*, bool))0x6E0950)(this, arg0);
+namespace {
+// PC FUN_006E0968 @ 0x6E0968 — horn history tap / siren latch for UsesSiren vehicles (see also FUN_00403940).
+// Byte at CVehicle+0x42D is game state; layout matches PC (validated via m_nGunFiringTime offset).
+inline uint8& GetSirenHornLatchByte(CVehicle& veh) noexcept {
+    return *reinterpret_cast<uint8*>(reinterpret_cast<uintptr_t>(&veh) + 0x42Du);
 }
 
-// 0x6E0A50
+inline void ProcessEmergencyVehicleSirenHornHistory(CVehicle& veh, CPad& pad) noexcept {
+    const int32 idx = static_cast<int32>(static_cast<uint8>(pad.iCurrHornHistory));
+    const auto    H   = [idx](int32 rel) {
+        return (idx + rel) % 5;
+    };
+
+    auto& latch = GetSirenHornLatchByte(veh);
+    if (pad.bHornHistory[H(0)] == 0) {
+        if (pad.bHornHistory[H(4)] != 0 && pad.bHornHistory[H(1)] == 0) {
+            veh.m_HornCounter = 0;
+            const auto b = static_cast<int8>(latch);
+            if (b < 0) {
+                latch = static_cast<uint8>(static_cast<uint8>(latch) & 0x7Fu);
+                return;
+            }
+            latch = static_cast<uint8>(static_cast<uint8>(latch) | 0x80u);
+            return;
+        }
+    } else if (pad.bHornHistory[H(4)] != 0 && pad.bHornHistory[H(3)] != 0) {
+        veh.m_HornCounter = 1u;
+        return;
+    }
+    veh.m_HornCounter = 0u;
+}
+
+// PC CVehicle+0x428 packed light / script bits (Android field_0x61a area differs; use PC layout for Windows).
+inline uint8& GetVehicleLightControlByte(CVehicle& veh) noexcept {
+    return *reinterpret_cast<uint8*>(reinterpret_cast<uintptr_t>(&veh) + 0x428u);
+}
+} // namespace
+
+// 0x6E0950
+void CVehicle::ProcessSirenAndHorn(bool hornDisabled) {
+    if (UsesSiren()) {
+        CPad* pad{};
+        if (m_pDriver && m_pDriver->IsPlayer()) {
+            pad = m_pDriver->AsPlayer()->GetPadFromPlayer();
+        }
+        if (!pad) {
+            pad = CPad::GetPad(0);
+        }
+        ProcessEmergencyVehicleSirenHornHistory(*this, *pad);
+        return;
+    }
+    if (hornDisabled) {
+        return;
+    }
+    if (!CanUpdateHornCounter()) {
+        return;
+    }
+    CPad* pad{};
+    if (m_pDriver && m_pDriver->IsPlayer()) {
+        pad = m_pDriver->AsPlayer()->GetPadFromPlayer();
+    }
+    if (!pad) {
+        pad = CPad::GetPad(0);
+    }
+    m_HornCounter = pad->GetHorn() ? 1u : 0u;
+}
+
+// 0x6E0A50 — Android CVehicle::DoHeadLightEffect (0x7B4368); `lightId` = isRight, `lightState` = forcedOff (PC register names).
 bool CVehicle::DoHeadLightEffect(eVehicleDummy dummyId, CMatrix& vehicleMatrix, uint8 lightId, uint8 lightState) {
-    return ((bool(__thiscall*)(CVehicle*, int32, CMatrix&, uint8, uint8))0x6E0A50)(this, dummyId, vehicleMatrix, lightId, lightState);
+    const auto* const mi = GetVehicleModelInfo();
+    const auto        dummyForPos = static_cast<eVehicleDummy>(static_cast<int32>(dummyId) * 2);
+    const CVector     pt            = mi->GetModelDummyPosition(dummyForPos);
+
+    if (static_cast<int32>(dummyId) == 1 && pt.IsZero()) {
+        return false;
+    }
+
+    CVector local = pt;
+    if (m_matrix) {
+        const auto& em = GetMatrix();
+        local.x += em.GetForward().x * 0.05f;
+        local.y += em.GetForward().y * 0.05f;
+        local.z += em.GetUp().z * 0.05f;
+    } else {
+        const float h = GetHeading();
+        local.x -= std::sin(h) * 0.05f;
+        local.y += std::cos(h) * 0.05f;
+    }
+    if (lightId == 0u) {
+        local.x -= pt.x * 2.0f;
+    }
+
+    const CVector worldPos = vehicleMatrix.TransformPoint(local);
+    CVector       toCam    = TheCamera.GetPosition() - worldPos;
+    const float   dist     = toCam.NormaliseAndMag();
+
+    const float dotFwd =
+        toCam.x * vehicleMatrix.GetForward().x + toCam.y * vehicleMatrix.GetForward().y + toCam.z * vehicleMatrix.GetForward().z;
+
+    bool drew = false;
+    if (lightState == 0u && dotFwd > 0.0f
+        && (CCamera::GetActiveCamera().m_nMode != eCamMode::MODE_1STPERSON || FindPlayerVehicle(-1, false) != this)
+        && m_pHandlingData) {
+        const bool halogen = (m_pHandlingData->m_nHandlingFlags & VEHICLE_HANDLING_HALOGEN_LIGHTS) != 0;
+
+        float headCoronaDotGate = 0.9f;
+        if (m_nVehicleType == VEHICLE_TYPE_TRAIN && m_nModelIndex != MODEL_TRAM) {
+            headCoronaDotGate = 0.85f;
+        }
+
+        const float dotForGate = std::sqrt(dotFwd);
+        if (dist < 40.0f && headCoronaDotGate < dotForGate) {
+            const uint32 coronaIdBase = static_cast<uint32>(
+                reinterpret_cast<uintptr_t>(&m_pRwObject) + static_cast<uintptr_t>(lightId)
+                + (static_cast<uintptr_t>(static_cast<uint32>(dummyId)) << 1u)
+            );
+
+            uint8 r = 160, g = 160, b = 140;
+            if (halogen) {
+                r = 150;
+                g = 150;
+                b = 195;
+            }
+
+            float coronaSize = 0.075f;
+            if (m_nVehicleType == VEHICLE_TYPE_TRAIN && m_nModelIndex != MODEL_TRAM) {
+                coronaSize = 0.07f;
+            }
+
+            CCoronas::RegisterCorona(
+                coronaIdBase + 4u,
+                this,
+                r,
+                g,
+                b,
+                255u,
+                worldPos,
+                coronaSize,
+                TheCamera.m_fLODDistMultiplier * 150.0f,
+                CORONATYPE_HEADLIGHTLINE,
+                FLARETYPE_NONE,
+                CORREFL_NONE,
+                LOSCHECK_OFF,
+                TRAIL_OFF,
+                dotForGate,
+                false,
+                0.3f,
+                false,
+                15.0f,
+                false,
+                false
+            );
+
+            float f14 = dotForGate * 0.5f + 0.3f;
+            float f12 = dotForGate * 0.4f + dotForGate * 0.4f * (dist / -150.0f);
+            if (m_nVehicleType == VEHICLE_TYPE_TRAIN && m_nModelIndex != MODEL_TRAM) {
+                f14 = std::min(f14 + f14, 1.0f);
+                f12 *= 4.0f;
+            }
+
+            const float rgMul = halogen ? 0.85f : 1.0f;
+            const float bMul  = halogen ? 0.68f : 1.0f;
+            const uint8 r2    = static_cast<uint8>(std::clamp(static_cast<int32>(f14 * 255.0f * rgMul), 0, 255));
+            const uint8 g2    = r2;
+            const uint8 b2    = static_cast<uint8>(std::clamp(static_cast<int32>(f14 * 255.0f * bMul), 0, 255));
+
+            CCoronas::RegisterCorona(
+                coronaIdBase,
+                this,
+                r2,
+                g2,
+                b2,
+                128u,
+                worldPos,
+                f12,
+                TheCamera.m_fLODDistMultiplier * 150.0f,
+                CORONATYPE_HEADLIGHT,
+                FLARETYPE_NONE,
+                CORREFL_SIMPLE,
+                LOSCHECK_ON,
+                TRAIL_OFF,
+                dotForGate,
+                false,
+                0.5f,
+                false,
+                15.0f,
+                false,
+                false
+            );
+            drew = true;
+        }
+    }
+
+    return drew;
 }
 
 // 0x6E0E20
@@ -4694,9 +4884,247 @@ bool CVehicle::DoTailLightEffect(int32 lightId, CMatrix& matrix, uint8 arg2, uin
     return ((bool(__thiscall*)(CVehicle*, int32, CMatrix&, uint8, uint8, uint32, uint8))0x6E1780)(this, lightId, matrix, arg2, arg3, arg4, arg5);
 }
 
-// 0x6E1A60
+// 0x6E1A60 — Android CVehicle::DoVehicleLights (0x7B50A4) with PC layout (0x428 light control byte, 0x584 render flags).
 void CVehicle::DoVehicleLights(CMatrix& matrix, eVehicleLightsFlags flags) {
-    ((void(__thiscall*)(CVehicle*, CMatrix&, uint32))0x6E1A60)(this, matrix, flags);
+    if (CVehicle::ms_forceVehicleLightsOff) {
+        return;
+    }
+
+    uint8&      lc = GetVehicleLightControlByte(*this);
+    const bool envWantsLights = GetVehicleLightsStatus();
+    const bool scriptLightsBit = (lc >> 6) & 1u;
+
+    if (envWantsLights != scriptLightsBit && GetStatus() != STATUS_WRECKED) {
+        if (GetStatus() == STATUS_ABANDONED && m_nVehicleType != VEHICLE_TYPE_TRAIN) {
+            if (scriptLightsBit) {
+                const CVector vehPos = GetPosition();
+                const CVector camPos = TheCamera.GetPosition();
+                const float   dx     = std::fabs(camPos.x - vehPos.x);
+                const float   dy     = std::fabs(camPos.y - vehPos.y);
+                if (dx + dy > 100.0f) {
+                    lc &= 0xBFu;
+                }
+            }
+        } else {
+            lc = static_cast<uint8>((static_cast<uint8>(envWantsLights ? 1 : 0) << 6) ^ lc) & 0x40u ^ lc;
+            vehicleFlags.bLightsOn = envWantsLights;
+        }
+    }
+
+    uint32 forcedRearAux = 0u;
+    if (m_nOverrideLights == eVehicleOverrideLightsState::NO_CAR_LIGHT_OVERRIDE) {
+        forcedRearAux = 0u;
+    } else {
+        if (m_nOverrideLights == eVehicleOverrideLightsState::FORCE_CAR_LIGHTS_OFF) {
+            vehicleFlags.bLightsOn = false;
+        }
+        if (m_nOverrideLights == eVehicleOverrideLightsState::FORCE_CAR_LIGHTS_ON) {
+            forcedRearAux = ((lc & 0x18u) == 0x10u) ? 1u : 0u;
+        }
+    }
+
+    bool alarmBlinkHideFront = false;
+    bool alarmPhaseAlt       = false;
+    if (m_nAlarmState != 0u && m_nAlarmState != std::numeric_limits<uint16>::max()) {
+        if (GetStatus() != STATUS_WRECKED) {
+            alarmBlinkHideFront = (CTimer::m_snTimeInMilliseconds & 0x100) == 0;
+            alarmPhaseAlt       = ((CTimer::m_snTimeInMilliseconds >> 8) & 1) != 0;
+        }
+    }
+
+    const bool alarmActiveGate =
+        m_nAlarmState != 0u && m_nAlarmState != std::numeric_limits<uint16>::max() && GetStatus() != STATUS_WRECKED;
+
+    if (m_nModelIndex == static_cast<uint16>(0x1DD) && GetStatus() != STATUS_WRECKED && (lc & 0x10u) != 0u) {
+        const bool gate = (forcedRearAux == 0u && !vehicleFlags.bLightsOn) && (m_nAlarmState == 0u || m_nAlarmState == std::numeric_limits<uint16>::max());
+        if (IsAutomobile()) {
+            auto* const autoObj = AsAutomobile();
+            float&      sway    = autoObj->m_fCumulativeDamage;
+            if (gate) {
+                if (sway > 0.0f) {
+                    sway = std::max(sway - CTimer::GetTimeStep() * 0.01f, 0.0f);
+                }
+            } else {
+                sway = std::min(sway + CTimer::GetTimeStep() * 0.01f, 0.69813174f);
+                if (sway < 0.69813174f) {
+                    return;
+                }
+            }
+        }
+    }
+
+    m_nRenderLightsFlags &= 0xF0u;
+
+    const uint32 flagsU = static_cast<uint32>(flags);
+
+    CDamageManager* dmg = IsAutomobile() ? &AsAutomobile()->m_damageManager : nullptr;
+
+    auto lightIntact = [](eLightsState s) { return s == VEHICLE_LIGHT_OK; };
+
+    uint32 u22 = 0u, u24 = 0u, u19 = 0u, u14 = 0u, u23 = 0u;
+
+    if ((flagsU & 4u) == 0u) {
+        if (dmg) {
+            u22 = lightIntact(dmg->GetLightStatus(LIGHT_FRONT_RIGHT)) ? 1u : 0u;
+        }
+        if ((flagsU & 1u) == 0u) {
+            if (dmg) {
+                u24 = lightIntact(dmg->GetLightStatus(LIGHT_REAR_RIGHT)) ? 1u : 0u;
+                u19 = 0u;
+                u14 = 0u;
+            }
+        } else {
+            if (dmg) {
+                u19 = lightIntact(dmg->GetLightStatus(LIGHT_FRONT_LEFT)) ? 1u : 0u;
+                u24 = lightIntact(dmg->GetLightStatus(LIGHT_REAR_RIGHT)) ? 1u : 0u;
+                u14 = lightIntact(dmg->GetLightStatus(LIGHT_REAR_RIGHT)) ? 1u : 0u;
+            }
+            u23 = 1u;
+        }
+    } else {
+        u23 = flagsU & 1u;
+        u24 = 1u;
+        u22 = 1u;
+        u19 = u23;
+        u14 = u23;
+    }
+
+    const bool b6 = (flagsU & 0x20u) == 0u;
+
+    if ((flagsU & 0x10u) != 0u) {
+        u22 = 0u;
+        u19 = 0u;
+    }
+    if ((flagsU & 0x20u) != 0u) {
+        u14 = 0u;
+    }
+
+    if (!vehicleFlags.bEngineOn) {
+        return;
+    }
+
+    if ((lc & 0x10u) == 0u) {
+        return;
+    }
+
+    const bool forcedFull = m_nOverrideLights == eVehicleOverrideLightsState::FORCE_CAR_LIGHTS_ON;
+    const bool useFullBeam = ((lc & 0x40u) != 0u) || forcedFull;
+
+    if (!useFullBeam) {
+        if (!alarmActiveGate) {
+            const bool b5 = b6 && (u14 != 0u);
+            const bool b7 = b6 && (u24 != 0u);
+            bool       b8 = DoTailLightEffect(0, matrix, 1u, static_cast<uint8>(b7 ? 0u : 1u), flagsU, 0u);
+            m_nRenderLightsFlags = static_cast<uint8>((m_nRenderLightsFlags & 0xFCu) | ((m_nRenderLightsFlags & 3u) | (static_cast<uint8>(b8) & 1u) << 2));
+            if ((b8 & 1) != 0) {
+                DoTailLightEffect(1, matrix, 1u, static_cast<uint8>(b7 ? 0u : 1u), flagsU, 0u);
+            }
+            if (u23 == 0u) {
+                return;
+            }
+            const bool b13 = b6 && (u14 != 0u);
+            b8                 = DoTailLightEffect(0, matrix, 0u, static_cast<uint8>(b13 ? 0u : 1u), flagsU, 0u);
+            m_nRenderLightsFlags = static_cast<uint8>((m_nRenderLightsFlags & 0xF0u) | ((m_nRenderLightsFlags & 7u) | (static_cast<uint8>(b8) & 1u) << 3));
+            if ((b8 & 1) == 0) {
+                return;
+            }
+            DoTailLightEffect(1, matrix, 0u, static_cast<uint8>(b13 ? 0u : 1u), flagsU, 0u);
+            return;
+        }
+    }
+
+    const uint32 u18 = ((flagsU & 0x10u) == 0u) ? 1u : 0u;
+    const uint32 u21 = u18 & u19;
+    const uint8  b12 = static_cast<uint8>(alarmBlinkHideFront ? 1u : 0u);
+    const uint8  forcedOffR = static_cast<uint8>(b12 | (static_cast<uint8>((u18 & u22) == 0u)));
+    bool         b8         = DoHeadLightEffect(DUMMY_LIGHT_FRONT_MAIN, matrix, 1u, forcedOffR);
+    const uint8  forcedOffL = static_cast<uint8>(b12 | (static_cast<uint8>(u21 == 0u)));
+    m_nRenderLightsFlags      = static_cast<uint8>((m_nRenderLightsFlags & 0xFEu) | (static_cast<uint8>(b8) & 1u));
+    const bool   b9         = DoHeadLightEffect(DUMMY_LIGHT_FRONT_MAIN, matrix, 0u, forcedOffL);
+    m_nRenderLightsFlags =
+        static_cast<uint8>((m_nRenderLightsFlags & 0xFCu) | (m_nRenderLightsFlags & 1u) | ((static_cast<uint8>(b9) & 1u) << 1));
+    if ((m_nRenderLightsFlags & 1u) != 0u) {
+        DoHeadLightEffect(DUMMY_LIGHT_REAR_MAIN, matrix, 1u, forcedOffR);
+    }
+    if (((m_nRenderLightsFlags >> 1) & 1u) != 0u) {
+        DoHeadLightEffect(DUMMY_LIGHT_REAR_MAIN, matrix, 0u, forcedOffL);
+    }
+
+    const bool b7tail = (b12 != 0u) || !(b6 && (u24 != 0u));
+    bool       b7     = DoTailLightEffect(0, matrix, 1u, static_cast<uint8>(b7tail ? 1u : 0u), flagsU, 1u);
+    m_nRenderLightsFlags = static_cast<uint8>((m_nRenderLightsFlags & 0xF8u) | ((m_nRenderLightsFlags & 3u) | ((static_cast<uint8>(b7) & 1u) << 2)));
+    if ((b7 & 1) != 0) {
+        DoTailLightEffect(1, matrix, 1u, static_cast<uint8>(b7tail ? 1u : 0u), flagsU, 1u);
+    }
+    if (u23 != 0u) {
+        const uint8 b12b = static_cast<uint8>(b12 | ((b6 & (u14 != 0u)) ? 0u : 1u));
+        b7                 = DoTailLightEffect(0, matrix, 0u, b12b, flagsU, 1u);
+        m_nRenderLightsFlags = static_cast<uint8>((m_nRenderLightsFlags & 0xF0u) | ((m_nRenderLightsFlags & 7u) | ((static_cast<uint8>(b7) & 1u) << 3)));
+        if ((b7 & 1) != 0) {
+            DoTailLightEffect(1, matrix, 0u, b12b, flagsU, 1u);
+        }
+    }
+
+    if (!alarmBlinkHideFront) {
+        const uint32 u18b = ((flagsU & 0x10u) == 0u) ? 1u : 0u;
+        if (u23 == 0u) {
+            if (m_nModelIndex != MODEL_COMBINE) {
+                DoHeadLightReflection(matrix, flagsU, (u18b & u22) != 0u, (u18b & u19) != 0u);
+            } else {
+                DoHeadLightReflectionTwin(matrix);
+            }
+        } else {
+            if ((u22 & u21) != 1u) {
+                if (u21 == 0u) {
+                    if ((u18b & u22) != 0u) {
+                        DoHeadLightReflectionSingle(matrix, true);
+                    }
+                } else {
+                    DoHeadLightReflectionSingle(matrix, false);
+                }
+            } else {
+                DoHeadLightReflectionTwin(matrix);
+            }
+        }
+    }
+
+    if (!alarmBlinkHideFront) {
+        const uint32 u18c = ((flagsU & 0x10u) == 0u) ? 1u : 0u;
+        if ((u18c & (u22 | u19)) != 0u) {
+            const CVector dir{ matrix.GetForward().x, matrix.GetForward().y, matrix.GetForward().z };
+            const float   vx = m_vecMoveSpeed.x;
+            const float   vy = m_vecMoveSpeed.y;
+            CPointLights::AddLight(
+                static_cast<uint8>(ePointLightType::PLTYPE_DIRECTIONAL),
+                GetPosition(),
+                dir,
+                20.0f,
+                1.0f,
+                1.0f,
+                1.0f,
+                0u,
+                vx * vx + vy * vy < 0.20249999f,
+                nullptr
+            );
+        }
+
+        if (b6 && ((u24 | u14) != 0u) && m_BrakePedal > 0.0f && !vehicleFlags.bIsHandbrakeOn && m_pDriver) {
+            const CVector coors = GetPosition() - CVector{ matrix.GetForward().x * 4.0f, matrix.GetForward().y * 4.0f, matrix.GetForward().z * 4.0f };
+            const CVector ddir  = -matrix.GetForward();
+            CPointLights::AddLight(
+                static_cast<uint8>(ePointLightType::PLTYPE_DIRECTIONAL),
+                coors,
+                ddir,
+                10.0f,
+                0.1f,
+                0.02f,
+                0.02f,
+                0u,
+                false,
+                this
+            );
+        }
+    }
 }
 
 // unused
