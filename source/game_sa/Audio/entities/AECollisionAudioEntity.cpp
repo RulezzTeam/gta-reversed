@@ -8,6 +8,16 @@
 
 #include "AECollisionAudioEntity.CollisionLookup.h"
 
+#include <cmath>
+
+float CAECollisionAudioEntity::GetSurfaceHardnessVolumeOffset(uint8 surfaceType) {
+    if (surfaceType >= SURFACE_NUM_TYPES_FOR_COLLISION) {
+        return 0.0f;
+    }
+    const float p = static_cast<float>(gCollisionLookup[surfaceType].ParamD) / 100.0f;
+    return 20.0f * std::log10f(std::max(p, 1.0e-6f));
+}
+
 void CAECollisionAudioEntity::InjectHooks() {
     RH_ScopedVirtualClass(CAECollisionAudioEntity, 0x862E64, 1);
     RH_ScopedCategory("Audio/Entities");

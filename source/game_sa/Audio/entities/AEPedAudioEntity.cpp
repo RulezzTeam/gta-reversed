@@ -645,9 +645,8 @@ void CAEPedAudioEntity::HandlePedHit(eAudioEvents event, CPhysical* physical, ui
 
     const auto wtype = m_pPed->GetActiveWeapon().GetType();
 
-    int16 swipeSfx   = SND_GENRL_WEAPONS_WEAPON_SWIPE_FIST;
-    float freqVar    = 0.0588f;
-    bool  joinUnarmedGroup = false;
+    int16 swipeSfx = SND_GENRL_WEAPONS_WEAPON_SWIPE_FIST;
+    float freqVar  = 0.0588f;
 
     switch (wtype) {
     case WEAPON_BRASSKNUCKLE:
@@ -679,11 +678,9 @@ void CAEPedAudioEntity::HandlePedHit(eAudioEvents event, CPhysical* physical, ui
     case WEAPON_UNARMED:
     case WEAPON_NIGHTVISION:
     case WEAPON_INFRARED:
-        joinUnarmedGroup = true;
         break;
     case WEAPON_GOLFCLUB:
-        swipeSfx         = SND_GENRL_WEAPONS_CLUB_STRIKE;
-        joinUnarmedGroup = true;
+        swipeSfx = SND_GENRL_WEAPONS_CLUB_STRIKE;
         break;
     case WEAPON_NIGHTSTICK:
         swipeSfx = SND_GENRL_WEAPONS_BAT_STRIKE;
@@ -718,8 +715,7 @@ void CAEPedAudioEntity::HandlePedHit(eAudioEvents event, CPhysical* physical, ui
         swipeSfx = SND_GENRL_WEAPONS_CANE_STRIKE;
         break;
     default:
-        swipeSfx         = -1;
-        joinUnarmedGroup = true;
+        swipeSfx = -1;
         break;
     }
 
@@ -727,13 +723,13 @@ void CAEPedAudioEntity::HandlePedHit(eAudioEvents event, CPhysical* physical, ui
     const float   baseVol  = GetDefaultVolume(event);
     const auto    playDelay = maxVol;
 
-    const auto queueSwipe = [&](float volExtra) {
-        if (swipeSfx < 0) {
+    const auto queueSwipeOf = [&](int16 sfx, float volExtra, float fv) {
+        if (sfx < 0) {
             return;
         }
         m_tempSound.Initialise(
             SND_BANK_SLOT_WEAPON_GEN,
-            static_cast<eSoundID>(swipeSfx),
+            static_cast<eSoundID>(sfx),
             this,
             pos,
             baseVol + volume + volExtra,
@@ -742,7 +738,7 @@ void CAEPedAudioEntity::HandlePedHit(eAudioEvents event, CPhysical* physical, ui
             1.0f,
             0,
             SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY,
-            freqVar,
+            fv,
             0
         );
         m_tempSound.RegisterWithPhysicalEntity(m_pPed);
@@ -755,6 +751,7 @@ void CAEPedAudioEntity::HandlePedHit(eAudioEvents event, CPhysical* physical, ui
         }
         AESoundManager.RequestNewSound(&m_tempSound);
     };
+    const auto queueSwipe = [&](float volExtra) { queueSwipeOf(swipeSfx, volExtra, freqVar); };
 
     const auto queueHit = [&](eSoundBankSlot bank, eSoundID sfx, float volExtra) {
         m_tempSound.Initialise(
@@ -854,180 +851,6 @@ void CAEPedAudioEntity::HandlePedHit(eAudioEvents event, CPhysical* physical, ui
         queueSwipe(h);
         queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STOMP1, kFloor);
     };
-
-    if (joinUnarmedGroup) {
-        if (physical && physical->GetIsTypePed()) {
-            int16 sVar8  = -1;
-            float fVar14 = 0.0f;
-            float fVar16 = -3.0f;
-            int16 soundId = SND_GENRL_WEAPONS_STOMP1;
-            eSoundBankSlot hitBank = SND_BANK_SLOT_WEAPON_GEN;
-            float fVar15 = -6.0f;
-
-            auto chainsawPed = [&]() -> bool {
-                if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS)) {
-                    return true;
-                }
-                const auto sid = static_cast<eSoundID>(CAEAudioUtility::GetRandomNumberInRange(
-                    static_cast<int32>(SND_GENRL_BULLET_HITS_BULPED1L),
-                    static_cast<int32>(SND_GENRL_BULLET_HITS_BULPED3L)));
-                queueHit(SND_BANK_SLOT_BULLET_HITS, sid, -3.0f);
-                return true;
-            };
-
-            switch (event) {
-            case AE_PED_HIT_HIGH:
-                soundId = SND_GENRL_WEAPONS_STAB;
-                fVar15  = -9.0f;
-                sVar8   = -1;
-                switch (wtype) {
-                case WEAPON_BRASSKNUCKLE:
-                    sVar8  = rndBoxHi();
-                    fVar14 = 1.0f;
-                    break;
-                case WEAPON_KNIFE:
-                case WEAPON_KATANA:
-                    queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STAB, -9.0f);
-                    return;
-                case WEAPON_BASEBALLBAT:
-                    sVar8  = rndBoxHi();
-                    fVar14 = -10.0f;
-                    break;
-                case WEAPON_CHAINSAW:
-                    if (chainsawPed()) {
-                        return;
-                    }
-                    break;
-                case WEAPON_FLOWERS:
-                    break;
-                default:
-                    sVar8  = rndBoxHi();
-                    fVar14 = -15.0f;
-                    break;
-                }
-                soundId = sVar8;
-                if (swipeSfx >= 0) {
-                    queueSwipe(fVar14);
-                }
-                fVar15 = fVar16;
-                if (soundId >= 0) {
-                    queueHit(hitBank, static_cast<eSoundID>(soundId), fVar15);
-                }
-                return;
-
-            case AE_PED_HIT_LOW:
-                soundId = SND_GENRL_WEAPONS_STAB;
-                fVar15  = -9.0f;
-                sVar8   = -1;
-                switch (wtype) {
-                case WEAPON_BRASSKNUCKLE:
-                    sVar8  = rndBoxLo();
-                    fVar14 = 1.0f;
-                    break;
-                case WEAPON_KNIFE:
-                case WEAPON_KATANA:
-                    queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STAB, -9.0f);
-                    return;
-                case WEAPON_BASEBALLBAT:
-                    sVar8  = rndBoxLo();
-                    fVar14 = -10.0f;
-                    break;
-                case WEAPON_CHAINSAW:
-                    if (chainsawPed()) {
-                        return;
-                    }
-                    break;
-                case WEAPON_FLOWERS:
-                    break;
-                default:
-                    sVar8  = rndBoxLo();
-                    fVar14 = -15.0f;
-                    break;
-                }
-                [[fallthrough]];
-            case AE_PED_HIT_GROUND:
-                soundId = SND_GENRL_WEAPONS_STAB;
-                fVar15  = -9.0f;
-                sVar8   = -1;
-                switch (wtype) {
-                case WEAPON_KNIFE:
-                case WEAPON_KATANA:
-                    queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STAB, -9.0f);
-                    return;
-                case WEAPON_BASEBALLBAT:
-                    fVar14 = -10.0f;
-                    break;
-                default:
-                    fVar14 = -15.0f;
-                    break;
-                case WEAPON_CHAINSAW:
-                    if (chainsawPed()) {
-                        return;
-                    }
-                    break;
-                case WEAPON_FLOWERS:
-                    soundId = sVar8;
-                    if (swipeSfx >= 0) {
-                        queueSwipe(fVar14);
-                    }
-                    fVar15 = fVar16;
-                    if (soundId >= 0) {
-                        queueHit(hitBank, static_cast<eSoundID>(soundId), fVar15);
-                    }
-                    return;
-                }
-                fVar16 = -6.0f;
-                sVar8  = SND_GENRL_WEAPONS_STOMP1;
-                soundId = sVar8;
-                if (swipeSfx >= 0) {
-                    queueSwipe(fVar14);
-                }
-                fVar15 = fVar16;
-                if (soundId >= 0) {
-                    queueHit(hitBank, static_cast<eSoundID>(soundId), fVar15);
-                }
-                return;
-
-            case AE_PED_HIT_GROUND_KICK:
-                queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_STAB, fVar15);
-                return;
-
-            case AE_PED_HIT_HIGH_UNARMED:
-            case AE_PED_HIT_MARTIAL_PUNCH: {
-                const int16 face = rndBoxHi();
-                queueSwipe(0.0f);
-                queueHit(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(face), fVar16);
-                return;
-            }
-            case AE_PED_HIT_LOW_UNARMED: {
-                const int16 face = rndBoxLo();
-                queueSwipe(0.0f);
-                queueHit(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(face), fVar16);
-                return;
-            }
-            case AE_PED_HIT_MARTIAL_KICK: {
-                const auto sid = static_cast<eSoundID>(CAEAudioUtility::GetRandomNumberInRange(
-                    static_cast<int32>(SND_GENRL_WEAPONS_MARTIAL_STRIKE1),
-                    static_cast<int32>(SND_GENRL_WEAPONS_MARTIAL_STRIKE4)));
-                queueHit(SND_BANK_SLOT_WEAPON_GEN, sid, -3.0f);
-                return;
-            }
-            default:
-                sVar8 = -1;
-                soundId = sVar8;
-                if (swipeSfx >= 0) {
-                    queueSwipe(fVar14);
-                }
-                fVar15 = fVar16;
-                if (soundId >= 0) {
-                    queueHit(hitBank, static_cast<eSoundID>(soundId), fVar15);
-                }
-                return;
-            }
-        }
-        doWorldOrProp();
-        return;
-    }
 
     if (!physical || !physical->GetIsTypePed()) {
         doWorldOrProp();
@@ -1172,14 +995,14 @@ void CAEPedAudioEntity::HandlePedHit(eAudioEvents event, CPhysical* physical, ui
     case AE_PED_HIT_HIGH_UNARMED:
     case AE_PED_HIT_MARTIAL_PUNCH: {
         const int16 face = rndBoxHi();
-        queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_KNUCKLE, fVar16);
-        queueHit(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(face), fVar16);
+        queueSwipeOf(SND_GENRL_WEAPONS_KNUCKLE, 0.0f, 0.0588f);
+        queueHit(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(face), -3.0f);
         return;
     }
     case AE_PED_HIT_LOW_UNARMED: {
         const int16 face = rndBoxLo();
-        queueHit(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_KNUCKLE, fVar16);
-        queueHit(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(face), fVar16);
+        queueSwipeOf(SND_GENRL_WEAPONS_KNUCKLE, 0.0f, 0.0588f);
+        queueHit(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(face), -3.0f);
         return;
     }
     case AE_PED_HIT_MARTIAL_KICK: {
@@ -1231,9 +1054,8 @@ void CAEPedAudioEntity::HandlePedJacked(eAudioEvents event) {
         AESoundManager.RequestNewSound(&m_tempSound);
     };
 
-    int16  sndId     = -1;
-    uint32 footTime  = now;
-    bool   didDozerBody = false;
+    int16  sndId    = -1;
+    uint32 footTime = now;
 
     switch (event) {
     case AE_PED_JACKED_CAR_PUNCH:
@@ -1270,9 +1092,8 @@ void CAEPedAudioEntity::HandlePedJacked(eAudioEvents event) {
             static_cast<int32>(SND_GENRL_WEAPONS_BODY_PUNCH1),
             static_cast<int32>(SND_GENRL_WEAPONS_BODY_PUNCH4)));
         queueAt(SND_BANK_SLOT_WEAPON_GEN, static_cast<eSoundID>(sndId), now + 0x10a);
-        didDozerBody = true;
-        footTime     = now + 0x341;
-        sndId        = -1;
+        footTime = now + 0x341;
+        sndId    = -1;
         break;
     default:
         break;
@@ -1287,8 +1108,6 @@ void CAEPedAudioEntity::HandlePedJacked(eAudioEvents event) {
     } else {
         AEAudioHardware.LoadSoundBank(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC);
     }
-
-    (void)didDozerBody;
 }
 
 // 0x4E26A0

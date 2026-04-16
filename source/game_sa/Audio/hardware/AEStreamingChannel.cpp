@@ -490,9 +490,88 @@ void CAEStreamingChannel::Stop() {
     m_lStoppingFrameCount = 0;
 }
 
-// 0x4F2550
+// 0x4F2550 — ported from CAEStreamingChannel_Service_0x586240 (Android) to DirectSound (buffer + state core)
 void CAEStreamingChannel::Service() {
-    plugin::CallMethod<0x4F2550, CAEStreamingChannel*>(this);
+    UpdateStatus();
+
+    if (!m_pDirectSoundBuffer) {
+        if (m_nState == StreamingChannelState::Stopping) {
+            m_nState = StreamingChannelState::Stopped;
+        }
+        return;
+    }
+
+    const bool playing = IsBufferPlaying();
+
+    if (!playing) {
+        if (m_nState == StreamingChannelState::Stopping) {
+            m_nState = StreamingChannelState::Stopped;
+            m_lStoppingFrameCount = 0;
+        } else if (m_nState == StreamingChannelState::Started || m_nState == StreamingChannelState::UNK_MINUS_3) {
+            m_nState = StreamingChannelState::Paused;
+        }
+        return;
+    }
+
+    if (m_nState == StreamingChannelState::Stopping) {
+        if (++m_lStoppingFrameCount > 5) {
+            DirectSoundBufferFadeToSilence();
+            m_pDirectSoundBuffer->Stop();
+            m_nState              = StreamingChannelState::Stopped;
+            m_lStoppingFrameCount = 0;
+        }
+        return;
+    }
+    m_lStoppingFrameCount = 0;
+
+    const int32 state = static_cast<int32>(m_nState);
+    const uint32 stateIdx = static_cast<uint32>(state + 7);
+    if (stateIdx >= 5u || (((1u << (stateIdx & 31u)) & 0x19u) == 0u)) {
+        return;
+    }
+
+    if (!m_pStreamingDecoder) {
+        return;
+    }
+
+    const uint32 decoderRate = m_pStreamingDecoder->GetSampleRate();
+    if (decoderRate != m_nOriginalFrequency) {
+        SetOriginalFrequency(decoderRate);
+    }
+
+    DWORD playCursor = 0;
+    m_pDirectSoundBuffer->GetCurrentPosition(&playCursor, nullptr);
+
+    constexpr DWORD kChunkBytes = 0x24'000;
+    const auto      slot        = static_cast<uint8>((playCursor / kChunkBytes) & 0xFFu);
+    if (slot == m_lastSlot) {
+        return;
+    }
+
+    void*  pOut   = nullptr;
+    DWORD  outSz  = 0;
+    LPVOID pOut2  = nullptr;
+    DWORD  outSz2 = 0;
+    const DWORD lockOffset = (slot & 1u) != 0u ? 0u : kChunkBytes;
+    if (FAILED(m_pDirectSoundBuffer->Lock(lockOffset, kChunkBytes, &pOut, &outSz, &pOut2, &outSz2, 0))) {
+        return;
+    }
+    if (pOut && outSz) {
+        const auto filled = FillBuffer(pOut, outSz);
+        if (filled < outSz) {
+            std::memset(static_cast<uint8*>(pOut) + filled, 0, outSz - filled);
+        }
+    }
+    if (pOut2 && outSz2) {
+        const auto filled = FillBuffer(pOut2, outSz2);
+        if (filled < outSz2) {
+            std::memset(static_cast<uint8*>(pOut2) + filled, 0, outSz2 - filled);
+        }
+    }
+    VERIFY(SUCCEEDED(m_pDirectSoundBuffer->Unlock(pOut, outSz, pOut2, outSz2)));
+
+    m_lastWrittenSlot = static_cast<uint8>(lockOffset / kChunkBytes);
+    m_lastSlot        = slot;
 }
 
 void CAEStreamingChannel::InjectHooks() {
@@ -516,7 +595,7 @@ void CAEStreamingChannel::InjectHooks() {
     RH_ScopedInstall(GetActiveTrackID, 0x4F1A40);
     RH_ScopedInstall(UpdatePlayTime, 0x4F18A0);
     RH_ScopedInstall(RemoveFX, 0x4F1C20);
-    RH_ScopedVMTInstall(Service, 0x4F2550, { .reversed = false });
+    RH_ScopedVMTInstall(Service, 0x4F2550);
     RH_ScopedVMTInstall(IsSoundPlaying, 0x4F2040);
     RH_ScopedVMTInstall(GetPlayTime, 0x4F19E0);
     RH_ScopedVMTInstall(GetLength, 0x4F1880);

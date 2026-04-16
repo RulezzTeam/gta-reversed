@@ -126,64 +126,96 @@ void CAEPoliceScannerAudioEntity::FinishedPlayingScannerDialogue() {
     rng::fill(s_ScannerSlotSecond, tScannerSlot{});
 }
 
-// 0x4E6F60
+// 0x4E6F60 — logic from CAEPoliceScannerAudioEntity_PlayLoadedDialogue_0x57a618 (Android)
 void CAEPoliceScannerAudioEntity::PlayLoadedDialogue() {
-    return plugin::CallMethod<0x4E6F60, CAEPoliceScannerAudioEntity*>(this);
+    CAESound newSound{};
+    newSound.m_PhysicalEntity = nullptr;
 
-    int16 i;
-    for (i = 0; i < NUM_POLICE_SCANNER_SLOTS; ++i) {
-        if (s_SlotState[i] == FIVE) {
+    int32 idx;
+    if (s_SlotState[0] == FIVE) {
+        idx = 0;
+    } else if (s_SlotState[1] == FIVE) {
+        idx = 1;
+    } else if (s_SlotState[2] == FIVE) {
+        idx = 2;
+    } else if (s_SlotState[3] == FIVE) {
+        idx = 3;
+    } else {
+        idx = (s_SlotState[4] == FIVE) ? 4 : 0;
+    }
+
+    int32 bankSlotOrd = idx + SND_BANK_SLOT_SCANNER_FIRST;
+    while (true) {
+        const int32 slotIdx = idx;
+        if (s_SlotState[slotIdx] == THREE) {
+            const float volume = s_fVolumeOffset + CAEAudioEntity::GetDefaultVolume(AE_CRIME_COMMITTED);
+            newSound.Initialise(
+                static_cast<eSoundBankSlot>(bankSlotOrd),
+                s_pCurrentSlots[slotIdx].SoundID,
+                this,
+                CVector{ 1.f, 0.f, 0.f },
+                volume,
+                1.f,
+                1.f,
+                1.f,
+                0,
+                static_cast<uint16>(SOUND_FRONT_END | SOUND_IS_CANCELLABLE | SOUND_REQUEST_UPDATES | SOUND_IS_DUCKABLE),
+                0.f,
+                0
+            );
+            newSound.m_ClientVariable = static_cast<float>(slotIdx);
+            newSound.m_Event = AE_CRIME_COMMITTED;
+
+            s_pSound = AESoundManager.RequestNewSound(&newSound);
+            if (s_pSound) {
+                s_SlotState[slotIdx] = FIVE;
+                s_nScannerPlaybackState = SEVEN;
+            }
+            return;
+        }
+        if (slotIdx >= 4) {
             break;
         }
+        idx = slotIdx + 1;
+        bankSlotOrd++;
     }
 
-    if (i == NUM_POLICE_SCANNER_SLOTS) {
-        i = 0;
-        goto LABEL_7;
-    }
-
-    if (i >= NUM_POLICE_SCANNER_SLOTS) {
-    LABEL_9:
-        auto volumeChange = s_fVolumeOffset /* + flt_B61D54 */;
-        AudioEngine.ReportFrontendAudioEvent(AE_FRONTEND_SCANNER_CLICK, volumeChange);
-        AudioEngine.ReportFrontendAudioEvent(AE_FRONTEND_SCANNER_NOISE_STOP);
-        if (s_nSectionPlaying) {
-            FinishedPlayingScannerDialogue();
-        } else {
-            auto v2 = (int16*)s_ScannerSlotSecond;
-            s_pCurrentSlots = s_ScannerSlotSecond;
-            s_nSectionPlaying = 1;
-            auto v3 = s_SlotState;
-            auto v4 = 5;
-            do {
-                *v3 = *v2 < 0 || v2[1] < 0;
-                v2 += 2;
-                ++v3;
-                --v4;
-            } while (v4);
-            s_nPlaybackStartTime = 0;
-            // s_nAbortPlaybackTime = *(_DWORD*)&gSpeechContextLookup[366][0] + CTimer::GetTimeInMS();
-            s_nScannerPlaybackState = TWO;
+    AudioEngine.ReportFrontendAudioEvent(AE_FRONTEND_SCANNER_CLICK, s_fVolumeOffset + 0.0f, 1.0f);
+    AudioEngine.ReportFrontendAudioEvent(AE_FRONTEND_SCANNER_NOISE_STOP, 0.0f, 1.0f);
+    if (s_nSectionPlaying == 0) {
+        s_nSectionPlaying = 1;
+        s_pCurrentSlots = s_ScannerSlotSecond;
+        s_nAbortPlaybackTime = CTimer::GetTimeInMS() + 5000;
+        s_nPlaybackStartTime = 0;
+        for (int32 i = 0; i < NUM_POLICE_SCANNER_SLOTS; i++) {
+            int16 st = static_cast<int16>(static_cast<uint16>(s_ScannerSlotSecond[i].SoundID) >> 15u);
+            if (static_cast<int32>(s_ScannerSlotSecond[i].Bank) < 0) {
+                st = 1;
+            }
+            s_SlotState[i] = st;
         }
+        s_nScannerPlaybackState = TWO;
     } else {
-    LABEL_7:
-        while (s_SlotState[i] != 3) {
-            if (++i >= 5)
-                goto LABEL_9;
+        AudioEngine.ReportFrontendAudioEvent(AE_FRONTEND_SCANNER_NOISE_STOP, 0.0f, 1.0f);
+        for (auto& slot : s_ScannerSlotFirst) {
+            slot.Bank    = SND_BANK_UNK;
+            slot.SoundID = static_cast<eSoundID>(-1);
         }
-
-        auto volume = GetDefaultVolume(AE_CRIME_COMMITTED) + s_fVolumeOffset;
-        CAESound sound;
-        sound.Initialise((eSoundBankSlot)(SND_BANK_SLOT_SCANNER_FIRST + i), s_pCurrentSlots[i].SoundID, this, { 0.0, 1.0f, 0.0f }, volume, 1.0f, 1.0f, 1.0f, 0, SOUND_DEFAULT, 0.0f, 0);
-        sound.m_ClientVariable = (float)i;
-        sound.m_Flags = SOUND_FRONT_END | SOUND_IS_CANCELLABLE | SOUND_REQUEST_UPDATES | SOUND_IS_DUCKABLE;
-        sound.m_Event = AE_CRIME_COMMITTED;
-
-        s_pSound = AESoundManager.RequestNewSound(&sound);
-        if (s_pSound) {
-            s_SlotState[i] = 5;
-            s_nScannerPlaybackState = SEVEN;
+        for (auto& slot : s_ScannerSlotSecond) {
+            slot.Bank    = SND_BANK_UNK;
+            slot.SoundID = static_cast<eSoundID>(-1);
         }
+        s_fVolumeOffset              = 0.0f;
+        s_nScannerPlaybackState      = STATE_INITIAL;
+        s_pPSControlling             = nullptr;
+        s_pCurrentSlots              = nullptr;
+        s_bStoppingScanner           = false;
+        s_SlotState[0]               = 1;
+        s_SlotState[1]               = 1;
+        s_SlotState[2]               = 1;
+        s_SlotState[3]               = 1;
+        s_SlotState[4]               = 1;
+        s_NextNewScannerDialogueTime = CTimer::GetTimeInMS() + 10000;
     }
 }
 
@@ -327,7 +359,7 @@ void CAEPoliceScannerAudioEntity::InjectHooks() {
     RH_ScopedInstall(DisableScanner, 0x4E71B0);
     RH_ScopedInstall(StopScanner, 0x4E6DC0);
     RH_ScopedInstall(FinishedPlayingScannerDialogue, 0x4E6C30);
-    RH_ScopedInstall(PlayLoadedDialogue, 0x4E6F60, { .reversed = false });
+    RH_ScopedInstall(PlayLoadedDialogue, 0x4E6F60);
     RH_ScopedInstall(PopulateScannerDialogueLists, 0x4E6B60);
     RH_ScopedInstall(CanWePlayNewScannerDialogue, 0x4E6C00);
     RH_ScopedInstall(PlayPoliceScannerDialogue, 0x4E6ED0);

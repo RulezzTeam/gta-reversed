@@ -75,6 +75,8 @@ public:
 
     void Service();
 
+    static float GetSurfaceHardnessVolumeOffset(uint8 surfaceType);
+
     // notsa
     bool CanAddNewSound() const { return m_NumActiveCollisionSounds <= m_CollisionSoundList.size(); }
 

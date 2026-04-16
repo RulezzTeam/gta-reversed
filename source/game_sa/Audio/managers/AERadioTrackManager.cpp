@@ -7,6 +7,11 @@
 #include "AEUserRadioTrackManager.h"
 #include "AEAudioUtility.h"
 #include "AEAudioEnvironment.h"
+#include "AEPedSpeechAudioEntity.h"
+#include "Audio/Enums/eBassSetting.h"
+#include "Camera.h"
+
+#include <cmath>
 
 auto& AERadioTrackManager = StaticRef<CAERadioTrackManager>(0x8CB6F8);
 
@@ -445,78 +450,80 @@ void CAERadioTrackManager::StartTrackPlayback() {
     UpdateRadioVolumes();
 }
 
-// 0x4EA010
+// 0x4EA010 — CAERadioTrackManager_UpdateRadioVolumes_0x57d280
 void CAERadioTrackManager::UpdateRadioVolumes() {
-    plugin::CallMethod<0x4EA010, CAERadioTrackManager*>(this);
+    float  volume  = -4.0f;
+    bool   useBass = m_bBassEnhance;
 
-    /*
-    const auto fEffectsScalingFactor = AEAudioHardware.GetEffectsMasterScalingFactor();
-    const auto fMusicScalingFactor = AEAudioHardware.GetMusicMasterScalingFactor();
-
-    auto volume = -4.0f;
-    if (!CTimer::GetIsPaused() || !m_bEnabledInPauseMode) {
+    if ((CTimer::m_CodePause || CTimer::m_UserPause) && m_bEnabledInPauseMode) {
+        volume = -4.0f;
+    } else {
         if (CTimer::GetIsSlowMotionActive()) {
             volume = -100.0f;
-        }
-        else if (TheCamera.m_bWideScreenOn) {
-            volume = -16.0f;
-        }
-        else if (fEffectsScalingFactor > 0.0f && fMusicScalingFactor > 0.0f) {
-            if (!CAEPedSpeechAudioEntity::s_bForceAudible) {
-                auto audioEvent = 0;
-                while (true) {
-                    if (!AudioEngine.IsMissionAudioSampleFinished(audioEvent) && AudioEngine.GetMissionAudioEvent(audioEvent) != 0xFFFF) {
-                        auto missionAudioPosition = AudioEngine.GetMissionAudioPosition(audioEvent);
-                        if (!missionAudioPosition)
-                            break;
+        } else if (!TheCamera.m_bWideScreenOn) {
+            volume = -4.0f;
+            const float fEffectsScalingFactor = AEAudioHardware.GetEffectsMasterScalingFactor();
+            const float fMusicScalingFactor   = AEAudioHardware.GetMusicMasterScalingFactor();
+            if (fEffectsScalingFactor > 0.0f && fMusicScalingFactor > 0.0f) {
+                bool missionAudioDucksRadio = CAEPedSpeechAudioEntity::s_bForceAudible;
 
-                        CAEAudioEnvironment::GetPositionRelativeToCamera(v9, missionAudioPosition);
-                        if (CVector::Magnitude(&v9) <= 15.0f)
+                if (!missionAudioDucksRadio) {
+                    for (uint32 slot = 0; slot < 2; slot++) {
+                        if (AudioEngine.IsMissionAudioSampleFinished(static_cast<uint8>(slot))) {
+                            continue;
+                        }
+                        const int32 ev = AudioEngine.GetMissionAudioEvent(static_cast<uint8>(slot));
+                        if (ev == -1 || ev == 0xFFFF) {
+                            continue;
+                        }
+                        CVector* missionPos = AudioEngine.GetMissionAudioPosition(static_cast<uint8>(slot));
+                        if (!missionPos) {
+                            missionAudioDucksRadio = true;
                             break;
-                    }
-                    if (++audioEvent >= 2) {
-                        if (m_f80 >= 0.0f)
-                            goto LABEL_22;
-
-                        auto v4 = m_f84 + m_f80;
-                        if (v4 >= 0.0f)
-                            v4 = 0.0f;
-                        m_f80 = v4;
-                        goto LABEL_21;
+                        }
+                        if (CAEAudioEnvironment::GetPositionRelativeToCamera(*missionPos).Magnitude() <= 15.0f) {
+                            missionAudioDucksRadio = true;
+                            break;
+                        }
                     }
                 }
-            }
 
-            volumea = fEffectsScalingFactor;
-            if (__FYL2X__(volumea / fMusicScalingFactor, 0.30102999566398119802) * 20.0f - 9.0f >= 0.0f) {
-                v4 = 0.0f;
-            } else {
-                volumeb = fEffectsScalingFactor;
-                v4 = __FYL2X__(volumeb / fMusicScalingFactor, 0.30102999566398119802) * 20.0f - 9.0f;
+                if (missionAudioDucksRadio) {
+                    const float v =
+                        std::min(std::log10f(fEffectsScalingFactor / fMusicScalingFactor) * 20.0f - 9.0f, 0.0f);
+                    m_f80 = v;
+                    m_f84 = v / -50.0f;
+                    volume = v - 4.0f;
+                } else if (m_f80 < 0.0f) {
+                    const float v = std::min(m_f80 + m_f84, 0.0f);
+                    m_f80  = v;
+                    volume = v - 4.0f;
+                }
             }
-            m_f80 = v4;
-            m_f84 = -0.02 * v4;
-        LABEL_21:
-            volume = v4 - 4.0f;
+        } else {
+            volume = -16.0f;
         }
-    LABEL_22:
-        if (AudioEngine.IsAmbienceRadioActive())
-            volume = volume - 20.0f;
+
+        if (AudioEngine.IsAmbienceRadioActive()) {
+            volume -= 20.0f;
+        }
+        useBass = m_bBassEnhance;
     }
 
-    if (m_bBassEnhance && m_ActiveSettings.m_BassSetting) {
-        switch (m_ActiveSettings.m_BassSetting) {
-        case 1:
-            volume -= 2.0f;
-            break;
-        case 2:
+    if (useBass) {
+        switch (m_ActiveSettings.BassSetting) {
+        case eBassSetting::BOOST:
             volume += 1.5f;
             break;
+        case eBassSetting::CUT:
+            volume -= 2.0f;
+            break;
+        default:
+            break;
         }
     }
 
-    AEAudioHardware.SetChannelVolume(m_nChannel, 0, volume, 0);
-    */
+    AEAudioHardware.SetChannelVolume(static_cast<int16>(m_HwClientHandle), 0, volume, 0);
 }
 
 // 0x4E8400
