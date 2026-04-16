@@ -584,17 +584,17 @@ void CAECollisionAudioEntity::ReportCollision(
         switch (const auto soundStatus = CAECollisionAudioEntity::GetCollisionSoundStatus(entityA, entityB, surfaceA, surfaceB, entryID)) {
         case COLLISION_SOUND_INACTIVE: { // 0x4DBD1C, 0x4DBD5A
             if (isForceLooping) {
-                return PlayLoopingCollisionSound(entityA, entityB, surfaceA, surfaceB, impulseForce, pos, isForceLooping);
+                return PlayLoopingCollisionSound(entityA, entityB, surfaceA, surfaceB, relVelSq, pos, isForceLooping);
             }
             return PlayOneShotCollisionSound(entityA, entityB, surfaceA, surfaceB, impulseForce, pos);
         }
         case COLLISION_SOUND_ONE_SHOT: // 0x4DBD1C, 0x4DBDE0
-            return PlayLoopingCollisionSound(entityA, entityB, surfaceA, surfaceB, impulseForce, pos, isForceLooping);
+            return PlayLoopingCollisionSound(entityA, entityB, surfaceA, surfaceB, relVelSq, pos, isForceLooping);
         case COLLISION_SOUND_LOOPING: { // 0x4DBCA3, 0x4DBD44
             const auto e = &m_CollisionSoundList[entryID];
             e->LoopStopTimeMs = CTimer::GetTimeInMS() + 100;
             if (e->Sound) {
-                UpdateLoopingCollisionSound(e->Sound, e->EntityA, e->EntityB, e->SurfaceA, e->SurfaceB, impulseForce, pos, isForceLooping);
+                UpdateLoopingCollisionSound(e->Sound, e->EntityA, e->EntityB, e->SurfaceA, e->SurfaceB, relVelSq, pos, isForceLooping);
             }
             break;
         }

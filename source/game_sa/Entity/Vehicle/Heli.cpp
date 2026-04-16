@@ -66,11 +66,11 @@ void CHeli::InjectHooks() {
     RH_ScopedVMTInstall(Fix, 0x6C4530);
     RH_ScopedVMTInstall(BurstTyre, 0x6C4330);
     RH_ScopedVMTInstall(SetUpWheelColModel, 0x6C4320);
-    //RH_ScopedVMTInstall(ProcessControlInputs, 0x6C4830);
-    //RH_ScopedVMTInstall(ProcessFlyingCarStuff, 0x6C4E60, { .reversed = true });
-    //RH_ScopedVMTInstall(PreRender, 0x6C5420);
-   // RH_ScopedVMTInstall(BlowUpCar, 0x6C6D30);
-    //RH_ScopedVMTInstall(ProcessControl, 0x6C7050, { .reversed = true });
+    RH_ScopedVMTInstall(ProcessControlInputs, 0x6C4830);
+    RH_ScopedVMTInstall(ProcessFlyingCarStuff, 0x6C4E60, { .reversed = true });
+    RH_ScopedVMTInstall(PreRender, 0x6C5420);
+    RH_ScopedVMTInstall(BlowUpCar, 0x6C6D30);
+    RH_ScopedVMTInstall(ProcessControl, 0x6C7050, { .reversed = true });
 }
 
 // 0x6C4190
@@ -226,24 +226,38 @@ void CHeli::SwitchPoliceHelis(bool enable) {
     bPoliceHelisAllowed = enable;
 }
 
-// 0x6C58E0 — full RW/cone implementation still in game binary (see `CHeli_SearchLightCone_0x795e04` for DWARF names)
-void CHeli::SearchLightCone(int32 coronaIndex,
-                            CVector origin,
-                            CVector target,
-                            float targetRadius,
-                            float power,
-                            uint8 unknownFlag,
-                            uint8 drawShadow,
-                            CVector& useless0,
-                            CVector& useless1,
-                            CVector& useless2,
-                            bool a11,
-                            float baseRadius,
-                            float a13,
-                            float a14,
-                            float a15
-) {
-    ((void(__cdecl*)(int32, CVector, CVector, float, float, uint8, uint8, CVector&, CVector&, CVector&, bool, float, float, float, float))0x6C58E0)(coronaIndex, origin, target, targetRadius, power, unknownFlag, drawShadow, useless0, useless1, useless2, a11, baseRadius, a13, a14, a15);
+// 0x6C58E0 — PC binary; Android reference `CHeli_SearchLightCone_0x795e04` (DWARF names on parameters)
+void CHeli::SearchLightCone(int32 uniqueId,
+                            CVector position,
+                            CVector targetPos,
+                            float radius,
+                            float brightness,
+                            uint8 clipIfColliding,
+                            uint8 doGroundLight,
+                            CVector& pVecEllipseCentre,
+                            CVector& pVecEllipseForward,
+                            CVector& pVecEllipseSide,
+                            bool bFromScript,
+                            float topRadius,
+                            float normalX,
+                            float normalY,
+                            float normalZ) {
+    ((void(__cdecl*)(int32, CVector, CVector, float, float, uint8, uint8, CVector&, CVector&, CVector&, bool, float, float, float, float))0x6C58E0)(
+        uniqueId,
+        position,
+        targetPos,
+        radius,
+        brightness,
+        clipIfColliding,
+        doGroundLight,
+        pVecEllipseCentre,
+        pVecEllipseForward,
+        pVecEllipseSide,
+        bFromScript,
+        topRadius,
+        normalX,
+        normalY,
+        normalZ);
 }
 
 // 0x6C6520 — high-level port of `CHeli_GenerateHeli_0x7959cc` (placement + autopilot + world add)

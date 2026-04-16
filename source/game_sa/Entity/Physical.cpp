@@ -20,7 +20,7 @@ void CPhysical::InjectHooks()
     RH_ScopedInstall(Constructor, 0x542260);
     RH_ScopedInstall(Destructor, 0x542450);
 
-    RH_ScopedInstall(RemoveAndAdd, 0x542560, {.enabled=false, .locked=true});
+    RH_ScopedInstall(RemoveAndAdd, 0x542560);
     RH_ScopedInstall(ApplyTurnForce, 0x542A50);
     RH_ScopedInstall(ApplyForce, 0x542B50);
     RH_ScopedInstall(GetSpeed, 0x542CE0);
@@ -30,7 +30,7 @@ void CPhysical::InjectHooks()
     RH_ScopedInstall(SetDamagedPieceRecord, 0x5428C0);
     RH_ScopedInstall(RemoveFromMovingList, 0x542860);
     RH_ScopedInstall(AddToMovingList, 0x542800);
-    RH_ScopedVMTInstall(Add, 0x544A30, {.enabled=false, .locked=true});
+    RH_ScopedVMTInstall(Add, 0x544A30);
     RH_ScopedVMTInstall(Remove, 0x5424C0);
     RH_ScopedVMTInstall(GetBoundRect, 0x5449B0);
     RH_ScopedVMTInstall(ProcessControl, 0x5485E0);
@@ -40,6 +40,7 @@ void CPhysical::InjectHooks()
     RH_ScopedVMTInstall(ProcessEntityCollision, 0x546D00);
     RH_ScopedInstall(ApplyGravity, 0x542FE0);
     RH_ScopedInstall(ApplyFrictionMoveForce, 0x5430A0);
+    RH_ScopedInstall(ApplyFrictionTurnForce, 0x543100);
     RH_ScopedInstall(ApplyFrictionForce, 0x543220);
     RH_ScopedInstall(SkipPhysics, 0x5433B0);
     RH_ScopedInstall(AddCollisionRecord, 0x543490);
@@ -50,6 +51,7 @@ void CPhysical::InjectHooks()
     RH_ScopedInstall(ApplySpringCollision, 0x543C90);
     RH_ScopedInstall(ApplySpringCollisionAlt, 0x543D60);
     RH_ScopedInstall(ApplySpringDampening, 0x543E90);
+    RH_ScopedInstall(ApplySpringDampeningOld, 0x544100);
     RH_ScopedInstall(RemoveRefsToEntity, 0x544280);
     RH_ScopedInstall(DettachEntityFromEntity, 0x5442F0);
     RH_ScopedInstall(DettachAutoAttachedEntity, 0x5446A0);
@@ -73,6 +75,7 @@ void CPhysical::InjectHooks()
     RH_ScopedInstall(CheckCollision, 0x54D920);
     RH_ScopedInstall(CheckCollision_SimpleCar, 0x54DAB0);
     RH_ScopedInstall(PlacePhysicalRelativeToOtherPhysical, 0x546DB0);
+    RH_ScopedInstall(ApplyScriptCollision, 0x546ED0);
     RH_ScopedInstall(PositionAttachedEntity, 0x546FF0);
 }
 
@@ -141,45 +144,55 @@ CPhysical::~CPhysical()
 // 0x544A30
 void CPhysical::Add()
 {
-    // TODO: Refactor `CEntryInfoNode` to be templated then use it here
-#if 0
     if (m_bIsBIGBuilding) {
         CEntity::Add();
         return;
     }
 
-    const auto boundRect = GetBoundRect();
-    int32 startSectorX = CWorld::GetSectorX(boundRect.left);
-    int32 startSectorY = CWorld::GetSectorY(boundRect.bottom);
-    int32 endSectorX = CWorld::GetSectorX(boundRect.right);
-    int32 endSectorY = CWorld::GetSectorY(boundRect.top);
+    const CRect boundRect = GetBoundRect();
+    const int32 startSectorX = CWorld::GetSectorX(boundRect.left);
+    const int32 startSectorY = CWorld::GetSectorY(boundRect.bottom);
+    const int32 endSectorX   = CWorld::GetSectorX(boundRect.right);
+    const int32 endSectorY   = CWorld::GetSectorY(boundRect.top);
     for (int32 sectorY = startSectorY; sectorY <= endSectorY; ++sectorY) {
         for (int32 sectorX = startSectorX; sectorX <= endSectorX; ++sectorX) {
-            CPtrListDoubleLink* list = nullptr;
-            CRepeatSector* repeatSector = GetRepeatSector(sectorX, sectorY);
-            switch (m_nType) {
-            case ENTITY_TYPE_VEHICLE:
-                list = &repeatSector.Vehicles;
-                break;
-            case ENTITY_TYPE_PED:
-                list = &repeatSector.Peds;
-                break;
-            case ENTITY_TYPE_OBJECT:
-                list = &repeatSector.Objects;
+            auto& repeatSector = CWorld::GetRepeatSector(sectorX, sectorY);
+            switch (GetType()) {
+            case ENTITY_TYPE_VEHICLE: {
+                auto* const newNode = new CEntryInfoNode();
+                newNode->m_doubleLink = reinterpret_cast<CPtrNodeDoubleLink<CPhysical*>*>(
+                    repeatSector.Vehicles.AddItem(static_cast<CVehicle*>(this)));
+                newNode->m_repeatSector   = &repeatSector;
+                newNode->m_doubleLinkList = reinterpret_cast<CPtrListDoubleLink<CPhysical*>*>(&repeatSector.Vehicles);
+                newNode->AddToList(m_pCollisionList.m_node);
+                m_pCollisionList.m_node = newNode;
                 break;
             }
-
-            auto newEntityInfoNode = new CEntryInfoNode();
-            if (newEntityInfoNode) {
-                newEntityInfoNode->m_doubleLink = list->AddItem(this);
-                newEntityInfoNode->m_repeatSector = repeatSector;
-                newEntityInfoNode->m_doubleLinkList = list;
+            case ENTITY_TYPE_PED: {
+                auto* const newNode = new CEntryInfoNode();
+                newNode->m_doubleLink = reinterpret_cast<CPtrNodeDoubleLink<CPhysical*>*>(
+                    repeatSector.Peds.AddItem(static_cast<CPed*>(this)));
+                newNode->m_repeatSector   = &repeatSector;
+                newNode->m_doubleLinkList = reinterpret_cast<CPtrListDoubleLink<CPhysical*>*>(&repeatSector.Peds);
+                newNode->AddToList(m_pCollisionList.m_node);
+                m_pCollisionList.m_node = newNode;
+                break;
             }
-            newEntityInfoNode->AddToList(m_pCollisionList.m_node);
-            m_pCollisionList.m_node = newEntityInfoNode;
+            case ENTITY_TYPE_OBJECT: {
+                auto* const newNode = new CEntryInfoNode();
+                newNode->m_doubleLink = reinterpret_cast<CPtrNodeDoubleLink<CPhysical*>*>(
+                    repeatSector.Objects.AddItem(static_cast<CObject*>(this)));
+                newNode->m_repeatSector   = &repeatSector;
+                newNode->m_doubleLinkList = reinterpret_cast<CPtrListDoubleLink<CPhysical*>*>(&repeatSector.Objects);
+                newNode->AddToList(m_pCollisionList.m_node);
+                m_pCollisionList.m_node = newNode;
+                break;
+            }
+            default:
+                break;
+            }
         }
     }
-#endif
 }
 
 // 0x5424C0
@@ -265,33 +278,33 @@ void CPhysical::ProcessCollision() {
             return;
         }
 
-        // TODO:
-        // Refactor this to be a lambda that takes in these variables as parameters,
-        // this way we keep the array reference (so oob checks in debug still work and shit)
         if (GetStatus() == STATUS_GHOST) {
-            CColPoint* wheelsColPoints = nullptr;
-            float* pfWheelsSuspensionCompression = nullptr;
-            CVector* wheelsCollisionPositions = nullptr;
-            if (vehicle->m_nVehicleSubType) { // todo: m_nVehicleSubType
-                bike->m_aGroundPhysicalPtrs[0] = nullptr; // todo: enum
+            struct GhostWheelBuffers {
+                CColPoint* wheelsColPoints{};
+                float*     pfWheelsSuspensionCompression{};
+                CVector*   wheelsCollisionPositions{};
+            } buffers{};
+
+            if (vehicle->IsBike()) {
+                bike->m_aGroundPhysicalPtrs[0] = nullptr;
                 bike->m_aGroundPhysicalPtrs[1] = nullptr;
                 bike->m_aGroundPhysicalPtrs[2] = nullptr;
                 bike->m_aGroundPhysicalPtrs[3] = nullptr;
-                wheelsColPoints = bike->m_aWheelColPoints.data();
-                pfWheelsSuspensionCompression = bike->m_aWheelRatios.data();
-                wheelsCollisionPositions = bike->m_aGroundOffsets.data();
-            }
-            else {
+                buffers.wheelsColPoints                  = bike->m_aWheelColPoints.data();
+                buffers.pfWheelsSuspensionCompression    = bike->m_aWheelRatios.data();
+                buffers.wheelsCollisionPositions         = bike->m_aGroundOffsets.data();
+            } else {
                 automobile->m_apWheelCollisionEntity[0] = nullptr;
                 automobile->m_apWheelCollisionEntity[1] = nullptr;
                 automobile->m_apWheelCollisionEntity[2] = nullptr;
                 automobile->m_apWheelCollisionEntity[3] = nullptr;
-
-                // TODO: Use std::array<> for these local variables
-                wheelsColPoints = automobile->m_wheelColPoint.data();
-                pfWheelsSuspensionCompression = automobile->m_fWheelsSuspensionCompression.data();
-                wheelsCollisionPositions = automobile->m_vWheelCollisionPos.data();
+                buffers.wheelsColPoints                  = automobile->m_wheelColPoint.data();
+                buffers.pfWheelsSuspensionCompression    = automobile->m_fWheelsSuspensionCompression.data();
+                buffers.wheelsCollisionPositions         = automobile->m_vWheelCollisionPos.data();
             }
+            CColPoint* wheelsColPoints                 = buffers.wheelsColPoints;
+            float*     pfWheelsSuspensionCompression  = buffers.pfWheelsSuspensionCompression;
+            CVector*   wheelsCollisionPositions       = buffers.wheelsCollisionPositions;
             CCollisionData* colData = GetColModel()->m_pColData;
             int32 collisionIndex = 0;
             while (true) {
@@ -399,20 +412,18 @@ void CPhysical::ProcessCollision() {
                     return;
                 }
                 if (GetIsTypeVehicle()) {
-                    if (vehicle->m_nVehicleType) { // todo: m_nVehicleType
+                    if (vehicle->m_nVehicleType != VEHICLE_TYPE_AUTOMOBILE) {
                         if (vehicle->IsBike()) {
-                            bike->m_aWheelRatios[0] = 1.0f; // todo: enum
+                            bike->m_aWheelRatios[0] = 1.0f;
                             bike->m_aWheelRatios[1] = 1.0f;
                             bike->m_aWheelRatios[2] = 1.0f;
                             bike->m_aWheelRatios[3] = 1.0f;
-                        }
-                        else if (vehicle->IsTrailer()) {
+                        } else if (vehicle->IsTrailer()) {
                             automobile->m_fWheelsSuspensionCompression[0] = 1.0f;
                             automobile->m_fWheelsSuspensionCompression[1] = 1.0f;
                             automobile->m_fWheelsSuspensionCompression[2] = 1.0f;
                         }
-                    }
-                    else {
+                    } else {
                         automobile->m_fWheelsSuspensionCompression[0] = 1.0f;
                         automobile->m_fWheelsSuspensionCompression[1] = 1.0f;
                         automobile->m_fWheelsSuspensionCompression[2] = 1.0f;
@@ -598,9 +609,8 @@ int32 CPhysical::ProcessEntityCollision(CEntity* entity, CColPoint* colPoint) {
 }
 
 // 0x542560
-void CPhysical::RemoveAndAdd() {
-// TODO: Refactor `CEntryInfoNode` to be templated, otherwise this function will be a mess
-#if 0
+void CPhysical::RemoveAndAdd()
+{
     if (m_bIsBIGBuilding) {
         CEntity::Remove();
         CEntity::Add();
@@ -608,52 +618,91 @@ void CPhysical::RemoveAndAdd() {
     }
 
     CEntryInfoNode* entryInfoNode = m_pCollisionList.m_node;
-    CRect boundRect = GetBoundRect();
-    int32 startSectorX = CWorld::GetSectorX(boundRect.left);
-    int32 startSectorY = CWorld::GetSectorY(boundRect.bottom);
-    int32 endSectorX = CWorld::GetSectorX(boundRect.right);
-    int32 endSectorY = CWorld::GetSectorY(boundRect.top);
+    const CRect     boundRect     = GetBoundRect();
+    const int32     startSectorX  = CWorld::GetSectorX(boundRect.left);
+    const int32     startSectorY  = CWorld::GetSectorY(boundRect.bottom);
+    const int32     endSectorX    = CWorld::GetSectorX(boundRect.right);
+    const int32     endSectorY    = CWorld::GetSectorY(boundRect.top);
+
     for (int32 sectorY = startSectorY; sectorY <= endSectorY; ++sectorY) {
         for (int32 sectorX = startSectorX; sectorX <= endSectorX; ++sectorX) {
-            CRepeatSector* const rs = GetRepeatSector(sectorX, sectorY);
-            const auto ProcessSectorList = [&]<typename PtrListType>(PtrListType& list) {
+            auto& rs = CWorld::GetRepeatSector(sectorX, sectorY);
+            switch (GetType()) {
+            case ENTITY_TYPE_VEHICLE: {
+                auto& list = rs.Vehicles;
                 if (entryInfoNode) {
-                    auto* doubleLink = reinterpret_cast<typename PtrListType::NodeType*>(entryInfoNode->m_doubleLink);
-
-                    entryInfoNode->m_doubleLinkList->UnlinkNode(doubleLink);
-                    list.AddNode(doubleLink);
-   
-                    entryInfoNode->m_repeatSector = rs;
-                    entryInfoNode->m_doubleLinkList = &list;
-                    entryInfoNode = entryInfoNode->m_next;
+                    auto* link = reinterpret_cast<CPtrNodeDoubleLink<CVehicle*>*>(entryInfoNode->m_doubleLink);
+                    reinterpret_cast<CPtrListDoubleLink<CVehicle*>*>(entryInfoNode->m_doubleLinkList)->UnlinkNode(link);
+                    list.AddNode(link);
+                    entryInfoNode->m_repeatSector   = &rs;
+                    entryInfoNode->m_doubleLinkList = reinterpret_cast<CPtrListDoubleLink<CPhysical*>*>(&list);
+                    entryInfoNode->m_doubleLink     = reinterpret_cast<CPtrNodeDoubleLink<CPhysical*>*>(link);
+                    entryInfoNode                   = entryInfoNode->m_next;
                 } else {
-                    auto newEntityInfoNode = new CEntryInfoNode();
-                    if (newEntityInfoNode) {
-                        newEntityInfoNode->m_doubleLink = list.AddItem(this);
-                        newEntityInfoNode->m_repeatSector = rs;
-                        newEntityInfoNode->m_doubleLinkList = &list;
-                    }
-                    newEntityInfoNode->AddToList(m_pCollisionList.m_node);
-                    m_pCollisionList.m_node = newEntityInfoNode;
+                    auto* newNode = new CEntryInfoNode();
+                    newNode->m_doubleLink = reinterpret_cast<CPtrNodeDoubleLink<CPhysical*>*>(
+                        list.AddItem(static_cast<CVehicle*>(this)));
+                    newNode->m_repeatSector   = &rs;
+                    newNode->m_doubleLinkList = reinterpret_cast<CPtrListDoubleLink<CPhysical*>*>(&list);
+                    newNode->AddToList(m_pCollisionList.m_node);
+                    m_pCollisionList.m_node = newNode;
                 }
-            };
-            switch (m_nType) {
-            case ENTITY_TYPE_VEHICLE: ProcessSectorList(rs->Vehicles); break;
-            case ENTITY_TYPE_PED:     ProcessSectorList(rs->Peds);     break;
-            case ENTITY_TYPE_OBJECT:  ProcessSectorList(rs->Objects);  break;
+                break;
+            }
+            case ENTITY_TYPE_PED: {
+                auto& list = rs.Peds;
+                if (entryInfoNode) {
+                    auto* link = reinterpret_cast<CPtrNodeDoubleLink<CPed*>*>(entryInfoNode->m_doubleLink);
+                    reinterpret_cast<CPtrListDoubleLink<CPed*>*>(entryInfoNode->m_doubleLinkList)->UnlinkNode(link);
+                    list.AddNode(link);
+                    entryInfoNode->m_repeatSector   = &rs;
+                    entryInfoNode->m_doubleLinkList = reinterpret_cast<CPtrListDoubleLink<CPhysical*>*>(&list);
+                    entryInfoNode->m_doubleLink     = reinterpret_cast<CPtrNodeDoubleLink<CPhysical*>*>(link);
+                    entryInfoNode                   = entryInfoNode->m_next;
+                } else {
+                    auto* newNode = new CEntryInfoNode();
+                    newNode->m_doubleLink = reinterpret_cast<CPtrNodeDoubleLink<CPhysical*>*>(
+                        list.AddItem(static_cast<CPed*>(this)));
+                    newNode->m_repeatSector   = &rs;
+                    newNode->m_doubleLinkList = reinterpret_cast<CPtrListDoubleLink<CPhysical*>*>(&list);
+                    newNode->AddToList(m_pCollisionList.m_node);
+                    m_pCollisionList.m_node = newNode;
+                }
+                break;
+            }
+            case ENTITY_TYPE_OBJECT: {
+                auto& list = rs.Objects;
+                if (entryInfoNode) {
+                    auto* link = reinterpret_cast<CPtrNodeDoubleLink<CObject*>*>(entryInfoNode->m_doubleLink);
+                    reinterpret_cast<CPtrListDoubleLink<CObject*>*>(entryInfoNode->m_doubleLinkList)->UnlinkNode(link);
+                    list.AddNode(link);
+                    entryInfoNode->m_repeatSector   = &rs;
+                    entryInfoNode->m_doubleLinkList = reinterpret_cast<CPtrListDoubleLink<CPhysical*>*>(&list);
+                    entryInfoNode->m_doubleLink     = reinterpret_cast<CPtrNodeDoubleLink<CPhysical*>*>(link);
+                    entryInfoNode                   = entryInfoNode->m_next;
+                } else {
+                    auto* newNode = new CEntryInfoNode();
+                    newNode->m_doubleLink = reinterpret_cast<CPtrNodeDoubleLink<CPhysical*>*>(
+                        list.AddItem(static_cast<CObject*>(this)));
+                    newNode->m_repeatSector   = &rs;
+                    newNode->m_doubleLinkList = reinterpret_cast<CPtrListDoubleLink<CPhysical*>*>(&list);
+                    newNode->AddToList(m_pCollisionList.m_node);
+                    m_pCollisionList.m_node = newNode;
+                }
+                break;
+            }
+            default:
+                break;
             }
         }
     }
 
     while (entryInfoNode) {
-        CEntryInfoNode* nextEntryInfoNode = entryInfoNode->m_next;
-
+        CEntryInfoNode* const nextEntryInfoNode = entryInfoNode->m_next;
         entryInfoNode->m_doubleLinkList->DeleteNode(entryInfoNode->m_doubleLink);
         m_pCollisionList.DeleteNode(entryInfoNode);
-
         entryInfoNode = nextEntryInfoNode;
     }
-#endif
 }
 
 // 0x542800
@@ -845,9 +894,28 @@ void CPhysical::ApplyFrictionMoveForce(CVector moveForce)
 
 // Unused
 // 0x543100
-void CPhysical::ApplyFrictionTurnForce(CVector posn, CVector velocity)
+void CPhysical::ApplyFrictionTurnForce(CVector vecForce, CVector vecOffset)
 {
-    ((void(__thiscall*)(CPhysical*, CVector, CVector))0x543100)(this, posn, velocity);
+    if (physicalFlags.bDisableTurnForce)
+        return;
+
+    CVector vecForceUse = vecForce;
+    float   offsetZ     = vecOffset.z;
+
+    float   fTurnMass = m_fTurnMass;
+    CVector vecCentreOfMassWorld{};
+    if (!physicalFlags.bInfiniteMass)
+        vecCentreOfMassWorld = GetMatrix().TransformVector(m_vecCentreOfMass);
+    else
+        fTurnMass += m_vecCentreOfMass.z * m_fMass * m_vecCentreOfMass.z * 0.5f;
+
+    if (physicalFlags.bDisableMoveForce) {
+        offsetZ       = 0.0f;
+        vecForceUse.z = 0.0f;
+    }
+
+    const CVector vecDifference = CVector(vecOffset.x, vecOffset.y, offsetZ) - vecCentreOfMassWorld;
+    m_vecFrictionTurnSpeed += CrossProduct(vecDifference, vecForceUse) / fTurnMass;
 }
 
 // 0x543220
@@ -1187,24 +1255,50 @@ bool CPhysical::ApplySpringDampening(float fDampingForce, float fSpringForceDamp
 }
 
 // Unused
-bool CPhysical::ApplySpringDampeningOld(float arg0, float arg1, CVector& arg2, CVector& arg3, CVector& arg4)
+bool CPhysical::ApplySpringDampeningOld(float fDampeningScalar, float fSpringForce, CVector& vecDirection, CVector& vecOffset, CVector& vecSpeed)
 {
-    return ((bool(__thiscall*)(CPhysical*, float, float, CVector&, CVector&, CVector&))0x544100)(this, arg0, arg1, arg2, arg3, arg4);
+    (void)fSpringForce;
+
+    const CVector vecSpeedAtOffset = GetSpeed(vecOffset);
+    float         fTimeStep        = CTimer::GetTimeStep();
+    if (fTimeStep >= 3.0f)
+        fTimeStep = 3.0f;
+
+    const float fDotSpeedDir    = DotProduct(vecSpeed, vecDirection);
+    const float fDotGetSpeedDir = DotProduct(vecSpeedAtOffset, vecDirection);
+
+    float fImpulse = fTimeStep * m_fMass * (fDotSpeedDir + fDotGetSpeedDir) * 0.5f * fDampeningScalar * -0.53f;
+
+    if (physicalFlags.bMakeMassTwiceAsBig)
+        fImpulse += fImpulse;
+
+    const float fOffsetPlusOneSqr = vecOffset.SquaredMagnitude() + 1.0f;
+    float       fLimitRatio       = m_fTurnMass / (m_fMass * 2.0f * fOffsetPlusOneSqr);
+    if (fLimitRatio > 1.0f)
+        fLimitRatio = 1.0f;
+
+    const float fDenom       = fDotGetSpeedDir * m_fMass;
+    const float fRatioCheck  = std::fabs(fImpulse / fDenom);
+
+    if (fLimitRatio < fRatioCheck)
+        fImpulse = (fImpulse * fLimitRatio) / fRatioCheck;
+
+    ApplyForce(vecDirection * fImpulse, vecOffset, true);
+    return true;
 }
 
 // 0x544280
 void CPhysical::RemoveRefsToEntity(CEntity* entity)
 {
-    uint8 collidedEntityIndex = m_nNumEntitiesCollided;
-    while (collidedEntityIndex < m_nNumEntitiesCollided); { // todo: While loop has empty body
-        if (m_apCollidedEntities[collidedEntityIndex] == entity) {
-            for (uint16 i = collidedEntityIndex; i < m_nNumEntitiesCollided - 1; ++i) {
-                m_apCollidedEntities[i] = m_apCollidedEntities[i + 1];
-            }
-            m_nNumEntitiesCollided--;
-        }
-        else {
-            collidedEntityIndex++;
+    uint8 i = 0;
+    while (i < m_nNumEntitiesCollided) {
+        if (m_apCollidedEntities[i] == entity) {
+            for (uint8 j = i; j < m_nNumEntitiesCollided - 1; ++j)
+                m_apCollidedEntities[j] = m_apCollidedEntities[j + 1];
+            m_apCollidedEntities[m_nNumEntitiesCollided - 1] = nullptr;
+            --m_nNumEntitiesCollided;
+        } else {
+            ++i;
         }
     }
 }
@@ -2148,9 +2242,28 @@ void CPhysical::PlacePhysicalRelativeToOtherPhysical(CPhysical* relativeToPhysic
 
 // Unused
 // 0x546ED0
-float CPhysical::ApplyScriptCollision(CVector arg0, float arg1, float arg2, CVector* arg3)
+float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, float fAdhesiveLimit, CVector* pVecColPos)
 {
-    return ((float(__thiscall*)(CPhysical*, CVector, float, float, CVector*))0x546ED0)(this, arg0, arg1, arg2, arg3);
+    CColPoint colPoint{};
+    colPoint.m_vecNormal = vecColNormal;
+    if (pVecColPos == nullptr) {
+        const float fRadius = GetColModel()->m_boundSphere.m_fRadius;
+        colPoint.m_vecPoint = GetPosition() - vecColNormal * fRadius;
+    } else {
+        colPoint.m_vecPoint = *pVecColPos;
+    }
+
+    const float fSavedElasticity = m_fElasticity;
+    m_fElasticity                = fElasticity;
+
+    float fImpulseMag = 0.0f;
+    const bool bHit   = ApplyCollision(static_cast<CEntity*>(this), colPoint, fImpulseMag, fImpulseMag);
+
+    if (fAdhesiveLimit > 0.0f && bHit)
+        ApplyFriction(fAdhesiveLimit, colPoint);
+
+    m_fElasticity = fSavedElasticity;
+    return fImpulseMag;
 }
 
 // 0x546FF0

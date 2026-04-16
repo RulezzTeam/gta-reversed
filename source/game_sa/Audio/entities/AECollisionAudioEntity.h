@@ -78,7 +78,7 @@ public:
     static float GetSurfaceHardnessVolumeOffset(uint8 surfaceType);
 
     // notsa
-    bool CanAddNewSound() const { return m_NumActiveCollisionSounds <= m_CollisionSoundList.size(); }
+    bool CanAddNewSound() const { return m_NumActiveCollisionSounds < (int32)NUM_ENTRIES; }
 
 protected:
     eSoundID ChooseCollisionSoundID(eSurfaceType surface);

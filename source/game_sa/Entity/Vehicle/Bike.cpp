@@ -8,9 +8,41 @@
 
 #include "Bike.h"
 
+#include "ModelIndices.h"
 #include "Buoyancy.h"
+#include "CarCtrl.h"
+#include "Darkel.h"
+#include "EventKnockOffBike.h"
+#include "Explosion.h"
+#include "General.h"
+#include "Stats.h"
+#include "SurfaceInfo_c.h"
+#include "VisibilityPlugins.h"
+#include "Weather.h"
 
+#include "AnimBlendAssociation.h"
+#include "DamageManager.h"
+#include "Plugins/RpAnimBlendPlugin/RpAnimBlend.h"
 
+namespace {
+
+constexpr float BIKE_BURST_TYRE_FORCE = 0.02f;
+
+// World position of bike wheel frame, accumulated up to chassis (matches Android / PC 0x6B67E0 walk).
+[[nodiscard]] CVector GetBikeWheelWorldPos(const CBike* bike, eBikeNodes wheelNode) {
+    RwFrame* const chassis = bike->m_aBikeNodes[BIKE_CHASSIS];
+    RwFrame* const wheelFr = bike->m_aBikeNodes[wheelNode];
+    if (!wheelFr) {
+        return {};
+    }
+    RwMatrix mat = *RwFrameGetMatrix(wheelFr);
+    for (RwFrame* parent = RwFrameGetParent(wheelFr); parent && parent != chassis; parent = RwFrameGetParent(parent)) {
+        RwMatrixTransform(&mat, RwFrameGetMatrix(parent), rwCOMBINEPOSTCONCAT);
+    }
+    return { mat.pos.x, mat.pos.y, mat.pos.z };
+}
+
+} // namespace
 
 void CBike::InjectHooks() {
     RH_ScopedVirtualClass(CBike, 0x871360, 67);
@@ -21,14 +53,14 @@ void CBike::InjectHooks() {
     RH_ScopedInstall(dmgDrawCarCollidingParticles, 0x6B5A00);
     RH_ScopedInstall(DamageKnockOffRider, 0x6B5A10, { .reversed = false });
     RH_ScopedInstall(KnockOffRider, 0x6B5F40);
-    RH_ScopedInstall(SetRemoveAnimFlags, 0x6B5F50, { .reversed = false });
+    RH_ScopedInstall(SetRemoveAnimFlags, 0x6B5F50);
     RH_ScopedInstall(ReduceHornCounter, 0x6B5F90);
     RH_ScopedInstall(ProcessAI, 0x6BC930, { .reversed = false });
     RH_ScopedInstall(ProcessBuoyancy, 0x6B5FB0);
-    RH_ScopedInstall(ResetSuspension, 0x6B6740, { .reversed = false });
+    RH_ScopedInstall(ResetSuspension, 0x6B6740);
     RH_ScopedInstall(GetAllWheelsOffGround, 0x6B6790);
     RH_ScopedInstall(DebugCode, 0x6B67A0);
-    RH_ScopedInstall(DoSoftGroundResistance, 0x6B6D40, { .reversed = false });
+    RH_ScopedInstall(DoSoftGroundResistance, 0x6B6D40);
     RH_ScopedInstall(PlayHornIfNecessary, 0x6B7130);
     RH_ScopedInstall(CalculateLeanMatrix, 0x6B7150);
     RH_ScopedInstall(ProcessRiderAnims, 0x6B7280, { .reversed = false });
@@ -36,9 +68,9 @@ void CBike::InjectHooks() {
     RH_ScopedInstall(PlaceOnRoadProperly, 0x6BEEB0, { .reversed = false });
     RH_ScopedInstall(GetCorrectedWorldDoorPosition, 0x6BF230, { .reversed = false });
     RH_ScopedVMTInstall(Fix, 0x6B7050);
-    RH_ScopedVMTInstall(BlowUpCar, 0x6BEA10, { .reversed = false });
+    RH_ScopedVMTInstall(BlowUpCar, 0x6BEA10);
     RH_ScopedVMTInstall(ProcessDrivingAnims, 0x6BF400);
-    RH_ScopedVMTInstall(BurstTyre, 0x6BEB20, { .reversed = false });
+    RH_ScopedVMTInstall(BurstTyre, 0x6BEB20);
     RH_ScopedVMTInstall(ProcessControlInputs, 0x6BE310, { .reversed = false });
     RH_ScopedVMTInstall(ProcessEntityCollision, 0x6BDEA0);
     RH_ScopedVMTInstall(Render, 0x6BDE20);
@@ -46,12 +78,12 @@ void CBike::InjectHooks() {
     RH_ScopedVMTInstall(Teleport, 0x6BCFC0);
     RH_ScopedVMTInstall(ProcessControl, 0x6B9250, { .reversed = false });
     RH_ScopedVMTInstall(VehicleDamage, 0x6B8EC0, { .reversed = false });
-    RH_ScopedVMTInstall(SetupSuspensionLines, 0x6B89B0, { .reversed = false });
+    RH_ScopedVMTInstall(SetupSuspensionLines, 0x6B89B0);
     RH_ScopedVMTInstall(SetModelIndex, 0x6B8970);
-    RH_ScopedVMTInstall(PlayCarHorn, 0x6B7080, { .reversed = false });
+    RH_ScopedVMTInstall(PlayCarHorn, 0x6B7080);
     RH_ScopedVMTInstall(SetupDamageAfterLoad, 0x6B7070);
-    RH_ScopedVMTInstall(DoBurstAndSoftGroundRatios, 0x6B6950, { .reversed = false });
-    RH_ScopedVMTInstall(SetUpWheelColModel, 0x6B67E0, { .reversed = false });
+    RH_ScopedVMTInstall(DoBurstAndSoftGroundRatios, 0x6B6950);
+    RH_ScopedVMTInstall(SetUpWheelColModel, 0x6B67E0);
     RH_ScopedVMTInstall(RemoveRefsToVehicle, 0x6B67B0);
     RH_ScopedVMTInstall(ProcessControlCollisionCheck, 0x6B6620);
     RH_ScopedVMTInstall(GetComponentWorldPosition, 0x6B5990);
@@ -180,9 +212,15 @@ CPed* CBike::KnockOffRider(eWeaponType arg0, uint8 arg1, CPed* ped, bool arg3) {
     return ped;
 }
 
-// 0x6B5F50
+// 0x6B5F50 (Android CBike::SetRemoveAnimFlags — mark secondary ride anims for blend-out)
 void CBike::SetRemoveAnimFlags(CPed* ped) {
-    ((void(__thiscall*)(CBike*, CPed*))0x6B5F50)(this, ped);
+    if (!ped || !ped->GetIsTypePed()) {
+        return;
+    }
+    for (auto* assoc = RpAnimBlendClumpGetFirstAssociation(ped->m_pRwClump, ANIMATION_SECONDARY_TASK_ANIM); assoc;
+         assoc       = RpAnimBlendGetNextAssociation(assoc, ANIMATION_SECONDARY_TASK_ANIM)) {
+        assoc->SetFlag(ANIMATION_IS_BLEND_AUTO_REMOVE, true);
+    }
 }
 
 // 0x6B5F90
@@ -294,9 +332,88 @@ void CBike::ProcessRiderAnims(CPed* rider, CVehicle* vehicle, CRideAnimData* rid
     plugin::Call<0x6B7280, CPed*, CVehicle*, CRideAnimData*, tBikeHandlingData*, int16>(rider, vehicle, rideData, handling, a5);
 }
 
-// 0x6BEB20
+// 0x6BEB20 — see gta-reversed PR #1366 / Android CBike::BurstTyre
 bool CBike::BurstTyre(uint8 tyreComponentId, bool bPhysicalEffect) {
-    return plugin::CallMethodAndReturn<bool, 0x6BEB20, CBike*, uint8, bool>(this, tyreComponentId, bPhysicalEffect);
+    if (vehicleFlags.bTyresDontBurst)
+        return false;
+
+    if (physicalFlags.bRenderScorched)
+        return false;
+
+    uint8 wheelStatusIdx;
+    switch (tyreComponentId) {
+    case CAR_PIECE_WHEEL_LF:
+        wheelStatusIdx = 0;
+        break;
+    case CAR_PIECE_WHEEL_RL:
+        wheelStatusIdx = 1;
+        break;
+    default:
+        return false;
+    }
+
+    if (m_nWheelStatus[wheelStatusIdx] != WHEEL_STATUS_OK)
+        return false;
+
+    m_nWheelStatus[wheelStatusIdx] = WHEEL_STATUS_BURST;
+    m_vehicleAudio.AddAudioEvent(AE_TYRE_BURST, 0.0f);
+
+    if (GetStatus() == STATUS_SIMPLE)
+        CCarCtrl::SwitchVehicleToRealPhysics(this);
+
+    if (bPhysicalEffect) {
+        ApplyMoveForce(m_matrix->GetRight() * CGeneral::GetRandomNumberInRange(-BIKE_BURST_TYRE_FORCE, BIKE_BURST_TYRE_FORCE) * m_fMass);
+        ApplyTurnForce(
+            m_matrix->GetRight() * CGeneral::GetRandomNumberInRange(-BIKE_BURST_TYRE_FORCE, BIKE_BURST_TYRE_FORCE) * m_fTurnMass,
+            m_matrix->GetForward()
+        );
+    }
+
+    const auto ShouldKnockOff = [&]() -> bool {
+        if (!m_pDriver)
+            return false;
+
+        const bool wheelsInAir = tyreComponentId == CAR_PIECE_WHEEL_LF
+            ? (m_aRatioHistory[0] >= 1.0f && m_aRatioHistory[1] >= 1.0f)
+            : (m_aRatioHistory[2] >= 1.0f && m_aRatioHistory[3] >= 1.0f);
+        if (wheelsInAir)
+            return false;
+
+        const float speed = m_vecMoveSpeed.Magnitude();
+        if (speed <= 0.3f)
+            return false;
+        if (GetStatus() == STATUS_PLAYER && speed <= 0.55f)
+            return false;
+        return true;
+    }();
+
+    if (ShouldKnockOff) {
+        if (tyreComponentId == CAR_PIECE_WHEEL_LF) {
+            const auto KnockOff = [&](CPed* ped, bool isDriver) {
+                CEventKnockOffBike event{
+                    this,
+                    m_vecMoveSpeed,
+                    m_vecLastCollisionImpactVelocity,
+                    0.f,
+                    0.f,
+                    KNOCK_OFF_TYPE_SKIDBACKFRONT,
+                    0,
+                    0,
+                    nullptr,
+                    isDriver,
+                    false
+                };
+                ped->GetEventGroup().Add(&event);
+            };
+            KnockOff(m_pDriver, true);
+            if (m_apPassengers[0])
+                KnockOff(m_apPassengers[0], false);
+        } else {
+            ApplyTurnForce(GetRight() * m_fTurnMass * 0.02f * 2.f, GetForward());
+        }
+    }
+
+    return true;
 }
 
 // 0x6BE310
@@ -338,8 +455,6 @@ int32 CBike::ProcessEntityCollision(CEntity* entity, CColPoint* outColPoints) {
     if (m_pDriver && m_nTestPedCollision) {
         const auto pcd = m_pDriver->GetColData();
         if (!pcd->m_nNumLines) {
-            std::array<CColPoint, 32> pedCPs{};
-
             CMatrix driverMat = GetMatrix();
             driverMat.GetPosition() += GetDriverSeatDummyPositionWS();
 
@@ -358,7 +473,7 @@ int32 CBike::ProcessEntityCollision(CEntity* entity, CColPoint* outColPoints) {
                     m_nTestPedCollision = 0;
                 } else {
                     for (auto i = 0; i < numPedEntityColPts && numColPts < 32; i++) {
-                        const auto& pedEntityCP = pedCPs[i];
+                        const auto& pedEntityCP = pedEntityColPts[i];
                         if (pedEntityCP.m_nPieceTypeA == PED_COL_SPHERE_LEG) {
                             continue;
                         }
@@ -430,14 +545,19 @@ void CBike::ProcessControl() {
     plugin::CallMethod<0x6B9250, CBike*>(this);
 }
 
-// 0x6B6740
+// 0x6B6740 (Android: pitch zero, wheel state rolling, ratios 1, counts 0)
 void CBike::ResetSuspension() {
-    ((void(__thiscall*)(CBike*))0x6B6740)(this);
+    m_aWheelPitchAngles[0] = 0.0f;
+    m_aWheelPitchAngles[1] = 0.0f;
+    m_WheelStates[0] = WHEEL_STATE_NORMAL;
+    m_WheelStates[1] = WHEEL_STATE_NORMAL;
+    rng::fill(m_aWheelRatios, 1.0f);
+    rng::fill(m_WheelCounts, 0.0f);
 }
 
 // 0x6B6790
 bool CBike::GetAllWheelsOffGround() const {
-    return m_nNoOfContactWheels == 0;
+    return m_NumDriveWheelsOnGround == 0;
 }
 
 // 0x6B67A0
@@ -445,9 +565,41 @@ void CBike::DebugCode() {
     // NOP
 }
 
-// 0x6B6D40
-void CBike::DoSoftGroundResistance(uint32& arg0) {
-    ((void(__thiscall*)(CBike*, uint32&))0x6B6D40)(this, arg0);
+// 0x6B6D40 (Android CBike::DoSoftGroundResistance)
+void CBike::DoSoftGroundResistance(uint32& nProcContFlags) {
+    const auto sandContact = [&](int32 i) {
+        return m_aWheelRatios[i] < 1.0f
+            && g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[i].m_nSurfaceTypeB) == ADHESION_GROUP_SAND;
+    };
+
+    CVector v = m_vecMoveSpeed;
+    const float alongUp = DotProduct(v, GetUp());
+    v -= alongUp * GetUp();
+
+    if (sandContact(0) || sandContact(1) || sandContact(2) || sandContact(3)) {
+        if (m_GasPedal > 0.3f) {
+            if (v.SquaredMagnitude() < 0.09f) {
+                nProcContFlags += 4;
+            }
+            const float alongFwd = DotProduct(v, GetForward());
+            v -= alongFwd * GetForward();
+        }
+        const float scale = m_fMass * -0.02f * CTimer::ms_fTimeStep;
+        ApplyMoveForce(v * scale);
+        return;
+    }
+
+    const auto notRail = [&](int32 i) {
+        return m_aWheelRatios[i] >= 1.0f || m_aWheelColPoints[i].m_nSurfaceTypeB != SURFACE_RAILTRACK;
+    };
+    if (notRail(0) && notRail(1) && notRail(2) && notRail(3)) {
+        return;
+    }
+
+    const float alongUp2 = DotProduct(m_vecMoveSpeed, GetUp());
+    v = m_vecMoveSpeed - alongUp2 * GetUp();
+    const float direction = -(CVehicle::ms_fRailTrackResistance * m_fMass * CTimer::ms_fTimeStep);
+    ApplyMoveForce(v * direction);
 }
 
 // 0x6B7130
@@ -486,9 +638,28 @@ void CBike::GetCorrectedWorldDoorPosition(CVector& out, CVector arg1, CVector ar
     ((void(__thiscall*)(CBike*, CVector&, CVector, CVector))0x6BF230)(this, out, arg1, arg2);
 }
 
-// 0x6BEA10
+// 0x6BEA10 (gta-reversed / Android parity)
 void CBike::BlowUpCar(CEntity* damager, bool bHideExplosion) {
-    plugin::CallMethod<0x6BEA10, CBike*, CEntity*, uint8>(this, damager, bHideExplosion);
+    if (!vehicleFlags.bCanBeDamaged)
+        return;
+
+    m_vecMoveSpeed.z += 0.13f;
+    SetStatus(STATUS_WRECKED);
+    physicalFlags.bRenderScorched = true;
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag(m_pRwClump, eAtomicComponentFlag::ATOMIC_PIPE_NO_EXTRA_PASSES);
+    m_fHealth = 0.0f;
+    m_wBombTimer = 0;
+
+    TheCamera.CamShake(0.4f, GetPosition());
+    KillPedsInVehicle();
+
+    m_nOverrideLights = eVehicleOverrideLightsState::NO_CAR_LIGHT_OVERRIDE;
+    vehicleFlags.bEngineOn = false;
+    vehicleFlags.bLightsOn = false;
+    ChangeLawEnforcerState(false);
+
+    CExplosion::AddExplosion(this, damager, eExplosionType::EXPLOSION_CAR, GetPosition(), 0, 1, -1.0F, bHideExplosion);
+    CDarkel::RegisterCarBlownUpByPlayer(*this, 0);
 }
 
 // 0x6B7050
@@ -541,9 +712,94 @@ void CBike::VehicleDamage(float damageIntensity, eVehicleCollisionComponent comp
     plugin::CallMethod<0x6B8EC0, CBike*, float, eVehicleCollisionComponent, CEntity*, CVector*, CVector*, eWeaponType>(this, damageIntensity, component, damager, vecCollisionCoors, vecCollisionDirection, weapon);
 }
 
-// 0x6B89B0
+// 0x6B89B0 (Android CBike::SetupSuspensionLines — four lines, lateral wheel offsets, height / fork / clearance)
 void CBike::SetupSuspensionLines() {
-    plugin::CallMethod<0x6B89B0, CBike*>(this);
+    auto* const mi = GetVehicleModelInfo();
+    auto&         cm = *mi->GetColModel();
+    auto*         cd = cm.m_pColData;
+    if (!cd || !cd->m_pLines) {
+        return;
+    }
+
+    if (!cd->m_nNumLines) {
+        cd->AllocateLines(4);
+    }
+
+    const auto& handling = *m_pHandlingData;
+    const bool  firstSetup = cd->m_pLines[0].m_vecStart.z == 99'999.99f;
+
+    static constexpr std::array kLatFactor = { 0.25f, -0.25f, 0.25f, -0.25f };
+
+    for (uint32 u = 0; u < 4; u++) {
+        CVector wheelPos{};
+        mi->GetWheelPosn((int32)u, wheelPos, false);
+
+        const bool  isFront = u < 2;
+        const float whSize  = isFront ? mi->m_fWheelSizeFront : mi->m_fWheelSizeRear;
+        wheelPos.x += kLatFactor[u] * whSize;
+
+        float wx = wheelPos.x;
+        float wy = wheelPos.y;
+        float wz = wheelPos.z;
+
+        if (firstSetup) {
+            if (u == 0) {
+                m_aWheelOrigHeights[0] = wheelPos.z;
+            } else if (u == 2) {
+                m_aWheelOrigHeights[1] = wheelPos.z;
+            }
+        } else {
+            wx = cd->m_pLines[u].m_vecStart.x;
+            wy = cd->m_pLines[u].m_vecStart.y;
+            wz = m_aWheelOrigHeights[u >= 2 ? 1 : 0];
+        }
+
+        const float upper = handling.m_fSuspensionUpperLimit;
+        const float lower = handling.m_fSuspensionLowerLimit;
+
+        cd->m_pLines[u].m_vecStart = CVector{ wx, wy, wz + upper };
+        cd->m_pLines[u].m_vecEnd   = CVector{ wx, wy, wz + lower - whSize * 0.5f };
+
+        m_fSuspensionLength[u] = upper - lower;
+        m_fLineLength[u]       = cd->m_pLines[u].m_vecStart.z - cd->m_pLines[u].m_vecEnd.z;
+    }
+
+    if (firstSetup && m_aBikeNodes[BIKE_FORKS_FRONT]) {
+        RwMatrix m = *RwFrameGetMatrix(m_aBikeNodes[BIKE_FORKS_FRONT]);
+        for (RwFrame* p = RwFrameGetParent(m_aBikeNodes[BIKE_FORKS_FRONT]); p && p != m_aBikeNodes[BIKE_CHASSIS];
+             p        = RwFrameGetParent(p)) {
+            RwMatrixTransform(&m, RwFrameGetMatrix(p), rwCOMBINEPOSTCONCAT);
+        }
+        m_fForkYOffset = m.pos.y;
+        m_fForkZOffset = m.pos.z;
+    }
+
+    const float frontR = mi->m_fWheelSizeFront * 0.5f;
+    const float fForce = handling.m_fSuspensionForceLevel;
+    m_fHeightAboveRoad = m_fSuspensionLength[0] * (1.0f / (fForce * -4.0f) + 1.0f) - cd->m_pLines[0].m_vecStart.z + frontR;
+    m_aWheelSuspensionHeights[0] = frontR - m_fHeightAboveRoad;
+    m_aWheelSuspensionHeights[1] = mi->m_fWheelSizeRear * 0.5f - m_fHeightAboveRoad;
+
+    if (cd->m_pLines[0].m_vecEnd.z < cm.m_boundBox.m_vecMin.z) {
+        cm.m_boundBox.m_vecMin.z = cd->m_pLines[0].m_vecEnd.z;
+    }
+    cm.m_boundSphere.m_fRadius = std::max({
+        cm.m_boundSphere.m_fRadius,
+        cm.m_boundBox.m_vecMin.Magnitude(),
+        cm.m_boundBox.m_vecMax.Magnitude(),
+    });
+
+    if (firstSetup && handling.m_bForceGroundClearance && cd->m_nNumSpheres > 0) {
+        const float sphBottomMinZ = 0.25f - m_fHeightAboveRoad;
+        for (uint32 s = 0; s < cd->m_nNumSpheres; s++) {
+            auto& sph = cd->m_pSpheres[s];
+            const float sphBottomZ = sph.m_vecCenter.z - sph.m_fRadius;
+            if (sphBottomZ < sphBottomMinZ && sph.m_fRadius > 0.4f) {
+                sph.m_fRadius = std::max(0.4f, sphBottomZ);
+                sph.m_vecCenter.z = sphBottomZ + sph.m_fRadius;
+            }
+        }
+    }
 }
 
 // 0x6B8970
@@ -558,9 +814,30 @@ void CBike::SetupModelNodes() {
     CClumpModelInfo::FillFrameArray(m_pRwClump, m_aBikeNodes.data());
 }
 
-// 0x6B7080
+// 0x6B7080 — same logic as CAutomobile::PlayCarHorn
 void CBike::PlayCarHorn() {
-    plugin::CallMethod<0x6B7080, CBike*>(this);
+    if (m_nAlarmState && m_nAlarmState != -1 && GetStatus() != STATUS_WRECKED || m_HornCounter) {
+        return;
+    }
+
+    if (m_nCarHornTimer) {
+        m_nCarHornTimer -= 1;
+        return;
+    }
+
+    m_nCarHornTimer = static_cast<char>(CGeneral::GetRandomNumber() % 128 - 106);
+    if (const auto r = m_nCarHornTimer % 8; r < 4) {
+        if (r >= 2) {
+            if (m_pDriver && m_autoPilot.carCtrlFlags.bHonkAtCar) {
+                m_pDriver->Say(CTX_GLOBAL_BLOCKED);
+            }
+        }
+        m_HornCounter = 45;
+    } else {
+        if (m_pDriver) {
+            m_pDriver->Say(CTX_GLOBAL_BLOCKED);
+        }
+    }
 }
 
 // 0x6B7070
@@ -568,14 +845,112 @@ void CBike::SetupDamageAfterLoad() {
     // NOP
 }
 
-// 0x6B6950
+// 0x6B6950 — same structure as CAutomobile::DoBurstAndSoftGroundRatios, paired lines per axle (libGTASA)
 void CBike::DoBurstAndSoftGroundRatios() {
-    plugin::CallMethod<0x6B6950, CBike*>(this);
+    const auto& mi = *GetVehicleModelInfo();
+    const float speedToFwdRatio = std::fabs(DotProduct(m_vecMoveSpeed, GetForward()));
+
+    for (auto w = 0u; w < 2u; w++) {
+        const auto i = static_cast<int32>(w * 2);
+        const auto j = i + 1;
+        auto& ratioI = m_aWheelRatios[i];
+        auto& ratioJ = m_aWheelRatios[j];
+        const auto& cpI = m_aWheelColPoints[i];
+        const auto& cpJ = m_aWheelColPoints[j];
+
+        const auto GetRemainingSuspensionCompression = [&](int32 idx) {
+            return (m_fLineLength[idx] - m_fSuspensionLength[idx]) / m_fLineLength[idx];
+        };
+
+        const auto applyBoth = [&](float newI, float newJ) {
+            ratioI = newI;
+            ratioJ = newJ;
+        };
+
+        switch (static_cast<eCarWheelStatus>(m_nWheelStatus[w])) {
+        case eCarWheelStatus::WHEEL_STATUS_MISSING:
+            applyBoth(1.0f, 1.0f);
+            break;
+        case eCarWheelStatus::WHEEL_STATUS_BURST: {
+            const auto val = CGeneral::GetRandomNumberInRange(0, int32(speedToFwdRatio * 40.0f) + 98);
+            if (val < 100) {
+                const float add = GetRemainingSuspensionCompression(i) / 4.f;
+                applyBoth(std::min(1.0f, ratioI + add), std::min(1.0f, ratioJ + add));
+            }
+            break;
+        }
+        default: {
+            const auto& wheelCP = cpI;
+            const float pairRatio = std::min(ratioI, ratioJ);
+
+            if (pairRatio >= 1.0f
+                || g_surfaceInfos.GetAdhesionGroup(wheelCP.m_nSurfaceTypeB) != ADHESION_GROUP_SAND
+                || ModelIndices::IsRhino(m_nModelIndex))
+            {
+                if (pairRatio < 1.0f && wheelCP.m_nSurfaceTypeB == SURFACE_RAILTRACK) {
+                    const float wheelSize = w == 0 ? mi.m_fWheelSizeFront : mi.m_fWheelSizeRear;
+                    float wheelSizeFactor = 1.5f / (wheelSize / 2.0f);
+                    if (speedToFwdRatio > 0.3f) {
+                        wheelSizeFactor *= speedToFwdRatio / 0.3f;
+                    }
+
+                    const float wheelSizeInv = 1.0f / wheelSizeFactor;
+                    const float rotation = m_aWheelPitchAngles[w];
+                    const float wheelRotFactor = wheelSizeInv * rotation;
+                    const float wheelRotFactorFract = wheelRotFactor - std::floor(wheelRotFactor);
+
+                    const float wheelSpeed = m_aWheelAngularVelocity[w];
+                    const float timeSpeedRotFactor = (CTimer::GetTimeStep() * wheelSpeed + rotation) * wheelSizeInv;
+                    const float timeSpeedRotFactorFract = timeSpeedRotFactor - std::floor(timeSpeedRotFactor);
+
+                    if (wheelSpeed > 0.0f && timeSpeedRotFactorFract < wheelRotFactorFract
+                        || wheelSpeed < 0.0f && timeSpeedRotFactorFract > wheelRotFactorFract)
+                    {
+                        const float dec = GetRemainingSuspensionCompression(i) * 0.3f;
+                        applyBoth(
+                            std::max(0.2f, ratioI - dec),
+                            std::max(0.2f, ratioJ - dec)
+                        );
+                    }
+                }
+            } else {
+                float offroadFactor = 0.3f;
+                if (handlingFlags.bOffroadAbility2) {
+                    offroadFactor = 0.15f;
+                } else if (handlingFlags.bOffroadAbility) {
+                    offroadFactor = 0.2f;
+                }
+
+                float adhesionFactor = 1.0f - speedToFwdRatio / 0.3f * 0.7f - CWeather::WetRoads * 0.7f;
+                adhesionFactor = std::max(0.4f, adhesionFactor);
+
+                const float add = offroadFactor * GetRemainingSuspensionCompression(i) * adhesionFactor;
+                applyBoth(std::min(ratioI + add, 1.0f), std::min(ratioJ + add, 1.0f));
+            }
+            break;
+        }
+        }
+    }
+
+    m_aRatioHistory = m_aWheelRatios;
 }
 
-// 0x6B67E0
+// 0x6B67E0 (Android CBike::SetUpWheelColModel — two wheel spheres in vehicle space)
 bool CBike::SetUpWheelColModel(CColModel* wheelCol) {
-    return plugin::CallMethodAndReturn<bool, 0x6B67E0, CBike*, CColModel*>(this, wheelCol);
+    const auto* vehCm = GetColModel();
+    const auto* mi    = GetVehicleModelInfo();
+    auto*       wcd   = wheelCol->m_pColData;
+
+    wheelCol->m_boundBox    = vehCm->m_boundBox;
+    wheelCol->m_boundSphere = vehCm->m_boundSphere;
+
+    const CVector front = GetBikeWheelWorldPos(this, BIKE_WHEEL_FRONT);
+    const CVector rear  = GetBikeWheelWorldPos(this, BIKE_WHEEL_REAR);
+    wcd->m_pSpheres[0].Set(mi->m_fWheelSizeFront / 2.0f, front, SURFACE_RUBBER, 0xD);
+    wcd->m_pSpheres[1].Set(mi->m_fWheelSizeRear / 2.0f, rear, SURFACE_RUBBER, 0xF);
+
+    wcd->m_nNumSpheres = 2;
+    return true;
 }
 
 // 0x6B67B0

@@ -19,6 +19,7 @@
 #include "InterestingEvents.h"
 #include "VehicleRecording.h"
 #include "EventDanger.h"
+#include "PathFind.h"
 
 #include <Tasks/TaskTypes/TaskSimpleGangDriveBy.h>
 
@@ -6402,9 +6403,39 @@ void CAutomobile::FireTruckControl(CFire* fire) {
     CWaterCannons::UpdateOne((uint32)this, &newTurretPosition, &endPoint);
 }
 
-// 0x44D520
+// 0x44D520 — logic from Android `CAutomobile::HasCarStoppedBecauseOfLight` (pathfind.cpp) / PC thunk `0x44D520`
 bool CAutomobile::HasCarStoppedBecauseOfLight() {
-    return ((bool(__thiscall*)(CAutomobile*))0x44D520)(this); // TODO: Reverse
+    const uint8 infoByte = *reinterpret_cast<const uint8*>(&m_info);
+    if ((infoByte & 0xF0u) != 0x10u) {
+        return false;
+    }
+
+    const CNodeAddress oldNode = m_autoPilot.m_currentAddress;
+    const CNodeAddress newNode = m_autoPilot.m_startingRouteNode;
+
+    const auto linkShowsTrafficLight = [](CNodeAddress a, CNodeAddress b) {
+        if (!ThePaths.AreNodeAreasLoaded({ a, b })) {
+            return false;
+        }
+        CCarPathLinkAddress linkAddr = ThePaths.FindLinkBetweenNodes(a, b);
+        if (!linkAddr.IsValid()) {
+            return false;
+        }
+        return (ThePaths.GetCarPathLink(linkAddr).m_nTrafficLightState & 3u) != 0;
+    };
+
+    if (oldNode.IsValid() && newNode.IsValid()) {
+        if (linkShowsTrafficLight(oldNode, newNode)) {
+            return true;
+        }
+    }
+
+    const CNodeAddress veryOld = m_autoPilot.m_endingRouteNode;
+    if (!veryOld.IsValid() || veryOld.m_wAreaId == UINT16_MAX) {
+        return false;
+    }
+
+    return linkShowsTrafficLight(veryOld, oldNode);
 }
 
 /*!

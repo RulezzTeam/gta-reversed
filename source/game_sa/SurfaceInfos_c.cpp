@@ -616,6 +616,9 @@ bool SurfaceInfos_c::IsAudioConcrete(SurfaceId id)
 // 0x55EA50
 bool SurfaceInfos_c::IsAudioGrass(SurfaceId id)
 {
+    if (id >= m_surfaces.size()) {
+        return false;
+    }
     return m_surfaces[id].bIsAudioGrass;
 }
 
@@ -640,12 +643,18 @@ bool SurfaceInfos_c::IsAudioWood(SurfaceId id)
 // 0x55EAD0
 bool SurfaceInfos_c::IsAudioWater(SurfaceId id)
 {
+    if (id >= m_surfaces.size()) {
+        return false;
+    }
     return m_surfaces[id].bIsAudioWater;
 }
 
 // 0x55EAF0
 bool SurfaceInfos_c::IsAudioMetal(SurfaceId id)
 {
+    if (id >= m_surfaces.size()) {
+        return false;
+    }
     return m_surfaces[id].bIsAudioMetal;
 }
 

@@ -131,21 +131,21 @@ public:
     static void Post_SearchLightCone();
     static void SpecialHeliPreRender(); // dummy function
     static void SwitchPoliceHelis(bool enable);
-    static void SearchLightCone(int32 coronaIndex,
-                                CVector origin,
-                                CVector target,
-                                float targetRadius,
-                                float power,
+    static void SearchLightCone(int32 uniqueId,
+                                CVector position,
+                                CVector targetPos,
+                                float radius,
+                                float brightness,
                                 uint8 clipIfColliding,
-                                uint8 drawShadow,
-                                CVector& useless0,
-                                CVector& useless1,
-                                CVector& useless2,
-                                bool a11,
-                                float baseRadius,
-                                float a13,
-                                float a14,
-                                float a15);
+                                uint8 doGroundLight,
+                                CVector& pVecEllipseCentre,
+                                CVector& pVecEllipseForward,
+                                CVector& pVecEllipseSide,
+                                bool bFromScript,
+                                float topRadius,
+                                float normalX,
+                                float normalY,
+                                float normalZ);
     static CHeli* GenerateHeli(CPed* target, bool newsHeli);
     static void TestSniperCollision(CVector* origin, CVector* target);
     static void UpdateHelis();

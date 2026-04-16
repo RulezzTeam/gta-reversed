@@ -222,13 +222,13 @@ void CVehicle::InjectHooks() {
     RH_ScopedInstall(GetRopeHeightForHeli, 0x6D3D10);
     RH_ScopedInstall(SetRopeHeightForHeli, 0x6D3D30);
 
-    RH_ScopedGlobalOverloadedInstall(SetVehicleAtomicVisibilityCB, "Object", 0x6D2690, RwObject*(*)(RwObject*, void*), { .reversed = false });
+    RH_ScopedGlobalOverloadedInstall(SetVehicleAtomicVisibilityCB, "Object", 0x6D2690, RwObject*(*)(RwObject*, void*), { .reversed = true });
     RH_ScopedGlobalOverloadedInstall(SetVehicleAtomicVisibilityCB, "Frame", 0x6D26D0, RwFrame*(*)(RwFrame*, void*));
-    // RH_ScopedGlobalInstall(SetCompAlphaCB, 0x6D2950);
+    RH_ScopedGlobalInstall(SetCompAlphaCB, 0x6D2950, { .reversed = true });
     RH_ScopedGlobalInstall(IsVehiclePointerValid, 0x6E38F0);
     // RH_ScopedGlobalInstall(RemoveUpgradeCB, 0x6D3300);
     // RH_ScopedGlobalInstall(FindUpgradeCB, 0x6D3370);
-    RH_ScopedGlobalOverloadedInstall(RemoveObjectsCB, "Object", 0x6D33B0, RwObject*(*)(RwObject*, void*), { .reversed = false });
+    RH_ScopedGlobalOverloadedInstall(RemoveObjectsCB, "Object", 0x6D33B0, RwObject*(*)(RwObject*, void*), { .reversed = true });
     RH_ScopedGlobalOverloadedInstall(RemoveObjectsCB, "Frame", 0x6D3420, RwFrame*(*)(RwFrame*, void*));
     RH_ScopedGlobalInstall(CopyObjectsCB, 0x6D3450);
     // RH_ScopedGlobalInstall(FindReplacementUpgradeCB, 0x6D3490);
@@ -1887,9 +1887,19 @@ float CVehicle::HeightAboveCeiling(float height, eFlightModel flightModel) {
     }
 }
 
-// 0x6D2690
+// 0x6D2690 — Android `SetVehicleAtomicVisibilityCB_0x7ac20c` / PC `FUN_006d2690`
 RwObject* SetVehicleAtomicVisibilityCB(RwObject* object, void* data) {
-    return ((RwObject * (__cdecl*)(RwObject*, void*))0x6D2690)(object, data);
+    auto* atomic = reinterpret_cast<RpAtomic*>(object);
+    uint32 id = static_cast<uint32>(CVisibilityPlugins::GetAtomicId(atomic));
+    if ((id & 3u) == 0) {
+        return object;
+    }
+    id = static_cast<uint32>(CVisibilityPlugins::GetAtomicId(atomic));
+    const auto want = static_cast<uint32>(reinterpret_cast<uintptr_t>(data)) & 3u;
+    const bool visible = ((id & 3u) == want);
+    const RwUInt32 flags = RpAtomicGetFlags(atomic);
+    RpAtomicSetFlags(atomic, visible ? (flags | rpATOMICRENDER) : (flags & ~rpATOMICRENDER));
+    return object;
 }
 
 // 0x6D26D0
@@ -1943,9 +1953,10 @@ void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData* boatHandling, float f
         m_vecMoveSpeed.z *= vecSpeedMult.z;
 }
 
-// 0x6D2950
+// 0x6D2950 — Android `SetCompAlphaCB_0x7adb20`
 RpMaterial* SetCompAlphaCB(RpMaterial* material, void* data) {
-    return ((RpMaterial * (__cdecl*)(RpMaterial*, void*))0x6D2950)(material, data);
+    RpMaterialGetColor(material)->alpha = static_cast<RwUInt8>(reinterpret_cast<uintptr_t>(data));
+    return material;
 }
 
 // 0x6D2960
@@ -2275,9 +2286,28 @@ RpAtomic* FindUpgradeCB(RpAtomic* atomic, void* data) {
     return ((RpAtomic * (__cdecl*)(RpAtomic*, void*))0x6D3370)(atomic, data);
 }
 
-// 0x6D33B0
+// 0x6D33B0 — Android `RemoveObjectsCB_0x7b0da4`
 RwObject* RemoveObjectsCB(RwObject* object, void* data) {
-    return ((RwObject * (__cdecl*)(RwObject*, void*))0x6D33B0)(object, data);
+    if (RwObjectGetType(object) != rpATOMIC) {
+        return object;
+    }
+    auto* atomic = reinterpret_cast<RpAtomic*>(object);
+    const uint32 atomicId = static_cast<uint32>(CVisibilityPlugins::GetAtomicId(atomic));
+    *reinterpret_cast<uint32*>(data) = atomicId;
+    if (((atomicId >> 11u) & 1u) != 0) {
+        return object;
+    }
+    CBaseModelInfo* mi = CVisibilityPlugins::GetModelInfo(atomic);
+    RwFrame* frame = RpAtomicGetFrame(atomic);
+    RpClumpRemoveAtomic(atomic->clump, atomic);
+    RpAtomicDestroy(atomic);
+    if (CVisibilityPlugins::GetFrameHierarchyId(frame) == 0) {
+        RwFrameDestroy(frame);
+    }
+    if (mi) {
+        mi->RemoveRef();
+    }
+    return object;
 }
 
 // 0x6D3420

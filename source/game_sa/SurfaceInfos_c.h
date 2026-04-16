@@ -10,8 +10,9 @@ class SurfaceInfos_c {
 public:
     notsa::mdarray<float, 6, 6>                         m_adhesiveLimits;
     // fuck c*, they did shit
-    // sizeof of this class exactly 0x8F4, but then they enable *magic*
-    // and do m_surfaces[id < 195]
+    // sizeof of this class exactly 0x8F4. `m_surfaces` is indexed only by material ids from
+    // surface.dat (0 .. TOTAL_NUM_SURFACE_TYPES-1). Collision audio may pass `eSurfaceType`
+    // values >= TOTAL_NUM_SURFACE_TYPES (see AE_SURFACE_*); those must not index this array.
     std::array<SurfaceInfo_c, TOTAL_NUM_SURFACE_TYPES>  m_surfaces;
 
     static constexpr const char* cDefaultName = "DEFAULT"; // 0x85C658 😏
