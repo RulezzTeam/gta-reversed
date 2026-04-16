@@ -1,0 +1,17 @@
+/*
+ * Decompiled function
+ * Entry address: 0x4043e0
+ * Signature: undefined thunk_FUN_015700f0(void)
+ *
+ * --- Related symbols (see also pcode.md) ---
+ * TYPE: int | int
+ */
+
+byte thunk_FUN_015700f0(void)
+
+{
+  int in_ECX;
+  
+  return *(byte *)(in_ECX + 0x36) >> 3;
+}
+

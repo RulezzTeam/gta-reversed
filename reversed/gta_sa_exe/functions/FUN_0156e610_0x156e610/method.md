@@ -1,0 +1,54 @@
+# Function: `FUN_0156e610`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x156e610` |
+| **Signature** | `undefined FUN_0156e610(void)` |
+| **Return Type** | `undefined` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.HOODLUM` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+
+**Files:** [code.c](code.c) | [pcode.md](pcode.md)
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x156e610\n0x156e61a"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x156e610 | 0x156e61a | 0 | 0 |
+
+## Data Flow Graph (DFG)
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| return | ['(const, 0x0, 4)', '(register, 0x0, 1)' |
+
+## Reference Graph
+
+**Incoming:** 1 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x45c440` | thunk_FUN_0156e610 | — | UNCONDITIONAL_JUMP | No | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0xa43088` | — | FUN_0156e610 | — | READ | Yes | Yes |

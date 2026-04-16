@@ -1,0 +1,80 @@
+# Function: `FUN_00cc32ce`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0xcc32ce` |
+| **Signature** | `undefined FUN_00cc32ce(void)` |
+| **Return Type** | `undefined` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+
+**Files:** [code.c](code.c) | [pcode.md](pcode.md)
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0xcc32ce\n0xcc32ce"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0xcc32ce | 0xcc32ce | 0 | 0 |
+
+## Data Flow Graph (DFG)
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x155761e, 4) |
+| return | ['(const, 0x1, 4)'] |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    FUN_00cc32ce["FUN_00cc32ce"]
+    FUN_01154381_caller["FUN_01154381"]
+    FUN_01154381_caller --> FUN_00cc32ce
+    None_callee[""]
+    FUN_00cc32ce --->|"indirect"| None_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `FUN_01154381` | `—` | `0x1154381` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `(ram, 0x155761e, 4)` | `—` | `(ram, 0x155761e, 4)` | `0xcc32ce` | Yes | No |  |
+
+## Reference Graph
+
+**Incoming:** 3 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x11543bc` | FUN_01154381 | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x11543f5` | FUN_01154381 | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x1154b6f` | FUN_01154381 | — | UNCONDITIONAL_CALL | Yes | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0x155761e` | — | FUN_00cc32ce | — | INDIRECTION | No | Yes |

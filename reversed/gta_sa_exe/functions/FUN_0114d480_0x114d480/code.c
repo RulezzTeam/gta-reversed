@@ -1,0 +1,188 @@
+/*
+ * Decompiled function
+ * Entry address: 0x114d480
+ * Signature: undefined FUN_0114d480(void)
+ *
+ * --- Related symbols (see also pcode.md) ---
+ * CALLEE: FUN_0108a2d0 @ 0x108a2d0 | (global)
+ * CALLEE: FUN_0108a350 @ 0x108a350 | (global)
+ * CALLEE: ? @ (ram, 0x1557682, 4) | (global)
+ * CALLEE: operator_new @ 0x115c14d | (global)
+ * CALLEE: FUN_0114db30 @ 0x114db30 | (global)
+ * CALLEE: _memcpy @ 0x115b060 | (global)
+ * CALLEE: FUN_0108a3a0 @ 0x108a3a0 | (global)
+ * CALLEE: FUN_0108a430 @ 0x108a430 | (global)
+ * CALLEE: FUN_0108a480 @ 0x108a480 | (global)
+ * CALLEE: _memcmp @ 0x115c5b0 | (global)
+ * CALLEE: FUN_0108a500 @ 0x108a500 | (global)
+ * CALLEE: _memset @ 0x115ae00 | (global)
+ * CALLEE: FUN_0108a570 @ 0x108a570 | (global)
+ * CALLEE: FUN_0108a540 @ 0x108a540 | (global)
+ * CALLEE: _free @ 0x115be08 | (global)
+ * CALLEE: FUN_0108a310 @ 0x108a310 | (global)
+ * TYPE: uint | uint
+ * TYPE: int | int
+ * TYPE: char | char
+ * TYPE: undefined4 | undefined4
+ * TYPE: uint[3] | uint[3
+ * TYPE: void * | void
+ * TYPE: undefined * | undefined
+ * TYPE: byte | byte
+ * TYPE: uint[2] | uint[2
+ */
+
+uint FUN_0114d480(undefined4 param_1,int param_2,int param_3,int param_4)
+
+{
+  int iVar1;
+  uint uVar2;
+  uint extraout_EAX;
+  undefined1 auStack_7b4 [4];
+  uint uStack_7b0;
+  uint uStack_7ac;
+  undefined4 uStack_6a8;
+  undefined1 auStack_6a4 [4];
+  uint uStack_6a0;
+  uint uStack_69c;
+  uint uStack_598;
+  void *pvStack_594;
+  uint auStack_590 [2];
+  uint uStack_588;
+  uint uStack_584;
+  void *pvStack_484;
+  int iStack_480;
+  undefined4 uStack_47c;
+  void *pvStack_478;
+  undefined1 auStack_474 [4];
+  undefined1 auStack_470 [260];
+  uint auStack_36c [3];
+  int iStack_360;
+  byte bStack_359;
+  int iStack_358;
+  int iStack_354;
+  undefined4 uStack_350;
+  void *pvStack_34c;
+  int iStack_348;
+  undefined4 uStack_344;
+  void *pvStack_340;
+  uint auStack_33c [3];
+  int iStack_330;
+  byte bStack_329;
+  int iStack_328;
+  code *pcStack_324;
+  undefined1 auStack_320 [4];
+  int iStack_31c;
+  undefined4 uStack_318;
+  byte abStack_314 [256];
+  undefined1 auStack_214 [4];
+  byte abStack_210 [256];
+  undefined1 auStack_110 [4];
+  undefined1 auStack_10c [256];
+  char cStack_c;
+  char cStack_b;
+  
+  cStack_c = '\0';
+  cStack_b = '\0';
+  pcStack_324 = FUN_01153b90;
+  iStack_31c = FUN_0108a2d0(FUN_01153b90,auStack_320);
+  if (iStack_31c == 0) {
+    cStack_c = '\0';
+    iStack_31c = FUN_0108a350(pcStack_324,auStack_320,&uStack_318);
+    if (iStack_31c == 0) {
+      iStack_31c = 0;
+      for (iStack_328 = 0; iStack_328 < 8; iStack_328 = iStack_328 + 1) {
+        bStack_329 = 0;
+        for (iStack_330 = 0; iStack_330 < 8; iStack_330 = iStack_330 + 1) {
+          (*DAT_01557682)(auStack_33c);
+          bStack_329 = bStack_329 | (byte)((auStack_33c[0] & 1) << ((byte)iStack_330 & 0x1f));
+        }
+        abStack_210[iStack_328] = bStack_329;
+      }
+      pvStack_340 = operator_new(8);
+      if (pvStack_340 != (void *)0x0) {
+        uStack_344 = 8;
+        iStack_348 = FUN_0114db30(1,abStack_314,8,pvStack_340,&uStack_344);
+        if (iStack_348 == 0) {
+          _memcpy(abStack_314,pvStack_340,8);
+        }
+      }
+      pvStack_34c = operator_new(8);
+      if (pvStack_34c != (void *)0x0) {
+        uStack_350 = 8;
+        iStack_354 = FUN_0114db30(1,abStack_210,8,pvStack_34c,&uStack_350);
+        if (iStack_354 == 0) {
+          _memcpy(abStack_210,pvStack_34c,8);
+        }
+      }
+      iStack_31c = FUN_0108a3a0(pcStack_324,auStack_320,&uStack_318,auStack_214);
+      if (iStack_31c == 0) {
+        cStack_c = '\x01';
+      }
+    }
+    cStack_b = '\0';
+    for (iStack_358 = 0; iStack_358 < 8; iStack_358 = iStack_358 + 1) {
+      bStack_359 = 0;
+      for (iStack_360 = 0; iStack_360 < 8; iStack_360 = iStack_360 + 1) {
+        (*DAT_01557682)(auStack_36c);
+        bStack_359 = bStack_359 | (byte)((auStack_36c[0] & 1) << ((byte)iStack_360 & 0x1f));
+      }
+      abStack_314[iStack_358] = bStack_359;
+    }
+    uStack_318 = 8;
+    iStack_31c = FUN_0108a430(pcStack_324,auStack_320,&uStack_318);
+    if ((iStack_31c == 0) &&
+       (iStack_31c = FUN_0108a480(pcStack_324,auStack_320,auStack_474,auStack_110), iStack_31c == 0)
+       ) {
+      pvStack_478 = operator_new(8);
+      if (pvStack_478 != (void *)0x0) {
+        uStack_47c = 8;
+        iStack_480 = FUN_0114db30(2,auStack_470,8,pvStack_478,&uStack_47c);
+        if (iStack_480 == 0) {
+          _memcpy(auStack_470,pvStack_478,8);
+        }
+      }
+      iVar1 = _memcmp(auStack_470,abStack_314,8);
+      if (iVar1 == 0) {
+        cStack_b = '\x01';
+      }
+    }
+    if ((cStack_c != '\0') && (cStack_b != '\0')) {
+      iStack_31c = FUN_0108a500(pcStack_324,auStack_320);
+    }
+  }
+  if ((cStack_c == '\0') || (cStack_b == '\0')) {
+    uVar2 = 0;
+  }
+  else {
+    uStack_6a8 = 8;
+    FUN_0114db30(2,auStack_10c,8,&uStack_7b0,&uStack_6a8);
+    uStack_6a8 = 8;
+    FUN_0114db30(2,abStack_210,8,&uStack_6a0,&uStack_6a8);
+    uStack_588 = uStack_7b0 ^ uStack_6a0;
+    uStack_584 = uStack_7ac ^ uStack_69c;
+    _memset(auStack_7b4,0,0x104);
+    _memset(auStack_6a4,0,0x104);
+    auStack_590[0] = param_2 + 0xb;
+    pvStack_484 = operator_new(auStack_590[0]);
+    uStack_598 = param_4 + 0xb;
+    pvStack_594 = operator_new(uStack_598);
+    FUN_0108a570(1,&uStack_588,8,param_1,param_2,pvStack_484,auStack_590);
+    iStack_31c = FUN_0108a540(pcStack_324,auStack_320,pvStack_484,auStack_590[0],pvStack_594,
+                              &uStack_598);
+    if (param_3 != 0) {
+      iStack_31c = FUN_0108a570(2,&uStack_588,8,pvStack_594,uStack_598,param_3,&param_4);
+    }
+    _free(pvStack_484);
+    _free(pvStack_594);
+    if (iStack_31c == 0) {
+      iStack_31c = FUN_0108a310(pcStack_324,auStack_320);
+      _memset(&pcStack_324,0,0x31c);
+      uVar2 = 1;
+    }
+    else {
+      uVar2 = extraout_EAX & 0xffffff00;
+    }
+  }
+  return uVar2;
+}
+

@@ -1,0 +1,108 @@
+# Function: `FUN_0052d200`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x52d200` |
+| **Signature** | `undefined FUN_0052d200(void)` |
+| **Return Type** | `undefined` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+
+**Files:** [code.c](code.c) | [pcode.md](pcode.md)
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 6 | **Edges:** 8
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x52d200\n0x52d207"]
+    BB1["Block 1\n0x52d209\n0x52d20c"]
+    BB2["Block 2\n0x52d210\n0x52d210"]
+    BB3["Block 3\n0x52d218\n0x52d24b"]
+    BB4["Block 4\n0x52d24d\n0x52d251"]
+    BB5["Block 5\n0x52d254\n0x52d255"]
+    BB0 -->|"branch false"| BB5
+    BB0 -->|"branch true"| BB1
+    BB1 -->|"fallthrough"| BB2
+    BB2 -->|"fallthrough"| BB3
+    BB3 -->|"branch false"| BB4
+    BB3 -->|"branch true"| BB3
+    BB4 -->|"branch false"| BB5
+    BB4 -->|"branch true"| BB2
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x52d200 | 0x52d207 | 0 | 2 |
+| 1 | 0x52d209 | 0x52d20c | 1 | 1 |
+| 2 | 0x52d210 | 0x52d210 | 2 | 1 |
+| 3 | 0x52d218 | 0x52d24b | 2 | 2 |
+| 4 | 0x52d24d | 0x52d251 | 1 | 2 |
+| 5 | 0x52d254 | 0x52d255 | 2 | 0 |
+
+## SSA Variables
+
+| Variable | Kind | SSA Instances |
+| --- | --- | --- |
+| `iVar1` | local | 1 |
+| `iVar2` | local | 3 |
+| `param_1` | param | 6 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | param_1 | int |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x538970, 8) |
+| call_arg | callee: (ram, 0x538970, 8) |
+| return | ['(const, 0x0, 4)'] |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    FUN_0052d200["FUN_0052d200"]
+    FUN_0057c660_caller["FUN_0057c660"]
+    FUN_0057c660_caller --> FUN_0052d200
+    FUN_00538970_callee["FUN_00538970"]
+    FUN_0052d200 -->|"call"| FUN_00538970_callee
+    FUN_00538970_callee["FUN_00538970"]
+    FUN_0052d200 -->|"call"| FUN_00538970_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `FUN_0057c660` | `—` | `0x57c660` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `FUN_00538970` | `—` | `0x538970` | `0x52d220` | No | No |  |
+| `FUN_00538970` | `—` | `0x538970` | `0x52d237` | No | No |  |
+
+## Reference Graph
+
+**Incoming:** 1 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x57c6ad` | FUN_0057c660 | — | UNCONDITIONAL_CALL | Yes | Yes |

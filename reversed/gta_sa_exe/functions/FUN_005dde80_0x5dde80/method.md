@@ -1,0 +1,75 @@
+# Function: `FUN_005dde80`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x5dde80` |
+| **Signature** | `undefined FUN_005dde80(void)` |
+| **Return Type** | `undefined` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+
+**Files:** [code.c](code.c) | [pcode.md](pcode.md)
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x5dde80\n0x5dde82"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x5dde80 | 0x5dde82 | 0 | 0 |
+
+## Data Flow Graph (DFG)
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x403cdd, 8) |
+| return | ['(const, 0x0, 8)'] |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    FUN_005dde80["FUN_005dde80"]
+    FUN_0068e950_caller["FUN_0068e950"]
+    FUN_0068e950_caller --> FUN_005dde80
+    FUN_00403cdd_callee["FUN_00403cdd"]
+    FUN_005dde80 -->|"call"| FUN_00403cdd_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `FUN_0068e950` | `—` | `0x68e950` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `FUN_00403cdd` | `—` | `0x403cdd` | `0x5dde82` | No | No |  |
+
+## Reference Graph
+
+**Incoming:** 4 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x68ea70` | FUN_0068e950 | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x68de82` | — | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x68df01` | — | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x68e912` | — | — | UNCONDITIONAL_CALL | Yes | Yes |

@@ -1,0 +1,129 @@
+# Function: `__ismbcspace`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x146ce1b` |
+| **Signature** | `int __ismbcspace(uint _Ch)` |
+| **Return Type** | `int` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.data` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+
+**Files:** [code.c](code.c) | [pcode.md](pcode.md)
+
+## Original Comments
+
+```
+Library Function - Single Match
+ __ismbcspace
+
+Library: Visual Studio 2003 Release
+```
+
+## Parameters
+
+| # | Name | Type | Storage |
+| --- | --- | --- | --- |
+| 0 | _Ch | uint | stack[4] |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 8 | **Edges:** 10
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x146ce1b\n0x146ce28"]
+    BB1["Block 1\n0x146ce88\n0x146ceaa"]
+    BB2["Block 2\n0x146ce2a\n0x146ce4a"]
+    BB3["Block 3\n0x146ce50\n0x146ce74"]
+    BB4["Block 4\n0x146ce76\n0x146ce7b"]
+    BB5["Block 5\n0x146ce7d\n0x146ce81"]
+    BB6["Block 6\n0x146ce83\n0x146ce87"]
+    BB7["Block 7\n0x146ce4c\n0x146ce4f"]
+    BB0 -->|"branch false"| BB2
+    BB0 -->|"branch true"| BB1
+    BB2 -->|"branch false"| BB7
+    BB2 -->|"branch true"| BB3
+    BB3 -->|"branch false"| BB7
+    BB3 -->|"branch true"| BB4
+    BB4 -->|"branch false"| BB7
+    BB4 -->|"branch true"| BB5
+    BB5 -->|"branch false"| BB7
+    BB5 -->|"branch true"| BB6
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x146ce1b | 0x146ce28 | 0 | 2 |
+| 1 | 0x146ce88 | 0x146ceaa | 1 | 0 |
+| 2 | 0x146ce2a | 0x146ce4a | 1 | 2 |
+| 3 | 0x146ce50 | 0x146ce74 | 1 | 2 |
+| 4 | 0x146ce76 | 0x146ce7b | 1 | 2 |
+| 5 | 0x146ce7d | 0x146ce81 | 1 | 2 |
+| 6 | 0x146ce83 | 0x146ce87 | 1 | 0 |
+| 7 | 0x146ce4c | 0x146ce4f | 4 | 0 |
+
+## SSA Variables
+
+| Variable | Kind | SSA Instances |
+| --- | --- | --- |
+| `BVar3` | local | 1 |
+| `_Ch` | param | 3 |
+| `uStack_8` | local | 2 |
+| `uVar1` | local | 1 |
+| `uVar2` | local | 1 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | _Ch | uint |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| return | ['(const, 0x0, 4)', '(register, 0x0, 4)' |
+| call_arg | callee: (ram, 0x146eda6, 8) |
+| return | ['(const, 0x0, 4)', '(register, 0x0, 4)' |
+| return | ['(const, 0x0, 4)', '(register, 0x0, 4)' |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    __ismbcspace["__ismbcspace"]
+    _atol_caller["_atol"]
+    _atol_caller --> __ismbcspace
+    ___crtGetStringTypeA_callee["___crtGetStringTypeA"]
+    __ismbcspace -->|"call"| ___crtGetStringTypeA_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `_atol` | `—` | `0x1469ae9` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `___crtGetStringTypeA` | `—` | `0x146eda6` | `0x146ce6a` | No | No |  |
+
+## Reference Graph
+
+**Incoming:** 1 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x1469af5` | _atol | — | UNCONDITIONAL_CALL | Yes | Yes |

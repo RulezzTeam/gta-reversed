@@ -1,0 +1,87 @@
+# Function: `FUN_01021920`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x1021920` |
+| **Signature** | `undefined FUN_01021920(void)` |
+| **Return Type** | `undefined` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+
+**Files:** [code.c](code.c) | [pcode.md](pcode.md)
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x1021920\n0x1021949"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x1021920 | 0x1021949 | 0 | 0 |
+
+## SSA Variables
+
+| Variable | Kind | SSA Instances |
+| --- | --- | --- |
+| `in_ECX` | local | 1 |
+| `uVar1` | local | 2 |
+
+## Data Flow Graph (DFG)
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x1243570, 8) |
+| call_arg | callee: (ram, 0xcc1320, 8) |
+| call_arg | callee: (ram, 0x1021970, 8) |
+| return | ['(const, 0x0, 4)', '(register, 0x0, 4)' |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    FUN_01021920["FUN_01021920"]
+    FUN_010214c0_caller["FUN_010214c0"]
+    FUN_010214c0_caller --> FUN_01021920
+    allocator___callee["allocator<>"]
+    FUN_01021920 -->|"call"| allocator___callee
+    _String_val___callee["_String_val<>"]
+    FUN_01021920 -->|"call"| _String_val___callee
+    FUN_01021970_callee["FUN_01021970"]
+    FUN_01021920 -->|"call"| FUN_01021970_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `FUN_010214c0` | `—` | `0x10214c0` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `allocator<>` | `—` | `0x1243570` | `0x102192c` | No | No |  |
+| `_String_val<>` | `—` | `0xcc1320` | `0x1021934` | No | No |  |
+| `FUN_01021970` | `—` | `0x1021970` | `0x102193e` | No | No |  |
+
+## Reference Graph
+
+**Incoming:** 1 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x10214cd` | FUN_010214c0 | — | UNCONDITIONAL_CALL | Yes | Yes |

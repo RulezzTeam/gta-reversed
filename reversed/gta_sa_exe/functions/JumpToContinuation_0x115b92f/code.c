@@ -1,0 +1,26 @@
+/*
+ * Decompiled function
+ * Entry address: 0x115b92f
+ * Signature: void _JumpToContinuation(void * param_1, EHRegistrationNode * param_2)
+ *
+ * --- Related symbols (see also pcode.md) ---
+ * CALLEE: ? @ (stack, 0x4, 4) | (global)
+ * TYPE: void * | void
+ * TYPE: EHRegistrationNode * | EHRegistrationNode
+ */
+
+/* Library Function - Single Match
+    void __stdcall _JumpToContinuation(void *,struct EHRegistrationNode *)
+   
+   Library: Visual Studio 2003 Release */
+
+void _JumpToContinuation(void *param_1,EHRegistrationNode *param_2)
+
+{
+  ExceptionList = *(void **)ExceptionList;
+                    /* WARNING: Could not recover jumptable at 0x0115b958. Too many branches */
+                    /* WARNING: Treating indirect jump as call */
+  (*param_1)();
+  return;
+}
+

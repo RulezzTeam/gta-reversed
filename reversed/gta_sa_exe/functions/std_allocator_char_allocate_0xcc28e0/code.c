@@ -1,0 +1,28 @@
+/*
+ * Decompiled function
+ * Entry address: 0xcc28e0
+ * Qualified namespace: std::allocator<char>
+ * Class / struct (namespace): allocator<char>
+ * Signature: char * allocate(allocator<char> * this, uint param_1)
+ *
+ * --- Related symbols (see also pcode.md) ---
+ * CALLEE: _Allocate<char> @ 0xcc2ab0 | std
+ * TYPE: char * | char
+ * TYPE: allocator<char> * | allocator<char>
+ * TYPE: uint | uint
+ */
+
+/* Library Function - Single Match
+    public: char * __thiscall std::allocator<char>::allocate(unsigned int)
+   
+   Library: Visual Studio 2003 Debug */
+
+char * __thiscall std::allocator<char>::allocate(allocator<char> *this,uint param_1)
+
+{
+  char *pcVar1;
+  
+  pcVar1 = _Allocate<char>(param_1,(char *)0x0);
+  return pcVar1;
+}
+

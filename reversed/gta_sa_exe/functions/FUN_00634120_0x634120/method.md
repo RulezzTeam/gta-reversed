@@ -1,0 +1,69 @@
+# Function: `FUN_00634120`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x634120` |
+| **Signature** | `undefined FUN_00634120(void)` |
+| **Return Type** | `undefined` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+
+**Files:** [code.c](code.c) | [pcode.md](pcode.md)
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x634120\n0x634123"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x634120 | 0x634123 | 0 | 0 |
+
+## SSA Variables
+
+| Variable | Kind | SSA Instances |
+| --- | --- | --- |
+| `in_ECX` | local | 1 |
+
+## Data Flow Graph (DFG)
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| return | ['(const, 0x0, 4)', '(register, 0x0, 4)' |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    FUN_00634120["FUN_00634120"]
+    FUN_006181d0_caller["FUN_006181d0"]
+    FUN_006181d0_caller --> FUN_00634120
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `FUN_006181d0` | `—` | `0x6181d0` |
+
+## Reference Graph
+
+**Incoming:** 1 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x6181f7` | FUN_006181d0 | — | UNCONDITIONAL_CALL | Yes | Yes |

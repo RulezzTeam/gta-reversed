@@ -1,0 +1,74 @@
+# Function: `FUN_00e771b7`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0xe771b7` |
+| **Signature** | `undefined FUN_00e771b7(void)` |
+| **Return Type** | `undefined` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+
+**Files:** [code.c](code.c) | [pcode.md](pcode.md)
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 3 | **Edges:** 2
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0xe771b7\n0xe771f3"]
+    BB1["Block 1\n0xe77205\n0xe77213"]
+    BB2["Block 2\n0xe771f5\n0xe77203"]
+    BB0 -->|"branch false"| BB1
+    BB0 -->|"branch true"| BB2
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0xe771b7 | 0xe771f3 | 0 | 2 |
+| 1 | 0xe77205 | 0xe77213 | 1 | 0 |
+| 2 | 0xe771f5 | 0xe77203 | 1 | 0 |
+
+## SSA Variables
+
+| Variable | Kind | SSA Instances |
+| --- | --- | --- |
+| `pcVar1` | local | 1 |
+| `uVar2` | local | 1 |
+| `unaff_EBP` | local | 1 |
+
+## Data Flow Graph (DFG)
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (unique, 0x1000002f, 4) |
+| call_arg | callee: (register, 0x0, 4) |
+| global_write | addr: (unique, 0x6800, 4) |
+| return | ['(const, 0x0, 4)'] |
+| return | ['(const, 0x0, 4)'] |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    FUN_00e771b7["FUN_00e771b7"]
+    None_callee[""]
+    FUN_00e771b7 --->|"indirect"| None_callee
+    None_callee[""]
+    FUN_00e771b7 --->|"indirect"| None_callee
+```
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `(unique, 0x1000002f, 4)` | `—` | `(unique, 0x1000002f, 4)` | `0xe771bf` | Yes | No |  |
+| `(register, 0x0, 4)` | `—` | `(register, 0x0, 4)` | `0xe771c5` | Yes | No |  |

@@ -1,0 +1,40 @@
+# P-code Listing: `__NLG_Notify1`
+
+> **Function:** `__NLG_Notify1` | **Entry:** `0x14b0df1` | **Total ops:** 7
+
+See [method.md](method.md) for CFG, call graph, and semantic analysis.
+See [code.c](code.c) for the decompiled C source.
+
+## Related symbols & dependencies
+
+_Inferred from decompilation: callees resolved in P-code, 
+and data types attached to local/high symbols. Addresses are 
+image addresses as in Ghidra._
+
+### Types (locals / high symbols)
+
+| Type string | Normalized name | Type doc link |
+| --- | --- | --- |
+| undefined4 | undefined4 | — |
+
+## P-code Operations
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x14b0e04` | **COPY** | `(ram, 0x41bcf0, 4)` | `(register, 0x4, 4)` | Direct copy/assignment of a value |
+| | | | | | |
+| 1 | `0x14b0e07` | **COPY** | `(ram, 0x41bcec, 4)` | `(register, 0x0, 4)` | Direct copy/assignment of a value |
+| | | | | | |
+| 2 | `0x14b0e0a` | **COPY** | `(ram, 0x41bcf4, 4)` | `(register, 0x14, 4)` | Direct copy/assignment of a value |
+| | | | | | |
+| 3 | `0x14b0e0f` | **RETURN** | `` | `(const, 0x0, 4)` | Return from current function |
+| 4 | `0x14b0e0f` | **COPY** | `(ram, 0x41bcec, 4)` | `(ram, 0x41bcec, 4)` | Direct copy/assignment of a value |
+| 5 | `0x14b0e0f` | **COPY** | `(ram, 0x41bcf0, 4)` | `(ram, 0x41bcf0, 4)` | Direct copy/assignment of a value |
+| 6 | `0x14b0e0f` | **COPY** | `(ram, 0x41bcf4, 4)` | `(ram, 0x41bcf4, 4)` | Direct copy/assignment of a value |
+
+## Mnemonic Quick Reference
+
+| Mnemonic | Description |
+| -------- | ----------- |
+| **COPY** | Direct copy/assignment of a value |
+| **RETURN** | Return from current function |

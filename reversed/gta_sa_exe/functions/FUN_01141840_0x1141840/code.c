@@ -1,0 +1,32 @@
+/*
+ * Decompiled function
+ * Entry address: 0x1141840
+ * Signature: undefined FUN_01141840(void)
+ *
+ * --- Related symbols (see also pcode.md) ---
+ * CALLEE: FUN_01141800 @ 0x1141800 | (global)
+ * TYPE: int | int
+ * TYPE: undefined4 | undefined4
+ * TYPE: void * | void
+ * TYPE: undefined1 * | undefined1
+ */
+
+int FUN_01141840(int param_1,int param_2,int param_3)
+
+{
+  void *pvStack_10;
+  undefined1 *puStack_c;
+  undefined4 uStack_8;
+  
+  puStack_c = &LAB_012c1b60;
+  pvStack_10 = ExceptionList;
+  uStack_8 = 0;
+  ExceptionList = &pvStack_10;
+  for (; param_1 != param_2; param_1 = param_1 + 8) {
+    FUN_01141800(param_3,param_1);
+    param_3 = param_3 + 8;
+  }
+  ExceptionList = pvStack_10;
+  return param_3;
+}
+

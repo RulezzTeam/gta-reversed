@@ -1,0 +1,31 @@
+/*
+ * Decompiled function
+ * Entry address: 0x5ede50
+ * Signature: undefined FUN_005ede50(void)
+ *
+ * --- Related symbols (see also pcode.md) ---
+ * CALLEE: FUN_005ed750 @ 0x5ed750 | (global)
+ * TYPE: int * | int
+ * TYPE: undefined4 | undefined4
+ */
+
+void FUN_005ede50(int *param_1,int param_2,undefined4 param_3)
+
+{
+  int in_ECX;
+  int iVar1;
+  
+  iVar1 = *(int *)(in_ECX + 4);
+  if (iVar1 != 0) {
+    if ((*(int *)(in_ECX + 8) - iVar1) / 0xc != 0) {
+      iVar1 = (param_2 - iVar1) / 0xc;
+      goto LAB_005ede95;
+    }
+  }
+  iVar1 = 0;
+LAB_005ede95:
+  FUN_005ed750(param_2,1,param_3);
+  *param_1 = *(int *)(in_ECX + 4) + iVar1 * 0xc;
+  return;
+}
+

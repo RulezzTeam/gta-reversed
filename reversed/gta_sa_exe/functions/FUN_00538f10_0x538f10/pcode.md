@@ -1,0 +1,69 @@
+# P-code Listing: `FUN_00538f10`
+
+> **Function:** `FUN_00538f10` | **Entry:** `0x538f10` | **Total ops:** 19
+
+See [method.md](method.md) for CFG, call graph, and semantic analysis.
+See [code.c](code.c) for the decompiled C source.
+
+## Related symbols & dependencies
+
+_Inferred from decompilation: callees resolved in P-code, 
+and data types attached to local/high symbols. Addresses are 
+image addresses as in Ghidra._
+
+### Types (locals / high symbols)
+
+| Type string | Normalized name | Type doc link |
+| --- | --- | --- |
+| int | int | — |
+| byte * | byte | — |
+
+## P-code Operations
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x538f11` | **COPY** | `(register, 0x0, 4)` | `(const, 0x0, 4)` | Direct copy/assignment of a value |
+| | | | | | |
+| 1 | `0x538f15` | **COPY** | `(register, 0x18, 4)` | `(const, 0x3c, 4)` | Direct copy/assignment of a value |
+| | | | | | |
+| 2 | `0x538f20` | **LOAD** | `(unique, 0x17000, 1)` | `(const, 0x1a1, 4), (register, 0x8, 4)` | Load value from memory address |
+| 3 | `0x538f20` | **MULTIEQUAL** | `(register, 0x0, 4)` | `(register, 0x0, 4), (register, 0x0, 4)` | SSA phi-node: merge values from multiple contro... |
+| 4 | `0x538f20` | **MULTIEQUAL** | `(register, 0x8, 4)` | `(register, 0x4, 4), (register, 0x8, 4)` | SSA phi-node: merge values from multiple contro... |
+| 5 | `0x538f20` | **MULTIEQUAL** | `(register, 0x18, 4)` | `(register, 0x18, 4), (register, 0x18, 4)` | SSA phi-node: merge values from multiple contro... |
+| | | | | | |
+| 6 | `0x538f22` | **INT_AND** | `(unique, 0xada00, 1)` | `(unique, 0x17000, 1), (const, 0x1, 1)` | Bitwise AND |
+| 7 | `0x538f22` | **INT_NOTEQUAL** | `(register, 0x206, 1)` | `(unique, 0xada00, 1), (const, 0x0, 1)` | Integer inequality comparison (!=) |
+| | | | | | |
+| 8 | `0x538f25` | **CBRANCH** | `` | `(ram, 0x538f2d, 1), (register, 0x206, 1)` | Conditional branch based on boolean condition |
+| | | | | | |
+| 9 | `0x538f27` | **INT_AND** | `(unique, 0xada00, 1)` | `(unique, 0x17000, 1), (const, 0x2, 1)` | Bitwise AND |
+| 10 | `0x538f27` | **INT_EQUAL** | `(register, 0x206, 1)` | `(unique, 0xada00, 1), (const, 0x0, 1)` | Integer equality comparison (==) |
+| | | | | | |
+| 11 | `0x538f2a` | **CBRANCH** | `` | `(ram, 0x538f2d, 1), (register, 0x206, 1)` | Conditional branch based on boolean condition |
+| | | | | | |
+| 12 | `0x538f2c` | **INT_ADD** | `(register, 0x0, 4)` | `(register, 0x0, 4), (const, 0x1, 4)` | Integer addition |
+| | | | | | |
+| 13 | `0x538f2d` | **PTRADD** | `(register, 0x8, 4)` | `(register, 0x8, 4), (const, 0x28, 4), (const, 0x1, 4)` | Pointer arithmetic with element-size scaling |
+| 14 | `0x538f2d` | **MULTIEQUAL** | `(register, 0x0, 4)` | `(register, 0x0, 4), (register, 0x0, 4), (register, 0x0, 4)` | SSA phi-node: merge values from multiple contro... |
+| | | | | | |
+| 15 | `0x538f30` | **INT_ADD** | `(register, 0x18, 4)` | `(register, 0x18, 4), (const, 0xffffffff, 4)` | Integer addition |
+| 16 | `0x538f30` | **INT_NOTEQUAL** | `(register, 0x206, 1)` | `(register, 0x18, 4), (const, 0x0, 4)` | Integer inequality comparison (!=) |
+| | | | | | |
+| 17 | `0x538f31` | **CBRANCH** | `` | `(ram, 0x538f20, 1), (register, 0x206, 1)` | Conditional branch based on boolean condition |
+| | | | | | |
+| 18 | `0x538f34` | **RETURN** | `` | `(const, 0x0, 4), (register, 0x0, 4)` | Return from current function |
+
+## Mnemonic Quick Reference
+
+| Mnemonic | Description |
+| -------- | ----------- |
+| **COPY** | Direct copy/assignment of a value |
+| **LOAD** | Load value from memory address |
+| **MULTIEQUAL** | SSA phi-node: merge values from multiple control-flow paths |
+| **INT_AND** | Bitwise AND |
+| **INT_NOTEQUAL** | Integer inequality comparison (!=) |
+| **CBRANCH** | Conditional branch based on boolean condition |
+| **INT_EQUAL** | Integer equality comparison (==) |
+| **INT_ADD** | Integer addition |
+| **PTRADD** | Pointer arithmetic with element-size scaling |
+| **RETURN** | Return from current function |

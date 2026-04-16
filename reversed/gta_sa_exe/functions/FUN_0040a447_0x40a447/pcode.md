@@ -1,0 +1,32 @@
+# P-code Listing: `FUN_0040a447`
+
+> **Function:** `FUN_0040a447` | **Entry:** `0x40a447` | **Total ops:** 2
+
+See [method.md](method.md) for CFG, call graph, and semantic analysis.
+See [code.c](code.c) for the decompiled C source.
+
+## Related symbols & dependencies
+
+_Inferred from decompilation: callees resolved in P-code, 
+and data types attached to local/high symbols. Addresses are 
+image addresses as in Ghidra._
+
+### Callees (P-code CALL targets)
+
+| Callee | Address | Owner / class | Doc (if resolved) | Indirect? |
+| --- | --- | --- | --- | --- |
+| `FUN_00571317` | `0x571317` | — | [method.md](../FUN_00571317_0x571317/method.md) | No |
+
+## P-code Operations
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x40a44e` | **CALL** | `` | `(ram, 0x571317, 8)` | Direct function call |
+| 1 | `0x40a44e` | **RETURN** | `` | `(const, 0x0, 8)` | Return from current function |
+
+## Mnemonic Quick Reference
+
+| Mnemonic | Description |
+| -------- | ----------- |
+| **CALL** | Direct function call |
+| **RETURN** | Return from current function |

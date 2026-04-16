@@ -1,0 +1,130 @@
+# Function: `_fflush`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x1469e63` |
+| **Signature** | `int _fflush(FILE * _File)` |
+| **Return Type** | `int` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.data` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+
+**Files:** [code.c](code.c) | [pcode.md](pcode.md)
+
+## Original Comments
+
+```
+Library Function - Single Match
+ _fflush
+
+Library: Visual Studio 2003 Release
+```
+
+## Parameters
+
+| # | Name | Type | Storage |
+| --- | --- | --- | --- |
+| 0 | _File | FILE * | stack[4] |
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 7 | **Edges:** 6
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x1469e63\n0x1469e6a"]
+    BB1["Block 1\n0x1469e75\n0x1469e7e"]
+    BB2["Block 2\n0x1469e85\n0x1469e89"]
+    BB3["Block 3\n0x1469e9a\n0x1469e9d"]
+    BB4["Block 4\n0x1469e8b\n0x1469e99"]
+    BB5["Block 5\n0x1469e80\n0x1469e84"]
+    BB6["Block 6\n0x1469e6c\n0x1469e74"]
+    BB0 -->|"branch false"| BB1
+    BB0 -->|"branch true"| BB6
+    BB1 -->|"branch false"| BB2
+    BB1 -->|"branch true"| BB5
+    BB2 -->|"branch false"| BB3
+    BB2 -->|"branch true"| BB4
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x1469e63 | 0x1469e6a | 0 | 2 |
+| 1 | 0x1469e75 | 0x1469e7e | 1 | 2 |
+| 2 | 0x1469e85 | 0x1469e89 | 1 | 2 |
+| 3 | 0x1469e9a | 0x1469e9d | 1 | 0 |
+| 4 | 0x1469e8b | 0x1469e99 | 1 | 0 |
+| 5 | 0x1469e80 | 0x1469e84 | 1 | 0 |
+| 6 | 0x1469e6c | 0x1469e74 | 1 | 0 |
+
+## SSA Variables
+
+| Variable | Kind | SSA Instances |
+| --- | --- | --- |
+| `_File` | param | 1 |
+| `iVar1` | local | 3 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | _File | FILE * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x1469e9e, 8) |
+| return | ['(const, 0x0, 4)', '(register, 0x0, 4)' |
+| call_arg | callee: (ram, 0x1469e06, 8) |
+| return | ['(const, 0x0, 4)', '(register, 0x0, 4)' |
+| call_arg | callee: (ram, 0x146e116, 8) |
+| return | ['(const, 0x0, 4)', '(register, 0x0, 4)' |
+| return | ['(const, 0x0, 4)', '(register, 0x0, 4)' |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    _fflush["_fflush"]
+    flsall_caller["flsall"]
+    flsall_caller --> _fflush
+    flsall_callee["flsall"]
+    _fflush -->|"call"| flsall_callee
+    __flush_callee["__flush"]
+    _fflush -->|"call"| __flush_callee
+    __commit_callee["__commit"]
+    _fflush -->|"call"| __commit_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `flsall` | `—` | `0x1469e9e` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `flsall` | `—` | `0x1469e9e` | `0x1469e6d` | No | No |  |
+| `__flush` | `—` | `0x1469e06` | `0x1469e76` | No | No |  |
+| `__commit` | `—` | `0x146e116` | `0x1469e8e` | No | No |  |
+
+## Reference Graph
+
+**Incoming:** 2 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x1469ecb` | flsall | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x1469ee6` | flsall | — | UNCONDITIONAL_CALL | Yes | Yes |

@@ -1,0 +1,33 @@
+# P-code Listing: `__ctrlfp`
+
+> **Function:** `__ctrlfp` | **Entry:** `0x82e8a7` | **Total ops:** 2
+
+See [method.md](method.md) for CFG, call graph, and semantic analysis.
+See [code.c](code.c) for the decompiled C source.
+
+## Related symbols & dependencies
+
+_Inferred from decompilation: callees resolved in P-code, 
+and data types attached to local/high symbols. Addresses are 
+image addresses as in Ghidra._
+
+### Types (locals / high symbols)
+
+| Type string | Normalized name | Type doc link |
+| --- | --- | --- |
+| short | short | — |
+
+## P-code Operations
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x82e8c5` | **INT_SEXT** | `(register, 0x0, 4)` | `(register, 0x10a0, 2)` | Sign-extend integer to a larger bit-width |
+| | | | | | |
+| 1 | `0x82e8ca` | **RETURN** | `` | `(const, 0x0, 4), (register, 0x0, 4)` | Return from current function |
+
+## Mnemonic Quick Reference
+
+| Mnemonic | Description |
+| -------- | ----------- |
+| **INT_SEXT** | Sign-extend integer to a larger bit-width |
+| **RETURN** | Return from current function |

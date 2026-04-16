@@ -1,0 +1,58 @@
+# P-code Listing: `FUN_005d42e0`
+
+> **Function:** `FUN_005d42e0` | **Entry:** `0x5d42e0` | **Total ops:** 9
+
+See [method.md](method.md) for CFG, call graph, and semantic analysis.
+See [code.c](code.c) for the decompiled C source.
+
+## Related symbols & dependencies
+
+_Inferred from decompilation: callees resolved in P-code, 
+and data types attached to local/high symbols. Addresses are 
+image addresses as in Ghidra._
+
+### Callees (P-code CALL targets)
+
+| Callee | Address | Owner / class | Doc (if resolved) | Indirect? |
+| --- | --- | --- | --- | --- |
+| `FUN_005d1300` | `0x5d1300` | — | [method.md](../FUN_005d1300_0x5d1300/method.md) | No |
+
+### Types (locals / high symbols)
+
+| Type string | Normalized name | Type doc link |
+| --- | --- | --- |
+| undefined1 * | undefined1 | — |
+
+## P-code Operations
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x5d42e1` | **PTRSUB** | `(register, 0x18, 4)` | `(const, 0x0, 4), (const, 0xc80258, 4)` | Pointer subtraction or struct field offset access |
+| | | | | | |
+| 1 | `0x5d42e6` | **MULTIEQUAL** | `(register, 0x18, 4)` | `(register, 0x18, 4), (register, 0x18, 4)` | SSA phi-node: merge values from multiple contro... |
+| | | | | | |
+| 2 | `0x5d42e9` | **CALL** | `` | `(ram, 0x5d1300, 8), (register, 0x18, 4), (const, 0x1c, 4)` | Direct function call |
+| | | | | | |
+| 3 | `0x5d42ee` | **PTRADD** | `(register, 0x18, 4)` | `(register, 0x18, 4), (const, 0x1c, 4), (const, 0x1, 4)` | Pointer arithmetic with element-size scaling |
+| | | | | | |
+| 4 | `0x5d42fa` | **INT_SLESS** | `(unique, 0x18700, 1)` | `(unique, 0x10000019, 4), (const, 0xc802e4, 4)` | Signed integer less-than (<) |
+| 5 | `0x5d42fa` | **CBRANCH** | `` | `(ram, 0x5d42e6, 1), (unique, 0x18700, 1)` | Conditional branch based on boolean condition |
+| 6 | `0x5d42fa` | **CAST** | `(unique, 0x10000019, 4)` | `(register, 0x18, 4)` | Type cast without changing bit representation |
+| | | | | | |
+| 7 | `0x5d42fc` | **COPY** | `(register, 0x0, 1)` | `(const, 0x1, 1)` | Direct copy/assignment of a value |
+| | | | | | |
+| 8 | `0x5d42ff` | **RETURN** | `` | `(const, 0x0, 4), (register, 0x0, 1)` | Return from current function |
+
+## Mnemonic Quick Reference
+
+| Mnemonic | Description |
+| -------- | ----------- |
+| **PTRSUB** | Pointer subtraction or struct field offset access |
+| **MULTIEQUAL** | SSA phi-node: merge values from multiple control-flow paths |
+| **CALL** | Direct function call |
+| **PTRADD** | Pointer arithmetic with element-size scaling |
+| **INT_SLESS** | Signed integer less-than (<) |
+| **CBRANCH** | Conditional branch based on boolean condition |
+| **CAST** | Type cast without changing bit representation |
+| **COPY** | Direct copy/assignment of a value |
+| **RETURN** | Return from current function |

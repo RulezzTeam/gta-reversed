@@ -1,0 +1,134 @@
+/*
+ * Decompiled function
+ * Entry address: 0x52d260
+ * Signature: undefined FUN_0052d260(void)
+ *
+ * --- Related symbols (see also pcode.md) ---
+ * CALLEE: FUN_00718600 @ 0x718600 | (global)
+ * CALLEE: FUN_0069db70 @ 0x69db70 | (global)
+ * TYPE: int | int
+ */
+
+void FUN_0052d260(void)
+
+{
+  int in_ECX;
+  undefined1 auStack_28 [40];
+  
+  FUN_00718600("PED_LOOKBEHIND",auStack_28);
+  FUN_0069db70(in_ECX + 0x454,auStack_28,0x28);
+  FUN_00718600("PED_CYCLE_WEAPON_LEFT",auStack_28);
+  FUN_0069db70(in_ECX + 0x29c,auStack_28,0x28);
+  FUN_00718600("PED_CYCLE_WEAPON_RIGHT",auStack_28);
+  FUN_0069db70(in_ECX + 0x274,auStack_28,0x28);
+  FUN_00718600("PED_LOCK_TARGET",auStack_28);
+  FUN_0069db70(in_ECX + 0x92c,auStack_28,0x28);
+  FUN_00718600("PED_JUMPING",auStack_28);
+  FUN_0069db70(in_ECX + 0x404,auStack_28,0x28);
+  FUN_00718600("PED_SPRINT",auStack_28);
+  FUN_0069db70(in_ECX + 0x42c,auStack_28,0x28);
+  FUN_00718600("SNEAK_ABOUT",auStack_28);
+  FUN_0069db70(in_ECX + 0x4cc,auStack_28,0x28);
+  FUN_00718600("PED_CYCLE_TARGET_LEFT",auStack_28);
+  FUN_0069db70(in_ECX + 0x8b4,auStack_28,0x28);
+  FUN_00718600("PED_CYCLE_TARGET_RIGHT",auStack_28);
+  FUN_0069db70(in_ECX + 0x8dc,auStack_28,0x28);
+  FUN_00718600("PED_LOCK_TARGET",auStack_28);
+  FUN_0069db70(in_ECX + 0x92c,auStack_28,0x28);
+  FUN_00718600("PED_CENTER_CAMERA_BEHIND_PLAYER",auStack_28);
+  FUN_0069db70(in_ECX + 0x904,auStack_28,0x28);
+  FUN_00718600("VEHICLE_LOOKBEHIND",auStack_28);
+  FUN_0069db70(in_ECX + 0x7c4,auStack_28,0x28);
+  FUN_00718600("PED_DUCK",auStack_28);
+  FUN_0069db70(in_ECX + 0x47c,auStack_28,0x28);
+  FUN_00718600("PED_ANSWER_PHONE",auStack_28);
+  FUN_0069db70(in_ECX + 0x4a4,auStack_28,0x28);
+  FUN_00718600("VEHICLE_STEERLEFT",auStack_28);
+  FUN_0069db70(in_ECX + 0x544,auStack_28,0x28);
+  FUN_00718600("VEHICLE_STEERRIGHT",auStack_28);
+  FUN_0069db70(in_ECX + 0x56c,auStack_28,0x28);
+  FUN_00718600("VEHICLE_STEERUP",auStack_28);
+  FUN_0069db70(in_ECX + 0x594,auStack_28,0x28);
+  FUN_00718600("VEHICLE_STEERDOWN",auStack_28);
+  FUN_0069db70(in_ECX + 0x5bc,auStack_28,0x28);
+  FUN_00718600("VEHICLE_LOOKLEFT",auStack_28);
+  FUN_0069db70(in_ECX + 0x774,auStack_28,0x28);
+  FUN_00718600("VEHICLE_LOOKRIGHT",auStack_28);
+  FUN_0069db70(in_ECX + 0x79c,auStack_28,0x28);
+  FUN_00718600("VEHICLE_MOUSELOOK",auStack_28);
+  FUN_0069db70(in_ECX + 0x7ec,auStack_28,0x28);
+  FUN_00718600("VEHICLE_HORN",auStack_28);
+  FUN_0069db70(in_ECX + 0x6ac,auStack_28,0x28);
+  FUN_00718600("VEHICLE_HANDBRAKE",auStack_28);
+  FUN_0069db70(in_ECX + 0x6fc,auStack_28,0x28);
+  FUN_00718600("VEHICLE_ACCELERATE",auStack_28);
+  FUN_0069db70(in_ECX + 0x5e4,auStack_28,0x28);
+  FUN_00718600("VEHICLE_BRAKE",auStack_28);
+  FUN_0069db70(in_ECX + 0x60c,auStack_28,0x28);
+  FUN_00718600("VEHICLE_RADIO_STATION_UP",auStack_28);
+  FUN_0069db70(in_ECX + 0x634,auStack_28,0x28);
+  FUN_00718600("VEHICLE_RADIO_STATION_DOWN",auStack_28);
+  FUN_0069db70(in_ECX + 0x65c,auStack_28,0x28);
+  FUN_00718600("TOGGLE_SUBMISSIONS",auStack_28);
+  FUN_0069db70(in_ECX + 0x6d4,auStack_28,0x28);
+  FUN_00718600("PED_SNIPER_ZOOM_IN",auStack_28);
+  FUN_0069db70(in_ECX + 0x364,auStack_28,0x28);
+  FUN_00718600("PED_SNIPER_ZOOM_OUT",auStack_28);
+  FUN_0069db70(in_ECX + 0x38c,auStack_28,0x28);
+  FUN_00718600("PED_1RST_PERSON_LOOK_LEFT",auStack_28);
+  FUN_0069db70(in_ECX + 0x724,auStack_28,0x28);
+  FUN_00718600("PED_1RST_PERSON_LOOK_RIGHT",auStack_28);
+  FUN_0069db70(in_ECX + 0x74c,auStack_28,0x28);
+  FUN_00718600("PED_1RST_PERSON_LOOK_UP",auStack_28);
+  FUN_0069db70(in_ECX + 0xa1c,auStack_28,0x28);
+  FUN_00718600("PED_1RST_PERSON_LOOK_DOWN",auStack_28);
+  FUN_0069db70(in_ECX + 0xa44,auStack_28,0x28);
+  FUN_00718600("SHOW_MOUSE_POINTER_TOGGLE",auStack_28);
+  FUN_0069db70(in_ECX + 0xb0c,auStack_28,0x28);
+  FUN_00718600("CAMERA_CHANGE_VIEW_ALL_SITUATIONS",auStack_28);
+  FUN_0069db70(in_ECX + 0x3dc,auStack_28,0x28);
+  FUN_00718600("PED_FIREWEAPON",auStack_28);
+  FUN_0069db70(in_ECX + 0x224,auStack_28,0x28);
+  FUN_00718600("PED_FIREWEAPON_ALT",auStack_28);
+  FUN_0069db70(in_ECX + 0x24c,auStack_28,0x28);
+  FUN_00718600("VEHICLE_FIREWEAPON",auStack_28);
+  FUN_0069db70(in_ECX + 0x4f4,auStack_28,0x28);
+  FUN_00718600("VEHICLE_FIREWEAPON_ALT",auStack_28);
+  FUN_0069db70(in_ECX + 0x51c,auStack_28,0x28);
+  FUN_00718600("VEHICLE_ENTER_EXIT",auStack_28);
+  FUN_0069db70(in_ECX + 0x3b4,auStack_28,0x28);
+  FUN_00718600("CONVERSATION_NO",auStack_28);
+  FUN_0069db70(in_ECX + 0x9a4,auStack_28,0x28);
+  FUN_00718600("CONVERSATION_YES",auStack_28);
+  FUN_0069db70(in_ECX + 0x97c,auStack_28,0x28);
+  FUN_00718600("GROUP_CONTROL_FWD",auStack_28);
+  FUN_0069db70(in_ECX + 0x9cc,auStack_28,0x28);
+  FUN_00718600("GROUP_CONTROL_BWD",auStack_28);
+  FUN_0069db70(in_ECX + 0x9f4,auStack_28,0x28);
+  FUN_00718600("GO_LEFT",auStack_28);
+  FUN_0069db70(in_ECX + 0x314,auStack_28,0x28);
+  FUN_00718600("GO_RIGHT",auStack_28);
+  FUN_0069db70(in_ECX + 0x33c,auStack_28,0x28);
+  FUN_00718600("GO_FORWARD",auStack_28);
+  FUN_0069db70(in_ECX + 0x2c4,auStack_28,0x28);
+  FUN_00718600("GO_BACK",auStack_28);
+  FUN_0069db70(in_ECX + 0x2ec,auStack_28,0x28);
+  FUN_00718600("VEHICLE_TURRETLEFT",auStack_28);
+  FUN_0069db70(in_ECX + 0x814,auStack_28,0x28);
+  FUN_00718600("VEHICLE_TURRETRIGHT",auStack_28);
+  FUN_0069db70(in_ECX + 0x83c,auStack_28,0x28);
+  FUN_00718600("VEHICLE_TURRETUP",auStack_28);
+  FUN_0069db70(in_ECX + 0x864,auStack_28,0x28);
+  FUN_00718600("VEHICLE_TURRETDOWN",auStack_28);
+  FUN_0069db70(in_ECX + 0x88c,auStack_28,0x28);
+  FUN_00718600("NETWORK_TALK",auStack_28);
+  FUN_0069db70(in_ECX + 0x954,auStack_28,0x28);
+  FUN_00718600("TOGGLE_DPAD",auStack_28);
+  FUN_0069db70(in_ECX + 0xa94,auStack_28,0x28);
+  FUN_00718600("SWITCH_DEBUG_CAM_ON",auStack_28);
+  FUN_0069db70(in_ECX + 0xabc,auStack_28,0x28);
+  FUN_00718600("TAKE_SCREEN_SHOT",auStack_28);
+  FUN_0069db70(in_ECX + 0xae4,auStack_28,0x28);
+  return;
+}
+

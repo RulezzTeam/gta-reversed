@@ -1,0 +1,91 @@
+# Function: `FUN_01097510`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x1097510` |
+| **Signature** | `undefined FUN_01097510(void)` |
+| **Return Type** | `undefined` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+
+**Files:** [code.c](code.c) | [pcode.md](pcode.md)
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x1097510\n0x1097537"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x1097510 | 0x1097537 | 0 | 0 |
+
+## SSA Variables
+
+| Variable | Kind | SSA Instances |
+| --- | --- | --- |
+| `in_ECX` | local | 1 |
+| `param_1` | param | 1 |
+| `uVar1` | local | 1 |
+
+## Data Flow Graph (DFG)
+
+### Data Sources
+
+| Kind | Name | Type |
+| --- | --- | --- |
+| parameter | param_1 | undefined4 * |
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| call_arg | callee: (ram, 0x1097710, 8) |
+| global_write | addr: (stack, 0x4, 4) |
+| return | ['(const, 0x0, 4)', '(register, 0x0, 4)' |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    FUN_01097510["FUN_01097510"]
+    FUN_01097380_caller["FUN_01097380"]
+    FUN_01097380_caller --> FUN_01097510
+    FUN_012a71a0_caller["FUN_012a71a0"]
+    FUN_012a71a0_caller --> FUN_01097510
+    FUN_01097710_callee["FUN_01097710"]
+    FUN_01097510 -->|"call"| FUN_01097710_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `FUN_01097380` | `—` | `0x1097380` |
+| `FUN_012a71a0` | `—` | `0x12a71a0` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `FUN_01097710` | `—` | `0x1097710` | `0x1097524` | No | No |  |
+
+## Reference Graph
+
+**Incoming:** 2 | **Outgoing:** 0
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x10973b2` | FUN_01097380 | — | UNCONDITIONAL_CALL | Yes | Yes |
+| `0x12a71cb` | FUN_012a71a0 | — | UNCONDITIONAL_CALL | Yes | Yes |

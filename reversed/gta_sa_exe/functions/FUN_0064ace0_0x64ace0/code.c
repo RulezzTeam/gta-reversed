@@ -1,0 +1,21 @@
+/*
+ * Decompiled function
+ * Entry address: 0x64ace0
+ * Signature: undefined FUN_0064ace0(void)
+ *
+ * --- Related symbols (see also pcode.md) ---
+ * CALLEE: FUN_00645ee0 @ 0x645ee0 | (global)
+ * CALLEE: FUN_0061a5b0 @ 0x61a5b0 | (global)
+ * TYPE: byte | byte
+ */
+
+void FUN_0064ace0(byte param_1)
+
+{
+  FUN_00645ee0();
+  if ((param_1 & 1) != 0) {
+    FUN_0061a5b0();
+  }
+  return;
+}
+

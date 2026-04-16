@@ -1,0 +1,59 @@
+# P-code Listing: `FUN_0045a1b0`
+
+> **Function:** `FUN_0045a1b0` | **Entry:** `0x45a1b0` | **Total ops:** 10
+
+See [method.md](method.md) for CFG, call graph, and semantic analysis.
+See [code.c](code.c) for the decompiled C source.
+
+## Related symbols & dependencies
+
+_Inferred from decompilation: callees resolved in P-code, 
+and data types attached to local/high symbols. Addresses are 
+image addresses as in Ghidra._
+
+### Callees (P-code CALL targets)
+
+| Callee | Address | Owner / class | Doc (if resolved) | Indirect? |
+| --- | --- | --- | --- | --- |
+| `FUN_00459390` | `0x459390` | — | [method.md](../FUN_00459390_0x459390/method.md) | No |
+
+### Types (locals / high symbols)
+
+| Type string | Normalized name | Type doc link |
+| --- | --- | --- |
+| undefined4 * | undefined4 | — |
+
+## P-code Operations
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x45a1b0` | **PTRSUB** | `(register, 0x0, 4)` | `(const, 0x0, 4), (const, 0x97d884, 4)` | Pointer subtraction or struct field offset access |
+| | | | | | |
+| 1 | `0x45a1b5` | **BRANCH** | `` | `(ram, 0x45a1c0, 1)` | Unconditional jump to target address |
+| | | | | | |
+| 2 | `0x45a1c0` | **STORE** | `` | `(const, 0x1a1, 4), (register, 0x0, 4), (const, 0x0, 4)` | Store value to memory address |
+| 3 | `0x45a1c0` | **MULTIEQUAL** | `(register, 0x0, 4)` | `(register, 0x0, 4), (register, 0x0, 4)` | SSA phi-node: merge values from multiple contro... |
+| | | | | | |
+| 4 | `0x45a1c6` | **PTRADD** | `(register, 0x0, 4)` | `(register, 0x0, 4), (const, 0x4, 4), (const, 0x4, 4)` | Pointer arithmetic with element-size scaling |
+| | | | | | |
+| 5 | `0x45a1ce` | **INT_SLESS** | `(unique, 0x18700, 1)` | `(unique, 0x1000000d, 4), (const, 0x97f634, 4)` | Signed integer less-than (<) |
+| 6 | `0x45a1ce` | **CBRANCH** | `` | `(ram, 0x45a1c0, 1), (unique, 0x18700, 1)` | Conditional branch based on boolean condition |
+| 7 | `0x45a1ce` | **CAST** | `(unique, 0x1000000d, 4)` | `(register, 0x0, 4)` | Type cast without changing bit representation |
+| | | | | | |
+| 8 | `0x45a1d0` | **CALL** | `` | `(ram, 0x459390, 8)` | Direct function call |
+| 9 | `0x45a1d0` | **RETURN** | `` | `(const, 0x0, 8)` | Return from current function |
+
+## Mnemonic Quick Reference
+
+| Mnemonic | Description |
+| -------- | ----------- |
+| **PTRSUB** | Pointer subtraction or struct field offset access |
+| **BRANCH** | Unconditional jump to target address |
+| **STORE** | Store value to memory address |
+| **MULTIEQUAL** | SSA phi-node: merge values from multiple control-flow paths |
+| **PTRADD** | Pointer arithmetic with element-size scaling |
+| **INT_SLESS** | Signed integer less-than (<) |
+| **CBRANCH** | Conditional branch based on boolean condition |
+| **CAST** | Type cast without changing bit representation |
+| **CALL** | Direct function call |
+| **RETURN** | Return from current function |

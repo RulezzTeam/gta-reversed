@@ -1,0 +1,24 @@
+/*
+ * Decompiled function
+ * Entry address: 0x5ec1f0
+ * Signature: undefined FUN_005ec1f0(void)
+ *
+ * --- Related symbols (see also pcode.md) ---
+ * CALLEE: _free @ 0x8214bd | (global)
+ * CALLEE: FUN_0040a22c @ 0x40a22c | (global)
+ * TYPE: int | int
+ */
+
+void FUN_005ec1f0(void)
+
+{
+  int in_ECX;
+  
+  if (*(void **)(in_ECX + 4) != (void *)0x0) {
+                    /* WARNING: Subroutine does not return */
+    _free(*(void **)(in_ECX + 4));
+  }
+  FUN_0040a22c();
+  return;
+}
+

@@ -1,0 +1,46 @@
+/*
+ * Decompiled function
+ * Entry address: 0x5c2730
+ * Signature: undefined FUN_005c2730(void)
+ *
+ * --- Related symbols (see also pcode.md) ---
+ * CALLEE: ? @ (unique, 0x17200, 4) | (global)
+ * TYPE: undefined4 | undefined4
+ * TYPE: uint | uint
+ * TYPE: int * | int
+ */
+
+void FUN_005c2730(int *param_1,undefined4 param_2,uint param_3)
+
+{
+  int *piVar1;
+  uint uVar2;
+  
+  piVar1 = param_1;
+  if (param_1[5] != 0x65) {
+    *(undefined4 *)(*param_1 + 0x14) = 0x14;
+    *(int *)(*param_1 + 0x18) = param_1[5];
+    (**(code **)*param_1)(param_1);
+  }
+  if ((uint)piVar1[8] <= (uint)piVar1[0x34]) {
+    *(undefined4 *)(*piVar1 + 0x14) = 0x7b;
+    (**(code **)(*piVar1 + 4))(piVar1,0xffffffff);
+  }
+  if (piVar1[2] != 0) {
+    *(int *)(piVar1[2] + 4) = piVar1[0x34];
+    *(int *)(piVar1[2] + 8) = piVar1[8];
+    (**(code **)piVar1[2])(piVar1);
+  }
+  if (*(char *)(piVar1[0x4f] + 0xc) != '\0') {
+    (**(code **)(piVar1[0x4f] + 4))(piVar1);
+  }
+  uVar2 = param_3;
+  if ((uint)(piVar1[8] - piVar1[0x34]) < param_3) {
+    uVar2 = piVar1[8] - piVar1[0x34];
+  }
+  param_1 = (int *)0x0;
+  (**(code **)(piVar1[0x50] + 4))(piVar1,param_2,&param_1,uVar2);
+  piVar1[0x34] = piVar1[0x34] + (int)param_1;
+  return;
+}
+

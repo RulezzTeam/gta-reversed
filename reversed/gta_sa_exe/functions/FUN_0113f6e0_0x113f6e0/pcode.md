@@ -1,0 +1,70 @@
+# P-code Listing: `FUN_0113f6e0`
+
+> **Function:** `FUN_0113f6e0` | **Entry:** `0x113f6e0` | **Total ops:** 20
+
+See [method.md](method.md) for CFG, call graph, and semantic analysis.
+See [code.c](code.c) for the decompiled C source.
+
+## Related symbols & dependencies
+
+_Inferred from decompilation: callees resolved in P-code, 
+and data types attached to local/high symbols. Addresses are 
+image addresses as in Ghidra._
+
+### Callees (P-code CALL targets)
+
+| Callee | Address | Owner / class | Doc (if resolved) | Indirect? |
+| --- | --- | --- | --- | --- |
+| `FUN_00e3bdb0` | `0xe3bdb0` | — | [method.md](../FUN_00e3bdb0_0xe3bdb0/method.md) | No |
+| `FUN_0113f740` | `0x113f740` | — | [method.md](../FUN_0113f740_0x113f740/method.md) | No |
+
+### Types (locals / high symbols)
+
+| Type string | Normalized name | Type doc link |
+| --- | --- | --- |
+| undefined1 * | undefined1 | — |
+| undefined4 | undefined4 | — |
+| void * | void | — |
+
+## P-code Operations
+
+| Seq | Address | Mnemonic | Output | Inputs | Description |
+| --- | ------- | -------- | ------ | ------ | ----------- |
+| 0 | `0x113f6e3` | **COPY** | `(stack, 0xfffffffffffffff8, 4)` | `(const, 0xffffffff, 4)` | Direct copy/assignment of a value |
+| | | | | | |
+| 1 | `0x113f6e5` | **PTRSUB** | `(stack, 0xfffffffffffffff4, 4)` | `(const, 0x0, 4), (const, 0x12c1abe, 4)` | Pointer subtraction or struct field offset access |
+| | | | | | |
+| 2 | `0x113f6f0` | **COPY** | `(stack, 0xfffffffffffffff0, 4)` | `(ram, 0xffdff000, 4)` | Direct copy/assignment of a value |
+| 3 | `0x113f6f0` | **PTRSUB** | `(register, 0x10, 4)` | `(register, 0x10, 4), (const, 0xfffffff0, 4)` | Pointer subtraction or struct field offset access |
+| | | | | | |
+| 4 | `0x113f707` | **CALL** | `` | `(ram, 0xe3bdb0, 8), (const, 0x0, 4)` | Direct function call |
+| 5 | `0x113f707` | **INDIRECT** | `(ram, 0xffdff000, 4)` | `(unique, 0x10000032, 4), (const, 0x2a, 4)` | Indirect effect: value implicitly modified thro... |
+| 6 | `0x113f707` | **INDIRECT** | `(stack, 0xfffffffffffffff0, 4)` | `(stack, 0xfffffffffffffff0, 4), (const, 0x2a, 4)` | Indirect effect: value implicitly modified thro... |
+| 7 | `0x113f707` | **INDIRECT** | `(stack, 0xfffffffffffffff4, 4)` | `(stack, 0xfffffffffffffff4, 4), (const, 0x2a, 4)` | Indirect effect: value implicitly modified thro... |
+| 8 | `0x113f707` | **INDIRECT** | `(stack, 0xfffffffffffffff8, 4)` | `(stack, 0xfffffffffffffff8, 4), (const, 0x2a, 4)` | Indirect effect: value implicitly modified thro... |
+| 9 | `0x113f707` | **COPY** | `(unique, 0x10000032, 4)` | `(register, 0x10, 4)` | Direct copy/assignment of a value |
+| | | | | | |
+| 10 | `0x113f70c` | **COPY** | `(stack, 0xfffffffffffffff8, 4)` | `(const, 0x0, 4)` | Direct copy/assignment of a value |
+| | | | | | |
+| 11 | `0x113f71a` | **CALL** | `` | `(ram, 0x113f740, 8), (stack, 0x4, 4)` | Direct function call |
+| 12 | `0x113f71a` | **INDIRECT** | `(ram, 0xffdff000, 4)` | `(ram, 0xffdff000, 4), (const, 0x39, 4)` | Indirect effect: value implicitly modified thro... |
+| 13 | `0x113f71a` | **INDIRECT** | `(stack, 0xfffffffffffffff0, 4)` | `(stack, 0xfffffffffffffff0, 4), (const, 0x39, 4)` | Indirect effect: value implicitly modified thro... |
+| 14 | `0x113f71a` | **INDIRECT** | `(stack, 0xfffffffffffffff4, 4)` | `(stack, 0xfffffffffffffff4, 4), (const, 0x39, 4)` | Indirect effect: value implicitly modified thro... |
+| 15 | `0x113f71a` | **INDIRECT** | `(stack, 0xfffffffffffffff8, 4)` | `(stack, 0xfffffffffffffff8, 4), (const, 0x39, 4)` | Indirect effect: value implicitly modified thro... |
+| | | | | | |
+| 16 | `0x113f726` | **COPY** | `(register, 0x0, 4)` | `(register, 0x4, 4)` | Direct copy/assignment of a value |
+| | | | | | |
+| 17 | `0x113f72c` | **COPY** | `(ram, 0xffdff000, 4)` | `(stack, 0xfffffffffffffff0, 4)` | Direct copy/assignment of a value |
+| | | | | | |
+| 18 | `0x113f736` | **RETURN** | `` | `(const, 0x0, 4), (register, 0x0, 4)` | Return from current function |
+| 19 | `0x113f736` | **COPY** | `(ram, 0xffdff000, 4)` | `(ram, 0xffdff000, 4)` | Direct copy/assignment of a value |
+
+## Mnemonic Quick Reference
+
+| Mnemonic | Description |
+| -------- | ----------- |
+| **COPY** | Direct copy/assignment of a value |
+| **PTRSUB** | Pointer subtraction or struct field offset access |
+| **CALL** | Direct function call |
+| **INDIRECT** | Indirect effect: value implicitly modified through pointer or call |
+| **RETURN** | Return from current function |

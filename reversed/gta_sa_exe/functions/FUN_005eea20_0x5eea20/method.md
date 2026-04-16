@@ -1,0 +1,85 @@
+# Function: `FUN_005eea20`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x5eea20` |
+| **Signature** | `undefined FUN_005eea20(void)` |
+| **Return Type** | `undefined` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.text` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+
+**Files:** [code.c](code.c) | [pcode.md](pcode.md)
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 1 | **Edges:** 0
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x5eea20\n0x5eea26"]
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x5eea20 | 0x5eea26 | 0 | 0 |
+
+## SSA Variables
+
+| Variable | Kind | SSA Instances |
+| --- | --- | --- |
+| `in_ECX` | local | 1 |
+
+## Data Flow Graph (DFG)
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| global_write | addr: (register, 0x4, 4) |
+| call_arg | callee: (ram, 0x5ec410, 8) |
+| return | ['(const, 0x0, 8)'] |
+
+## Call Graph
+
+```mermaid
+flowchart LR
+    FUN_005eea20["FUN_005eea20"]
+    FUN_005ee9d0_caller["FUN_005ee9d0"]
+    FUN_005ee9d0_caller --> FUN_005eea20
+    FUN_005ec410_callee["FUN_005ec410"]
+    FUN_005eea20 -->|"call"| FUN_005ec410_callee
+```
+
+### Called By (Callers)
+
+| Caller | Owner / Namespace | Address |
+| --- | --- | --- |
+| `FUN_005ee9d0` | `—` | `0x5ee9d0` |
+
+### Calls (Callees) — from P-code analysis
+
+| Callee | Owner / Namespace | Address | Call Site | Indirect? | Thunk? | Thunk Target |
+| --- | --- | --- | --- | --- | --- | --- |
+| `FUN_005ec410` | `—` | `0x5ec410` | `0x5eea26` | No | No |  |
+
+## Reference Graph
+
+**Incoming:** 1 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x5ee9d4` | FUN_005ee9d0 | — | UNCONDITIONAL_CALL | Yes | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0x86c5e4` | — | FUN_005eea20 | — | DATA | Yes | Yes |

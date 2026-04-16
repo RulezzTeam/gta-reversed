@@ -1,0 +1,65 @@
+/*
+ * Decompiled function
+ * Entry address: 0x5cfac0
+ * Signature: undefined FUN_005cfac0(void)
+ *
+ * --- Related symbols (see also pcode.md) ---
+ * CALLEE: ? @ (unique, 0x17200, 4) | (global)
+ * CALLEE: FUN_005c6b50 @ 0x5c6b50 | (global)
+ * TYPE: undefined4 * | undefined4
+ * TYPE: char | char
+ * TYPE: uint | uint
+ * TYPE: int * | int
+ */
+
+void FUN_005cfac0(int *param_1)
+
+{
+  int iVar1;
+  undefined4 *puVar2;
+  char cVar3;
+  uint uVar4;
+  
+  iVar1 = param_1[5];
+  if ((iVar1 == 0x65) || (iVar1 == 0x66)) {
+    if ((uint)param_1[0x34] < (uint)param_1[8]) {
+      *(undefined4 *)(*param_1 + 0x14) = 0x43;
+      (**(code **)*param_1)(param_1);
+    }
+    (**(code **)(param_1[0x4f] + 8))(param_1);
+  }
+  else if (iVar1 != 0x67) {
+    *(undefined4 *)(*param_1 + 0x14) = 0x14;
+    *(int *)(*param_1 + 0x18) = param_1[5];
+    (**(code **)*param_1)(param_1);
+  }
+  puVar2 = (undefined4 *)param_1[0x4f];
+  cVar3 = *(char *)((int)puVar2 + 0xd);
+  while (cVar3 == '\0') {
+    (*(code *)*puVar2)(param_1);
+    uVar4 = 0;
+    if (param_1[0x38] != 0) {
+      do {
+        if (param_1[2] != 0) {
+          *(uint *)(param_1[2] + 4) = uVar4;
+          *(int *)(param_1[2] + 8) = param_1[0x38];
+          (**(code **)param_1[2])(param_1);
+        }
+        cVar3 = (**(code **)(param_1[0x52] + 4))(param_1,0);
+        if (cVar3 == '\0') {
+          *(undefined4 *)(*param_1 + 0x14) = 0x18;
+          (**(code **)*param_1)(param_1);
+        }
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < (uint)param_1[0x38]);
+    }
+    (**(code **)(param_1[0x4f] + 8))(param_1);
+    puVar2 = (undefined4 *)param_1[0x4f];
+    cVar3 = *(char *)((int)puVar2 + 0xd);
+  }
+  (**(code **)(param_1[0x53] + 0xc))(param_1);
+  (**(code **)(param_1[6] + 0x10))(param_1);
+  FUN_005c6b50(param_1);
+  return;
+}
+

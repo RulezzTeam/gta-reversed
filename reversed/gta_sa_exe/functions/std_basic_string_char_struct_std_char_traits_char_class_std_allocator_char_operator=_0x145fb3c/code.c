@@ -1,0 +1,32 @@
+/*
+ * Decompiled function
+ * Entry address: 0x145fb3c
+ * Qualified namespace: std::basic_string<char,struct_std::char_traits<char>,class_std::allocator<char>_>
+ * Class / struct (namespace): basic_string<char,struct_std::char_traits<char>,class_std::allocator<char>_>
+ * Signature: basic_string<char,struct_std::char_traits<char>,class_std::allocator<char>_> * operator=(basic_string<char,struct_std::char_traits<char>,class_std::allocator<char>_> * this, char * param_1)
+ *
+ * --- Related symbols (see also pcode.md) ---
+ * CALLEE: assign @ 0x145b7dc | std::basic_string<char,struct_std::char_traits<char>,class_std::allocator<char>_>
+ * TYPE: char * | char
+ * TYPE: basic_string<char,struct_std::char_traits<char>,class_std::allocator<char>_> * | basic_string<char,struct_std::char_traits<char>,class_std::allocator<char>_>
+ */
+
+/* Library Function - Single Match
+    public: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >
+   & __thiscall std::basic_string<char,struct std::char_traits<char>,class std::allocator<char>
+   >::operator=(char const *)
+   
+   Libraries: Visual Studio 2003 Debug, Visual Studio 2005 Debug */
+
+basic_string<char,struct_std::char_traits<char>,class_std::allocator<char>_> * __thiscall
+std::basic_string<char,struct_std::char_traits<char>,class_std::allocator<char>_>::operator=
+          (basic_string<char,struct_std::char_traits<char>,class_std::allocator<char>_> *this,
+          char *param_1)
+
+{
+  basic_string<char,struct_std::char_traits<char>,class_std::allocator<char>_> *pbVar1;
+  
+  pbVar1 = assign(this,param_1);
+  return pbVar1;
+}
+

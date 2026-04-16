@@ -1,0 +1,65 @@
+# Function: `FUN_0156d7a0`
+
+| Property | Value |
+| -------- | ----- |
+| **Address** | `0x156d7a0` |
+| **Signature** | `undefined FUN_0156d7a0(void)` |
+| **Return Type** | `undefined` |
+| **Namespace** | `_global_` |
+| **Class** | `_none_` |
+| **Section** | `.HOODLUM` |
+| **Is Thunk** | No |
+| **Is External** | No |
+| **No Return** | No |
+
+**Files:** [code.c](code.c) | [pcode.md](pcode.md)
+
+## Control Flow Graph (CFG)
+
+**Basic Blocks:** 4 | **Edges:** 4
+
+```mermaid
+flowchart TD
+    BB0["Block 0\n0x156d7a0\n0x156d7a7"]
+    BB1["Block 1\n0x156d7a9\n0x156d7b0"]
+    BB2["Block 2\n0x156d7b5\n0x156d7ba"]
+    BB3["Block 3\n0x156d7b2\n0x156d7b4"]
+    BB0 -->|"branch false"| BB2
+    BB0 -->|"branch true"| BB1
+    BB1 -->|"branch false"| BB2
+    BB1 -->|"branch true"| BB3
+```
+
+### Basic Block Details
+
+| Block | Start | End | In | Out |
+| --- | --- | --- | --- | --- |
+| 0 | 0x156d7a0 | 0x156d7a7 | 0 | 2 |
+| 1 | 0x156d7a9 | 0x156d7b0 | 1 | 2 |
+| 2 | 0x156d7b5 | 0x156d7ba | 2 | 0 |
+| 3 | 0x156d7b2 | 0x156d7b4 | 1 | 0 |
+
+## Data Flow Graph (DFG)
+
+### Data Sinks
+
+| Kind | Detail |
+| --- | --- |
+| return | ['(const, 0x0, 4)', '(register, 0x0, 4)' |
+| return | ['(const, 0x0, 4)', '(register, 0x0, 4)' |
+
+## Reference Graph
+
+**Incoming:** 1 | **Outgoing:** 1
+
+### Incoming References
+
+| From Address | Function / qualified | Class / ns | Ref Type | Is Call? | Primary? |
+| --- | --- | --- | --- | --- | --- |
+| `0x4076a0` | thunk_FUN_0156d7a0 | — | UNCONDITIONAL_JUMP | No | Yes |
+
+### Outgoing References
+
+| To Address | Target | From function | Class / ns | Ref Type | Is Data? | Primary? |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0xb76850` | — | FUN_0156d7a0 | — | READ | Yes | Yes |
