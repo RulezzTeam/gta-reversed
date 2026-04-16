@@ -34,7 +34,9 @@
 #include "ProjectileInfo.h"
 #include "WeaponEffects.h"
 #include "Plane.h"
+#include "Heli.h"
 #include "Camera.h"
+#include "FxSystem.h"
 
 static_assert(offsetof(CVehicle, m_nGunFiringTime) == 0x4D4, "SA layout: Hydra flare cooldown uses m_nGunFiringTime (see FUN_006e3440 @ 0x6E3440)");
 
@@ -223,7 +225,7 @@ void CVehicle::InjectHooks() {
     RH_ScopedInstall(AddVehicleUpgrade, 0x6E3290, { .reversed = true });
     RH_ScopedInstall(SetupUpgradesAfterLoad, 0x6E3400);
     RH_ScopedInstall(GetPlaneWeaponFiringStatus, 0x6E3440, { .reversed = true });
-    // RH_ScopedInstall(ProcessWeapons, 0x6E3950);
+    RH_ScopedInstall(ProcessWeapons, 0x6E3950, { .reversed = true });
     RH_ScopedInstall(DoFixedMachineGuns, 0x73F400);
     // RH_ScopedInstall(FireFixedMachineGuns, 0x73DF00);
     // RH_ScopedInstall(DoDriveByShootings, 0x741FD0);
@@ -4966,6 +4968,7 @@ void CVehicle::GetPlaneWeaponFiringStatus(bool& status, eOrdnanceType& ordnanceT
                 CEntity* const scanned = ScanAndMarkTargetForHeatSeekingMissile(prevTarget);
                 if (scanned && scanned == prevTarget && now - static_cast<uint32>(plane->field_9DC) > 0x5DCu) {
                     ordnanceType = (eOrdnanceType)2;
+                    plane->field_9E0 = reinterpret_cast<int32>(scanned); // consumed by ProcessWeapons for FireHeatSeakingMissile
                     auto& ch = gCrossHair[0];
                     ch.field_1C = 0;
                     ch.m_color = CRGBA(255, 0, 0, 255);
@@ -5071,9 +5074,111 @@ bool IsVehiclePointerValid(CVehicle* vehicle) {
     return pool->IsObjectValid(vehicle) && (vehicle->m_nVehicleType == VEHICLE_TYPE_FPLANE || !vehicle->m_pCollisionList.IsEmpty());
 }
 
-// 0x6E3950
+// 0x6E3950 — `FUN_006e3950` (PC). Aircraft weapon selection + fire + gunflash matrix sync (tail matches Android `ProcessWeapons`).
 void CVehicle::ProcessWeapons() {
-    ((void(__thiscall*)(CVehicle*))0x6E3950)(this);
+    if (m_nVehicleType == VEHICLE_TYPE_PLANE && FindPlayerVehicle(-1, false) == this && AsPlane()->field_9DC == 0) {
+        CWeaponEffects::ClearCrossHairImmediately(0);
+    }
+
+    if (m_nPhysicalFlags & (uint32)PHYSICAL_DESTROYED) {
+        return;
+    }
+
+    bool          fireGun      = false;
+    eOrdnanceType ordnanceType = (eOrdnanceType)0;
+    // Same test as Android `((byte)(m_info >> 3) | 8) == 8` / PC `m_info` byte (type : 3 | status : 5).
+    const uint8 entityInfoByte = (uint8)((((uint8)GetType()) & 7u) | ((((uint8)GetStatus()) & 31u) << 3));
+    const bool  usePlayerAircraftWeapon = (((entityInfoByte >> 3) | 8u) == 8u);
+
+    if (usePlayerAircraftWeapon) {
+        GetPlaneWeaponFiringStatus(fireGun, ordnanceType);
+        SelectPlaneWeapon(fireGun, ordnanceType);
+    } else if (vehicleFlags.bFireGun) {
+        fireGun = true;
+        ordnanceType = (eOrdnanceType)1;
+        if (m_nModelIndex == MODEL_HYDRA && m_nVehicleWeaponInUse == CAR_WEAPON_LOCK_ON_ROCKET) {
+            ordnanceType = (eOrdnanceType)2;
+        }
+    }
+
+    switch (m_nVehicleWeaponInUse) {
+    case CAR_WEAPON_HEAVY_GUN:
+        if (fireGun) {
+            FirePlaneGuns();
+        }
+        break;
+    case CAR_WEAPON_FREEFALL_BOMB:
+        if (ordnanceType != 0) {
+            PossiblyDropFreeFallBombForPlayer(ordnanceType, true);
+        }
+        break;
+    case CAR_WEAPON_LOCK_ON_ROCKET: {
+        if (ordnanceType == 0) {
+            break;
+        }
+        CEntity* target = nullptr;
+        if (!usePlayerAircraftWeapon) {
+            if (CTheScripts::pActiveScripts) {
+                const char c = CTheScripts::pActiveScripts->m_szName[0];
+                if (c == '#' || c == ';' || c == '?') {
+                    target = FindPlayerVehicle(-1, false);
+                } else {
+                    target = m_autoPilot.m_TargetEntity;
+                }
+            } else {
+                const auto m = m_autoPilot.m_nCarMission;
+                if ((int32)m < 64 && ((1ull << ((int32)m & 63)) & 0x8800000800000000ull) != 0) {
+                    target = FindPlayerVehicle(-1, false);
+                } else {
+                    target = m_autoPilot.m_TargetEntity;
+                }
+            }
+        } else if (m_nModelIndex == MODEL_HYDRA) {
+            target = reinterpret_cast<CEntity*>(static_cast<uintptr_t>(static_cast<uint32>(AsPlane()->field_9E0)));
+        }
+        if (target) {
+            FireHeatSeakingMissile(target, ordnanceType, true);
+        }
+        break;
+    }
+    case CAR_WEAPON_DOUBLE_ROCKET:
+        if (ordnanceType != 0) {
+            FireUnguidedMissile(ordnanceType, true);
+        }
+        break;
+    default:
+        break;
+    }
+
+    if (m_nVehicleType != VEHICLE_TYPE_HELI && m_nVehicleType != VEHICLE_TYPE_PLANE) {
+        return;
+    }
+
+    const int32 numGuns = GetPlaneNumGuns();
+    if (numGuns <= 0) {
+        return;
+    }
+
+    FxSystem_c** gunFx = nullptr;
+    if (m_nVehicleType == VEHICLE_TYPE_HELI) {
+        gunFx = AsHeli()->m_pParticlesList;
+    } else {
+        gunFx = AsPlane()->m_pGunParticles;
+    }
+    if (!gunFx) {
+        return;
+    }
+
+    RwMatrix* fxMat = nullptr;
+    if (m_pRwClump) {
+        fxMat = RwFrameGetMatrix(RpClumpGetFrame(m_pRwClump));
+    }
+
+    for (int32 i = 0; i < numGuns; ++i) {
+        if (FxSystem_c* fx = gunFx[i]) {
+            fx->SetMatrix(fxMat);
+        }
+    }
 }
 
 // 0x73F400
