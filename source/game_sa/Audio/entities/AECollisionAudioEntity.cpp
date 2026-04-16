@@ -8,10 +8,11 @@
 
 #include "AECollisionAudioEntity.CollisionLookup.h"
 
+#include <algorithm>
 #include <cmath>
 
 float CAECollisionAudioEntity::GetSurfaceHardnessVolumeOffset(uint8 surfaceType) {
-    if (surfaceType >= SURFACE_NUM_TYPES_FOR_COLLISION) {
+    if (surfaceType >= gCollisionLookup.size()) {
         return 0.0f;
     }
     const float p = static_cast<float>(gCollisionLookup[surfaceType].ParamD) / 100.0f;
