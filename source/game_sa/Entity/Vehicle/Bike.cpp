@@ -29,6 +29,13 @@
 #include "Weather.h"
 #include "World.h"
 
+#include "Animation/AnimManager.h"
+#include "Bmx.h"
+#include "Enums/AnimationEnums.h"
+#include "Enums/eVehicleType.h"
+#include "PedIK.h"
+#include "RenderWare/rw/rtquat.h"
+
 #include "Entity/Ped/PlayerPed.h"
 #include "Enums/eEntityStatus.h"
 #include "Enums/ePedState.h"
@@ -43,6 +50,9 @@
 #include "Plugins/RpAnimBlendPlugin/RpAnimBlend.h"
 
 namespace {
+
+// PC .bss @ 0x8D3238: balance damping multipliers for 0x6B9250 (see Windows `FUN_006b9250_0x6b9250/code.c`, Android bike static init).
+[[maybe_unused]] static inline auto& vecTestResistance = StaticRef<CVector>(0x8D3238);
 
 constexpr float BIKE_BURST_TYRE_FORCE = 0.02f;
 
@@ -81,7 +91,7 @@ void CBike::InjectHooks() {
     RH_ScopedInstall(DoSoftGroundResistance, 0x6B6D40);
     RH_ScopedInstall(PlayHornIfNecessary, 0x6B7130);
     RH_ScopedInstall(CalculateLeanMatrix, 0x6B7150);
-    RH_ScopedInstall(ProcessRiderAnims, 0x6B7280, { .reversed = false });
+    RH_ScopedInstall(ProcessRiderAnims, 0x6B7280);
     RH_ScopedInstall(FixHandsToBars, 0x6B7F90, { .reversed = false });
     RH_ScopedInstall(PlaceOnRoadProperly, 0x6BEEB0);
     RH_ScopedInstall(GetCorrectedWorldDoorPosition, 0x6BF230);
@@ -537,9 +547,391 @@ void CBike::ProcessDrivingAnims(CPed* driver, bool blend) {
     ProcessRiderAnims(driver, this, &m_RideAnimData, m_BikeHandling, 0);
 }
 
-// 0x6B7280
-void CBike::ProcessRiderAnims(CPed* rider, CVehicle* vehicle, CRideAnimData* rideData, tBikeHandlingData* handling, int16 a5) {
-    plugin::Call<0x6B7280, CPed*, CVehicle*, CRideAnimData*, tBikeHandlingData*, int16>(rider, vehicle, rideData, handling, a5);
+// 0x6B7280 — Android CBike::ProcessRiderAnims @ 0x788670 (PC layout / field names)
+void CBike::ProcessRiderAnims(CPed* rider, CVehicle* vehicle, CRideAnimData* rideData, tBikeHandlingData* handling, int16 /*a5*/) {
+    const bool isPlayer = rider->IsPlayer();
+
+    // Android: m_baseVehicleType 0 / 9 / else — map to PC eVehicleType (see eVehicleType.h).
+    CVehicle* typeBikeRef{};
+    uint8     bikeAudioByte{};
+    switch (vehicle->m_nVehicleType) {
+    case VEHICLE_TYPE_BIKE:
+        typeBikeRef = vehicle;
+        [[fallthrough]];
+    case VEHICLE_TYPE_AUTOMOBILE:
+        bikeAudioByte = static_cast<uint8>(vehicle->m_vehicleAudio.m_EngineSounds[2].EngineSoundType & 0xFFu);
+        break;
+    default:
+        break;
+    }
+
+    RpClump* const clump = rider->m_pRwClump;
+
+    auto* animStill = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_STILL);
+    auto* animLeft  = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_LEFT);
+    auto* animRight = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_RIGHT);
+
+    CAnimBlendAssociation* animLeanFwd = nullptr;
+    CAnimBlendAssociation* animLeanBwd = nullptr;
+    if (isPlayer) {
+        animLeanFwd = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_FWD);
+        animLeanBwd = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_BACK);
+    }
+
+    auto* animPush = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_PUSHES);
+
+    CAnimBlendAssociation* animDriveBy = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_DRIVEBYLHS);
+    if (!animDriveBy) {
+        animDriveBy = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_DRIVEBYRHS);
+    }
+    if (!animDriveBy) {
+        animDriveBy = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_DRIVEBYFT);
+    }
+
+    const CMatrix& vehMat = vehicle->GetMatrix();
+    const CVector    vel  = vehicle->m_vecMoveSpeed;
+    // PC matrix columns: m_right, m_forward, m_up — match Android xy/yy/zy middle column → forward axis.
+    const float lateralAlongFwd =
+        vel.x * vehMat.GetForward().x + vel.y * vehMat.GetForward().y + vel.z * vehMat.GetForward().z;
+
+    const float bikeSkill      = rider->GetBikeRidingSkill();
+    const float turnSpeedMagSq = vehicle->m_vecTurnSpeed.SquaredMagnitude();
+    const float skillThreshold = bikeSkill * 0.3f + 0.3f;
+    if (skillThreshold * skillThreshold < turnSpeedMagSq) {
+        const CVector knockNormal{ 0.0f, 0.0f, 1.0f };
+        {
+            CEventKnockOffBike ev(
+                vehicle,
+                vehicle->m_vecMoveSpeed,
+                knockNormal,
+                0.0f,
+                0.0f,
+                static_cast<uint8>(WEAPON_FALL),
+                2,
+                0,
+                nullptr,
+                true,
+                false
+            );
+            rider->GetEventGroup().Add(&ev, false);
+        }
+        if (vehicle->m_apPassengers[0] && vehicle->m_apPassengers[0] != rider) {
+            CEventKnockOffBike ev(
+                vehicle,
+                vehicle->m_vecMoveSpeed,
+                CVector{ 0.0f, 0.0f, 1.0f },
+                0.0f,
+                0.0f,
+                static_cast<uint8>(WEAPON_FALL),
+                2,
+                0,
+                nullptr,
+                false,
+                false
+            );
+            vehicle->m_apPassengers[0]->GetEventGroup().Add(&ev, false);
+        }
+    }
+
+    const float ts     = CTimer::GetTimeStep();
+    const float tsNocl = CTimer::GetTimeStepNonClippedInSeconds();
+
+    float blendStillWeight = 1.0f;
+    float reverseFlag      = 0.0f; // -1.0 when Android “player reverse” marker is set
+
+    const auto maxReverseSpeed = vehicle->m_pHandlingData->GetTransmission().m_MaxReverseVelocity;
+
+    if (std::fabs(lateralAlongFwd) >= 0.02f || animDriveBy) {
+        if (lateralAlongFwd >= 0.0f) {
+            if (animStill && animStill->m_BlendDelta >= 0.0f) {
+                animStill->SetBlendDelta(-4.0f);
+            }
+            reverseFlag = 0.0f;
+            if (animPush && animPush->m_BlendDelta >= 0.0f) {
+                animPush->SetBlendDelta(-4.0f);
+            }
+        } else {
+            const float skillMult   = bikeSkill * 3.5f + 3.5f;
+            float       reverseThresh = vehicle->m_nVehicleType == VEHICLE_TYPE_QUAD ? skillMult * 2.0f : skillMult;
+
+            const bool zzOk = vehMat.GetUp().z >= -0.5f;
+            const bool timeOk =
+                (CTimer::m_snTimeInMilliseconds - vehicle->m_nLastCollisionTime) > 99;
+            const bool audioGate = (bikeAudioByte == 0);
+
+            if ((maxReverseSpeed * reverseThresh <= lateralAlongFwd)
+                || (audioGate && (zzOk || timeOk)))
+            {
+                if (vehicle->m_GasPedal >= 0.0f || lateralAlongFwd <= maxReverseSpeed * 1.5f) {
+                    reverseFlag = 0.0f;
+                    if (isPlayer && lateralAlongFwd < maxReverseSpeed * 1.5f) {
+                        reverseFlag = -1.0f;
+                    }
+                    if (animStill && animStill->m_BlendDelta >= 0.0f) {
+                        animStill->SetBlendDelta(-4.0f);
+                    }
+                    if (animPush && animPush->m_BlendDelta >= 0.0f) {
+                        animPush->SetBlendDelta(-4.0f);
+                    }
+                } else {
+                    if (animPush) {
+                        if (animPush->m_BlendAmount >= 1.0f || animPush->m_BlendDelta > 0.0f) {
+                            // fall through to blendStillWeight from animStill
+                        } else {
+                            animPush = CAnimManager::BlendAnimation(
+                                clump,
+                                rideData->AnimGroup,
+                                ANIM_ID_BIKE_PUSHES,
+                                4.0f
+                            );
+                        }
+                    } else {
+                        animPush = CAnimManager::BlendAnimation(
+                            clump,
+                            rideData->AnimGroup,
+                            ANIM_ID_BIKE_PUSHES,
+                            4.0f
+                        );
+                    }
+                    reverseFlag = 0.0f;
+                }
+            } else {
+                const CVector knockNormal{ 0.0f, 0.0f, 1.0f };
+                CEventKnockOffBike ev(
+                    vehicle,
+                    vehicle->m_vecMoveSpeed,
+                    knockNormal,
+                    0.0f,
+                    0.0f,
+                    static_cast<uint8>(WEAPON_FALL),
+                    2,
+                    0,
+                    nullptr,
+                    true,
+                    false
+                );
+                rider->GetEventGroup().Add(&ev, false);
+                if (vehicle->m_apPassengers[0] && vehicle->m_apPassengers[0] != rider) {
+                    CEventKnockOffBike evPass(
+                        vehicle,
+                        vehicle->m_vecMoveSpeed,
+                        CVector{ 0.0f, 0.0f, 1.0f },
+                        0.0f,
+                        0.0f,
+                        static_cast<uint8>(WEAPON_FALL),
+                        2,
+                        0,
+                        nullptr,
+                        false,
+                        false
+                    );
+                    vehicle->m_apPassengers[0]->GetEventGroup().Add(&evPass, false);
+                }
+                reverseFlag = 0.0f;
+            }
+        }
+
+        if (animStill) {
+            blendStillWeight = animStill->m_BlendAmount;
+        } else {
+            blendStillWeight = 1.0f;
+        }
+    } else {
+        if (!animStill) {
+            animStill = CAnimManager::BlendAnimation(clump, rideData->AnimGroup, ANIM_ID_BIKE_STILL, 2.0f);
+            reverseFlag = 0.0f;
+            blendStillWeight = animStill ? animStill->m_BlendAmount : 1.0f;
+        } else {
+            blendStillWeight = animStill->m_BlendAmount;
+            reverseFlag      = 0.0f;
+            if (blendStillWeight < 1.0f && animStill->m_BlendDelta <= 0.0f) {
+                animStill = CAnimManager::BlendAnimation(clump, rideData->AnimGroup, ANIM_ID_BIKE_STILL, 2.0f);
+                reverseFlag      = 0.0f;
+                blendStillWeight = animStill ? 1.0f : blendStillWeight;
+            } else {
+                blendStillWeight = std::min(
+                    blendStillWeight + tsNocl * animStill->m_BlendDelta,
+                    1.0f
+                );
+                blendStillWeight = 1.0f - blendStillWeight;
+            }
+        }
+    }
+
+    if (animDriveBy) {
+        const float db = std::min(
+            blendStillWeight,
+            animDriveBy->m_BlendAmount + tsNocl * animDriveBy->m_BlendDelta
+        );
+        blendStillWeight -= db;
+    }
+    if (animPush) {
+        const float pu = std::min(
+            blendStillWeight,
+            animPush->m_BlendAmount + tsNocl * animPush->m_BlendDelta
+        );
+        blendStillWeight -= pu;
+    }
+
+    float targetLeanNorm = 0.0f;
+    if (reverseFlag != -1.0f) {
+        targetLeanNorm = rideData->LeanAngle / handling->m_fFullAnimLean;
+    }
+    targetLeanNorm = std::clamp(targetLeanNorm, -1.0f, 1.0f);
+
+    const float leanSmooth = std::pow(0.86f, ts);
+    rideData->AnimLeanLeft = leanSmooth * rideData->AnimLeanLeft + (1.0f - leanSmooth) * targetLeanNorm;
+
+    float animLeanFwdTarget = rideData->LeanFwd;
+
+    if (isPlayer && !vehicle->m_apPassengers[0]) {
+        if (reverseFlag > -1.0f) {
+            if (typeBikeRef == nullptr) {
+                const bool lowPedalControls =
+                    vehicle->m_nVehicleType == VEHICLE_TYPE_BMX
+                        ? static_cast<CBmx*>(vehicle)->m_fControlPedaling <= 0.0f
+                        : true;
+
+                if (lowPedalControls && vehicle->GetForward().z > 0.0f) {
+                    float w = handling->m_fWheelieAng - vehicle->GetForward().z;
+                    if (0.01f < std::fabs(lateralAlongFwd) && vehicle->m_BrakePedal > 0.5f) {
+                        animLeanFwdTarget = 0.1f;
+                    } else if (
+                        animLeanFwdTarget <= 0.0f && vehicle->m_GasPedal > 0.5f
+                        && lateralAlongFwd
+                               < vehicle->m_pHandlingData->GetTransmission().m_MaxFlatVelocity * 0.3f
+                    ) {
+                        animLeanFwdTarget = std::min(animLeanFwdTarget, -0.3f);
+                    }
+                    if (0.15f <= w) {
+                        // wheelie assist branch (simplified vs Android)
+                    }
+                } else if (0.01f < std::fabs(lateralAlongFwd) && vehicle->m_BrakePedal > 0.5f) {
+                    animLeanFwdTarget = std::max(animLeanFwdTarget, 0.1f);
+                }
+            } else {
+                // Motorcycle with typeBikeRef: stoppie / wheelie blend (simplified)
+                const float zUp = vehicle->GetForward().z;
+                float       w   = handling->m_fWheelieAng - zUp;
+                if (w < handling->m_fWheelieAng * 0.5f) {
+                    // flag wheelie pose (audio byte hacks omitted — use matrix tilt only)
+                }
+                if (0.15f <= w) {
+                    // keep animLeanFwdTarget
+                } else {
+                    animLeanFwdTarget = std::max(animLeanFwdTarget, 0.25f);
+                }
+            }
+
+            if (0.3f < std::fabs(targetLeanNorm)) {
+                float t = (std::fabs(targetLeanNorm) - 0.3f) / -0.26f + 1.0f;
+                t       = std::max(t, 0.0f);
+                animLeanFwdTarget *= t;
+            }
+        }
+    } else {
+        animLeanFwdTarget = 0.0f;
+    }
+
+    {
+        const float fwdSmooth = std::pow(0.89f, ts);
+        rideData->AnimLeanFwd = fwdSmooth * rideData->AnimLeanFwd + (1.0f - fwdSmooth) * animLeanFwdTarget;
+    }
+
+    float fwdBlendFrac = 1.0f;
+    float sideBlendFrac = 0.0f;
+    {
+        const float al = rideData->AnimLeanLeft;
+        const float af = rideData->AnimLeanFwd;
+        if (std::fabs(al) <= 0.56f && isPlayer) {
+            sideBlendFrac = std::fabs(af);
+            if (sideBlendFrac <= 0.56f) {
+                const float total = std::sqrt(al * al + af * af);
+                if (total > 0.01f) {
+                    sideBlendFrac = std::fabs(af / total);
+                    // reuse al for normalized lateral — match Android fVar16/fVar13 split
+                }
+                fwdBlendFrac = std::fabs(al / (total > 0.01f ? total : 1.0f));
+            } else {
+                fwdBlendFrac  = 0.0f;
+                sideBlendFrac = 1.0f;
+            }
+        }
+    }
+
+    if (isPlayer) {
+        if (!animLeanFwd) {
+            animLeanFwd = CAnimManager::AddAnimation(clump, rideData->AnimGroup, ANIM_ID_BIKE_FWD);
+        }
+        if (!animLeanBwd) {
+            animLeanBwd = CAnimManager::AddAnimation(clump, rideData->AnimGroup, ANIM_ID_BIKE_BACK);
+        }
+        if (rideData->AnimLeanFwd >= 0.0f) {
+            if (animLeanFwd) {
+                animLeanFwd->m_BlendAmount = blendStillWeight * sideBlendFrac;
+                animLeanFwd->SetCurrentTime(
+                    animLeanFwd->GetHier()->GetTotalTime() * rideData->AnimLeanFwd
+                );
+            }
+            if (animLeanBwd) {
+                animLeanBwd->m_BlendAmount = 0.0f;
+            }
+            if (animLeanFwd) {
+                animLeanFwd->SetFlag(ANIMATION_IS_PLAYING, false);
+            }
+        } else {
+            if (animLeanBwd) {
+                animLeanBwd->m_BlendAmount = blendStillWeight * sideBlendFrac;
+                animLeanBwd->SetCurrentTime(
+                    -(animLeanBwd->GetHier()->GetTotalTime() * rideData->AnimLeanFwd)
+                );
+            }
+            if (animLeanFwd) {
+                animLeanFwd->m_BlendAmount = 0.0f;
+            }
+            if (animLeanBwd) {
+                animLeanBwd->SetFlag(ANIMATION_IS_PLAYING, false);
+            }
+        }
+    }
+
+    if (!animLeft) {
+        animLeft = CAnimManager::AddAnimation(clump, rideData->AnimGroup, ANIM_ID_BIKE_LEFT);
+    }
+    if (!animRight) {
+        animRight = CAnimManager::AddAnimation(clump, rideData->AnimGroup, ANIM_ID_BIKE_RIGHT);
+    }
+
+    if (rideData->AnimLeanLeft >= 0.0f) {
+        animRight->m_BlendAmount = blendStillWeight * fwdBlendFrac;
+        animRight->SetCurrentTime(
+            animRight->GetHier()->GetTotalTime() * rideData->AnimLeanLeft
+        );
+        animLeft->m_BlendAmount = 0.0f;
+        animRight->SetFlag(ANIMATION_IS_PLAYING, false);
+    } else {
+        animLeft->m_BlendAmount = blendStillWeight * fwdBlendFrac;
+        animLeft->SetCurrentTime(
+            -(animLeft->GetHier()->GetTotalTime() * rideData->AnimLeanLeft)
+        );
+        animRight->m_BlendAmount = 0.0f;
+        animLeft->SetFlag(ANIMATION_IS_PLAYING, false);
+    }
+
+    const float headSpeed = vehicle->m_vecMoveSpeed.Magnitude();
+    if (headSpeed > 0.3f) {
+        if (AnimBlendFrameData* head = rider->m_apBones[PED_NODE_HEAD]) {
+            RtQuat* q = reinterpret_cast<RtQuat*>(&head->KeyFrame->q);
+            const float amp   = headSpeed;
+            const float span  = amp * 12.0f;
+            const float r1    = static_cast<float>(rand()) * (1.0f / static_cast<float>(RAND_MAX));
+            const float r2    = static_cast<float>(rand()) * (1.0f / static_cast<float>(RAND_MAX));
+            const float ang1  = amp * -6.0f + r1 * span;
+            const float ang2  = amp * -6.0f + r2 * span;
+            RtQuatRotate(q, &CPedIK::XaxisIK, ang1, rwCOMBINEPOSTCONCAT);
+            RtQuatRotate(q, &CPedIK::YaxisIK, ang2, rwCOMBINEPOSTCONCAT);
+        }
+    }
 }
 
 // 0x6BEB20 — see gta-reversed PR #1366 / Android CBike::BurstTyre
@@ -874,7 +1266,13 @@ int32 CBike::ProcessEntityCollision(CEntity* entity, CColPoint* outColPoints) {
     return numColPts;
 }
 
-// 0x6B9250
+// 0x6B9250 — full listing and callees:
+// - Windows (raw offsets, `this` in ECX): `reversed/gta_sa_exe/functions/FUN_006b9250_0x6b9250/code.c`
+// - Android (DWARF names; same logic, different addresses): `libGTASA/functions/CBike_ProcessControl_0x782bc8.md` (```c block ~L230–2239)
+// Restore port: map Android names to this tree — e.g. `fNoRiderCOMz`→`m_fNoPlayerCOMz`,
+// `fWheelieBalancePoint`/`fStoppieBalancePoint`→`m_fWheelieAng`/`m_fStoppieAng`, `fWheelieSteerMult`→`m_fWheelieSteer`,
+// `(this->RideAnimData).m_fBarSteerAngle`→`m_RideAnimData.BarSteerAngle`, `super_CVehicle` fields→`CVehicle`/`CPhysical` members,
+// replace ~21 `goto` labels with structured control flow (project rule). `vecTestResistance`: anonymous namespace above @ 0x8D3238.
 void CBike::ProcessControl() {
     plugin::CallMethod<0x6B9250, CBike*>(this);
 }

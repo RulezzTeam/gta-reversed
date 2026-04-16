@@ -7,6 +7,7 @@
 #include "StdInc.h"
 
 #include <cstring>
+#include <cstddef>
 #include <optional>
 #include <functional>
 #include <extensions/utility.hpp>
@@ -29,6 +30,13 @@
 #include "PedClothesDesc.h"
 #include "TheScripts.h"
 #include "Stats.h"
+#include "World.h"
+#include "ProjectileInfo.h"
+#include "WeaponEffects.h"
+#include "Plane.h"
+#include "Camera.h"
+
+static_assert(offsetof(CVehicle, m_nGunFiringTime) == 0x4D4, "SA layout: Hydra flare cooldown uses m_nGunFiringTime (see FUN_006e3440 @ 0x6E3440)");
 
 auto& planeRotorDmgTimeMS = StaticRef<uint32>(0xC1CC1C);
 
@@ -214,7 +222,7 @@ void CVehicle::InjectHooks() {
     RH_ScopedInstall(DoBladeCollision, 0x6E2E50);
     RH_ScopedInstall(AddVehicleUpgrade, 0x6E3290, { .reversed = true });
     RH_ScopedInstall(SetupUpgradesAfterLoad, 0x6E3400);
-    // RH_ScopedInstall(GetPlaneWeaponFiringStatus, 0x6E3440);
+    RH_ScopedInstall(GetPlaneWeaponFiringStatus, 0x6E3440, { .reversed = true });
     // RH_ScopedInstall(ProcessWeapons, 0x6E3950);
     RH_ScopedInstall(DoFixedMachineGuns, 0x73F400);
     // RH_ScopedInstall(FireFixedMachineGuns, 0x73DF00);
@@ -4894,13 +4902,166 @@ void CVehicle::SetupUpgradesAfterLoad() {
     }
 }
 
-// 0x6E3440
+// 0x6E3440 — `FUN_006e3440` (PC). Hydra lock-on state uses `CPlane::field_9DC` / `field_9E0` (see ctor @ 0x6C8E20).
 void CVehicle::GetPlaneWeaponFiringStatus(bool& status, eOrdnanceType& ordnanceType) {
-    ((void(__thiscall*)(CVehicle*, bool&, eOrdnanceType&))0x6E3440)(this, status, ordnanceType);
+    status = false;
+    ordnanceType = (eOrdnanceType)0;
+
+    const int32 padIdx = CWorld::FindPlayerSlotWithVehiclePointer(this);
+    const auto* pad = CPad::GetPad(padIdx);
+
+    switch (m_nModelIndex) {
+    case MODEL_HUNTER:
+    case MODEL_TORNADO: {
+        if (pad->GetCarGunFired() == 2) {
+            status = true;
+            return;
+        }
+        if (pad->CarGunJustDown() == 1) {
+            ordnanceType = (eOrdnanceType)1;
+        }
+        return;
+    }
+    case MODEL_SEASPAR:
+    case MODEL_RCBARON:
+    case MODEL_MAVERICK:
+    case MODEL_POLMAV:
+    case MODEL_CARGOBOB: {
+        if (pad->GetCarGunFired() == 2) {
+            status = true;
+        }
+        if (m_nModelIndex == MODEL_RCBARON && CVehicle::bDisableRemoteDetonation && CCamera::m_bUseMouse3rdPerson) {
+            if (pad->GetCarGunFired() == 1) {
+                status = true;
+            }
+        }
+        return;
+    }
+    case MODEL_RUSTLER: {
+        if (pad->GetCarGunFired() == 2) {
+            status = true;
+        }
+        return;
+    }
+    case MODEL_HYDRA: {
+        ordnanceType = (eOrdnanceType)0;
+        const uint32 now = CTimer::GetTimeInMS();
+
+        if (pad->CarGunJustDown() == 1 && m_nGunFiringTime + 2000u < now) {
+            const CMatrix* mat = m_matrix;
+            CVector flareDir{ 0.f, 1.f, 0.f };
+            CVector flarePos = mat ? GetPosition() + mat->GetForward() * -2.5f - mat->GetUp() : GetPosition();
+            if (mat) {
+                flareDir = mat->GetForward();
+            }
+            CProjectileInfo::AddProjectile(this, WEAPON_FLARE, flarePos, 0.f, &flareDir, nullptr);
+            m_nGunFiringTime = now;
+        }
+
+        auto* plane = static_cast<CPlane*>(this);
+        const auto weaponJust = pad->CarGunJustDown();
+        if (weaponJust == 2) {
+            if (CWeaponEffects::IsLockedOn(0) && plane->field_9DC != 0) {
+                CEntity* const prevTarget = reinterpret_cast<CEntity*>(static_cast<uintptr_t>(static_cast<uint32>(plane->field_9E0)));
+                CEntity* const scanned = ScanAndMarkTargetForHeatSeekingMissile(prevTarget);
+                if (scanned && scanned == prevTarget && now - static_cast<uint32>(plane->field_9DC) > 0x5DCu) {
+                    ordnanceType = (eOrdnanceType)2;
+                    auto& ch = gCrossHair[0];
+                    ch.field_1C = 0;
+                    ch.m_color = CRGBA(255, 0, 0, 255);
+                    ch.m_fSize = 1.0f;
+                    ch.m_fRotation = 1.0f;
+                    return;
+                }
+            }
+            ordnanceType = (eOrdnanceType)1;
+            return;
+        }
+
+        if (pad->GetEnterTargeting()) {
+            plane->field_9DC = static_cast<int32>(now);
+            plane->field_9E0 = 0;
+            return;
+        }
+
+        if (pad->GetTarget()) {
+            if (plane->field_9DC == 0) {
+                plane->field_9DC = static_cast<int32>(now);
+            }
+            CEntity* const prevTarget = reinterpret_cast<CEntity*>(static_cast<uintptr_t>(static_cast<uint32>(plane->field_9E0)));
+            CEntity* const scanned = ScanAndMarkTargetForHeatSeekingMissile(prevTarget);
+            uint32 lockStart = static_cast<uint32>(plane->field_9DC);
+            if (scanned == nullptr || scanned != prevTarget) {
+                plane->field_9DC = static_cast<int32>(now);
+                lockStart = now;
+            }
+
+            auto& ch = gCrossHair[0];
+            ch.field_1C = 0;
+            if (now - lockStart > 0x5DCu) {
+                ch.m_color = CRGBA(255, 0, 0, 255);
+                ch.m_fSize = 1.0f;
+                ch.m_fRotation = 1.0f;
+            } else {
+                ch.m_color = CRGBA(255, 255, 255, 255);
+                ch.m_fSize = 0.0f;
+                ch.m_fRotation = 0.0f;
+            }
+            plane->field_9E0 = reinterpret_cast<int32>(scanned);
+            return;
+        }
+
+        plane->field_9DC = 0;
+        plane->field_9E0 = 0;
+        return;
+    }
+    default:
+        return;
+    }
 }
 
+// 0x49B010 — body at `FUN_015691d0` (Hoodlum). Wheel mods use the same mask as Android (`0x900` in `m_nFlags & 0x7D00`).
 bool IsValidModForVehicle(uint32 modelId, CVehicle* vehicle) {
-    return plugin::CallAndReturn<bool, 0x49B010, uint32, CVehicle*>(modelId, vehicle);
+    if (!vehicle) {
+        return false;
+    }
+
+    const auto* const modInfo = CModelInfo::GetModelInfo(modelId);
+    const uint32 modFlags = modInfo->m_nFlags;
+
+    const uint32 uVar1 = modFlags & 0x100u;
+    if (uVar1 != 0) {
+        if ((modFlags & 0x7C00u) == 0x800u) {
+            return true;
+        }
+    } else if ((modFlags & 0x7C00u) == 0x4400u) {
+        if (vehicle->m_vehicleAudio.m_AuSettings.RadioType == eAERadioType::AE_RT_CIVILIAN) {
+            if (vehicle->m_vehicleAudio.m_AuSettings.BassSetting == eBassSetting::BOOST && !vehicle->vehicleFlags.bUpgradedStereo) {
+                return false;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    if ((modFlags & 0x7D00u) == 0x900u) {
+        const auto* const vehMi = CModelInfo::GetVehicleModelInfo(vehicle->m_nModelIndex);
+        const int32 wheelClass = vehMi->m_nWheelUpgradeClass;
+        for (int32 i = 0; i < CVehicleModelInfo::GetNumWheelUpgrades(wheelClass); ++i) {
+            if ((uint32)CVehicleModelInfo::GetWheelUpgrade(wheelClass, i) == modelId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    const auto* const baseVehMi = CModelInfo::GetVehicleModelInfo(vehicle->m_nModelIndex);
+    for (const int16 upgradeModel : baseVehMi->m_anUpgrades) {
+        if (static_cast<uint32>(upgradeModel) == modelId) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // 0x6E38F0
