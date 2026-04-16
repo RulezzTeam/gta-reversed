@@ -614,6 +614,9 @@ public:
                           float adhesion, float destabTraction, int8 wheelId, float* wheelSpeed, tWheelState* wheelState, eBikeWheelSpecial special, uint16 wheelStatus);
     eCarWheel FindTyreNearestPoint(CVector2D point);
     void InflictDamage(CEntity* damager, eWeaponType weapon, float intensity, CVector coords);
+
+    //! Applies script/story damage scaling (e.g. strap3, completion %) to collision intensity.
+    void ReduceVehicleDamage(float& damage);
     void KillPedsGettingInVehicle();
     bool UsesSiren();
     bool IsSphereTouchingVehicle(CVector posn, float radius);
@@ -648,7 +651,7 @@ public:
 
     void FillVehicleWithPeds(bool bSetClothesToAfro);
     bool DoBladeCollision(CVector pos, CMatrix& matrix, int16 rotorType, float radius, float damageMult);
-    void AddVehicleUpgrade(int32 modelId);
+    int32 AddVehicleUpgrade(int32 modelId);
     void SetupUpgradesAfterLoad();
     void GetPlaneWeaponFiringStatus(bool& status, eOrdnanceType& ordnanceType);
     void ProcessWeapons();
@@ -793,7 +796,6 @@ void SetVehicleAtomicVisibility(RpAtomic* atomic, int16 state);
 
 /* Missing funcs | from Android
 
-CVehicle::ReduceVehicleDamage(float &);
 CVehicle::CanUseCameraHeightSetting();
 CVehicle::DoReverseLightEffect(int32, CMatrix&, uint8, uint8, uint32, uint8);
 void CVehicle::GetGasTankPosition();

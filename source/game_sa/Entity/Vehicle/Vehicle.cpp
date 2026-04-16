@@ -6,6 +6,7 @@
 */
 #include "StdInc.h"
 
+#include <cstring>
 #include <optional>
 #include <functional>
 #include <extensions/utility.hpp>
@@ -26,6 +27,8 @@
 #include "TaskComplexEnterCarAsPassenger.h"
 #include "Shadows.h"
 #include "PedClothesDesc.h"
+#include "TheScripts.h"
+#include "Stats.h"
 
 auto& planeRotorDmgTimeMS = StaticRef<uint32>(0xC1CC1C);
 
@@ -149,7 +152,7 @@ void CVehicle::InjectHooks() {
     RH_ScopedInstall(RemoveUpgrade, 0x6D3630);
     RH_ScopedInstall(GetUpgrade, 0x6D3650);
     RH_ScopedInstall(CreateReplacementAtomic, 0x6D3700);
-    // RH_ScopedInstall(AddReplacementUpgrade, 0x6D3830);
+    RH_ScopedInstall(AddReplacementUpgrade, 0x6D3830, { .reversed = true });
     RH_ScopedInstall(RemoveReplacementUpgrade, 0x6D39E0);
     RH_ScopedInstall(GetReplacementUpgrade, 0x6D3A50);
     RH_ScopedInstall(RemoveAllUpgrades, 0x6D3AB0);
@@ -193,8 +196,8 @@ void CVehicle::InjectHooks() {
     RH_ScopedInstall(AddExhaustParticles, 0x6DE240);
     // RH_ScopedInstall(AddSingleWheelParticles, 0x6DE880);
     RH_ScopedInstall(GetSpecialColModel, 0x6DF3D0);
-    // RH_ScopedInstall(RemoveVehicleUpgrade, 0x6DF930);
-    // RH_ScopedInstall(AddUpgrade, 0x6DFA20);
+    RH_ScopedInstall(RemoveVehicleUpgrade, 0x6DF930, { .reversed = true });
+    RH_ScopedInstall(AddUpgrade, 0x6DFA20, { .reversed = true });
     // RH_ScopedInstall(UpdateTrailerLink, 0x6DFC50);
     // RH_ScopedInstall(UpdateTractorLink, 0x6E0050);
     // RH_ScopedInstall(ScanAndMarkTargetForHeatSeekingMissile, 0x6E0400);
@@ -209,7 +212,7 @@ void CVehicle::InjectHooks() {
     // RH_ScopedInstall(DoVehicleLights, 0x6E1A60);
     RH_ScopedInstall(FillVehicleWithPeds, 0x6E2900);
     RH_ScopedInstall(DoBladeCollision, 0x6E2E50);
-    // RH_ScopedInstall(AddVehicleUpgrade, 0x6E3290);
+    RH_ScopedInstall(AddVehicleUpgrade, 0x6E3290, { .reversed = true });
     RH_ScopedInstall(SetupUpgradesAfterLoad, 0x6E3400);
     // RH_ScopedInstall(GetPlaneWeaponFiringStatus, 0x6E3440);
     // RH_ScopedInstall(ProcessWeapons, 0x6E3950);
@@ -226,12 +229,12 @@ void CVehicle::InjectHooks() {
     RH_ScopedGlobalOverloadedInstall(SetVehicleAtomicVisibilityCB, "Frame", 0x6D26D0, RwFrame*(*)(RwFrame*, void*));
     RH_ScopedGlobalInstall(SetCompAlphaCB, 0x6D2950, { .reversed = true });
     RH_ScopedGlobalInstall(IsVehiclePointerValid, 0x6E38F0);
-    // RH_ScopedGlobalInstall(RemoveUpgradeCB, 0x6D3300);
-    // RH_ScopedGlobalInstall(FindUpgradeCB, 0x6D3370);
+    RH_ScopedGlobalInstall(RemoveUpgradeCB, 0x6D3300, { .reversed = true });
+    RH_ScopedGlobalInstall(FindUpgradeCB, 0x6D3370, { .reversed = true });
     RH_ScopedGlobalOverloadedInstall(RemoveObjectsCB, "Object", 0x6D33B0, RwObject*(*)(RwObject*, void*), { .reversed = true });
     RH_ScopedGlobalOverloadedInstall(RemoveObjectsCB, "Frame", 0x6D3420, RwFrame*(*)(RwFrame*, void*));
     RH_ScopedGlobalInstall(CopyObjectsCB, 0x6D3450);
-    // RH_ScopedGlobalInstall(FindReplacementUpgradeCB, 0x6D3490);
+    RH_ScopedGlobalInstall(FindReplacementUpgradeCB, 0x6D3490, { .reversed = true });
     RH_ScopedGlobalInstall(RemoveAllUpgradesCB, 0x6D34D0);
 }
 
@@ -2276,14 +2279,61 @@ bool CVehicle::ClearVehicleUpgradeFlags(int32 arg0, int32 modId) {
     }
 }
 
-// 0x6D3300
+// 0x6D3300 — PC `FUN_006d3300`; upgrade slot + flag bits read from `CBaseModelInfo` at +0x12 (same layout as Android)
 RpAtomic* RemoveUpgradeCB(RpAtomic* atomic, void* data) {
-    return ((RpAtomic * (__cdecl*)(RpAtomic*, void*))0x6D3300)(atomic, data);
+    const auto flags = static_cast<uint32>(CVisibilityPlugins::GetAtomicId(atomic));
+    if ((flags & static_cast<uint32>(eAtomicComponentFlag::ATOMIC_UPGRADE)) == 0) {
+        return atomic;
+    }
+
+    CBaseModelInfo* mi = CVisibilityPlugins::GetModelInfo(atomic);
+    if (!mi) {
+        return atomic;
+    }
+
+    const int32 upgradeId = *static_cast<int32*>(data);
+    const uint16 packed = *reinterpret_cast<const uint16*>(reinterpret_cast<const uint8*>(mi) + 0x12);
+    if (upgradeId != static_cast<int32>((packed >> 10) & 0x1Fu)) {
+        return atomic;
+    }
+    if ((packed & 0x100u) != 0) {
+        return atomic;
+    }
+
+    RwFrame* const frame = RpAtomicGetFrame(atomic);
+    RpClumpRemoveAtomic(RpAtomicGetClump(atomic), atomic);
+    RpAtomicDestroy(atomic);
+    if (CVisibilityPlugins::GetFrameHierarchyId(frame) == 0) {
+        RwFrameDestroy(frame);
+    }
+    mi->RemoveRef();
+    return atomic;
 }
 
-// 0x6D3370
+// 0x6D3370 — PC `FUN_006d3370`
 RpAtomic* FindUpgradeCB(RpAtomic* atomic, void* data) {
-    return ((RpAtomic * (__cdecl*)(RpAtomic*, void*))0x6D3370)(atomic, data);
+    struct FindUpgradeCbData {
+        int32     upgradeId;
+        RpAtomic* atomic;
+    };
+    auto& d = *static_cast<FindUpgradeCbData*>(data);
+
+    const auto flags = static_cast<uint32>(CVisibilityPlugins::GetAtomicId(atomic));
+    if ((flags & static_cast<uint32>(eAtomicComponentFlag::ATOMIC_UPGRADE)) == 0) {
+        return atomic;
+    }
+
+    const CBaseModelInfo* mi = CVisibilityPlugins::GetModelInfo(atomic);
+    if (!mi) {
+        return atomic;
+    }
+
+    const uint16 packed = *reinterpret_cast<const uint16*>(reinterpret_cast<const uint8*>(mi) + 0x12);
+    if (d.upgradeId == static_cast<int32>((packed & 0x7C00u) >> 10)) {
+        d.atomic = atomic;
+        return nullptr;
+    }
+    return atomic;
 }
 
 // 0x6D33B0 — Android `RemoveObjectsCB_0x7b0da4`
@@ -2319,6 +2369,36 @@ RwFrame* RemoveObjectsCB(RwFrame* frame, void* data) {
 
 // 0x6D3450
 static auto& CopyObjectsCB_TargetClump = StaticRef<RpClump*>(0xC1CB58);
+
+namespace {
+
+void RemoveReplacementGeometryForComponent(CVehicle* vehicle, int32 componentId) {
+    RwFrame* const dstFrame = CClumpModelInfo::GetFrameFromId(vehicle->m_pRwClump, componentId);
+    if (!dstFrame) {
+        return;
+    }
+    uint32 atomicId = 0;
+    RwFrameForAllObjects(dstFrame, RemoveObjectsCB, &atomicId);
+    RwFrameForAllChildren(dstFrame, RemoveObjectsCB, &atomicId);
+}
+
+void CopyOriginalFrameAtomicsOntoVehicle(CVehicle* vehicle, int32 componentId) {
+    auto* const baseMi = vehicle->GetModelInfo()->AsVehicleModelInfoPtr();
+    if (!baseMi || !baseMi->m_pRwClump) {
+        return;
+    }
+    RpClump* const vehicleClump = vehicle->m_pRwClump;
+    RwFrame* const dstFrame = CClumpModelInfo::GetFrameFromId(vehicleClump, componentId);
+    RwFrame* const srcFrame = CClumpModelInfo::GetFrameFromId(baseMi->m_pRwClump, componentId);
+    if (!dstFrame || !srcFrame) {
+        return;
+    }
+    CopyObjectsCB_TargetClump = vehicleClump;
+    RwFrameForAllObjects(srcFrame, CopyObjectsCB, dstFrame);
+}
+
+} // namespace
+
 RwObject* CopyObjectsCB(RwObject* object, void* data) {
     const auto frame = (RwFrame*)data;
 
@@ -2332,9 +2412,21 @@ RwObject* CopyObjectsCB(RwObject* object, void* data) {
     return object;
 }
 
-// 0x6D3490
+// 0x6D3490 — PC `FUN_006d3490` (first matching non-upgrade atomic with valid model id)
 RwObject* FindReplacementUpgradeCB(RwObject* object, void* data) {
-    return ((RwObject * (__cdecl*)(RwObject*, void*))0x6D3490)(object, data);
+    if (RwObjectGetType(object) != rpATOMIC) {
+        return object;
+    }
+    auto* atomic = reinterpret_cast<RpAtomic*>(object);
+    const auto flags = static_cast<uint32>(CVisibilityPlugins::GetAtomicId(atomic));
+    if ((flags & static_cast<uint32>(eAtomicComponentFlag::ATOMIC_UPGRADE)) != 0) {
+        return object;
+    }
+    if (CVisibilityPlugins::GetModelInfoIndex(atomic) == -1) {
+        return object;
+    }
+    static_cast<tCompSearchStructById*>(data)->m_pFrame = reinterpret_cast<RwFrame*>(atomic);
+    return nullptr;
 }
 
 // 0x6D34D0
@@ -2462,11 +2554,46 @@ RpAtomic* CVehicle::CreateReplacementAtomic(CBaseModelInfo* mi, RwFrame* parentF
     return atomic;
 }
 
-// 0x6D3830
+// 0x6D3830 — Android `CVehicle::AddReplacementUpgrade_0x7b0390` / PC `FUN_006d3830` + `FUN_006d3853`
 void CVehicle::AddReplacementUpgrade(int32 modelIndex, int32 nodeId) {
-    // NOTE: 0x6D38D5 - 0x6D390B => `SetupUpgradeAtomicRendering`
+    auto* const frame = CClumpModelInfo::GetFrameFromId(m_pRwClump, nodeId);
+    if (!frame) {
+        return;
+    }
 
-    ((void(__thiscall*)(CVehicle*, int32, int32))0x6D3830)(this, modelIndex, nodeId);
+    uint32 atomicComponentFlags = 0;
+    RwFrameForAllObjects(frame, RemoveObjectsCB, &atomicComponentFlags);
+    RwFrameForAllChildren(frame, RemoveObjectsCB, &atomicComponentFlags);
+
+    auto* const upgradeMi = CModelInfo::GetModelInfo(modelIndex);
+    const auto  flags     = static_cast<eAtomicComponentFlag>(atomicComponentFlags);
+
+    CreateReplacementAtomic(upgradeMi, frame, flags, false, false);
+
+    if (nodeId == 0x13) {
+        if (((uint32)m_pHandlingData->m_nModelFlags >> 13u) & 1u) { // handling.cfg double exhaust (PC 0x2000 on model flags)
+            if (RpAtomic* const extraAtomic = CreateReplacementAtomic(upgradeMi, frame, flags, false, true)) {
+                RwFrame* const parentFrame = RpAtomicGetFrame(extraAtomic);
+                RwMatrix* const parentMat  = RwFrameGetMatrix(parentFrame);
+                const float     framePosX  = RwMatrixGetPos(RwFrameGetMatrix(frame))->x;
+                RwMatrixGetPos(parentMat)->x = framePosX * -2.0f;
+                RwMatrixUpdate(parentMat);
+            }
+        }
+    } else if ((nodeId | 1) == 0x0D) {
+        auto* const baseVehMi = GetVehicleModelInfo();
+        if (baseVehMi->m_pPlateMaterial) {
+            CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade(
+                m_pRwClump, baseVehMi->m_pPlateMaterial, baseVehMi->m_nPlateType
+            );
+        }
+    }
+
+    if (static_cast<uint8>(upgradeMi->GetModelType()) != 0u) {
+        CreateReplacementAtomic(upgradeMi, frame, flags, true, false);
+        RwFrameForAllObjects(frame, SetVehicleAtomicVisibilityCB, reinterpret_cast<void*>(static_cast<uintptr_t>(1u)));
+        RwFrameForAllChildren(frame, SetVehicleAtomicVisibilityCB, reinterpret_cast<void*>(static_cast<uintptr_t>(1u)));
+    }
 }
 
 // 0x6D39E0
@@ -4273,14 +4400,113 @@ bool CVehicle::GetSpecialColModel() {
     return true;
 }
 
-// 0x6DF930
+// 0x6DF930 — Android `CVehicle::RemoveVehicleUpgrade_0x7b0718`
 void CVehicle::RemoveVehicleUpgrade(int32 upgradeModelIndex) {
-    ((void(__thiscall*)(CVehicle*, int32))0x6DF930)(this, upgradeModelIndex);
+    auto* const pUpgradeInfo = CModelInfo::GetModelInfo(upgradeModelIndex);
+    const uint32 modSlot     = (static_cast<uint32>(pUpgradeInfo->m_nFlags) >> 10u) & 0x1Fu;
+    const bool   replacement = (pUpgradeInfo->m_nFlags & 0x100) != 0;
+
+    if (ClearVehicleUpgradeFlags(upgradeModelIndex, static_cast<int32>(modSlot))) {
+        return;
+    }
+
+    const int16 linkedModelId = CVehicleModelInfo::ms_linkedUpgrades.FindOtherUpgrade(static_cast<int16>(upgradeModelIndex));
+
+    if (!replacement) {
+        int32 slot = static_cast<int32>(modSlot);
+        RpClumpForAllAtomics(m_pRwClump, RemoveUpgradeCB, &slot);
+    } else {
+        RemoveReplacementGeometryForComponent(this, static_cast<int32>(modSlot));
+        CopyOriginalFrameAtomicsOntoVehicle(this, static_cast<int32>(modSlot));
+
+        if (modSlot == 2u) {
+            m_fWheelScale = 1.0f;
+            RemoveReplacementGeometryForComponent(this, 5);
+            CopyOriginalFrameAtomicsOntoVehicle(this, 5);
+            RemoveReplacementGeometryForComponent(this, 4);
+            CopyOriginalFrameAtomicsOntoVehicle(this, 4);
+            RemoveReplacementGeometryForComponent(this, 7);
+            CopyOriginalFrameAtomicsOntoVehicle(this, 7);
+        }
+    }
+
+    if (linkedModelId != -1) {
+        auto* const linkedMi = CModelInfo::GetModelInfo(linkedModelId);
+        const uint32 linkedSlot = (static_cast<uint32>(linkedMi->m_nFlags) >> 10u) & 0x1Fu;
+        if ((linkedMi->m_nFlags & 0x100) == 0) {
+            int32 ls = static_cast<int32>(linkedSlot);
+            RpClumpForAllAtomics(m_pRwClump, RemoveUpgradeCB, &ls);
+        } else {
+            RemoveReplacementGeometryForComponent(this, static_cast<int32>(linkedSlot));
+            CopyOriginalFrameAtomicsOntoVehicle(this, static_cast<int32>(linkedSlot));
+        }
+    }
+
+    for (auto& slotStored : m_anUpgrades) {
+        if (slotStored == static_cast<int16>(upgradeModelIndex)) {
+            slotStored = -1;
+        }
+    }
 }
 
-// 0x6DFA20
+// 0x6DFA20 — Android `CVehicle::AddUpgrade_0x7b05a4`
 void CVehicle::AddUpgrade(int32 modelIndex, int32 upgradeIndex) {
-    ((void(__thiscall*)(CVehicle*, int32, int32))0x6DFA20)(this, modelIndex, upgradeIndex);
+    auto* const vehMi = GetVehicleModelInfo();
+    if (!vehMi || !vehMi->m_pVehicleStruct) {
+        return;
+    }
+
+    auto* const               upgradeMi = CModelInfo::GetModelInfo(modelIndex);
+    const auto* const         vehStruct   = vehMi->m_pVehicleStruct;
+    const auto                upgradeU    = static_cast<size_t>(static_cast<uint32>(upgradeIndex));
+    const UpgradePosnDesc*    posnForCreate = &vehStruct->m_aUpgrades[upgradeU];
+    const int32               parentCompId  = posnForCreate->m_nParentComponentId;
+    RwFrame* const             parentFrame   = CClumpModelInfo::GetFrameFromId(m_pRwClump, parentCompId);
+    if (!parentFrame) {
+        return;
+    }
+
+    int32 upgradeSlot = upgradeIndex;
+    RpClumpForAllAtomics(m_pRwClump, RemoveUpgradeCB, &upgradeSlot);
+
+    CreateUpgradeAtomic(upgradeMi, posnForCreate, parentFrame, false);
+
+    if (parentCompId == 1) {
+        return;
+    }
+
+    int32 secondarySlot = 4;
+    switch (upgradeIndex) {
+    case 0:
+        secondarySlot = 3;
+        break;
+    case 1:
+        break;
+    case 2:
+        secondarySlot = 5;
+        break;
+    case 6:
+        secondarySlot = 7;
+        break;
+    case 12:
+        secondarySlot = 13;
+        break;
+    default:
+        break;
+    }
+
+    const auto secU = static_cast<size_t>(static_cast<uint32>(secondarySlot));
+    if (vehStruct->m_aUpgrades[secU].m_nParentComponentId != -1) {
+        posnForCreate = &vehStruct->m_aUpgrades[secU];
+    }
+    CreateUpgradeAtomic(upgradeMi, posnForCreate, parentFrame, true);
+
+    RwFrameForAllObjects(parentFrame, SetVehicleAtomicVisibilityCB, reinterpret_cast<void*>(static_cast<uintptr_t>(1u)));
+    RwFrameForAllChildren(parentFrame, SetVehicleAtomicVisibilityCB, reinterpret_cast<void*>(static_cast<uintptr_t>(1u)));
+
+    if (vehMi->m_pPlateMaterial) {
+        CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade(m_pRwClump, vehMi->m_pPlateMaterial, vehMi->m_nPlateType);
+    }
 }
 
 // 0x6DFC50
@@ -4543,9 +4769,120 @@ bool CVehicle::DoBladeCollision(CVector pos, CMatrix& matrix, int16 rotorType, f
     return collided;
 }
 
-// 0x6E3290
-void CVehicle::AddVehicleUpgrade(int32 modelId) {
-    ((void(__thiscall*)(CVehicle*, int32))0x6E3290)(this, modelId);
+// 0x6E3290 — Android `CVehicle::AddVehicleUpgrade_0x7aff4c` / PC `FUN_006e3290`
+int32 CVehicle::AddVehicleUpgrade(int32 modelId) {
+    auto* const upgradeMi = CModelInfo::GetModelInfo(modelId);
+    const uint32 modSlot  = (static_cast<uint32>(upgradeMi->m_nFlags) >> 10u) & 0x1Fu;
+
+    int32 replacedModelId = -1;
+    if (!SetVehicleUpgradeFlags(modelId, static_cast<int32>(modSlot), replacedModelId)) {
+        const int16 linkedModelId = CVehicleModelInfo::ms_linkedUpgrades.FindOtherUpgrade(static_cast<int16>(modelId));
+        const bool  replacement   = (upgradeMi->m_nFlags & 0x100) != 0;
+
+        if (!replacement) {
+            struct {
+                int32     upgradeId;
+                RpAtomic* atomic;
+            } findData{ static_cast<int32>(modSlot), nullptr };
+
+            RpClumpForAllAtomics(m_pRwClump, FindUpgradeCB, &findData);
+
+            if (!findData.atomic) {
+                switch (modSlot) {
+                case 15u:
+                    if (!handlingFlags.bNosInst) {
+                        replacedModelId = -1;
+                        break;
+                    }
+                    replacedModelId = ModelIndices::MI_NITRO_BOTTLE_SMALL;
+                    break;
+                case 17u:
+                    if (!vehicleFlags.bUpgradedStereo) {
+                        replacedModelId = -1;
+                        break;
+                    }
+                    replacedModelId = ModelIndices::MI_STEREO_UPGRADE;
+                    break;
+                case 16u:
+                    if (!handlingFlags.bHydraulicInst) {
+                        replacedModelId = -1;
+                        break;
+                    }
+                    replacedModelId = ModelIndices::MI_HYDRAULICS;
+                    break;
+                default:
+                    replacedModelId = -1;
+                    break;
+                }
+            } else {
+                replacedModelId = CVisibilityPlugins::GetModelInfoIndex(findData.atomic);
+            }
+
+            AddUpgrade(modelId, static_cast<int32>(modSlot));
+        } else {
+            RwFrame* const frame = CClumpModelInfo::GetFrameFromId(m_pRwClump, static_cast<int32>(modSlot));
+            if (frame) {
+                tCompSearchStructById searchData{ static_cast<int32>(modSlot), nullptr };
+                RwFrameForAllObjects(frame, FindReplacementUpgradeCB, &searchData);
+
+                if (!searchData.m_pFrame) {
+                    replacedModelId = -1;
+                } else {
+                    replacedModelId = CVisibilityPlugins::GetModelInfoIndex(reinterpret_cast<RpAtomic*>(searchData.m_pFrame));
+                }
+            } else {
+                replacedModelId = -1;
+            }
+
+            AddReplacementUpgrade(modelId, static_cast<int32>(modSlot));
+
+            if (modSlot == 2u) {
+                m_fWheelScale = GetVehicleModelInfo()->m_fWheelSizeFront;
+                AddReplacementUpgrade(modelId, 5);
+                AddReplacementUpgrade(modelId, 4);
+                AddReplacementUpgrade(modelId, 7);
+
+                if (IsAutomobile()) {
+                    if (modelId == static_cast<int32>(static_cast<eModelID>(ModelIndices::MI_OFFROAD_WHEEL))) {
+                        m_nHandlingFlagsIntValue =
+                            (eVehicleHandlingFlags)((uint32)m_nHandlingFlagsIntValue | (uint32)VEHICLE_HANDLING_OFFROAD_ABILITY);
+                    } else if (((uint32)m_pHandlingData->m_nHandlingFlags & (uint32)VEHICLE_HANDLING_OFFROAD_ABILITY) == 0u) {
+                        m_nHandlingFlagsIntValue =
+                            (eVehicleHandlingFlags)((uint32)m_nHandlingFlagsIntValue & ~(uint32)VEHICLE_HANDLING_OFFROAD_ABILITY);
+                    }
+                }
+            }
+        }
+
+        if (linkedModelId != -1) {
+            auto* const linkedMi    = CModelInfo::GetModelInfo(linkedModelId);
+            const uint32 linkedSlot = (static_cast<uint32>(linkedMi->m_nFlags) >> 10u) & 0x1Fu;
+
+            if ((linkedMi->m_nFlags & 0x100) == 0) {
+                AddUpgrade(linkedModelId, static_cast<int32>(linkedSlot));
+            } else {
+                AddReplacementUpgrade(linkedModelId, static_cast<int32>(linkedSlot));
+            }
+        }
+    }
+
+    {
+        const int16 newMod = static_cast<int16>(modelId);
+        for (auto& slot : m_anUpgrades) {
+            if (slot == static_cast<int16>(replacedModelId)) {
+                slot = newMod;
+                return replacedModelId;
+            }
+        }
+        for (auto& slot : m_anUpgrades) {
+            if (slot == -1) {
+                slot = newMod;
+                break;
+            }
+        }
+    }
+
+    return replacedModelId;
 }
 
 // 0x6E3400
@@ -4623,4 +4960,18 @@ auto CVehicle::GetPassengerIndex(const CPed* passenger) const -> std::optional<s
 
 bool CVehicle::IsDriverAPlayer() const {
     return m_pDriver && m_pDriver->IsPlayer();
+}
+
+// Android CVehicle::ReduceVehicleDamage @ 0x7a7644 — script strap3 and completion-based multiplier.
+void CVehicle::ReduceVehicleDamage(float& damage) {
+    if (GetStatus() >= STATUS_REMOTE_CONTROLLED) {
+        return;
+    }
+
+    if (CTheScripts::pActiveScripts && std::strcmp(CTheScripts::pActiveScripts->m_szName, "strap3") == 0) {
+        damage *= 0.25f;
+    }
+
+    const float mult = CStats::GetPercentageProgress() < 100.f ? 1.0f : 0.5f;
+    damage *= mult;
 }
