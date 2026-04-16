@@ -9,6 +9,16 @@
 #include "RenderWare.h"
 #include <Enums/eAreaCodes.h>
 
+#if defined(_MSC_VER)
+    #define NOINLINE         __declspec(noinline)
+    #define NOOPTIMIZE_BEGIN __pragma(optimize("", off))
+    #define NOOPTIMIZE_END   __pragma(optimize("", on))
+#else
+    #define NOINLINE
+    #define NOOPTIMIZE_BEGIN
+    #define NOOPTIMIZE_END
+#endif
+
 class CColModel;
 class CEntity;
 
@@ -31,17 +41,17 @@ public:
 
     static void GenerateTempPedAtStartOfNetworkGame();
 
-    static bool Init1(const char* datFile);
-    static bool Init2(const char* datFile);
-    static bool Init3(const char* datFile);
-    static void Initialise(char const *datFile);
-    static bool InitialiseCoreDataAfterRW();
-    static bool InitialiseEssentialsAfterRW();
-    static void InitialiseOnceBeforeRW();
-    static bool InitialiseRenderWare();
-    static void InitialiseWhenRestarting();
-    static void Process();
-    static void ReInitGameObjectVariables();
+    static NOINLINE bool Init1(const char* datFile);
+    static NOINLINE bool Init2(const char* datFile);
+    static NOINLINE bool Init3(const char* datFile);
+    static NOINLINE void     Initialise(const char* datFile);
+    static NOINLINE bool     InitialiseCoreDataAfterRW();
+    static NOINLINE bool    InitialiseEssentialsAfterRW();
+    static NOINLINE void    InitialiseOnceBeforeRW();
+    static NOINLINE bool   InitialiseRenderWare();
+    static NOINLINE void   InitialiseWhenRestarting();
+    static NOINLINE void Process();
+    static NOINLINE void  ReInitGameObjectVariables();
     static void ReloadIPLs();
 
     static void ShutDownForRestart();

@@ -1,11 +1,147 @@
 #include "StdInc.h"
 #include "StencilShadowObject.h"
+#pragma optimize("", off)
 
 // TODO: Statically allocate after reversing RenderForVehicle&RenderForObject.
 static inline auto& s_ShadowTrianglePointsUnk         = StaticRef<RxVertexIndex*>(0xC6A170);
 static inline auto& s_ShadowTrianglePoints            = StaticRef<CVector*>(0xC6A174);
 static inline auto& s_TransformedShadowTrianglePoints = StaticRef<CVector*>(0xC6A178);
 static inline auto& s_SunPosNrm                       = StaticRef<CVector>(0x8D5244); // CVector(1.0, 1.0, -2.0)
+
+namespace {
+constexpr auto SHADOW_SCRATCH_BUFFER_SIZE = 0x6000u;
+constexpr auto STENCIL_SHADOW_MAX_DIST_SQ = 2500.0f;
+constexpr auto STENCIL_SHADOW_SCAN_RANGE  = 50.0f;
+
+void FlushStencilShadowRenderBuffer() {
+    if (!uiTempBufferIndicesStored || !uiTempBufferVerticesStored) {
+        return;
+    }
+
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, nullptr);
+    LittleTest();
+    if (RwIm3DTransform(TempBufferVertices.m_3d, uiTempBufferVerticesStored, nullptr, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
+        RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, aTempBufferIndices, uiTempBufferIndicesStored);
+        RwIm3DEnd();
+    }
+    uiTempBufferVerticesStored = uiTempBufferIndicesStored = 0;
+}
+
+void StoreStencilShadowVertex(RwIm3DVertex& vert, const CVector& pos, const CRGBA& color) {
+    RwIm3DVertexSetPos(&vert, pos.x, pos.y, pos.z);
+    RwIm3DVertexSetRGBA(&vert, color.r, color.g, color.b, color.a);
+}
+
+bool IsBrokenStencilShadowObjectOwner(const CEntity& owner) {
+    if (!owner.GetIsTypeObject()) {
+        return false;
+    }
+
+    const auto& object = static_cast<const CObject&>(owner);
+    return !owner.GetIsVisible() || object.objectFlags.bIsExploded || object.objectFlags.bIsBroken;
+}
+
+bool HasStencilShadowInfo(const CEntity& entity) {
+    const auto* const colModel = entity.GetColModel();
+    const auto* const colData  = colModel ? colModel->GetData() : nullptr;
+    return colData && colData->bHasShadowInfo && colData->m_nNumShadowTriangles > 0;
+}
+
+float GetCameraDistSqToEntityBounds(const CEntity& entity, const CVector& cameraPos) {
+    const auto* const colModel = entity.GetColModel();
+    if (!colModel) {
+        return std::numeric_limits<float>::max();
+    }
+
+    const auto boundCenterWs = entity.TransformFromObjectSpace(colModel->m_boundSphere.m_vecCenter);
+    const auto delta         = DistanceBetweenPoints(cameraPos, boundCenterWs) - colModel->GetBoundRadius();
+    const auto deltaSq       = delta * delta;
+    return delta < 0.0f ? -deltaSq : deltaSq;
+}
+
+CStencilShadowObject* FindActiveStencilShadowObject(const CEntity& owner) {
+    for (auto* shadow = CStencilShadows::pFirstActiveStencilShadowObject; shadow; shadow = shadow->m_pNext) {
+        if (shadow->m_pOwner == &owner) {
+            return shadow;
+        }
+    }
+    return nullptr;
+}
+
+bool CreateStencilShadowObject(CEntity& owner, eStencilShadowObjType type) {
+    if (!CStencilShadows::pFirstAvailableStencilShadowObject || type == eStencilShadowObjType::NONE) {
+        return false;
+    }
+
+    const auto* const colModel = owner.GetColModel();
+    const auto* const colData  = colModel ? colModel->GetData() : nullptr;
+    if (!colData || !colData->bHasShadowInfo || colData->m_nNumShadowTriangles <= 0) {
+        return false;
+    }
+
+    auto* const shadow = CStencilShadows::pFirstAvailableStencilShadowObject;
+    shadow->m_NumShadowFaces        = static_cast<int16>(colData->m_nNumShadowTriangles);
+    shadow->m_FaceID                = colData->m_nNumShadowTriangles * 15u;
+    shadow->m_pOwner                = &owner;
+    shadow->m_Type                  = type;
+    shadow->m_SizeOfShadowFacesData = 0;
+    shadow->m_ShadowFacesData       = static_cast<CVector*>(CMemoryMgr::Malloc(shadow->m_FaceID * sizeof(CVector)));
+    CEntity::SafeRegisterRef(shadow->m_pOwner);
+    CStencilShadows::UpdateHierarchy(CStencilShadows::pFirstAvailableStencilShadowObject, CStencilShadows::pFirstActiveStencilShadowObject, shadow);
+    return true;
+}
+
+bool ShouldDestroyStencilShadow(const CStencilShadowObject& shadow, const CVector* cameraPos) {
+    const auto* const owner = shadow.m_pOwner;
+    if (!owner || IsBrokenStencilShadowObjectOwner(*owner)) {
+        return true;
+    }
+
+    if (!cameraPos) {
+        return false;
+    }
+
+    switch (shadow.m_Type) {
+    case eStencilShadowObjType::OBJECT:
+        return GetCameraDistSqToEntityBounds(*owner, *cameraPos) > STENCIL_SHADOW_MAX_DIST_SQ || !owner->IsInCurrentArea();
+    case eStencilShadowObjType::VEHICLE:
+        return GetCameraDistSqToEntityBounds(*owner, *cameraPos) > STENCIL_SHADOW_MAX_DIST_SQ;
+    default:
+        return false;
+    }
+}
+
+template<typename PtrListType>
+bool ScanWorldEntitiesForStencilShadows(PtrListType& entities, const CVector& cameraPos) {
+    for (auto* const entity : entities) {
+        if (entity->m_bIsProcObject || IsBrokenStencilShadowObjectOwner(*entity) || !HasStencilShadowInfo(*entity) || entity->IsScanCodeCurrent()) {
+            continue;
+        }
+
+        entity->SetCurrentScanCode();
+
+        auto* const modelInfo = entity->GetModelInfo();
+        if (!entity->IsInCurrentArea() || !modelInfo || modelInfo->GetModelType() != MODEL_INFO_ATOMIC) {
+            continue;
+        }
+
+        if (FindActiveStencilShadowObject(*entity) || GetCameraDistSqToEntityBounds(*entity, cameraPos) > STENCIL_SHADOW_MAX_DIST_SQ) {
+            continue;
+        }
+
+        if (!CStencilShadows::pFirstAvailableStencilShadowObject) {
+            return false;
+        }
+
+        CreateStencilShadowObject(*entity, eStencilShadowObjType::OBJECT);
+        if (!CStencilShadows::pFirstAvailableStencilShadowObject) {
+            return false;
+        }
+    }
+
+    return true;
+}
+}
 
 void CStencilShadows::InjectHooks() {
     RH_ScopedClass(CStencilShadows);
@@ -16,11 +152,11 @@ void CStencilShadows::InjectHooks() {
     RH_ScopedInstall(Process, 0x711D90);
     RH_ScopedInstall(GraphicsHighQuality, 0x70F9B0);
     RH_ScopedInstall(UpdateHierarchy, 0x710BC0);
-    RH_ScopedInstall(RegisterStencilShadows, 0x711760, {.reversed=false});
+    RH_ScopedInstall(RegisterStencilShadows, 0x711760);
     RH_ScopedInstall(RenderStencilShadows, 0x7113B0);
     RH_ScopedInstall(RenderForVehicle, 0x70FAE0, {.reversed=false});
     RH_ScopedInstall(RenderForObject, 0x710310, {.reversed=false});
-    RH_ScopedInstall(Render, 0x710D50, {.reversed=false});
+    RH_ScopedInstall(Render, 0x710D50);
     RH_ScopedInstall(RenderBuffer, 0x710B50);
     RH_ScopedInstall(SunSetPositionFromEntity, 0x710AF0);
     RH_ScopedInstall(sub_710CC0, 0x710CC0);
@@ -58,40 +194,45 @@ void CStencilShadows::Shutdown() {
 
 // 0x710D50
 void CStencilShadows::Render(const CRGBA& color) {
-    plugin::Call<0x710D50>();
-
-    /*
     uiTempBufferIndicesStored = 0;
     uiTempBufferVerticesStored = 0;
 
-    const auto intColor = color.ToInt();
     for (auto* shadow = pFirstActiveStencilShadowObject; shadow; shadow = shadow->m_pNext) {
-        auto*      facePts  = shadow->m_ShadowFacesData;
-        const auto numFaces = shadow->m_SizeOfShadowFacesData / sizeof(*facePts);
-         
-        for (auto face = 0u; face < numFaces; face++, facePts += 6) {
-            auto points = std::span{ facePts, 6 };
+        auto* points = shadow->m_ShadowFacesData;
+        if (!points) {
+            continue;
+        }
 
+        // Despite the legacy field name this is the number of CVector entries currently stored.
+        const auto storedPointCount = shadow->m_SizeOfShadowFacesData;
+        for (auto i = 0u; i < storedPointCount / 6; i++, points += 6) {
             sub_710CC0(6, 6);
 
-            auto nextVert = std::exchange(uiTempBufferVerticesStored, uiTempBufferVerticesStored + 6);
-            auto nextIdx  = std::exchange(uiTempBufferIndicesStored, uiTempBufferIndicesStored + 6);
-            for (auto i = 0; i < 6; i++) {
-                auto& vert     = TempBufferVertices.m_3d[nextVert + i];
-                vert.objVertex = points[0];
-                vert.color     = intColor;
-
-                aTempBufferIndices[nextIdx + i] = nextIdx + i;
+            const auto firstVert = uiTempBufferVerticesStored;
+            const auto firstIdx  = uiTempBufferIndicesStored;
+            for (auto j = 0u; j < 6; j++) {
+                StoreStencilShadowVertex(TempBufferVertices.m_3d[firstVert + j], points[j], color);
+                aTempBufferIndices[firstIdx + j] = static_cast<RxVertexIndex>(firstVert + j);
             }
+            uiTempBufferVerticesStored += 6;
+            uiTempBufferIndicesStored += 6;
         }
 
-        // what the fuck?
-        // TODO: maybe this just boils down to size > 0 && size % 2 == 0
-        const auto v14 = (0x55555556ull * shadow->m_SizeOfShadowFacesData) >> 32;
-        if (((v14 & 0x80000000) != 0) + (v14 & 1) != 0) {
+        if (((storedPointCount / 3) & 1u) != 0) {
+            sub_710CC0(3, 3);
+
+            const auto firstVert = uiTempBufferVerticesStored;
+            const auto firstIdx  = uiTempBufferIndicesStored;
+            for (auto j = 0u; j < 3; j++) {
+                StoreStencilShadowVertex(TempBufferVertices.m_3d[firstVert + j], points[j], color);
+                aTempBufferIndices[firstIdx + j] = static_cast<RxVertexIndex>(firstVert + j);
+            }
+            uiTempBufferVerticesStored += 3;
+            uiTempBufferIndicesStored += 3;
         }
     }
-    */
+
+    FlushStencilShadowRenderBuffer();
 }
 
 // unused
@@ -115,17 +256,7 @@ void CStencilShadows::sub_710CC0(int32 indices, int32 vertices) {
         return;
     }
 
-    if (!uiTempBufferIndicesStored || !uiTempBufferVerticesStored) {
-        return;
-    }
-
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, nullptr);
-    LittleTest();
-    if (RwIm3DTransform(TempBufferVertices.m_3d, uiTempBufferVerticesStored, nullptr, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
-        RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, aTempBufferIndices, uiTempBufferIndicesStored);
-        RwIm3DEnd();
-    }
-    uiTempBufferVerticesStored = uiTempBufferIndicesStored = 0;
+    FlushStencilShadowRenderBuffer();
 }
 
 // 0x7113B0
@@ -219,20 +350,20 @@ void CStencilShadows::Process(CVector& cameraPos) {
 
     static uint8 s_RegisterShadowCounter{}, s_RenderForObjCounter{};
 
-    RegisterStencilShadows(cameraPos, ++s_RegisterShadowCounter % 8);
+    RegisterStencilShadows(cameraPos, (++s_RegisterShadowCounter & 7) != 0);
 
-    // why do we even do this?
-    s_ShadowTrianglePointsUnk         = (RxVertexIndex*)CMemoryMgr::Malloc(12'288 * sizeof(RxVertexIndex));
-    s_ShadowTrianglePoints            = (CVector*)CMemoryMgr::Malloc(2'048 * sizeof(CVector));
-    s_TransformedShadowTrianglePoints = (CVector*)CMemoryMgr::Malloc(2'048 * sizeof(CVector));
+    s_ShadowTrianglePointsUnk         = static_cast<RxVertexIndex*>(CMemoryMgr::Malloc(SHADOW_SCRATCH_BUFFER_SIZE));
+    s_ShadowTrianglePoints            = static_cast<CVector*>(CMemoryMgr::Malloc(SHADOW_SCRATCH_BUFFER_SIZE));
+    s_TransformedShadowTrianglePoints = static_cast<CVector*>(CMemoryMgr::Malloc(SHADOW_SCRATCH_BUFFER_SIZE));
 
-    auto i{ 0 };
+    uint8 objectCounter{};
     for (auto* obj = pFirstActiveStencilShadowObject; obj; obj = obj->m_pNext) {
         switch (obj->m_Type) {
         case eStencilShadowObjType::OBJECT:
-            if ((i++ % 4) == s_RenderForObjCounter) {
+            if ((objectCounter & 3) == s_RenderForObjCounter) {
                 RenderForObject(obj);
             }
+            objectCounter++;
             break;
         case eStencilShadowObjType::VEHICLE:
             RenderForVehicle(obj);
@@ -281,4 +412,51 @@ void CStencilShadows::UpdateHierarchy(CStencilShadowObject*& firstAvailable, CSt
 
 // 0x711760
 void CStencilShadows::RegisterStencilShadows(CVector& cameraPos, bool doNotCreateNew) {
+    for (auto* shadow = pFirstActiveStencilShadowObject; shadow;) {
+        auto* const next = shadow->m_pNext;
+        if (ShouldDestroyStencilShadow(*shadow, doNotCreateNew ? nullptr : &cameraPos)) {
+            shadow->Destroy();
+        }
+        shadow = next;
+    }
+
+    if (doNotCreateNew || !pFirstAvailableStencilShadowObject) {
+        return;
+    }
+
+    for (auto& vehicle : GetVehiclePool()->GetAllValid()) {
+        if (!vehicle.GetRwObject() || !HasStencilShadowInfo(vehicle) || FindActiveStencilShadowObject(vehicle) || GetCameraDistSqToEntityBounds(vehicle, cameraPos) > STENCIL_SHADOW_MAX_DIST_SQ) {
+            continue;
+        }
+
+        CreateStencilShadowObject(vehicle, eStencilShadowObjType::VEHICLE);
+        if (!pFirstAvailableStencilShadowObject) {
+            return;
+        }
+    }
+
+    if (!pFirstAvailableStencilShadowObject) {
+        return;
+    }
+
+    CWorld::AdvanceCurrentScanCode();
+
+    const auto startX = std::clamp(CWorld::GetSectorX(cameraPos.x - STENCIL_SHADOW_SCAN_RANGE), 0, MAX_SECTORS_X - 1);
+    const auto startY = std::clamp(CWorld::GetSectorY(cameraPos.y - STENCIL_SHADOW_SCAN_RANGE), 0, MAX_SECTORS_Y - 1);
+    const auto endX   = std::clamp(CWorld::GetSectorX(cameraPos.x + STENCIL_SHADOW_SCAN_RANGE), 0, MAX_SECTORS_X - 1);
+    const auto endY   = std::clamp(CWorld::GetSectorY(cameraPos.y + STENCIL_SHADOW_SCAN_RANGE), 0, MAX_SECTORS_Y - 1);
+
+    for (auto y = startY; y <= endY; y++) {
+        for (auto x = startX; x <= endX; x++) {
+            auto& sector = CWorld::GetSector(x, y);
+            if (!ScanWorldEntitiesForStencilShadows(sector.Buildings, cameraPos)) {
+                return;
+            }
+
+            auto& repeatSector = CWorld::GetRepeatSector(x, y);
+            if (!ScanWorldEntitiesForStencilShadows(repeatSector.Objects, cameraPos)) {
+                return;
+            }
+        }
+    }
 }

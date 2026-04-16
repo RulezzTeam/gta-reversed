@@ -128,6 +128,7 @@ struct SpriteFileName {
 void InjectCommonHooks();
 
 void TransformPoint(RwV3d& point, const CSimpleTransform& placement, const RwV3d& vecPos);
+void TransformVector(RwV3d& vecOut, const CSimpleTransform& placement, const RwV3d& vecDir);
 void TransformVectors(RwV3d* vecsOut, int32 numVectors, const CMatrix& matrix, const RwV3d* vecsin);
 void TransformVectors(RwV3d* vecsOut, int32 numVectors, const CSimpleTransform& transform, const RwV3d* vecsin);
 void TransformPoints(RwV3d* pointOut, int count, const CMatrix& transformMatrix, RwV3d* pointIn);

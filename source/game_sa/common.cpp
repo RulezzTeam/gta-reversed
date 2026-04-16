@@ -43,6 +43,16 @@ void TransformPoint(RwV3d& point, const CSimpleTransform& placement, const RwV3d
     point.z = vecPos.z + placement.m_vPosn.z;
 }
 
+// @notsa
+// Matches the Android helper used by Placeable math, but the PC build only exposes the bulk version.
+void TransformVector(RwV3d& vecOut, const CSimpleTransform& placement, const RwV3d& vecDir) {
+    const auto cos = std::cos(placement.m_fHeading), sin = std::sin(placement.m_fHeading);
+
+    vecOut.x = cos * vecDir.x - sin * vecDir.y;
+    vecOut.y = sin * vecDir.x + cos * vecDir.y;
+    vecOut.z = vecDir.z;
+}
+
 // 0x54EEA0
 void TransformVectors(RwV3d* vecsOut, int32 numVectors, const CMatrix& matrix, const RwV3d* vecsIn) {
     matrix.CopyToRwMatrix(CGame::m_pWorkingMatrix1);
@@ -56,7 +66,7 @@ void TransformVectors(RwV3d* vecsOut, int32 numVectors, const CMatrix& matrix, c
 // 0x54EE30
 void TransformVectors(RwV3d* vecsOut, int32 numVectors, const CSimpleTransform& transform, const RwV3d* vecsIn) {
     for (auto i = 0; i < numVectors; i++) {
-        TransformPoint(*vecsOut++, transform, *vecsIn++);
+        TransformVector(*vecsOut++, transform, *vecsIn++);
     }
 }
 

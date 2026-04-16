@@ -59,6 +59,7 @@
 #include "InterestingEvents.h"
 #include "WindModifiers.h"
 #include "GrassRenderer.h"
+#pragma optimize("", off)
 
 void CGame::InjectHooks() {
     RH_ScopedClass(CGame);
