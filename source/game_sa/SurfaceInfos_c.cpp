@@ -295,7 +295,10 @@ void SurfaceInfos_c::LoadSurfaceInfos()
         SurfaceInfo si{};
         si.Read(line);
 
-        auto id = SurfaceInfos_c::GetSurfaceIdFromName(si.SurfaceName);
+        const auto id = SurfaceInfos_c::GetSurfaceIdFromName(si.SurfaceName);
+        if (id >= m_surfaces.size()) {
+            continue;
+        }
         auto& surface = m_surfaces[id];
 
         if      (!strcmp(si.AdhesionGroup, "RUBBER")) surface.ucAdhesionGroup = ADHESION_GROUP_RUBBER;
@@ -373,7 +376,10 @@ void SurfaceInfos_c::LoadSurfaceAudioInfos()
         int32 concrete, grass, sand, gravel, wood, water, metal, longGrass, tile;
         VERIFY(sscanf_s(line, "%s %d %d %d %d %d %d %d %d %d", SCANF_S_STR(name), &concrete, &grass, &sand, &gravel, &wood, &water, &metal, &longGrass, &tile) == 10);
 
-        auto id = GetSurfaceIdFromName(name);
+        const auto id = GetSurfaceIdFromName(name);
+        if (id >= m_surfaces.size()) {
+            continue;
+        }
         auto& surface = m_surfaces[id];
 
         surface.bIsAudioConcrete  = (bool)concrete;
@@ -400,280 +406,274 @@ void SurfaceInfos_c::Init()
 // 0x55E5C0
 eAdhesionGroup SurfaceInfos_c::GetAdhesionGroup(SurfaceId id)
 {
-    return static_cast<eAdhesionGroup>(m_surfaces[id].ucAdhesionGroup);
+    const auto& s = SurfaceInfoForLookup(id);
+    return static_cast<eAdhesionGroup>(s.ucAdhesionGroup);
 }
 
 // 0x55E5E0
 float SurfaceInfos_c::GetTyreGrip(SurfaceId id)
 {
-    return static_cast<float>(m_surfaces[id].tyreGrip) * 0.1F;
+    const auto& s = SurfaceInfoForLookup(id);
+    return static_cast<float>(s.tyreGrip) * 0.1F;
 }
 
 // 0x55E600
 float SurfaceInfos_c::GetWetMultiplier(SurfaceId id)
 {
-    return static_cast<float>(m_surfaces[id].wetGrip) * 0.01F * CWeather::WetRoads + 1.0F;
+    const auto& s = SurfaceInfoForLookup(id);
+    return static_cast<float>(s.wetGrip) * 0.01F * CWeather::WetRoads + 1.0F;
 }
 
 // 0x55E630
 uint32 SurfaceInfos_c::GetSkidmarkType(SurfaceId id)
 {
-    return m_surfaces[id].ucSkidmarkType;
+    return SurfaceInfoForLookup(id).ucSkidmarkType;
 }
 
 // 0x55E650
 eFrictionEffect SurfaceInfos_c::GetFrictionEffect(SurfaceId id)
 {
-    return static_cast<eFrictionEffect>(m_surfaces[id].ucFrictionEffect);
+    return static_cast<eFrictionEffect>(SurfaceInfoForLookup(id).ucFrictionEffect);
 }
 
 // 0x55E670
 uint32 SurfaceInfos_c::GetBulletFx(SurfaceId id)
 {
-    return m_surfaces[id].ucBulletFX;
+    return SurfaceInfoForLookup(id).ucBulletFX;
 }
 
 // 0x55E690
 bool SurfaceInfos_c::IsSoftLanding(SurfaceId id)
 {
-    return m_surfaces[id].bIsSoftLand;
+    return SurfaceInfoForLookup(id).bIsSoftLand;
 }
 
 // 0x55E6B0
 bool SurfaceInfos_c::IsSeeThrough(SurfaceId id)
 {
-    return m_surfaces[id].bIsSeeThrough;
+    return SurfaceInfoForLookup(id).bIsSeeThrough;
 }
 
 // 0x55E6D0
 bool SurfaceInfos_c::IsShootThrough(SurfaceId id)
 {
-    return m_surfaces[id].bIsShootThrough;
+    return SurfaceInfoForLookup(id).bIsShootThrough;
 }
 
 // 0x55E6F0
 bool SurfaceInfos_c::IsSand(SurfaceId id)
 {
-    return m_surfaces[id].bIsSand;
+    return SurfaceInfoForLookup(id).bIsSand;
 }
 
 // 0x55E710
 bool SurfaceInfos_c::IsWater(SurfaceId id)
 {
-    return m_surfaces[id].bIsWater;
+    return SurfaceInfoForLookup(id).bIsWater;
 }
 
 // 0x55E730
 bool SurfaceInfos_c::IsShallowWater(SurfaceId id)
 {
-    return m_surfaces[id].bIsShallowWater;
+    return SurfaceInfoForLookup(id).bIsShallowWater;
 }
 
 // 0x55E750
 bool SurfaceInfos_c::IsBeach(SurfaceId id)
 {
-    return m_surfaces[id].bIsBeach;
+    return SurfaceInfoForLookup(id).bIsBeach;
 }
 
 // 0x55E770
 bool SurfaceInfos_c::IsSteepSlope(SurfaceId id)
 {
-    return m_surfaces[id].bIsSteepSlope;
+    return SurfaceInfoForLookup(id).bIsSteepSlope;
 }
 
 // 0x55E790
 bool SurfaceInfos_c::IsGlass(SurfaceId id)
 {
-    return m_surfaces[id].bIsGlass;
+    return SurfaceInfoForLookup(id).bIsGlass;
 }
 
 // 0x55E7B0
 bool SurfaceInfos_c::IsStairs(SurfaceId id)
 {
-    return m_surfaces[id].bIsStairs;
+    return SurfaceInfoForLookup(id).bIsStairs;
 }
 
 // 0x55E7D0
 bool SurfaceInfos_c::IsSkateable(SurfaceId id)
 {
-    return m_surfaces[id].bIsSkateable;
+    return SurfaceInfoForLookup(id).bIsSkateable;
 }
 
 // 0x55E7F0
 bool SurfaceInfos_c::IsPavement(SurfaceId id)
 {
-    return m_surfaces[id].bIsPavement;
+    return SurfaceInfoForLookup(id).bIsPavement;
 }
 
 // 0x55E810
 uint32 SurfaceInfos_c::GetRoughness(SurfaceId id)
 {
-    return m_surfaces[id].ucRoughness;
+    return SurfaceInfoForLookup(id).ucRoughness;
 }
 
 // 0x55E830
 uint32 SurfaceInfos_c::GetFlammability(SurfaceId id)
 {
-    return m_surfaces[id].ucFlammability;
+    return SurfaceInfoForLookup(id).ucFlammability;
 }
 
 // 0x55E850
 bool SurfaceInfos_c::CreatesSparks(SurfaceId id)
 {
-    return m_surfaces[id].bCreatesSparks;
+    return SurfaceInfoForLookup(id).bCreatesSparks;
 }
 
 // 0x55E870
 bool SurfaceInfos_c::CantSprintOn(SurfaceId id)
 {
-    return m_surfaces[id].bCantSprintOn;
+    return SurfaceInfoForLookup(id).bCantSprintOn;
 }
 
 // 0x55E890
 bool SurfaceInfos_c::LeavesFootsteps(SurfaceId id)
 {
-    return m_surfaces[id].bLeavesFootsteps;
+    return SurfaceInfoForLookup(id).bLeavesFootsteps;
 }
 
 // 0x55E8B0
 bool SurfaceInfos_c::ProducesFootDust(SurfaceId id)
 {
-    return m_surfaces[id].bProducesFootDust;
+    return SurfaceInfoForLookup(id).bProducesFootDust;
 }
 
 // 0x55E8D0
 bool SurfaceInfos_c::MakesCarDirty(SurfaceId id)
 {
-    return m_surfaces[id].bMakesCarDirty;
+    return SurfaceInfoForLookup(id).bMakesCarDirty;
 }
 
 // 0x55E8F0
 bool SurfaceInfos_c::MakesCarClean(SurfaceId id)
 {
-    return m_surfaces[id].bMakesCarClean;
+    return SurfaceInfoForLookup(id).bMakesCarClean;
 }
 
 // 0x55E910
 bool SurfaceInfos_c::CreatesWheelGrass(SurfaceId id)
 {
-    return m_surfaces[id].bCreatesWheelGrass;
+    return SurfaceInfoForLookup(id).bCreatesWheelGrass;
 }
 
 // 0x55E930
 bool SurfaceInfos_c::CreatesWheelGravel(SurfaceId id)
 {
-    return m_surfaces[id].bCreatesWheelGravel;
+    return SurfaceInfoForLookup(id).bCreatesWheelGravel;
 }
 
 // 0x55E950
 bool SurfaceInfos_c::CreatesWheelMud(SurfaceId id)
 {
-    return m_surfaces[id].bCreatesWheelMud;
+    return SurfaceInfoForLookup(id).bCreatesWheelMud;
 }
 
 // 0x55E970
 bool SurfaceInfos_c::CreatesWheelDust(SurfaceId id)
 {
-    return m_surfaces[id].bCreatesWheelDust;
+    return SurfaceInfoForLookup(id).bCreatesWheelDust;
 }
 
 // 0x55E990
 bool SurfaceInfos_c::CreatesWheelSand(SurfaceId id)
 {
-    return m_surfaces[id].bCreatesWheelSand;
+    return SurfaceInfoForLookup(id).bCreatesWheelSand;
 }
 
 // 0x55E9B0
 bool SurfaceInfos_c::CreatesWheelSpray(SurfaceId id)
 {
-    return m_surfaces[id].bCreatesWheelSpray;
+    return SurfaceInfoForLookup(id).bCreatesWheelSpray;
 }
 
 // 0x55E9D0
 bool SurfaceInfos_c::CreatesPlants(SurfaceId id)
 {
-    return m_surfaces[id].bCreatesPlants;
+    return SurfaceInfoForLookup(id).bCreatesPlants;
 }
 
 // 0x55E9F0
 bool SurfaceInfos_c::CreatesObjects(SurfaceId id)
 {
-    return m_surfaces[id].bCreatesObjects;
+    return SurfaceInfoForLookup(id).bCreatesObjects;
 }
 
 // 0x55EA10
 bool SurfaceInfos_c::CanClimb(SurfaceId id)
 {
-    return m_surfaces[id].bCanClimb;
+    return SurfaceInfoForLookup(id).bCanClimb;
 }
 
 // 0x55EA30
 bool SurfaceInfos_c::IsAudioConcrete(SurfaceId id)
 {
-    return m_surfaces[id].bIsAudioConcrete;
+    return IsValidSurfaceIndex(id) && m_surfaces[id].bIsAudioConcrete;
 }
 
 // 0x55EA50
 bool SurfaceInfos_c::IsAudioGrass(SurfaceId id)
 {
-    if (id >= m_surfaces.size()) {
-        return false;
-    }
-    return m_surfaces[id].bIsAudioGrass;
+    return IsValidSurfaceIndex(id) && m_surfaces[id].bIsAudioGrass;
 }
 
 // 0x55EA70
 bool SurfaceInfos_c::IsAudioSand(SurfaceId id)
 {
-    return m_surfaces[id].bIsAudioSand;
+    return IsValidSurfaceIndex(id) && m_surfaces[id].bIsAudioSand;
 }
 
 // 0x55EA90
 bool SurfaceInfos_c::IsAudioGravel(SurfaceId id)
 {
-    return m_surfaces[id].bIsAudioGravel;
+    return IsValidSurfaceIndex(id) && m_surfaces[id].bIsAudioGravel;
 }
 
 // 0x55EAB0
 bool SurfaceInfos_c::IsAudioWood(SurfaceId id)
 {
-    return m_surfaces[id].bIsAudioWood;
+    return IsValidSurfaceIndex(id) && m_surfaces[id].bIsAudioWood;
 }
 
 // 0x55EAD0
 bool SurfaceInfos_c::IsAudioWater(SurfaceId id)
 {
-    if (id >= m_surfaces.size()) {
-        return false;
-    }
-    return m_surfaces[id].bIsAudioWater;
+    return IsValidSurfaceIndex(id) && m_surfaces[id].bIsAudioWater;
 }
 
 // 0x55EAF0
 bool SurfaceInfos_c::IsAudioMetal(SurfaceId id)
 {
-    if (id >= m_surfaces.size()) {
-        return false;
-    }
-    return m_surfaces[id].bIsAudioMetal;
+    return IsValidSurfaceIndex(id) && m_surfaces[id].bIsAudioMetal;
 }
 
 // 0x55EB10
 bool SurfaceInfos_c::IsAudioLongGrass(SurfaceId id)
 {
-    return m_surfaces[id].bIsAudioLongGrass;
+    return IsValidSurfaceIndex(id) && m_surfaces[id].bIsAudioLongGrass;
 }
 
 // 0x55EB30
 bool SurfaceInfos_c::IsAudioTile(SurfaceId id)
 {
-    return m_surfaces[id].bIsAudioTile;
+    return IsValidSurfaceIndex(id) && m_surfaces[id].bIsAudioTile;
 }
 
 // 0x55EB50
 float SurfaceInfos_c::GetAdhesiveLimit(CColPoint* colPoint)
 {
-    auto& surfaceA = m_surfaces[colPoint->m_nSurfaceTypeA];
-    auto& surfaceB = m_surfaces[colPoint->m_nSurfaceTypeB];
+    const auto& surfaceA = SurfaceInfoForLookup(static_cast<SurfaceId>(colPoint->m_nSurfaceTypeA));
+    const auto& surfaceB = SurfaceInfoForLookup(static_cast<SurfaceId>(colPoint->m_nSurfaceTypeB));
     return m_adhesiveLimits[surfaceB.ucAdhesionGroup][surfaceA.ucAdhesionGroup];
 }

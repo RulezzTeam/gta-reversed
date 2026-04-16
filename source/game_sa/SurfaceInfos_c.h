@@ -74,6 +74,16 @@ public:
     bool IsAudioGravelConcreteOrTile(SurfaceId id) {
         return IsAudioGravel(id) || IsAudioConcrete(id) || IsAudioTile(id);
     }
+
+private:
+    [[nodiscard]] bool IsValidSurfaceIndex(SurfaceId id) const noexcept {
+        return id < m_surfaces.size();
+    }
+
+    //! Valid `surface.dat` row, else slot 0 (same as `SURFACE_DEFAULT`).
+    [[nodiscard]] const SurfaceInfo_c& SurfaceInfoForLookup(SurfaceId id) const noexcept {
+        return IsValidSurfaceIndex(id) ? m_surfaces[id] : m_surfaces[0];
+    }
 };
 VALIDATE_SIZE(SurfaceInfos_c, 0x8F4);
 
