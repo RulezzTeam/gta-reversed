@@ -11,6 +11,7 @@ void CTaskComplexGangFollower::InjectHooks() {
     //RH_ScopedInstall(CalculateOffsetPosition, 0x65ED40, { .reversed = false }); // not hooked because i want to keep CVector return, but original function took a CVector&
     RH_ScopedInstall(Clone, 0x65ECB0, { .reversed = false });
     RH_ScopedInstall(MakeAbortable, 0x65EC30, { .reversed = false });
+    RH_ScopedInstall(SetFollowLeader, 0x65EE90, { .reversed = true });
     RH_ScopedInstall(CreateNextSubTask, 0x665E00, { .reversed = false });
     RH_ScopedInstall(CreateFirstSubTask, 0x666160, { .reversed = false });
     RH_ScopedInstall(ControlSubTask, 0x662A10, { .reversed = false });
@@ -25,6 +26,13 @@ CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* pedGroup, CPed* pe
 // 0x65EBB0
 CTaskComplexGangFollower::~CTaskComplexGangFollower() {
     plugin::CallMethod<0x65EBB0, CTaskComplexGangFollower*>(this);
+}
+
+// 0x65EE90
+void CTaskComplexGangFollower::SetFollowLeader(bool followLeader) {
+    const uint8 p = static_cast<uint8>(followLeader);
+    uint8&        b = m_Flags;
+    b ^= static_cast<uint8>(((p << 2) ^ b) & 4u);
 }
 
 // 0x65ED40

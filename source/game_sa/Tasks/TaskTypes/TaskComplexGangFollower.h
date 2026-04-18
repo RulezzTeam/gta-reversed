@@ -37,6 +37,9 @@ public:
 
     CVector CalculateOffsetPosition();
 
+    //! @addr 0x65EE90 — sets `m_followLeader` bit (bit 2 of `m_Flags`), see `FUN_0065ee90`
+    void SetFollowLeader(bool followLeader);
+
 private:
     friend void InjectHooksMain();
     static void InjectHooks();
