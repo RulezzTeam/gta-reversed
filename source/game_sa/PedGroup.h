@@ -74,6 +74,9 @@ private: // Wrappers for hooks
 public:
     CPed*                 m_pPed{};
     bool                  m_bMembersEnterLeadersVehicle{true};
+    //! Android `CPedGroup::m_followLeader` — first byte of former padding after `m_bMembersEnterLeadersVehicle` (layout unchanged)
+    bool                  m_bFollowLeader{true};
+    char                  m_padFollowLeader[2]{};
     CPedGroupMembership   m_groupMembership{*this};
     CPedGroupIntelligence m_groupIntelligence{this};
     bool                  m_bIsMissionGroup{};
