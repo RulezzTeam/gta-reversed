@@ -8,6 +8,6 @@
 class CVehiclePotentialCollisionScanner {
 public:
     CTaskTimer m_timer;
-    void ScanForVehiclePotentialCollisionEvents(const CPed& ped, CEntity** entities, int32 count);
+    void ScanForVehiclePotentialCollisionEvents(CPed& ped, CEntity** entities, int32 count);
 };
 

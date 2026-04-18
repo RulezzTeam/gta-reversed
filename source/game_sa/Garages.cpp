@@ -2,6 +2,11 @@
 
 #include "Garages.h"
 
+#include "Entity/Vehicle/Vehicle.h"
+
+#include <cmath>
+#include <cstring>
+
 static auto& LastUpdatedGarageId = StaticRef<uint32>(0x96EA78);
 
 void CGarages::InjectHooks() {
@@ -11,7 +16,7 @@ void CGarages::InjectHooks() {
     RH_ScopedInstall(Init, 0x447120);
     RH_ScopedInstall(Init_AfterRestart, 0x448B60);
     RH_ScopedInstall(Shutdown, 0x4471B0);
-    // RH_ScopedInstall(AddOne, 0x4471E0);
+    //RH_ScopedInstall(AddOne, 0x4471E0);
     RH_ScopedInstall(CloseHideOutGaragesBeforeSave, 0x44A170);
     RH_ScopedInstall(PlayerArrestedOrDied, 0x449E60);
     RH_ScopedInstall(AllRespraysCloseOrOpen, 0x448B30);
@@ -26,7 +31,7 @@ void CGarages::InjectHooks() {
     RH_ScopedInstall(ActivateGarage, 0x447CD0);
     RH_ScopedInstall(DeActivateGarage, 0x447CB0);
     RH_ScopedInstall(SetTargetCarForMissionGarage, 0x447C40);
-    // RH_ScopedInstall(StoreCarInNearestImpoundingGarage, 0x44A3C0);
+    //RH_ScopedInstall(StoreCarInNearestImpoundingGarage, 0x44A3C0);
     RH_ScopedInstall(TriggerMessage, 0x447B80);
     RH_ScopedInstall(PrintMessages, 0x447790);
     RH_ScopedInstall(ChangeGarageType, 0x4476D0);
@@ -136,14 +141,86 @@ void CGarages::GivePlayerDetonator() {
         player->m_nSavedWeapon = WEAPON_DETONATOR;
 }
 
-// 0x4471E0
-// Garage flags
-// 0x1	door opens up and rotate
-// 0x2	door goes in
-// 0x4	camera follow players
-// TODO...
-void CGarages::AddOne(float x1, float y1, float z1, float frontX, float frontY, float x2, float y2, float z2, uint8 type, uint32 a10, char* name, uint32 argFlags) {
-    return plugin::Call<0x4471E0, float, float, float, float, float, float, float, float, uint8, uint32, char*, uint32>(x1, y1, z1, frontX, frontY, x2, y2, z2, type, a10, name, argFlags);
+// 0x4471E0 — port of `CGarages::AddOne` (libGTASA `CGarages_AddOne_0x4d6e68`)
+// Garage flags (argFlags):
+// 0x1 door opens up and rotate | 0x2 door goes in | 0x4 camera follow players
+int16 CGarages::AddOne(
+    float BaseX, float BaseY, float BaseZ,
+    float Point1X, float Point1Y, float Point2X, float Point2Y,
+    float CeilingZ,
+    uint8 Type, uint32 /*modelIndexToCollect*/, char* pName, uint32 FlagsFromMax
+) {
+    const uint32 idx = (uint32)NumGarages;
+    CGarage& g = aGarages[idx];
+
+    float uVar10 = std::min(BaseX, Point1X);
+    float fVar12 = (BaseX <= Point1X) ? Point1X : BaseX;
+    uVar10 = std::min(uVar10, Point2X);
+    if (fVar12 <= Point2X) {
+        fVar12 = Point2X;
+    }
+
+    float uVar14 = std::min(BaseY, Point1Y);
+    float fVar11 = std::min(uVar10, (Point1X + Point2X) - BaseX);
+
+    float fVar13 = (BaseY <= Point1Y) ? Point1Y : BaseY;
+    uVar10 = std::min(uVar14, Point2Y);
+    if (fVar13 <= Point2Y) {
+        fVar13 = Point2Y;
+    }
+
+    const float fVar7 = Point1Y - BaseY;
+    const float fVar9 = Point2Y - BaseY;
+    const float fVar6 = Point1X - BaseX;
+    const float fVar8 = Point2X - BaseX;
+
+    g.m_fLeftCoord = fVar11;
+    g.m_fRightCoord = fVar12;
+
+    const float fVar16 = (Point1Y + Point2Y) - BaseY;
+    const float len1 = std::sqrt(fVar7 * fVar7 + fVar6 * fVar6);
+    const float len2 = std::sqrt(fVar9 * fVar9 + fVar8 * fVar8);
+
+    float fVar15 = std::min(uVar10, fVar16);
+    if (fVar13 <= fVar16) {
+        fVar13 = fVar16;
+    }
+
+    g.m_nType = static_cast<eGarageType>(Type);
+    g.m_nOriginalType = static_cast<eGarageType>(Type);
+    g.m_fFrontCoord = fVar15;
+    g.m_fBackCoord = fVar13;
+    g.m_vPosn = CVector{ BaseX, BaseY, BaseZ };
+    g.m_vDirectionB = { fVar8 / len2, fVar9 / len2 };
+    g.m_fTopZ = CeilingZ;
+    g.m_vDirectionA = { fVar6 / len1, fVar7 / len1 };
+    g.m_fWidth = len1;
+    g.m_fHeight = len2;
+
+    std::strncpy(g.m_anName, pName, 7);
+    g.m_anName[7] = '\0';
+
+    NumGarages++;
+
+    uint8 flags = g.m_nFlags;
+    if ((FlagsFromMax & 1u) != 0) {
+        flags = static_cast<uint8>(flags | 8u);
+    } else {
+        flags = static_cast<uint8>(flags & ~8u);
+    }
+    if ((FlagsFromMax & 2u) != 0) {
+        flags = static_cast<uint8>(flags | 0x10u);
+    } else {
+        flags = static_cast<uint8>(flags & ~0x10u);
+    }
+    if ((FlagsFromMax & 4u) != 0) {
+        flags = static_cast<uint8>(flags | 0x20u);
+    } else {
+        flags = static_cast<uint8>(flags & ~0x20u);
+    }
+    g.m_nFlags = flags;
+
+    return static_cast<int16>(idx);
 }
 
 // 0x44A170
@@ -532,9 +609,50 @@ bool CGarages::Save() {
     return true;
 }
 
-// 0x44A3C0
+// 0x44A3C0 — port of `CGarages::StoreCarInNearestImpoundingGarage` (libGTASA `CGarages_StoreCarInNearestImpoundingGarage_0x4da860`)
 void CGarages::StoreCarInNearestImpoundingGarage(CVehicle* vehicle) {
-    plugin::Call<0x44A3C0, CVehicle*>(vehicle);
+    if (NumGarages <= 0) {
+        return;
+    }
+
+    int32 closestIdx = -1;
+    float closestDist = 99999.9f;
+    const CVector vehPos = vehicle->GetPosition();
+
+    for (int32 i = 0; i < NumGarages; i++) {
+        const uint8 t = static_cast<uint8>(aGarages[i].m_nType);
+        if (t - 0x21u >= 3u) { // IMPOUND_LS / SF / LV only
+            continue;
+        }
+        const float dx = vehPos.x - aGarages[i].m_vPosn.x;
+        const float dy = vehPos.y - aGarages[i].m_vPosn.y;
+        const float dist = std::sqrt(dx * dx + dy * dy);
+        if (dist < closestDist) {
+            closestDist = dist;
+            closestIdx = i;
+        }
+    }
+
+    if (closestIdx < 0) {
+        return;
+    }
+
+    const int32 safeHouseIdx = FindSafeHouseIndexForGarageType(aGarages[closestIdx].m_nType);
+    CStoredCar (&row)[MAX_CARS_IN_SAFEHOUSE] = aCarsInSafeHouse[safeHouseIdx];
+
+    uint32 slot = 0;
+    for (; slot < 3u; slot++) {
+        if (!row[slot].HasCar()) {
+            break;
+        }
+    }
+    if (slot == 3u) {
+        row[0] = row[1];
+        row[1] = row[2];
+        slot = 2u;
+    }
+
+    row[slot].StoreCar(vehicle);
 }
 
 // 0x448890

@@ -24,7 +24,7 @@ public:
 class CVehiclePotentialCollisionScanner {
 public:
     CTaskTimer m_timer;
-    void ScanForVehiclePotentialCollisionEvents(const CPed& ped, CEntity** entities, int32 count);
+    void ScanForVehiclePotentialCollisionEvents(CPed& ped, CEntity** entities, int32 count);
 };
 
 class CObjectPotentialCollisionScanner {
@@ -66,7 +66,7 @@ public:
 
     void Clear();
     void ScanForEvents(CPed& ped);
-    void ScanForEventsNow(const CPed& ped, bool bDontScan);
+    void ScanForEventsNow(CPed& ped, bool bDontScan);
 };
 
 VALIDATE_SIZE(CEventScanner, 0xD4);

@@ -1419,9 +1419,193 @@ bool CPad::DebugMenuJustPressed() {
     return (IsCtrlPressed() && IsStandardKeyJustPressed('M')) || IsF7JustPressed();
 }
 
-// 0x541490
+// 0x541490 — port of `FUN_00541490` (keyboard scan → `RsKeyCodes`)
 int GetCurrentKeyPressed(RsKeyCodes& keys) {
-    return plugin::CallAndReturn<int, 0x541490, RsKeyCodes&>(keys);
+    const auto* const newK = reinterpret_cast<const uint8*>(&CPad::NewKeyState);
+    const auto* const oldK = reinterpret_cast<const uint8*>(&CPad::OldKeyState);
+
+    int32& out = reinterpret_cast<int32&>(keys);
+    out = 0x420; // `rsNULL`
+
+    auto sn = [&](uintptr_t off) -> int16 {
+        return *reinterpret_cast<const int16*>(newK + off);
+    };
+    auto so = [&](uintptr_t off) -> int16 {
+        return *reinterpret_cast<const int16*>(oldK + off);
+    };
+    auto setIf = [&](uintptr_t offNew, uintptr_t offOld, int32 code) {
+        if (sn(offNew) != 0 && so(offOld) == 0) {
+            out = code;
+        }
+    };
+
+    int i1 = 0;
+    int i2 = 2;
+    do {
+        setIf(0x18 + i1 + 0, 0x18 + i1 + 0, i2 - 2);
+        setIf(0x18 + i1 + 2, 0x18 + i1 + 2, i2 - 1);
+        setIf(0x18 + i1 + 4, 0x18 + i1 + 4, i2);
+        setIf(0x18 + i1 + 6, 0x18 + i1 + 6, i2 + 1);
+        setIf(0x18 + i1 + 8, 0x18 + i1 + 8, i2 + 2);
+        const int i3 = i2 + 3;
+        i1 += 10;
+        i2 += 5;
+        if (i3 >= 0xff) {
+            break;
+        }
+    } while (true);
+
+    int j1 = 0x3ea;
+    int j2 = 0;
+    int j3 = 2;
+    do {
+        setIf(j2 + 0, j2 + 0, j1 - 1);
+        setIf(j2 + 2, j2 + 2, j1);
+        setIf(j2 + 4, j2 + 4, j1 + 1);
+        setIf(j2 + 6, j2 + 6, j1 + 2);
+        setIf(j2 + 8, j2 + 8, j1 + 3);
+        setIf(j2 + 10, j2 + 10, j1 + 4);
+        j1 += 6;
+        j2 += 0x0c;
+        j3 += -1;
+    } while (j3 != 0);
+
+    const auto sh = [](uintptr_t addr) -> int16& { return *reinterpret_cast<int16*>(addr); };
+
+    if (sh(0xB733A8) != 0 && sh(0xB73138) == 0) {
+        out = 1000;
+    }
+    if (sh(0xB733AA) != 0 && sh(0xB7313A) == 0) {
+        out = 0x3f5;
+    }
+    if (sh(0xB733AC) != 0 && sh(0xB7313C) == 0) {
+        out = 0x3f6;
+    }
+    if (sh(0xB733AE) != 0 && sh(0xB7313E) == 0) {
+        out = 0x3f7;
+    }
+    if (sh(0xB733B0) != 0 && sh(0xB73140) == 0) {
+        out = 0x3f8;
+    }
+    if (sh(0xB733B2) != 0 && sh(0xB73142) == 0) {
+        out = 0x3f9;
+    }
+    if (sh(0xB733B4) != 0 && sh(0xB73144) == 0) {
+        out = 0x3fa;
+    }
+    if (sh(0xB733B6) != 0 && sh(0xB73146) == 0) {
+        out = 0x3fb;
+    }
+    if (sh(0xB733B8) != 0 && sh(0xB73148) == 0) {
+        out = 0x3fc;
+    }
+    if (sh(0xB733BA) != 0 && sh(0xB7314A) == 0) {
+        out = 0x3fd;
+    }
+    if (sh(0xB733BC) != 0 && sh(0xB7314C) == 0) {
+        out = 0x3fe;
+    }
+    if (sh(0xB733BE) != 0 && sh(0xB7314E) == 0) {
+        out = 0x410;
+    }
+    if (sh(0xB733C0) != 0 && sh(0xB73150) == 0) {
+        out = 0x411;
+    }
+    if (sh(0xB733C2) != 0 && sh(0xB73152) == 0) {
+        out = 0x409;
+    }
+    if (sh(0xB733C4) != 0 && sh(0xB73154) == 0) {
+        out = 0x3ff;
+    }
+    if (sh(0xB733C6) != 0 && sh(0xB73156) == 0) {
+        out = 0x400;
+    }
+    if (sh(0xB733C8) != 0 && sh(0xB73158) == 0) {
+        out = 0x402;
+    }
+    if (sh(0xB733CA) != 0 && sh(0xB7315A) == 0) {
+        out = 0x401;
+    }
+    if (sh(0xB733CC) != 0 && sh(0xB7315C) == 0) {
+        out = 0x40f;
+    }
+    if (sh(0xB733CE) != 0 && sh(0xB7315E) == 0) {
+        out = 0x403;
+    }
+    if (sh(0xB733D0) != 0 && sh(0xB73160) == 0) {
+        out = 0x404;
+    }
+    if (sh(0xB733D2) != 0 && sh(0xB73162) == 0) {
+        out = 0x405;
+    }
+    if (sh(0xB733D4) != 0 && sh(0xB73164) == 0) {
+        out = 0x406;
+    }
+    if (sh(0xB733D6) != 0 && sh(0xB73166) == 0) {
+        out = 0x407;
+    }
+    if (sh(0xB733D8) != 0 && sh(0xB73168) == 0) {
+        out = 0x408;
+    }
+    if (sh(0xB733DA) != 0 && sh(0xB7316A) == 0) {
+        out = 0x40a;
+    }
+    if (sh(0xB733DC) != 0 && sh(0xB7316C) == 0) {
+        out = 0x40b;
+    }
+    if (sh(0xB733DE) != 0 && sh(0xB7316E) == 0) {
+        out = 0x40c;
+    }
+    if (sh(0xB733E0) != 0 && sh(0xB73170) == 0) {
+        out = 0x40d;
+    }
+    if (sh(0xB733E2) != 0 && sh(0xB73172) == 0) {
+        out = 0x40e;
+    }
+    if (sh(0xB733E4) != 0 && sh(0xB73174) == 0) {
+        out = 0x412;
+    }
+    if (sh(0xB733E6) != 0 && sh(0xB73176) == 0) {
+        out = 0x413;
+    }
+    if (sh(0xB733E8) != 0 && sh(0xB73178) == 0) {
+        out = 0x414;
+    }
+    if (sh(0xB733EA) != 0 && sh(0xB7317A) == 0) {
+        out = 0x415;
+    }
+    if (sh(0xB733EC) != 0 && sh(0xB7317C) == 0) {
+        out = 0x416;
+    }
+    if (sh(0xB733F0) != 0 && sh(0xB73180) == 0) {
+        out = 0x418;
+    }
+    if (sh(0xB733EE) != 0 && sh(0xB7317E) == 0) {
+        out = 0x417;
+    }
+    if (sh(0xB733F2) != 0 && sh(0xB73182) == 0) {
+        out = 0x419;
+    }
+    if (sh(0xB733F4) != 0 && sh(0xB73184) == 0) {
+        out = 0x41a;
+    }
+    if (sh(0xB733F6) != 0 && sh(0xB73186) == 0) {
+        out = 0x41b;
+    }
+    if (sh(0xB733F8) != 0 && sh(0xB73188) == 0) {
+        out = 0x41c;
+    }
+    if (sh(0xB733FA) != 0 && sh(0xB7318A) == 0) {
+        out = 0x41d;
+    }
+    if (sh(0xB733FC) != 0 && sh(0xB7318C) == 0) {
+        out = 0x41e;
+    }
+    if (sh(0xB733FE) != 0 && sh(0xB7318E) == 0) {
+        out = 0x41f;
+    }
+
+    return out;
 }
 
 #ifndef NOTSA_USE_SDL3

@@ -64,7 +64,7 @@ void CGroupEventHandler::InjectHooks() {
     RH_ScopedInstall(ComputeResponsePedFriend, 0x5FB2D0);
     RH_ScopedInstall(ComputeResponseNewGangMember, 0x5F9840);
     RH_ScopedInstall(ComputeResponseLeaderExitedCar, 0x5F90A0);
-    RH_ScopedInstall(ComputeResponsLeaderQuitEnteringCar, 0x5F9530, { .reversed = false });
+    RH_ScopedInstall(ComputeResponsLeaderQuitEnteringCar, 0x5F9530);
     RH_ScopedInstall(ComputeResponseLeaderEnteredCar, 0x5F8900, { .reversed = false });
     RH_ScopedInstall(ComputeResponseLeaderEnterExit, 0x5F9710);
     RH_ScopedInstall(ComputeResponseGunAimedAt, 0x5FBD10);
@@ -464,9 +464,60 @@ CTaskAllocator* CGroupEventHandler::ComputeResponseDamage(const CEventDamage& e,
     return nullptr;
 }
 
-// 0x5F9530
+// 0x5F9530 — logic from libGTASA `CGroupEventHandler_ComputeResponsLeaderQuitEnteringCar_0x6af868`
 CTaskAllocator* CGroupEventHandler::ComputeResponsLeaderQuitEnteringCar(const CEvent& e, CPedGroup* pg, CPed* originator) {
-    return plugin::CallAndReturn<CTaskAllocator*, 0x5F9530, const CEvent&, CPedGroup*, CPed*>(e, pg, originator);
+    (void)e;
+    (void)originator;
+
+    int32 delayMs = 0;
+    auto& intel = pg->GetIntelligence();
+
+    for (int32 i = 0; i < TOTAL_PED_GROUP_MEMBERS; i++) {
+        CPed* const pPed = pg->GetMembership().GetMember(i);
+        if (!pPed) {
+            delayMs += 500;
+            if (delayMs == 3500) {
+                return nullptr;
+            }
+            continue;
+        }
+
+        if (!pPed->IsInVehicle()) {
+            CVehicle* targetVehicle{};
+            if (const auto tWait = pPed->GetTaskManager().Find<CTaskComplexEnterCarAsPassengerWait>(false)) {
+                targetVehicle = tWait->GetCar();
+            }
+            if (!targetVehicle) {
+                if (const auto tPass = pPed->GetTaskManager().Find<CTaskComplexEnterCarAsPassenger>(false)) {
+                    targetVehicle = tPass->GetTargetCar();
+                }
+            }
+            if (!targetVehicle) {
+                delayMs += 500;
+                if (delayMs == 3500) {
+                    return nullptr;
+                }
+                continue;
+            }
+
+            const int32 leaveDelay = delayMs + CGeneral::GetRandomNumberInRange(0, 500) + 250;
+            intel.SetEventResponseTask(
+                pPed,
+                CTaskComplexLeaveCar{ targetVehicle, 0, leaveDelay, false, false }
+            );
+        } else {
+            intel.SetEventResponseTask(
+                pPed,
+                CTaskComplexLeaveCar{ pPed->m_pVehicle, 0, delayMs, true, false }
+            );
+        }
+
+        delayMs += 500;
+        if (delayMs == 3500) {
+            return nullptr;
+        }
+    }
+    return nullptr;
 }
 
 // 0x5FAA50
