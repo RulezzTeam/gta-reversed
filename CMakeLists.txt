@@ -44,11 +44,3 @@ set(CMAKE_INSTALL_INCLUDEDIR ${RE_PROJECT_LIB_NAME}/include)
 
 add_subdirectory(source)
 
-function(create_source_group target)
-    get_property(sources TARGET ${target} PROPERTY SOURCES)
-    foreach (filename ${sources})
-        source_group("${path}" FILES ${filename})
-    endforeach ()
-endfunction()
-create_source_group(${RE_PROJECT_LIB_NAME})
-

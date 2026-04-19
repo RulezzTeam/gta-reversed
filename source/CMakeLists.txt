@@ -256,3 +256,7 @@ if (${RE_PROJECT}_INSTALL)
         install(FILES $<TARGET_PDB_FILE:${RE_PROJECT_LIB_NAME}> DESTINATION "." OPTIONAL)
     endif()
 endif()
+
+# Mirror on-disk folder layout in Visual Studio Solution Explorer (not flat Source/Header Files).
+get_target_property(_gta_reversed_sources ${RE_PROJECT_LIB_NAME} SOURCES)
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" FILES ${_gta_reversed_sources})

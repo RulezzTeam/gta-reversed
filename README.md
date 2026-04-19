@@ -36,6 +36,19 @@ conan install . --build=missing -of build -s compiler.cppstd=23
 1) Open the generated VS solution at `build/GTASA.sln` (Or `build/GTASA.slnx`), alternatively you can open the root folder with VS's native CMake integration but it isn't as good as the generated sln solution as for now.
 2) You can also type `cmake --build build` to build in command line.
 
+Example for a **Debug Win32** build from the repo root (after `conan install` / `cmake` configure has produced the `build` directory):
+
+```bat
+cmake --build build --config Debug
+```
+
+If you configure CMake yourself with the Visual Studio generator, pass **Win32** so the project matches the game (32-bit):
+
+```bat
+cmake -S . -B build -G "Visual Studio 17 2022" -A Win32
+cmake --build build --config Debug
+```
+
 ### 3. Set up the game and ASI
 0. GTA SA ***Compact exe***: Our code requires you to use this exe, otherwise you will experience random crashes. **You must own the original game and assets for this to work.**
 
