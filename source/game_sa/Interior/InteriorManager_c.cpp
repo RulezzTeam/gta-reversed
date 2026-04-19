@@ -385,6 +385,16 @@ bool InteriorManager_c::HasInteriorHadStealDataSetup(Interior_c* interior) const
     return m_InteriorCount && notsa::contains(GetInteriorIds(), interior->m_interiorId);
 }
 
+void InteriorManager_c::RegisterInteriorStealIdIfNeeded(Interior_c* interior) {
+    if (HasInteriorHadStealDataSetup(interior)) {
+        return;
+    }
+    if (m_InteriorCount >= std::size(m_InteriorIds)) {
+        return;
+    }
+    m_InteriorIds[m_InteriorCount++] = interior->m_interiorId;
+}
+
 // 0x598280
 int8 InteriorManager_c::IsGroupActive(int32 groupType) const {
     return rng::any_of(m_InteriorGroupList, [&](const InteriorGroup_c& g) {

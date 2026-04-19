@@ -15,17 +15,18 @@ class CEntity;
 class CObject;
 class Furniture_c;
 class InteriorGroup_c;
+struct tEffectInterior;
 
 class Interior_c : public ListItem_c<Interior_c> {
 public:
-    int32             m_interiorId;         // 0x8
-    InteriorGroup_c*  m_pGroup;             // 0xC
+    int32             m_interiorId;         // 0x8  — Android DWARF: `m_id`
+    InteriorGroup_c*  m_pGroup;             // 0xC  — Android DWARF: `m_pInteriorGroup`
     int32             m_areaCode;           // 0x10
-    tEffectInterior*  m_box;                // 0x14
-    RwMatrix          m_matrix;             // 0x18
-    int32             field_58;             // 0x58
-    TList_c<void>     m_list;               // 0x5C - TODO: Figure out type
-    char              field_68[900];        // 0x68
+    tEffectInterior*  m_box;                // 0x14 — Android DWARF: `m_box` (`CInteriorAttr*`); PC `tEffectInterior*` at same runtime pointer.
+    RwMatrix          m_matrix;             // 0x18 — Android DWARF: `m_mat`
+    int32             field_58;             // 0x58 — Android DWARF: `m_distSq` (confirm against callers)
+    TList_c<FurnitureEntity_c> m_list;      // 0x5C — Android DWARF: `m_furnitureEntityList`
+    char              field_68[900];        // 0x68 — Android DWARF: `m_tiles` (30×30 byte grid, stride 0x1e)
     int16             field_3EC;            // 0x3EC
     int16             field_3EE;            // 0x3EE
     CNodeAddress      m_nodeAddress;        // 0x3F0
@@ -34,8 +35,8 @@ public:
     int32             field_3F8;            // 0x3F8
     int32             field_3FC;            // 0x3FC
     CVector           m_position;           // 0x400
-    int8              field_40C;            // 0x40C
-    int8              m_interiorInfosCount; // 0x40D
+    int8              field_40C;            // 0x40C — Android DWARF: `m_numGotoPts`
+    int8              m_interiorInfosCount; // 0x40D — Android DWARF: `m_numInteriorInfos`
     int32             field_412;            // 0x412
     int32             field_416;            // 0x416
     int32             field_41A;            // 0x41A
@@ -47,10 +48,10 @@ public:
     int32             field_432;            // 0x432
     char              gap436[346];          // 0x436
     InteriorInfo_t    m_interiorInfos[16];  // 0x590
-    int8              m_furnitureGroupId;   // 0x790
-    int8              m_furnitureId;        // 0x791
-    int8              field_792;            // 0x792
-    int8              field_793;            // 0x793
+    int8              m_furnitureGroupId;   // 0x790 — Android DWARF: `m_shopSubType` / shop style bucket (same int8 slot)
+    int8              m_furnitureId;        // 0x791 — Android DWARF: `m_style`
+    int8              field_792;            // 0x792 — Android DWARF: `m_style2`
+    int8              field_793;            // 0x793 — reserved / Android padding field (verify per-binary)
 
 public:
     static void InjectHooks();

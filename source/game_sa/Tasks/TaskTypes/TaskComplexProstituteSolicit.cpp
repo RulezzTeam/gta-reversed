@@ -1,12 +1,24 @@
 #include "StdInc.h"
 
 #include "TaskComplexProstituteSolicit.h"
+
+#include "CarEnterExit.h"
+#include "Cheat.h"
+#include "Core/Matrix.h"
+#include "GameLogic.h"
 #include "IKChainManager_c.h"
-#include "TaskComplexLeaveCar.h"
-#include "TaskComplexEnterCarAsPassenger.h"
-#include "TaskSimpleStandStill.h"
+#include "Messages.h"
+#include "Ped.h"
+#include "PlayerInfo.h"
 #include "TaskComplexCarDrive.h"
-// #include "TaskComplexTurnToFaceEntityOrCoord.h"
+#include "TaskComplexEnterCarAsPassenger.h"
+#include "TaskComplexLeaveCar.h"
+#include "SeekEntity/PosCalculators/EntitySeekPosCalculatorXYOffset.h"
+#include "SeekEntity/TaskComplexSeekEntity.h"
+#include "TaskComplexTurnToFaceEntityOrCoord.h"
+#include "TaskSimpleStandStill.h"
+#include "Text/Text.h"
+#include "TheScripts.h"
 
 // 0x661A60
 CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(CPed* client) : CTaskComplex() {
@@ -36,6 +48,9 @@ CTaskComplexProstituteSolicit::~CTaskComplexProstituteSolicit() {
 
 // 0x661B80
 bool CTaskComplexProstituteSolicit::MakeAbortable(CPed* ped, eAbortPriority priority, const CEvent* event) {
+    if (!m_pSubTask) {
+        return false;
+    }
     bool aborted = m_pSubTask->MakeAbortable(ped, priority, event);
     if (aborted) {
         bMoveCameraDown = false;
@@ -61,56 +76,51 @@ void CTaskComplexProstituteSolicit::GetRidOfPlayerProstitute() {
 
 // 0x666360
 CTask* CTaskComplexProstituteSolicit::CreateSubTask(eTaskType taskType, CPed* prostitute) {
-    return plugin::CallMethodAndReturn<CTask*, 0x666360, CTaskComplexProstituteSolicit*, eTaskType, CPed*>(this, taskType, prostitute);
-
     switch (taskType) {
-    case TASK_COMPLEX_CAR_DRIVE: // 6
+    case TASK_COMPLEX_CAR_DRIVE:
         bSearchingForSecludedPlace = true;
         return new CTaskComplexCarDrive(m_pClient->m_pVehicle);
 
-    case TASK_SIMPLE_STAND_STILL: // 4
+    case TASK_SIMPLE_STAND_STILL:
         return new CTaskSimpleStandStill(5000, false, false, 8.0f);
 
-    case TASK_COMPLEX_ENTER_CAR_AS_PASSENGER: // 5
+    case TASK_COMPLEX_ENTER_CAR_AS_PASSENGER:
         return new CTaskComplexEnterCarAsPassenger(m_pClient->m_pVehicle, 8, false);
 
-    case TASK_COMPLEX_LEAVE_CAR: // 0
+    case TASK_COMPLEX_LEAVE_CAR:
         return new CTaskComplexLeaveCar(m_pClient->m_pVehicle, 0, 0, true, false);
-/*
-    case TASK_COMPLEX_SEEK_ENTITY: { // 1, 2
-        CMatrix out;
-        Invert(m_pClient->m_pVehicle->m_matrix, &out);
 
-        CVector v24, v25;
-        CCarEnterExit::GetPositionToOpenCarDoor(&v24, m_pClient->m_pVehicle, 10);
-        CCarEnterExit::GetPositionToOpenCarDoor(&v25, m_pClient->m_pVehicle, 8);
-
-        p_m_pos = &ped->m_matrix->m_pos;
-        if (!ped->m_matrix)
-            p_m_pos = &ped->m_placement;
-        v26 = p_m_pos->m_vPosn.x - v24.x;
-        if (v14 | v15) {
-            v16 = &v25;
-            v17 = &v27;
+    case TASK_COMPLEX_SEEK_ENTITY: {
+        CVehicle* const v = m_pClient->m_pVehicle;
+        const CVector     posRf = CCarEnterExit::GetPositionToOpenCarDoor(v, 10);
+        const CVector     posLf = CCarEnterExit::GetPositionToOpenCarDoor(v, 8);
+        const CVector     pPos  = prostitute->GetPosition();
+        const CVector&    chosen = (pPos - posLf).SquaredMagnitude() <= (pPos - posRf).SquaredMagnitude() ? posLf : posRf;
+        CVector           local{};
+        if (v->m_matrix) {
+            local = Invert(*v->m_matrix) * chosen;
         } else {
-            v16 = &v24;
-            v17 = &v28;
+            local = chosen - v->GetPosition();
         }
-        v18 = v17->TransformPoint(&out, v16);
-        x = v18->x;
-        y = v18->y;
-        z = v18->z;
-
-        auto* v23 = CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset>(m_pClient->m_pVehicle, 50000, 1000, 1.0f, 2.0f, 2.0f, 0, 0);
-        v23[1].dword10 = x;
-        v23[1].dword14 = y;
-        v23[1].dword18 = z;
-        return v23;
+        return new CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset>(
+            v,
+            50000,
+            1000,
+            1.0f,
+            2.0f,
+            2.0f,
+            false,
+            false,
+            CEntitySeekPosCalculatorXYOffset(local)
+        );
     }
 
-    case TASK_COMPLEX_TURN_TO_FACE_ENTITY: // 3
-        return CTaskComplexTurnToFaceEntityOrCoord(m_pClient, 0.5f, 0.2f);
-*/
+    case TASK_COMPLEX_TURN_TO_FACE_ENTITY:
+        return new CTaskComplexTurnToFaceEntityOrCoord(m_pClient, 0.5f, 0.2f);
+
+    case TASK_FINISHED:
+        return nullptr;
+
     default:
         return nullptr;
     }
@@ -168,8 +178,6 @@ bool CTaskComplexProstituteSolicit::IsTaskValid(CPed* prostitute, CPed* ped) {
 
 // 0x6666A0
 CTask* CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed* ped) {
-    return plugin::CallMethodAndReturn<CTask*, 0x6666A0, CTaskComplexProstituteSolicit*, CPed*>(this, ped);
-
     if (!IsTaskValid(ped, m_pClient)) {
         bTaskCanBeFinished = true;
         return nullptr;
@@ -192,8 +200,6 @@ CTask* CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed* ped) {
 
 // 0x666780
 CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* ped) {
-    return plugin::CallMethodAndReturn<CTask*, 0x666780, CTaskComplexProstituteSolicit*, CPed*>(this, ped);
-
     if (!m_pClient) {
         return nullptr;
     }
@@ -214,8 +220,8 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* ped) {
 
     case TASK_COMPLEX_CAR_DRIVE:
         return CreateSubTask(TASK_COMPLEX_LEAVE_CAR, ped);
-    //default:
-    //    return nullptr;
+    default:
+        break;
     }
 
     auto taskId = m_pSubTask->GetTaskType();
@@ -253,7 +259,10 @@ CTask* CTaskComplexProstituteSolicit::CreateNextSubTask(CPed* ped) {
     return CreateSubTask(TASK_COMPLEX_CAR_DRIVE, ped);
 }
 
-// 0x6669D0
+// 0x6669D0 — full behaviour in Android `0x730424` (large); keep sub-task running until ported 1:1.
 CTask* CTaskComplexProstituteSolicit::ControlSubTask(CPed* ped) {
-    return plugin::CallMethodAndReturn<CTask*, 0x6669D0, CTaskComplexProstituteSolicit*, CPed*>(this, ped);
+    if (!m_pClient || !IsTaskValid(ped, m_pClient)) {
+        bTaskCanBeFinished = true;
+    }
+    return m_pSubTask;
 }

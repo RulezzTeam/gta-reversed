@@ -3,16 +3,19 @@
 #include "Base.h"
 #include "FurnitureGroup_c.h"
 #include "FurnitureSubGroup_c.h"
+#include "Furniture_c.h"
 #include "FurnitureItem.h"
 #include "List_c.h"
 
-class Furniture_c;
+//! Global counters used by `FurnitureManager_c` / `FurnitureSubGroup_c` (single definition in `FurnitureManager_c.cpp`).
+extern uint32& g_currSubGroupId;
+extern uint32& g_currFurnitureId;
 
 class FurnitureManager_c {
 private:
-    static inline auto& g_currSubGroupId  = StaticRef<uint32>(0xBAB37C);
-    static inline auto& g_currFurnitureId = StaticRef<uint32>(0xBAB378);
     static inline auto& g_subGroupStore   = StaticRef<std::array<FurnitureSubGroup_c, 128>>(0xBAD3F8);
+    //! Pool of `Furniture_c` used by `FurnitureSubGroup_c::AddFurniture` (Android: `g_furnitureStore`; max 256 entries).
+    static inline auto& g_furnitureStore  = StaticRef<std::array<Furniture_c, 256>>(0xBAE200);
 
 public:
     static void InjectHooks();
@@ -23,6 +26,8 @@ public:
     static int32 GetGroupId(const char* name);
     static int32 GetSubGroupId(const char* name);
     static FurnitureSubGroup_c* NewSubGroup();
+    static std::array<Furniture_c, 256>& GetFurnitureStore() { return g_furnitureStore; }
+    static uint32& CurrFurnitureId() { return g_currFurnitureId; }
 
     bool Init();
     void Exit();

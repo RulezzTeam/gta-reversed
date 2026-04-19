@@ -21,18 +21,18 @@ public:
     CEntity*    m_pEntity;             // 0x8
     uint8       m_id;                  // 0xC
     uint8       m_groupId;             // 0xD
-    uint8       m_groupType;           // 0xE - TODO: eInteriorGroupType
+    uint8       m_groupType;           // 0xE — `eInteriorGroupType`; Android DWARF: `int8 m_groupType`
     uint8       m_numInteriors;        // 0xF
-    Interior_c* m_interiors[8];        // 0x10
-    CEntryExit* m_EnEx;                // 0x30
+    Interior_c* m_interiors[8];        // 0x10 — Android DWARF: `m_pInteriors`
+    CEntryExit* m_EnEx;                // 0x30 — Android DWARF: `m_pEntryExit`
     bool        m_isVisible;           // 0x34
     bool        m_lastIsVisible;       // 0x35
     int8        m_numPeds;             // 0x36
     CPed*       m_peds[16];            // 0x38
     CPed*       m_pedsToRemove[16];    // 0x78
-    int8        m_pathSetupComplete;   // 0xB8
-    int8        m_updatePeds;          // 0xB9
-    int8        m_animBlockReferenced; // 0xBA
+    int8        m_pathSetupComplete;   // 0xB8 — Android DWARF: `m_pathsSetup`
+    int8        m_updatePeds;          // 0xB9 — Android DWARF: `m_pedsSetup`
+    int8        m_animBlockReferenced; // 0xBA — Android DWARF: `m_animsReferenced`
 
 public:
     static void InjectHooks();

@@ -55,11 +55,18 @@ public:
     int32 FindStealableObjectId(CEntity* entity) const;
     int32 FindStealableObjectId(int32 interiorId, int32 modelId, CVector point) const;
     bool HasInteriorHadStealDataSetup(Interior_c* interior) const;
+    //! If this interior is not yet registered for steal-data tracking, append `interior->m_interiorId` (see `Interior_c::Init` / 0x593BF0).
+    void RegisterInteriorStealIdIfNeeded(Interior_c* interior);
     int8 IsGroupActive(int32 group) const;
     InteriorGroup_c* GetPedsInteriorGroup(const CPed* ped);
     void SetEntryExitPtr(CEntryExit* exit);
     bool GetBoundingBox(FurnitureEntity_c* entity, CVector* pos);
     void ActivatePeds(bool enable);
+
+    [[nodiscard]] bool ArePedsEnabled() const noexcept { return m_ArePedsEnabled; }
+    void               SetInteriorPedAliveState(size_t slot, bool alive) { m_InteriorPedsAliveState[slot] = alive; }
+
+    [[nodiscard]] CEntryExit* GetEnEx() const noexcept { return m_EnEx; }
 
     auto GetInteriorIds() const { return m_InteriorIds | rng::views::take(m_InteriorCount); }
     auto GetObjects() const { return m_Objects | rng::views::take(m_ObjectCount); }

@@ -1,5 +1,15 @@
 #include "StdInc.h"
+
 #include "Interior_c.h"
+
+#include "InteriorGroup_c.h"
+#include "InteriorManager_c.h"
+#include "Pickups.h"
+#include "Plugins/TwoDEffectPlugin/2dEffect.h"
+
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
 
 void Interior_c::InjectHooks() {
     RH_ScopedClass(Interior_c);
@@ -32,12 +42,12 @@ void Interior_c::InjectHooks() {
     RH_ScopedInstall(Shop_AddShelfInfo, 0x59A140, { .reversed = false });
     RH_ScopedInstall(Shop_FurnishEdges, 0x59A1B0, { .reversed = false });
     RH_ScopedInstall(GetBoundingBox, 0x593DB0, { .reversed = false });
-    RH_ScopedInstall(Init, 0x593BF0, { .reversed = false });
-    RH_ScopedInstall(ResetTiles, 0x593910, { .reversed = false });
+    RH_ScopedInstall(Init, 0x593BF0, { .reversed = true });
+    RH_ScopedInstall(ResetTiles, 0x593910, { .reversed = true });
     RH_ScopedInstall(PlaceObject, 0x5934E0, { .reversed = false });
-    RH_ScopedInstall(GetFurnitureEntity, 0x5913B0, { .reversed = false });
-    RH_ScopedInstall(IsPtInside, 0x5913E0, { .reversed = false });
-    RH_ScopedInstall(CalcMatrix, 0x5914D0, { .reversed = false });
+    RH_ScopedInstall(GetFurnitureEntity, 0x5913B0, { .reversed = true });
+    RH_ScopedInstall(IsPtInside, 0x5913E0, { .reversed = true });
+    RH_ScopedInstall(CalcMatrix, 0x5914D0, { .reversed = true });
     RH_ScopedInstall(Furnish, 0x591590, { .reversed = false });
     RH_ScopedInstall(Unfurnish, 0x5915D0, { .reversed = false });
     RH_ScopedInstall(CheckTilesEmpty, 0x591680, { .reversed = false });
@@ -51,7 +61,7 @@ void Interior_c::InjectHooks() {
     RH_ScopedInstall(AddGotoPt, 0x591D20, { .reversed = false });
     RH_ScopedInstall(AddInteriorInfo, 0x591E40, { .reversed = false });
     RH_ScopedInstall(AddPickups, 0x591F90, { .reversed = false });
-    RH_ScopedInstall(Exit, 0x592230, { .reversed = false });
+    RH_ScopedInstall(Exit, 0x592230, { .reversed = true });
     RH_ScopedInstall(FindBoundingBox, 0x5922C0, { .reversed = false });
     RH_ScopedInstall(CalcExitPts, 0x5924A0, { .reversed = false });
     RH_ScopedInstall(IsVisible, 0x5929F0, { .reversed = false });
@@ -62,14 +72,82 @@ void Interior_c::InjectHooks() {
     RH_ScopedInstall(FurnishShop, 0x59A790, { .reversed = false });
 }
 
-// 0x593BF0
+// 0x593BF0 — `Interior_c_Init_0x62ae30` (Android) / `FUN_00593bf0` (Windows).
 int32 Interior_c::Init(const CVector& pos) {
-    return plugin::CallMethodAndReturn<int32, 0x593BF0>(this, &pos);
+    if (m_box == nullptr) {
+        return 0;
+    }
+
+    CalcMatrix(const_cast<CVector*>(&pos));
+    ResetTiles();
+
+    CMatrix entityMat{};
+    if (m_pGroup != nullptr) {
+        if (auto* entity = m_pGroup->GetEntity()) {
+            if (entity->m_matrix == nullptr) {
+                entity->AllocateMatrix();
+                entity->UpdateRwMatrix();
+            }
+            entityMat = CMatrix(entity->GetMatrix());
+        }
+    }
+
+    if (m_box->m_type != static_cast<uint8>('c')) {
+        unsigned seed{};
+        if (g_interiorMan.GetEnEx() == nullptr) {
+            const auto& p = entityMat.GetPosition();
+            seed = static_cast<unsigned>(static_cast<float>(m_box->m_seed) + p.z * p.x * p.y);
+        } else {
+            const auto* ex = g_interiorMan.GetEnEx();
+            const auto& p  = entityMat.GetPosition();
+            const auto& r  = ex->m_recEntrance;
+            seed           = static_cast<unsigned>(
+                static_cast<int>(p.y) * static_cast<int>(p.x) * static_cast<int>(p.z)
+                + static_cast<int>(r.bottom) * static_cast<int>(r.left) * static_cast<int>(ex->m_fEntranceZ)
+                + m_box->m_seed);
+        }
+        std::srand(seed);
+    }
+
+    field_40C              = 0;
+    m_interiorInfosCount = 0;
+
+    switch (m_box->m_type) {
+    case 0:
+        FurnishShop(0);
+        break;
+    case 1:
+        FurnishOffice();
+        break;
+    case 2:
+        FurnishLounge();
+        break;
+    case 3:
+        FurnishBedroom();
+        break;
+    case 4:
+        FurnishKitchen();
+        break;
+    default:
+        break;
+    }
+
+    CalcExitPts();
+
+    g_interiorMan.RegisterInteriorStealIdIfNeeded(this);
+
+    if ((m_box->m_type & 0xFEu) == 2u) {
+        AddPickups();
+    }
+
+    return 1;
 }
 
-// 0x592230
+// 0x592230 — `Interior_c_Exit_0x62c5a8` / `FUN_00592230`.
 void Interior_c::Exit() {
-    plugin::CallMethod<0x592230, Interior_c*>(this);
+    const auto& p = m_matrix.pos;
+    CPickups::RemovePickUpsInArea(p.x - 50.0f, p.x + 50.0f, p.y - 50.0f, p.y + 50.0f, p.z - 50.0f, p.z + 50.0f);
+    Unfurnish();
 }
 
 // 0x593F10
@@ -192,9 +270,135 @@ bool Interior_c::GetBoundingBox(FurnitureEntity_c* entity, CVector* a3) {
     return plugin::CallMethodAndReturn<bool, 0x593DB0, Interior_c*, FurnitureEntity_c*, CVector*>(this, entity, a3);
 }
 
-// 0x593910
+// 0x593910 — `Interior_c_ResetTiles_0x62b0e0` / `FUN_00593910` (offsets via `uint8_t*` match `tEffectInterior` layout).
 void Interior_c::ResetTiles() {
-    plugin::CallMethod<0x593910, Interior_c*>(this);
+    std::memset(field_68, 0, 900);
+
+    const auto* box = m_box;
+    if (box == nullptr) {
+        return;
+    }
+
+    int8_t* const       tiles  = reinterpret_cast<int8_t*>(field_68);
+    const uint8_t* const b    = reinterpret_cast<const uint8_t*>(box);
+    constexpr int32     STRIDE = 0x1e;
+
+    if (static_cast<int8_t>(b[6]) != -1) {
+        int32       iVar5 = static_cast<int32>(static_cast<int8_t>(b[6]));
+        const int32 iVar6 = static_cast<int32>(static_cast<int8_t>(b[7])) - iVar5;
+        if (iVar6 > 0 && iVar5 >= 0 && b[2] != 0u && iVar5 + iVar6 <= static_cast<int32>(b[3])) {
+            int8_t* row = tiles + iVar5;
+            for (int32 iVar4 = 0; iVar4 < iVar6; iVar4++) {
+                int8_t& c = row[iVar4];
+                if (c != 3 && c == 0) {
+                    c = 8;
+                }
+            }
+        }
+    }
+
+    if (static_cast<int8_t>(b[8]) != -1) {
+        int32       iVar5 = static_cast<int32>(static_cast<int8_t>(b[8]));
+        const int32 iVar6 = static_cast<int32>(static_cast<int8_t>(b[9])) - iVar5;
+        const int32 iVar7 = static_cast<int32>(b[2]) - 1;
+        if (iVar6 > 0 && iVar7 >= 0 && iVar5 >= 0 && iVar5 + iVar6 <= static_cast<int32>(b[3])) {
+            int8_t* row = tiles + (iVar7 * STRIDE + iVar5);
+            for (int32 iVar4 = 0; iVar4 < iVar6; iVar4++) {
+                int8_t& c = row[iVar4];
+                if (c != 3 && c == 0) {
+                    c = 8;
+                }
+            }
+        }
+    }
+
+    if (static_cast<int8_t>(b[10]) != -1) {
+        int32       iVar5 = static_cast<int32>(static_cast<int8_t>(b[10]));
+        const int32 iVar6 = static_cast<int32>(static_cast<int8_t>(b[11])) - iVar5;
+        const int32 iVar7 = static_cast<int32>(b[3]) - 1;
+        if (iVar6 > 0 && iVar7 >= 0 && iVar5 >= 0 && iVar5 + iVar6 <= static_cast<int32>(b[2])) {
+            int8_t* pc = tiles + (iVar5 * STRIDE + iVar7);
+            for (int32 k = iVar6; k != 0; k--) {
+                if (*pc != 3 && *pc == 0) {
+                    *pc = 8;
+                }
+                pc += STRIDE;
+            }
+        }
+    }
+
+    if (static_cast<int8_t>(b[12]) != -1) {
+        int32       iVar5 = static_cast<int32>(static_cast<int8_t>(b[12]));
+        const int32 iVar6 = static_cast<int32>(static_cast<int8_t>(b[13])) - iVar5;
+        if (iVar6 > 0 && iVar5 >= 0 && b[2] != 0u && iVar5 + iVar6 <= static_cast<int32>(b[3])) {
+            int8_t* row = tiles + iVar5;
+            for (int32 iVar4 = 0; iVar4 < iVar6; iVar4++) {
+                int8_t& c = row[iVar4];
+                if (c != 3 && c == 0) {
+                    c = 9;
+                }
+            }
+        }
+    }
+
+    if (static_cast<int8_t>(b[14]) != -1) {
+        int32       iVar5 = static_cast<int32>(static_cast<int8_t>(b[14]));
+        const int32 iVar6 = static_cast<int32>(static_cast<int8_t>(b[15])) - iVar5;
+        const int32 iVar7 = static_cast<int32>(b[2]) - 1;
+        if (iVar6 > 0 && iVar7 >= 0 && iVar5 >= 0 && iVar5 + iVar6 <= static_cast<int32>(b[3])) {
+            int8_t* row = tiles + (iVar7 * STRIDE + iVar5);
+            for (int32 iVar4 = 0; iVar4 < iVar6; iVar4++) {
+                int8_t& c = row[iVar4];
+                if (c != 3 && c == 0) {
+                    c = 9;
+                }
+            }
+        }
+    }
+
+    if (static_cast<int8_t>(b[16]) != -1) {
+        int32       iVar5 = static_cast<int32>(static_cast<int8_t>(b[16]));
+        const int32 iVar6 = static_cast<int32>(static_cast<int8_t>(b[17])) - iVar5;
+        const int32 iVar7 = static_cast<int32>(b[3]) - 1;
+        if (iVar6 > 0 && iVar7 >= 0 && iVar5 >= 0 && iVar5 + iVar6 <= static_cast<int32>(b[2])) {
+            int8_t* pc = tiles + (iVar5 * STRIDE + iVar7);
+            for (int32 k = iVar6; k != 0; k--) {
+                if (*pc != 3 && *pc == 0) {
+                    *pc = 9;
+                }
+                pc += STRIDE;
+            }
+        }
+    }
+
+    for (int32 iStack_8 = 0; iStack_8 < 3; iStack_8++) {
+        const int8_t cVar1 = static_cast<int8_t>(b[0x12 + iStack_8]);
+        if (cVar1 == -1) {
+            continue;
+        }
+        const int8_t cVar2 = static_cast<int8_t>(b[0x15 + iStack_8]);
+        if (cVar2 == -1) {
+            continue;
+        }
+        const int32 innerW   = static_cast<int32>(static_cast<int8_t>(b[0x1b + iStack_8]));
+        int32       rowCount = static_cast<int32>(static_cast<int8_t>(b[0x18 + iStack_8]));
+        const int32 iVar6    = static_cast<int32>(cVar2);
+        const int32 iVar5    = static_cast<int32>(cVar1);
+        if (iVar5 < 0 || iVar6 < 0 || iVar5 + rowCount > static_cast<int32>(b[2]) || iVar6 + innerW > static_cast<int32>(b[3]) || rowCount <= 0) {
+            continue;
+        }
+        int32 rowOff = iVar5 * STRIDE + iVar6;
+        do {
+            for (int32 inner = 0; inner < innerW; inner++) {
+                int8_t& c = tiles[rowOff + inner];
+                if (c != 3 && c == 0) {
+                    c = 11;
+                }
+            }
+            rowOff += STRIDE;
+            rowCount--;
+        } while (rowCount != 0);
+    }
 }
 
 // 0x5934E0
@@ -203,19 +407,80 @@ CObject* Interior_c::PlaceObject(uint8 isStealable, Furniture_c* furniture, floa
                                                                                                                          rotationZ);
 }
 
-// 0x5913B0
+// 0x5913B0 — `FUN_005913b0`.
 FurnitureEntity_c* Interior_c::GetFurnitureEntity(CEntity* entity) {
-    return plugin::CallMethodAndReturn<FurnitureEntity_c*, 0x5913B0, Interior_c*, CEntity*>(this, entity);
+    for (auto* fe = m_list.GetHead(); fe != nullptr; fe = m_list.GetNext(fe)) {
+        if (fe->m_entity == entity) {
+            return fe;
+        }
+    }
+    return nullptr;
 }
 
-// 0x5913E0
+// 0x5913E0 — `Interior_c_IsPtInside_0x62cdec` / `FUN_005913e0`.
 bool Interior_c::IsPtInside(const CVector& pt, CVector bias) {
-    return plugin::CallMethodAndReturn<bool, 0x5913E0, Interior_c*, const CVector&, CVector&>(this, pt, bias);
+    if (m_box == nullptr) {
+        return false;
+    }
+
+    const float fx = pt.x - m_matrix.pos.x;
+    const float fy = pt.y - m_matrix.pos.y;
+    const float fz = pt.z - m_matrix.pos.z;
+
+    const float halfW = static_cast<float>(m_box->m_width) * 0.5f + bias.x;
+    const float dotR  = std::fabs(m_matrix.right.x * fx + m_matrix.right.y * fy + m_matrix.right.z * fz);
+    if (halfW < dotR) {
+        return false;
+    }
+
+    const float halfD = static_cast<float>(m_box->m_depth) * 0.5f + bias.y;
+    const float dotU  = std::fabs(m_matrix.up.x * fx + m_matrix.up.y * fy + m_matrix.up.z * fz);
+    if (halfD < dotU) {
+        return false;
+    }
+
+    const float halfH = static_cast<float>(m_box->m_height) * 0.5f + bias.z;
+    const float dotA  = std::fabs(m_matrix.at.x * fx + m_matrix.at.y * fy + m_matrix.at.z * fz);
+    if (halfH < dotA) {
+        return false;
+    }
+    return true;
 }
 
-// 0x5914D0
+// 0x5914D0 — `Interior_c_CalcMatrix_0x62aff4` / `FUN_005914d0`.
 void Interior_c::CalcMatrix(CVector* translation) {
-    plugin::CallMethod<0x5914D0, Interior_c*, CVector*>(this, translation);
+    if (m_box == nullptr || translation == nullptr) {
+        return;
+    }
+
+    RwV3d       axis{ 0.f, 0.f, 1.f };
+    RwMatrix&   rw = m_matrix;
+
+    rw.right = { 1.f, 0.f, 0.f };
+    rw.up    = { 0.f, 1.f, 0.f };
+    rw.at    = { 0.f, 0.f, 1.f };
+    rw.pos   = { 0.f, 0.f, 0.f };
+    rw.flags |= 0x20003u;
+
+    RwMatrixRotate(&rw, &axis, m_box->m_rot, rwCOMBINEREPLACE);
+
+    RwV3d tr{ translation->x, translation->y, translation->z };
+    RwMatrixTranslate(&rw, &tr, rwCOMBINEPOSTCONCAT);
+
+    RwMatrix baked = rw;
+
+    RwMatrix* parentLw{};
+    if (m_pGroup != nullptr) {
+        if (auto* ent = m_pGroup->GetEntity()) {
+            parentLw = ent->GetModellingMatrix();
+        }
+    }
+
+    if (parentLw != nullptr) {
+        RwMatrixMultiply(&m_matrix, &baked, parentLw);
+    } else {
+        m_matrix = baked;
+    }
 }
 
 // 0x591590

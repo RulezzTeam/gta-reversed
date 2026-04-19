@@ -1,6 +1,12 @@
 #include "StdInc.h"
+
 #include "ShotInfo.h"
-#include <algorithm>
+
+#include "Entity.h"
+#include "WeaponInfo.h"
+#include "World.h"
+
+#include <cmath>
 
 constexpr auto      MAX_SHOT_INFOS = 100u;
 static inline auto& aShotInfos = StaticRef<std::array<CShotInfo, MAX_SHOT_INFOS>>(0xC89690);
@@ -21,6 +27,9 @@ void CShotInfo::InjectHooks() {
 
 // 0x739B60
 void CShotInfo::Initialise() {
+    for (auto& s : aShotInfos) {
+        CEntity::ClearReference(s.m_pCreator);
+    }
     rng::fill(aShotInfos, CShotInfo{});
     for (auto&& [i, rd] : rngv::enumerate(RandTable)) {
         rd = -0.05f + 0.005f * i;
@@ -29,7 +38,10 @@ void CShotInfo::Initialise() {
 
 // 0x739C20
 void CShotInfo::Shutdown() {
-    // NOP
+    for (auto& s : aShotInfos) {
+        CEntity::ClearReference(s.m_pCreator);
+    }
+    rng::fill(aShotInfos, CShotInfo{});
 }
 
 // 0x739C30
@@ -40,11 +52,11 @@ bool CShotInfo::AddShot(CEntity* creator, eWeaponType weaponType, CVector origin
         return false;
     }
 
-    const auto weapInfo     = CWeaponInfo::GetWeaponInfo(weaponType);
-    shot->m_bExist          = true;
-    shot->m_bExecuted       = false;
-    shot->m_nWeaponType     = weaponType;
-    shot->m_pCreator        = creator;
+    const auto weapInfo = CWeaponInfo::GetWeaponInfo(weaponType);
+    CEntity::ChangeEntityReference(shot->m_pCreator, creator);
+    shot->m_bExist      = true;
+    shot->m_bExecuted   = false;
+    shot->m_nWeaponType = weaponType;
     shot->m_fRange          = weapInfo->m_fRadius;
     shot->m_vecOrigin       = origin;
     shot->m_vecTargetOffset = target - origin;
@@ -76,16 +88,19 @@ bool CShotInfo::GetFlameThrowerShotPosn(uint8 shotId, CVector& outPos) {
     return false;
 }
 
-// 0x739E60
+// 0x739E60 — order aligned with PC FUN_00739e60: creator maintenance, then active-slot body; inactive slots drop creator ref next frame
 void CShotInfo::Update() {
     for (auto&& [i, shot] : rngv::enumerate(aShotInfos)) {
+        // PC FUN_00739e60: drop creator if it was a ped that became invalid (runs for all slots)
         if (shot.m_pCreator) {
             if (shot.m_pCreator->GetIsTypePed() && !shot.m_pCreator->AsPed()->IsPointerValid()) {
-                shot.m_pCreator = nullptr;
+                CEntity::ClearReference(shot.m_pCreator);
             }
         }
 
+        // Inactive slot: no shot, no creator ref (prevents stale m_pCreator after lifetime end)
         if (!shot.m_bExist) {
+            CEntity::ClearReference(shot.m_pCreator);
             continue;
         }
 
@@ -95,7 +110,7 @@ void CShotInfo::Update() {
         }
 
         if (weaponInfo.flags.bSlowdown) {
-            shot.m_vecTargetOffset *= pow(0.96f, CTimer::GetTimeStep());
+            shot.m_vecTargetOffset *= std::pow(0.96f, CTimer::GetTimeStep());
         }
 
         if (weaponInfo.flags.bRangeIncreasesOverTime) {
@@ -104,9 +119,9 @@ void CShotInfo::Update() {
 
         shot.m_vecOrigin += shot.m_vecTargetOffset * CTimer::GetTimeStep();
 
-        if (shot.m_pCreator) {
+        if (shot.m_pCreator && shot.m_pCreator->GetIsTypePed()) {
             const auto range = std::max(shot.m_fRange, 1.0f);
-            auto* creatorIntel = shot.m_pCreator->AsPed()->GetIntelligence();
+            auto*      creatorIntel = shot.m_pCreator->AsPed()->GetIntelligence();
             for (auto i = 16; i > 0; i--) {
                 // originally OOBs like a motherfucker, which ends up with the closest ped member.
                 auto* ped = (i==16) ? creatorIntel->GetPedScanner().GetClosestPedInRange() : creatorIntel->GetPedEntity(i)->AsPed();

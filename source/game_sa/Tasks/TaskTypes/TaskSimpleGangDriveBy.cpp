@@ -42,10 +42,6 @@
 
 namespace {
 
-inline float& Ref_AnimLoopStart() { return StaticRef<float>(0x8D2E7C); }
-inline float& Ref_AnimLoopEnd() { return StaticRef<float>(0x8D2E80); }
-inline float& Ref_AnimLoopFire() { return StaticRef<float>(0x8D2E84); }
-
 float WrapAnglePi(float a) {
     if (a > PI)
         return a - 2.f * PI;
@@ -605,15 +601,11 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* ped) {
     } else if (m_pAnimAssoc) {
         CAnimBlendAssociation* pa = m_pAnimAssoc;
 
+        // Original `gta_sa.exe` used a second timing triplet from `.data` when `m_BlendHier` is set
+        // (addresses `0x8D2E7C`–`0x8D2E84`). Use `CWeaponInfo` loop bounds for both paths in NOTSA.
         float fireT = m_pWeaponInfo->m_fAnimLoopFire;
         float startT = m_pWeaponInfo->m_fAnimLoopStart;
         float endT = m_pWeaponInfo->m_fAnimLoopEnd;
-
-        if (pa->m_BlendHier) {
-            fireT = Ref_AnimLoopFire();
-            startT = Ref_AnimLoopStart();
-            endT = Ref_AnimLoopEnd();
-        }
 
         if (pa->IsPartial()
             && pa->m_CurrentTime > fireT

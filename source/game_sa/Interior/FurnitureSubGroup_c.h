@@ -19,10 +19,10 @@ public:
     void Exit();
 
 public:
-    int32                m_SubGroupId;
-    TList_c<Furniture_c> m_Furnitures;
-    bool                 m_bCanPlaceInFrontOfWindow;
-    bool                 m_bIsTall;
-    bool                 m_bCanSteal;
+    int32                m_SubGroupId;               // Android DWARF: `m_id`
+    TList_c<Furniture_c> m_Furnitures;               // Android DWARF: `m_furnitureList`
+    bool                 m_bCanPlaceInFrontOfWindow; // Android DWARF: `m_onWindowTile`
+    bool                 m_bIsTall;                  // Android DWARF: `m_isTall`
+    bool                 m_bCanSteal;              // Android DWARF: `m_isStealable`
 };
 VALIDATE_SIZE(FurnitureSubGroup_c, 0x1C);
