@@ -5,21 +5,25 @@
 #include "FxEmitterPrt.h"
 #include "FxPrimBP.h"
 #include "FxEmitterBP.h"
-#include "FxEmitterPrt.h"
+#include "Fx.h"
+#include "General.h"
+#include "Weather.h"
+
+#include <algorithm>
+#include <cmath>
 
 void FxEmitter_c::InjectHooks() {
     RH_ScopedVirtualClass(FxEmitter_c, 0x85A7A4, 6);
     RH_ScopedCategory("Fx");
 
-    // RH_ScopedInstall(Init_Reversed, 0x4A2550);
-    // RH_ScopedInstall(Update_Reversed, 0x4A4460); // bad
-    // RH_ScopedInstall(Reset_Reversed, 0x4A2570);
-    // RH_ScopedOverloadedInstall(AddParticle_Reversed, "matrix", 0x4A3EA0, void(FxEmitter_c::*)(RwMatrix*, CVector*, float, FxPrtMult_c*, float, float, bool));
-    // RH_ScopedOverloadedInstall(AddParticle_Reversed, "", 0x4A4050, void(FxEmitter_c::*)(CVector*, CVector*, float, FxPrtMult_c*, float, float, bool));
-    // RH_ScopedInstall(CreateParticles, 0x4A41E0);
-    // RH_ScopedInstall(CreateParticle, 0x4A2580);
+    RH_ScopedInstall(Init, 0x4A2550);
+    RH_ScopedInstall(Update, 0x4A4460);
+    RH_ScopedInstall(Reset, 0x4A2570);
+    RH_ScopedOverloadedInstall(AddParticle, "v3d", 0x4A3EA0, void (FxEmitter_c::*)(CVector*, CVector*, float, FxPrtMult_c*, float, float, bool), {.reversed = true});
+    RH_ScopedOverloadedInstall(AddParticle, "mat", 0x4A4050, void (FxEmitter_c::*)(RwMatrix*, CVector*, float, FxPrtMult_c*, float, float, bool), {.reversed = true});
+    RH_ScopedInstall(CreateParticles, 0x4A41E0, {.reversed = true});
+    RH_ScopedInstall(CreateParticle, 0x4A2580, {.reversed = true});
 }
-
 
 // 0x4A2550
 bool FxEmitter_c::Init(FxPrimBP_c* primBP, FxSystem_c* system) {
@@ -43,235 +47,240 @@ void FxEmitter_c::Reset() {
 
 // 0x4A3EA0
 void FxEmitter_c::AddParticle(CVector* pos, CVector* vel, float timeSince, FxPrtMult_c* fxMults, float rotZ, float brightness, bool createLocal) {
-    return plugin::CallMethod<0x4A3EA0, FxEmitter_c*, CVector*, CVector*, float, FxPrtMult_c*, float, float, bool>(this, pos, vel, timeSince, fxMults, rotZ, brightness,
-                                                                                                                   createLocal);
-
-    // todo:
-    EmissionInfo_t emission;
+    EmissionInfo_t emission{};
     m_PrimBP->m_FxInfoManager.ProcessEmissionInfo(0.0f, 0.0f, m_System->m_SystemBP->m_fLength, m_System->m_UseConstTime, &emission);
 
-    auto mat1 = g_fxMan.FxRwMatrixCreate();
-    auto mat0 = g_fxMan.FxRwMatrixCreate();
-    auto mat  = g_fxMan.FxRwMatrixCreate();
-
+    RwMatrix* mat = g_fxMan.FxRwMatrixCreate();
     RwMatrixSetIdentity(mat);
-    RwV3dAssign(RwMatrixGetPos(mat), pos);
-
+    RwV3dAssign(RwMatrixGetPos(mat), reinterpret_cast<RwV3d*>(pos));
     RwMatrixUpdate(mat);
+
+    RwMatrix* dst00 = g_fxMan.FxRwMatrixCreate();
     if (m_System->m_ParentMatrix) {
-        RwMatrixMultiply(mat0, mat, m_System->m_ParentMatrix);
-    }
-    else {
-        mat0 = mat;
+        RwMatrixMultiply(dst00, mat, m_System->m_ParentMatrix);
+    } else {
+        *dst00 = *mat;
     }
 
-    auto mat2 = g_fxMan.FxRwMatrixCreate();
-    m_PrimBP->GetRWMatrix(*mat2);
-    RwMatrixMultiply(mat1, mat2, mat0);
-    g_fxMan.FxRwMatrixDestroy(mat2);
+    RwMatrix* primLocal = g_fxMan.FxRwMatrixCreate();
+    m_PrimBP->GetRWMatrix(*primLocal);
 
-    if (auto* particle = CreateParticle(&emission, mat1, vel, timeSince, fxMults, brightness, createLocal)) {
-        if (rotZ >= 0.0f) {
-            particle->m_RotZ = (uint8)(rotZ / 2.0f); // todo: int8/uint8 conversion
-        }
+    RwMatrix* world = g_fxMan.FxRwMatrixCreate();
+    RwMatrixMultiply(world, primLocal, dst00);
+    g_fxMan.FxRwMatrixDestroy(primLocal);
+
+    FxEmitterPrt_c* particle = CreateParticle(&emission, world, vel, timeSince, fxMults, brightness, createLocal);
+    if (particle && rotZ >= 0.0f) {
+        particle->m_RotZ = static_cast<int8>(static_cast<uint8>(static_cast<int32>(rotZ * 0.5f)));
     }
 
     g_fxMan.FxRwMatrixDestroy(mat);
-    g_fxMan.FxRwMatrixDestroy(mat0);
-    g_fxMan.FxRwMatrixDestroy(mat1);
+    g_fxMan.FxRwMatrixDestroy(dst00);
+    g_fxMan.FxRwMatrixDestroy(world);
 }
 
 // 0x4A4050
 void FxEmitter_c::AddParticle(RwMatrix* mat, CVector* vel, float timeSince, FxPrtMult_c* fxMults, float rotZ, float brightness, bool createLocal) {
-    return plugin::CallMethod<0x4A4050, FxEmitter_c*, RwMatrix*, CVector*, float, FxPrtMult_c*, float, float, bool>(this, mat, vel, timeSince, fxMults, rotZ, brightness,
-                                                                                                                    createLocal);
-
-    // todo:
-    EmissionInfo_t emission;
+    EmissionInfo_t emission{};
     m_PrimBP->m_FxInfoManager.ProcessEmissionInfo(0.0f, 0.0f, m_System->m_SystemBP->m_fLength, m_System->m_UseConstTime, &emission);
-    auto mat2 = g_fxMan.FxRwMatrixCreate();
-    auto mat1 = g_fxMan.FxRwMatrixCreate();
-    auto mat0 = g_fxMan.FxRwMatrixCreate();
-    RwMatrixSetIdentity(mat0);
-    mat0 = mat;
 
-    RwMatrixUpdate(mat0);
+    RwMatrix* tmp = g_fxMan.FxRwMatrixCreate();
+    *tmp = *mat;
+    RwMatrixUpdate(tmp);
+
+    RwMatrix* dst00 = g_fxMan.FxRwMatrixCreate();
     if (m_System->m_ParentMatrix) {
-        RwMatrixMultiply(mat1, mat0, m_System->m_ParentMatrix);
+        RwMatrixMultiply(dst00, tmp, m_System->m_ParentMatrix);
     } else {
-        mat1 = mat0;
+        *dst00 = *tmp;
+    }
+    RwMatrixUpdate(dst00);
+
+    RwMatrix* primLocal = g_fxMan.FxRwMatrixCreate();
+    m_PrimBP->GetRWMatrix(*primLocal);
+
+    RwMatrix* world = g_fxMan.FxRwMatrixCreate();
+    RwMatrixMultiply(world, primLocal, dst00);
+    g_fxMan.FxRwMatrixDestroy(primLocal);
+
+    FxEmitterPrt_c* particle = CreateParticle(&emission, world, vel, timeSince, fxMults, brightness, createLocal);
+    if (particle && rotZ >= 0.0f) {
+        particle->m_RotZ = static_cast<int8>(static_cast<uint8>(static_cast<int32>(rotZ * 0.5f)));
     }
 
-    auto mat3 = g_fxMan.FxRwMatrixCreate();
-    m_PrimBP->GetRWMatrix(*mat3);
-    RwMatrixMultiply(mat2, mat3, mat1);
-    g_fxMan.FxRwMatrixDestroy(mat3);
-
-    if (auto* particle = CreateParticle(&emission, mat2, vel, timeSince, fxMults, brightness, createLocal)) {
-        if (rotZ >= 0.0f)
-            particle->m_RotZ = (uint8)(rotZ * 2.0f); // todo:: see above
-    }
-
-    g_fxMan.FxRwMatrixDestroy(mat0);
-    g_fxMan.FxRwMatrixDestroy(mat1);
-    g_fxMan.FxRwMatrixDestroy(mat2);
+    g_fxMan.FxRwMatrixDestroy(tmp);
+    g_fxMan.FxRwMatrixDestroy(dst00);
+    g_fxMan.FxRwMatrixDestroy(world);
 }
 
 // 0x4A41E0
 void FxEmitter_c::CreateParticles(float currentTime, float deltaTime) {
-    return plugin::CallMethod<0x4A41E0, FxEmitter_c*, float, float>(this, currentTime, deltaTime);
-
-    EmissionInfo_t emission;
+    EmissionInfo_t emission{};
     m_PrimBP->m_FxInfoManager.ProcessEmissionInfo(currentTime, deltaTime, m_System->m_SystemBP->m_fLength, m_System->m_UseConstTime, &emission);
 
-    auto lodStart = (float)m_PrimBP->m_FxInfoManager.m_nLodStart / 64.0f;
-    auto lodEnd   = (float)m_PrimBP->m_FxInfoManager.m_nLodEnd   / 64.0f;
+    auto* emitterBp = static_cast<FxEmitterBP_c*>(m_PrimBP);
+    const float lodStart = static_cast<float>(emitterBp->m_nLodStart) / 64.0f;
+    const float lodEnd   = static_cast<float>(emitterBp->m_nLodEnd) / 64.0f;
 
-    float visibility;
+    float visibility = 1.0f;
     if (m_System->m_fCameraDistance >= lodStart) {
         if (m_System->m_fCameraDistance <= lodEnd) {
             visibility = 1.0f - (m_System->m_fCameraDistance - lodStart) / (lodEnd - lodStart);
         } else {
             visibility = 0.0f;
         }
+    }
+
+    const float rateNorm = static_cast<float>(m_System->m_nRateMult) / 1000.0f;
+    float       rateScaled = rateNorm;
+    if (g_fx.GetFxQuality() == FX_QUALITY_LOW) {
+        rateScaled = rateNorm * 0.5f * 0.75f;
+    } else if (g_fx.GetFxQuality() == FX_QUALITY_MEDIUM) {
+        rateScaled = rateNorm * 0.75f;
+    }
+
+    m_fEmissionIntensity += emission.m_fCount * visibility * rateScaled;
+
+    if (CWeather::Wind < emission.m_fMinWind || CWeather::Wind > emission.m_fMaxWind
+        || CWeather::Rain < emission.m_fMinRain || CWeather::Rain > emission.m_fMaxRain
+        || m_fEmissionIntensity < 1.0f) {
+        return;
+    }
+
+    RwMatrix* mat1 = g_fxMan.FxRwMatrixCreate();
+    RwMatrixUpdate(&m_System->m_LocalMatrix);
+    if (m_System->m_ParentMatrix) {
+        RwMatrixMultiply(mat1, &m_System->m_LocalMatrix, m_System->m_ParentMatrix);
     } else {
-        visibility = 1.0f;
+        *mat1 = m_System->m_LocalMatrix;
     }
 
-    m_fEmissionIntensity += emission.m_fCount * visibility * ((float)m_System->m_nRateMult * 1000.0f);
-    if (   CWeather::Wind >= emission.m_fMinWind
-        && CWeather::Wind <= emission.m_fMaxWind
-        && CWeather::Rain >= emission.m_fMinRain
-        && CWeather::Rain <= emission.m_fMaxRain
-        && m_fEmissionIntensity >= 1.0f
-    ) {
-        auto mat = g_fxMan.FxRwMatrixCreate();
-        auto mat1 = g_fxMan.FxRwMatrixCreate();
-        RwMatrixUpdate(&m_System->m_LocalMatrix);
-        if (m_System->m_ParentMatrix) {
-            RwMatrixMultiply(mat1, &m_System->m_LocalMatrix, m_System->m_ParentMatrix);
-        } else {
-            *mat1 = m_System->m_LocalMatrix;
-        }
+    RwMatrix* primMat = g_fxMan.FxRwMatrixCreate();
+    m_PrimBP->GetRWMatrix(*primMat);
 
-        auto mat2 = g_fxMan.FxRwMatrixCreate();
-        m_PrimBP->GetRWMatrix(*mat2);
-        RwMatrixMultiply(mat, mat2, mat1);
-        g_fxMan.FxRwMatrixDestroy(mat2);
+    RwMatrix* world = g_fxMan.FxRwMatrixCreate();
+    RwMatrixMultiply(world, primMat, mat1);
+    g_fxMan.FxRwMatrixDestroy(primMat);
 
-        auto counter = 0u;
-        for (auto step = 0u; counter < (uint32)m_fEmissionIntensity; step = counter) {
-            FxPrtMult_c prtMult;
-            auto timeSince = (float)step / m_fEmissionIntensity * deltaTime;
-            CreateParticle(&emission, mat, nullptr, timeSince, &prtMult, 1.2f, m_System->m_createLocal);
-            counter++;
-        }
-        m_fEmissionIntensity -= m_fEmissionIntensity; // OG shit
-
-        g_fxMan.FxRwMatrixDestroy(mat1);
-        g_fxMan.FxRwMatrixDestroy(mat);
+    const int32 numSpawn = static_cast<int32>(m_fEmissionIntensity);
+    for (int32 i = 0; i < numSpawn; i++) {
+        FxPrtMult_c prtMult{};
+        const float timeSince = (static_cast<float>(i) * deltaTime) / m_fEmissionIntensity;
+        CreateParticle(&emission, world, nullptr, timeSince, &prtMult, 1.2f, m_System->m_createLocal);
     }
+
+    m_fEmissionIntensity -= static_cast<float>(numSpawn);
+
+    g_fxMan.FxRwMatrixDestroy(mat1);
+    g_fxMan.FxRwMatrixDestroy(world);
 }
 
 // 0x4A2580
 FxEmitterPrt_c* FxEmitter_c::CreateParticle(EmissionInfo_t* emissionInfo, RwMatrix* wldMat, CVector* velOverride, float timeSince, FxPrtMult_c* fxMults, float brightness, bool createLocal) {
-    //return plugin::CallMethodAndReturn<FxEmitterPrt_c*, 0x4A2580, FxEmitter_c*, EmissionInfo_t*, RwMatrix*, CVector*, float, FxPrtMult_c*, float, bool>(this, emissionInfo, wldMat, velOverride, timeSince, fxMults, brightness, createLocal);
-
-    // todo:
-    auto* particle = [&]() -> FxEmitterPrt_c* {
-        auto* prt = g_fxMan.GetParticle(0);
-        if (!prt) {
-            if (!m_System->m_MustCreateParticles)
-                return nullptr;
-
-            g_fxMan.FreeUpParticle();
-            prt = g_fxMan.GetParticle(0);
+    auto* prt = reinterpret_cast<FxEmitterPrt_c*>(g_fxMan.GetParticle(0));
+    if (!prt) {
+        if (!m_System->m_MustCreateParticles) {
+            return nullptr;
         }
-        return reinterpret_cast<FxEmitterPrt_c*>(prt);
-    }();
+        g_fxMan.FreeUpParticle();
+        prt = reinterpret_cast<FxEmitterPrt_c*>(g_fxMan.GetParticle(0));
+        if (!prt) {
+            return nullptr;
+        }
+    }
 
-    particle->m_fCurrentLife = 0.0f;
-    particle->m_fTotalLife = (((float)(CGeneral::GetRandomNumber() % 10'000) / 5'000.0f - 1.0f) * emissionInfo->m_fLifeBias + emissionInfo->m_fLife) * fxMults->m_fLife;
-    particle->m_System = m_System;
+    prt->m_fCurrentLife = 0.0f;
+    prt->m_fTotalLife =
+        (emissionInfo->m_fLife
+         + (static_cast<float>(CGeneral::GetRandomNumber() % 10'000) * 0.0002f - 1.0f) * emissionInfo->m_fLifeBias)
+        * fxMults->m_fLife;
+    prt->m_System = m_System;
 
-    particle->m_MultColor = CRGBA{fxMults->m_Color};
+    prt->m_MultColor = CRGBA{
+        static_cast<uint8>(std::clamp(static_cast<int32>(fxMults->m_Color.red * 255.0f), 0, 255)),
+        static_cast<uint8>(std::clamp(static_cast<int32>(fxMults->m_Color.green * 255.0f), 0, 255)),
+        static_cast<uint8>(std::clamp(static_cast<int32>(fxMults->m_Color.blue * 255.0f), 0, 255)),
+        static_cast<uint8>(std::clamp(static_cast<int32>(fxMults->m_Color.alpha * 255.0f), 0, 255)),
+    };
 
-    particle->m_MultSize = fxMults->m_fSize;
-    particle->m_MultRot = fxMults->m_Rot;
+    prt->m_MultSize = fxMults->m_fSize;
+    prt->m_MultRot  = fxMults->m_Rot;
 
-    particle->m_bLocalToSystem = createLocal;
+    prt->m_bLocalToSystem = createLocal;
 
-    particle->m_RandR = CGeneral::GetRandomNumberInRange(0, 256);
-    particle->m_RandG = CGeneral::GetRandomNumberInRange(0, 256);
-    particle->m_RandB = CGeneral::GetRandomNumberInRange(0, 256);
-    particle->m_Brightness = brightness;
+    prt->m_RandR = static_cast<uint8>(CGeneral::GetRandomNumberInRange(0, 256));
+    prt->m_RandG = static_cast<uint8>(CGeneral::GetRandomNumberInRange(0, 256));
+    prt->m_RandB = static_cast<uint8>(CGeneral::GetRandomNumberInRange(0, 256));
+    prt->m_Brightness = brightness;
 
-    particle->m_RotZ = -1;
-    particle->m_CurrentRotation = CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * (emissionInfo->m_fRotationMaxAngle - emissionInfo->m_fRotationMinAngle) + emissionInfo->m_fRotationMinAngle;
+    prt->m_RotZ = -1;
+    prt->m_CurrentRotation = CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * (emissionInfo->m_fRotationMaxAngle - emissionInfo->m_fRotationMinAngle)
+                           + emissionInfo->m_fRotationMinAngle;
 
     if (createLocal) {
         m_PrimBP->GetRWMatrix(*wldMat);
     }
 
-    CVector vec;
-    if (approxEqual(emissionInfo->m_fRadius, 0.0f, 0.001f)) {
-        vec = CVector{
-            CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * (emissionInfo->m_SizeMax.x - emissionInfo->m_SizeMin.x) + emissionInfo->m_SizeMin.x,
-            CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * (emissionInfo->m_SizeMax.y - emissionInfo->m_SizeMin.y) + emissionInfo->m_SizeMin.y,
-            CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * (emissionInfo->m_SizeMax.z - emissionInfo->m_SizeMin.z) + emissionInfo->m_SizeMin.z,
-        };
-    } else {
-        vec = CVector{
-            CGeneral::GetRandomNumberInRange(0.0f, 2.0f) - 1.0f,
-            CGeneral::GetRandomNumberInRange(0.0f, 2.0f) - 1.0f,
-            CGeneral::GetRandomNumberInRange(0.0f, 2.0f) - 1.0f,
-        };
+    CVector vec{};
+    if (std::fabs(emissionInfo->m_fRadius) >= 0.001f) {
+        float rx = CGeneral::GetRandomNumberInRange(0.0f, 2.0f) - 1.0f;
+        float ry = CGeneral::GetRandomNumberInRange(0.0f, 2.0f) - 1.0f;
+        float rz = CGeneral::GetRandomNumberInRange(0.0f, 2.0f) - 1.0f;
 
-        float radius;
-        auto invDist = 1.0f / vec.Magnitude();
-        if (emissionInfo->m_fRadius < 0.0f) { // todo: check comp.
-            radius = invDist * emissionInfo->m_fRadius;
+        const float mag = std::sqrt(rx * rx + ry * ry + rz * rz);
+        float scale{};
+        if (emissionInfo->m_fRadius >= 0.0f) {
+            scale = (1.0f / mag) * CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * emissionInfo->m_fRadius;
         } else {
-            radius = (invDist * CGeneral::GetRandomNumberInRange(0.0f, 1.0f)) * emissionInfo->m_fRadius;
+            scale = (1.0f / mag) * emissionInfo->m_fRadius;
         }
-        vec *= radius;
+        vec.x = rx * scale;
+        vec.y = ry * scale;
+        vec.z = rz * scale;
+    } else {
+        vec.x = CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * (emissionInfo->m_SizeMax.x - emissionInfo->m_SizeMin.x) + emissionInfo->m_SizeMin.x;
+        vec.y = CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * (emissionInfo->m_SizeMax.y - emissionInfo->m_SizeMin.y) + emissionInfo->m_SizeMin.y;
+        vec.z = CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * (emissionInfo->m_SizeMax.z - emissionInfo->m_SizeMin.z) + emissionInfo->m_SizeMin.z;
     }
     vec += emissionInfo->m_Pos;
 
-    particle->m_Pos = vec.z * wldMat->at + vec.y * wldMat->up + vec.x * wldMat->right + wldMat->pos;
+    prt->m_Pos = vec.z * wldMat->at + vec.y * wldMat->up + vec.x * wldMat->right + wldMat->pos;
 
     if (velOverride) {
-        particle->m_Velocity = *velOverride;
+        prt->m_Velocity = *velOverride;
     } else {
-        auto randomAngle = CGeneral::GetRandomNumberInRange(0.0f, TWO_PI);
-        auto minAngle = DegreesToRadians(emissionInfo->m_fAngleMin);
-        auto maxAngle = DegreesToRadians(emissionInfo->m_fAngleMax);
+        const float randomAngle = CGeneral::GetRandomNumberInRange(0.0f, TWO_PI);
+        const float minAngle    = DegreesToRadians(emissionInfo->m_fAngleMin);
+        const float maxAngle    = DegreesToRadians(emissionInfo->m_fAngleMax);
+        const float randomAngleBetweenMinMax = lerp(minAngle, maxAngle, CGeneral::GetRandomNumberInRange(0.0f, 1.0f));
 
-        auto randomAngleBetweenMinMax = lerp(minAngle, maxAngle, CGeneral::GetRandomNumberInRange(0.0f, 1.0f));
-
-        CVector randomizedAngleVec{
+        const CVector randomizedAngleVec{
             CMaths::GetCosFast(randomAngle) * CMaths::GetSinFast(randomAngleBetweenMinMax),
             CMaths::GetCosFast(randomAngleBetweenMinMax),
             CMaths::GetSinFast(randomAngle) * CMaths::GetSinFast(randomAngleBetweenMinMax)
         };
 
-        CVector vectorsIn;
-        CVector vectorsOut;
+        CVector vectorsIn{};
         if (emissionInfo->m_Direction.x <= 10.0f) {
             vectorsIn = emissionInfo->m_Direction;
             vectorsIn.Normalise();
         } else {
-            vectorsIn = particle->m_Pos;
+            vectorsIn = prt->m_Pos;
         }
-        RwV3dTransformVectors(&vectorsOut, &vectorsIn, 1, wldMat);
-        CVector v38;
-        RotateVecIntoVec(&v38, &randomizedAngleVec, &vectorsOut);
-        particle->m_Velocity = v38 * ((CGeneral::GetRandomNumberInRange(0.0f, 2.0f) - 1.0f) * emissionInfo->m_fSpeedBias + emissionInfo->m_Speed);
+
+        RwV3d vectorsInRw{ vectorsIn.x, vectorsIn.y, vectorsIn.z };
+        RwV3d vectorsOutRw{};
+        RwV3dTransformVectors(&vectorsOutRw, &vectorsInRw, 1, wldMat);
+        RwV3d randRw{ randomizedAngleVec.x, randomizedAngleVec.y, randomizedAngleVec.z };
+        RwV3d rotatedRw{};
+        RotateVecIntoVec(&rotatedRw, &randRw, &vectorsOutRw);
+        prt->m_Velocity = CVector{ rotatedRw.x, rotatedRw.y, rotatedRw.z }
+                        * ((CGeneral::GetRandomNumberInRange(0.0f, 2.0f) - 1.0f) * emissionInfo->m_fSpeedBias + emissionInfo->m_Speed);
     }
 
-    particle->m_Velocity += m_System->m_VelAdd;
-    static_cast<FxEmitterBP_c*>(m_PrimBP)->UpdateParticle(timeSince, particle);
-    m_PrimBP->m_Particles.AddItem(particle);
+    prt->m_Velocity += m_System->m_VelAdd;
+    static_cast<FxEmitterBP_c*>(m_PrimBP)->UpdateParticle(timeSince, prt);
+    m_PrimBP->m_Particles.AddItem(prt);
 
-    return particle;
+    return prt;
 }

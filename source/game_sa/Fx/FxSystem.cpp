@@ -2,11 +2,12 @@
 
 #include "FxSystem.h"
 #include "FxPrim.h"
-#include "FxEmitter.h"
-#include "FxEmitterBP.h"
+#include "FxPrimBP.h"
 #include "FxEmitterPrt.h"
 #include "FxBox.h"
 #include "Particle.h"
+#include "FxFrustumInfo.h"
+#include "General.h"
 
 void FxSystem_c::InjectHooks() {
     RH_ScopedClass(FxSystem_c);
@@ -32,7 +33,7 @@ void FxSystem_c::InjectHooks() {
     RH_ScopedInstall(GetCompositeMatrix, 0x4AA8C0);
     RH_ScopedInstall(GetPlayStatus, 0x4AA900);
     RH_ScopedInstall(ForAllParticles, 0x4AA930);
-    RH_ScopedInstall(UpdateBoundingBoxCB, 0x4AA9A0, {.reversed=false});
+    RH_ScopedInstall(UpdateBoundingBoxCB, 0x4AA9A0, {.reversed = true});
     RH_ScopedInstall(GetBoundingSphereWld, 0x4AAAD0);
     RH_ScopedInstall(GetBoundingSphereLcl, 0x4AAB50);
     RH_ScopedInstall(SetBoundingSphere, 0x4AAB80);
@@ -46,7 +47,7 @@ void FxSystem_c::InjectHooks() {
     RH_ScopedInstall(SetMustCreatePrts, 0x4AAC70);
     RH_ScopedInstall(DoFxAudio, 0x4AAC90);
     RH_ScopedInstall(IsVisible, 0x4AAF30);
-    RH_ScopedInstall(Update, 0x4AAF70, {.reversed=false});
+    RH_ScopedInstall(Update, 0x4AAF70, {.reversed = true});
 }
 FxSystem_c* FxSystem_c::Constructor() { this->FxSystem_c::FxSystem_c(); return this; }
 FxSystem_c* FxSystem_c::Destructor() { this->FxSystem_c::~FxSystem_c(); return this; }
@@ -290,11 +291,11 @@ eFxSystemPlayStatus FxSystem_c::GetPlayStatus() const {
 
 // 0x4AA930
 uint32 FxSystem_c::ForAllParticles(void(*callback)(Particle_c*, int32, FxBox_c**), FxBox_c* data) {
-    auto count = 0;
+    uint32 count = 0;
 
     for (auto& prim : m_SystemBP->GetPrims()) {
         for (auto* particle = prim->m_Particles.GetHead(); particle; particle = prim->m_Particles.GetNext(particle)) {
-            if (prim->m_Type && this == particle->m_System) {
+            if (prim->m_Type == 0 && particle->m_System == this) {
                 callback(particle, 0, &data);
                 count++;
             }
@@ -305,8 +306,29 @@ uint32 FxSystem_c::ForAllParticles(void(*callback)(Particle_c*, int32, FxBox_c**
 }
 
 // 0x4AA9A0
-void FxSystem_c::UpdateBoundingBoxCB(Particle_c* particle, int32 a2, FxBox_c** data) {
-    ((void(__cdecl *)(Particle_c*, int32, FxBox_c**))0x4AA9A0)(particle, a2, data);
+void FxSystem_c::UpdateBoundingBoxCB(Particle_c* particle, int32 type, FxBox_c** userData) {
+    if (type != 0)
+        return;
+
+    auto* prt = static_cast<FxEmitterPrt_c*>(particle);
+    FxBox_c* box = *userData;
+
+    const float x = prt->m_Pos.x;
+    const float y = prt->m_Pos.y;
+    const float z = prt->m_Pos.z;
+
+    if (x < box->minX)
+        box->minX = x;
+    if (x > box->maxX)
+        box->maxX = x;
+    if (y < box->minY)
+        box->minY = y;
+    if (y > box->maxY)
+        box->maxY = y;
+    if (z < box->minZ)
+        box->minZ = z;
+    if (z > box->maxZ)
+        box->maxZ = z;
 }
 
 // 0x4AAA40
@@ -355,29 +377,34 @@ bool FxSystem_c::GetBoundingSphereLcl(FxSphere_c* out) {
 
 // 0x4AAB80
 void FxSystem_c::SetBoundingSphere(FxSphere_c* sphere) {
-    if (sphere) {
-        if (!m_BoundingSphere) {
-            m_BoundingSphere = new (true) FxSphere_c();
-            return;
+    if (!sphere) {
+        if (m_BoundingSphere) {
+            CMemoryMgr::Free(m_BoundingSphere);
+            m_BoundingSphere = nullptr;
         }
-        m_BoundingSphere = sphere;
-    } else if (m_BoundingSphere) {
-        CMemoryMgr::Free(m_BoundingSphere);
-        m_BoundingSphere = nullptr;
+        return;
     }
+
+    if (!m_BoundingSphere) {
+        m_BoundingSphere = new (true) FxSphere_c();
+    }
+    *m_BoundingSphere = *sphere;
 }
 
 // 0x4AABF0
 void FxSystem_c::ResetBoundingSphere() {
-    if (m_SystemBP->m_BoundingSphere) {
-        if (!m_BoundingSphere) {
-            m_BoundingSphere = new (true) FxSphere_c();
+    if (!m_SystemBP->m_BoundingSphere) {
+        if (m_BoundingSphere) {
+            CMemoryMgr::Free(m_BoundingSphere);
+            m_BoundingSphere = nullptr;
         }
-        m_BoundingSphere = m_SystemBP->m_BoundingSphere;
-    } else if (m_BoundingSphere) {
-        CMemoryMgr::Free(m_BoundingSphere);
-        m_BoundingSphere = nullptr;
+        return;
     }
+
+    if (!m_BoundingSphere) {
+        m_BoundingSphere = new (true) FxSphere_c();
+    }
+    *m_BoundingSphere = *m_SystemBP->m_BoundingSphere;
 }
 
 // 0x4AAC90
@@ -417,7 +444,140 @@ bool FxSystem_c::IsVisible() {
 
 // 0x4AAF70
 bool FxSystem_c::Update(RwCamera* camera, float timeDelta) {
-    return ((bool(__thiscall *)(FxSystem_c*, RwCamera*, float))0x4AAF70)(this, camera, timeDelta);
+    if (m_nKillStatus == FX_3) {
+        return true;
+    }
+    if (m_nKillStatus == FX_KILLED) {
+        m_nKillStatus = FX_3;
+        return false;
+    }
+
+    RwMatrix* comp = g_fxMan.FxRwMatrixCreate();
+    GetCompositeMatrix(comp);
+    RwMatrixUpdate(comp);
+
+    const CVector worldPos{ comp->pos.x, comp->pos.y, comp->pos.z };
+
+    RwMatrix* camMat = RwFrameGetLTM(RwCameraGetFrame(camera));
+    const RwV3d toCam{
+        camMat->pos.x - comp->pos.x,
+        camMat->pos.y - comp->pos.y,
+        camMat->pos.z - comp->pos.z,
+    };
+    g_fxMan.FxRwMatrixDestroy(comp);
+
+    const float cullDist = static_cast<float>(m_SystemBP->m_nCullDist) * (1.0f / 256.0f);
+
+    m_fCameraDistance = RwV3dLength(&toCam);
+
+    const auto advanceTimeAndPrims = [&](bool advanceTime) {
+        if (m_nPlayStatus != eFxSystemPlayStatus::FX_PLAYING || !advanceTime) {
+            return;
+        }
+
+        const float timeStep = (static_cast<float>(m_nTimeMult) / 1000.0f) * timeDelta;
+
+        float newCurrTime{};
+        if (!m_UseConstTime) {
+            newCurrTime = m_fCurrentTime + timeStep;
+        } else {
+            newCurrTime = static_cast<float>(m_nConstTime) * (1.0f / 256.0f);
+        }
+
+        m_fCurrentTime = newCurrTime;
+
+        FxSystemBP_c* bp = m_SystemBP;
+
+        if (bp->m_nPlayMode != 2 || bp->m_fLoopIntervalMin <= 0.0f) {
+            const float len = bp->m_fLength;
+            if (len < newCurrTime) {
+                switch (bp->m_nPlayMode) {
+                case 0:
+                    m_nPlayStatus = eFxSystemPlayStatus::FX_STOPPED;
+                    m_fCurrentTime = 0.0f;
+                    for (auto* prim : GetPrims()) {
+                        prim->Reset();
+                    }
+                    if (m_nKillStatus == FX_PLAY_AND_KILL) {
+                        m_nKillStatus = FX_KILLED;
+                    }
+                    break;
+                case 1:
+                    m_fCurrentTime = len;
+                    break;
+                case 2:
+                    m_fCurrentTime = newCurrTime - len;
+                    break;
+                case 3:
+                    m_nPlayStatus = eFxSystemPlayStatus::FX_STOPPED;
+                    m_fCurrentTime = 0.0f;
+                    for (auto* prim : GetPrims()) {
+                        prim->Reset();
+                    }
+                    break;
+                default:
+                    break;
+                }
+            }
+        } else {
+            const float len = bp->m_fLength;
+            if (len < newCurrTime) {
+                // Original sets a flag in packed state byte; behaviour is covered by threshold check below.
+            }
+            const float threshold = len + m_LoopInterval;
+            if (threshold < newCurrTime) {
+                m_fCurrentTime = newCurrTime - threshold;
+                const float r = static_cast<float>(CGeneral::GetRandomNumber() % 10'000) * 0.0001f;
+                m_LoopInterval = bp->m_fLoopIntervalMin + (bp->m_fLoopLength - bp->m_fLoopIntervalMin) * r;
+            }
+        }
+
+        float primDt = timeStep;
+        if (m_prevCulled) {
+            primDt += 0.25f;
+        }
+
+        for (auto* prim : GetPrims()) {
+            prim->Update(m_fCurrentTime, primDt);
+        }
+    };
+
+    bool culled = false;
+
+    if (m_SystemBP->m_nPlayMode == 0) {
+        advanceTimeAndPrims(true);
+    } else {
+        if (m_fCameraDistance < cullDist) {
+            FxSphere_c sphere{};
+            sphere.m_nNumPlanesPassed = 0;
+            if (!GetBoundingSphereWld(&sphere) || g_fxMan.GetFrustumInfo()->IsCollision(&sphere)) {
+                advanceTimeAndPrims(true);
+            } else {
+                culled = true;
+            }
+        } else {
+            culled = true;
+        }
+    }
+
+    if (m_nPlayStatus == eFxSystemPlayStatus::FX_STOPPED && m_SystemBP->m_nPlayMode == 3 && m_fCameraDistance < cullDist) {
+        m_fCurrentTime = 0.0f;
+        for (auto* prim : GetPrims()) {
+            prim->Reset();
+        }
+        m_nPlayStatus = eFxSystemPlayStatus::FX_PLAYING;
+        m_nKillStatus = FX_NOT_KILLED;
+        const float r = static_cast<float>(CGeneral::GetRandomNumber() % 10'000) * 0.0001f;
+        m_LoopInterval = m_SystemBP->m_fLoopIntervalMin + (m_SystemBP->m_fLoopLength - m_SystemBP->m_fLoopIntervalMin) * r;
+    }
+
+    m_prevCulled = culled;
+
+    if (m_nPlayStatus == eFxSystemPlayStatus::FX_PLAYING) {
+        DoFxAudio(worldPos);
+    }
+
+    return false;
 }
 
 // NOTSA
