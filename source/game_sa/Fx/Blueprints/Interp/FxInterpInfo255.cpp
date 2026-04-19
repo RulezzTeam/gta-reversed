@@ -3,6 +3,9 @@
 #include "FxInterpInfo255.h"
 #include "FxManager.h"
 
+#include <algorithm>
+#include <cmath>
+
 // 0x4A8B50
 FxInterpInfo255_c::FxInterpInfo255_c() : FxInterpInfo_c() {
     m_Keys = nullptr;
@@ -36,7 +39,43 @@ void FxInterpInfo255_c::Allocate(int32 count) {
     m_Keys = g_fxMan.Allocate<int16*>(count);
 }
 
-// 0x4A8B80
+// 0x4A8B80 — same time axis as FxInterpInfoFloat_c; key values fixed 1/128
 void FxInterpInfo255_c::GetVal(float* outValues, float delta) {
-    plugin::CallMethod<0x4A8B80, FxInterpInfo255_c*, float*, float>(this, outValues, delta);
+    const int32 nk = m_nNumKeys;
+    const int32 nc = m_nCount;
+
+    auto keyF = [this](int32 attrib, int32 idx) -> float {
+        return static_cast<float>(m_Keys[attrib][idx]) * (1.0f / 128.0f);
+    };
+
+    if (nk == 1) {
+        for (int32 i = 0; i < nc; i++) {
+            outValues[i] = keyF(i, 0);
+        }
+        return;
+    }
+
+    float t = delta;
+    if (m_bLooped) {
+        const float totalTime = static_cast<float>(m_pTimes[nk - 1]) / 256.0f;
+        t = delta - std::floor(delta / totalTime) * totalTime;
+    }
+
+    for (int32 keyIdx = 1; keyIdx < nk; keyIdx++) {
+        const float tThis = static_cast<float>(m_pTimes[keyIdx]) / 256.0f;
+        if (t < tThis) {
+            const float tLast = static_cast<float>(m_pTimes[keyIdx - 1]) / 256.0f;
+            const float blend = (t - tLast) / (tThis - tLast);
+            for (int32 j = 0; j < nc; j++) {
+                const float v0 = keyF(j, keyIdx - 1);
+                const float v1 = keyF(j, keyIdx);
+                outValues[j] = v0 + (v1 - v0) * blend;
+            }
+            return;
+        }
+    }
+
+    for (int32 j = 0; j < nc; j++) {
+        outValues[j] = keyF(j, nk - 1);
+    }
 }

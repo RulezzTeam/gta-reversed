@@ -87,8 +87,8 @@ void FxEmitterBP_c::InjectHooks() {
     RH_ScopedInstall(RenderHeatHaze, 0x4A1940, {.reversed = true});
     RH_ScopedInstall(UpdateParticle, 0x4A21D0, {.reversed = true});
     RH_ScopedVMTInstall(CreateInstance, 0x4A2B40, {.reversed = true});
-    RH_ScopedVMTInstall(Update, 0x4A2BC0, {.reversed = false});
-    RH_ScopedVMTInstall(Load, 0x5C25F0, {.reversed = false});
+    RH_ScopedVMTInstall(Update, 0x4A2BC0, {.reversed = true});
+    RH_ScopedVMTInstall(Load, 0x5C25F0, {.reversed = true});
     RH_ScopedVMTInstall(LoadTextures, 0x5C0A30, {.reversed = true});
     RH_ScopedVMTInstall(Render, 0x4A2C40, {.reversed = true});
     RH_ScopedVMTInstall(FreePrtFromPrim, 0x4A2510, {.reversed = true});
