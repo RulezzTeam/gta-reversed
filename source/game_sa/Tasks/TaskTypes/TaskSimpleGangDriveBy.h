@@ -64,6 +64,16 @@ public:
     CTask* Clone() const override;
     bool MakeAbortable(CPed* ped, eAbortPriority priority = ABORT_PRIORITY_URGENT, const CEvent* event = nullptr) override;
     bool ProcessPed(CPed* ped) override;
+
+private:
+    static void FinishAnimGangDriveByCB(CAnimBlendAssociation* anim, void* data);
+
+    bool        ManageAnim(CPed* ped);
+    void        PlayerTarget(CPed* ped);
+    void        LookForTarget(CPed* ped);
+    void        FireGun(CPed* ped);
+    void        AimGun(CPed* ped);
+    bool        LineOfSightClearForAttack(CPed* ped, const CVector* vecTarget);
 };
 VALIDATE_SIZE(CTaskSimpleGangDriveBy, 0x44);
 

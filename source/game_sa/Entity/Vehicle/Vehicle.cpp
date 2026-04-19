@@ -41,6 +41,10 @@
 #include "PointLights.h"
 #include "DamageManager.h"
 #include "Automobile.h"
+#include "Crime.h"
+#include "EventVehicleDamageWeapon.h"
+#include "PlayerPed.h"
+#include "Enums/eCrimeType.h"
 
 static_assert(offsetof(CVehicle, m_nGunFiringTime) == 0x4D4, "SA layout: Hydra flare cooldown uses m_nGunFiringTime (see FUN_006e3440 @ 0x6E3440)");
 
@@ -196,7 +200,7 @@ void CVehicle::InjectHooks() {
     RH_ScopedInstall(SetupRender, 0x6D64F0);
     RH_ScopedInstall(ProcessBikeWheel, 0x6D73B0, { .reversed = true });
     RH_ScopedInstall(FindTyreNearestPoint, 0x6D7BC0);
-    // RH_ScopedInstall(InflictDamage, 0x6D7C90);
+    RH_ScopedInstall(InflictDamage, 0x6D7C90, { .reversed = true });
     RH_ScopedInstall(KillPedsGettingInVehicle, 0x6D82F0);
     RH_ScopedInstall(UsesSiren, 0x6D8470);
     RH_ScopedInstall(IsSphereTouchingVehicle, 0x6D84D0);
@@ -3668,9 +3672,163 @@ eCarWheel CVehicle::FindTyreNearestPoint(CVector2D point) {
         : isFront ? CAR_WHEEL_REAR_LEFT : CAR_WHEEL_FRONT_LEFT;
 }
 
-// 0x6D7C90
+// 0x6D7C90 — PC body: FUN_006d7c97 (see `reversed/gta_sa_exe/functions/FUN_006d7c97_0x6d7c97/code.c`).
 void CVehicle::InflictDamage(CEntity* damager, eWeaponType weapon, float intensity, CVector coords) {
-    ((void(__thiscall*)(CVehicle*, CEntity*, eWeaponType, float, CVector))0x6D7C90)(this, damager, weapon, intensity, coords);
+    bool bDamagedDueToFireOrExplosionOrBullet = false;
+    if (!CanVehicleBeDamaged(damager, weapon, bDamagedDueToFireOrExplosionOrBullet)) {
+        return;
+    }
+
+    ReduceVehicleDamage(intensity);
+
+    if (intensity > 10.f) {
+        CPed* const playerPed = FindPlayerPed(-1);
+        CVehicle* const playerVeh = FindPlayerVehicle(-1, false);
+        if ((damager == playerPed || damager == playerVeh) && GetStatus() != STATUS_WRECKED) {
+            auto& pl = CWorld::Players[CWorld::PlayerInFocus];
+            pl.m_nHavocCaused += 2u;
+            pl.m_fCurrentChaseValue += 1.f;
+            CStats::IncrementStat(STAT_COST_OF_PROPERTY_DAMAGED, float(CGeneral::GetRandomNumber() % 20 + 5));
+        }
+    }
+
+    if (damager && damager->GetIsTypePed() && (m_nVehicleType == VEHICLE_TYPE_AUTOMOBILE || m_nVehicleType == VEHICLE_TYPE_BIKE)) {
+        auto* const ped = damager->AsPed();
+        uint32 tyreHitChance = 0u;
+        switch (weapon) {
+        case WEAPON_PISTOL:
+        case WEAPON_PISTOL_SILENCED:
+        case WEAPON_SHOTGUN:
+        case WEAPON_MICRO_UZI:
+        case WEAPON_MP5:
+        case WEAPON_TEC9:
+        case WEAPON_UZI_DRIVEBY:
+            tyreHitChance = 5u;
+            break;
+        case WEAPON_DESERT_EAGLE:
+            tyreHitChance = 0x40u;
+            break;
+        case WEAPON_AK47:
+        case WEAPON_M4:
+            tyreHitChance = 10u;
+            break;
+        default:
+            break;
+        }
+        if (ped->IsPlayer()) {
+            tyreHitChance = 0u;
+        }
+
+        const bool pedNotOnBike = !ped->m_pVehicle || ped->m_pVehicle->m_nVehicleType != VEHICLE_TYPE_BIKE;
+        bool skipTyreBurst = true;
+        if (pedNotOnBike) {
+            if (m_nModelIndex == MODEL_COPBIKE && m_pDriver && m_pDriver->m_nPedType == PED_TYPE_COP) {
+                skipTyreBurst = true;
+            } else {
+                skipTyreBurst = (tyreHitChance == 0u);
+            }
+        } else {
+            if (tyreHitChance < 2u) {
+                skipTyreBurst = (tyreHitChance == 0u);
+            } else {
+                tyreHitChance = 1u;
+                skipTyreBurst = false;
+            }
+        }
+
+        if (!skipTyreBurst && !vehicleFlags.bTyresDontBurst
+            && (CGeneral::GetRandomNumber() & 0x7F) < static_cast<int32>(tyreHitChance)) {
+            const eCarWheel wheel = FindTyreNearestPoint({ coords.x, coords.y });
+            const uint8 tyreComponent = static_cast<uint8>(wheel) + static_cast<uint8>(CAR_PIECE_WHEEL_LF);
+            const bool physicalFx = m_nVehicleType != VEHICLE_TYPE_BIKE;
+            BurstTyre(tyreComponent, physicalFx);
+        }
+    }
+
+    if (vehicleFlags.bPetrolTankIsWeakPoint && bDamagedDueToFireOrExplosionOrBullet && damager && damager->GetIsTypePed() && damager->AsPed()->IsPlayer()) {
+        const auto* const vmi = GetVehicleModelInfo();
+        if (vmi && vmi->m_pVehicleStruct) {
+            const CVector localCap = vmi->GetModelDummyPosition(DUMMY_GAS_CAP);
+            if (!localCap.IsZero()) {
+                const CVector worldCap = m_matrix ? GetMatrix().TransformPoint(localCap) : GetPosition() + localCap;
+                const CVector delta = coords - worldCap;
+                if (delta.Magnitude() < 0.25f) {
+                    intensity = std::min(intensity, std::min(m_fHealth, 800.f));
+                }
+            }
+        }
+    }
+
+    const uint32 w = static_cast<uint32>(weapon);
+    if ((IsHeli() || IsPlane()) && IsMissionVehicle()
+        && w != 0x33u && w != 0x10u && w != 0x13u && w != 0x14u) {
+        intensity *= 0.4f;
+    }
+
+    if (m_fHealth <= 0.f) {
+        return;
+    }
+
+    m_nLastWeaponDamageType = static_cast<uint8>(weapon);
+    if (damager) {
+        CEntity::ChangeEntityReference(m_pLastDamageEntity, damager);
+    }
+
+    const float prevHealth = m_fHealth;
+    if (intensity < m_fHealth) {
+        m_fHealth -= intensity;
+
+        if (damager && damager->GetIsTypePed()) {
+            const auto st = GetStatus();
+            if ((st == STATUS_PLAYER || st == STATUS_SIMPLE || st == STATUS_PHYSICS)) {
+                const auto addWeaponDamageEvent = [&](CPed* const p) {
+                    if (!p) {
+                        return;
+                    }
+                    p->GetEventGroup().Add(CEventVehicleDamageWeapon{ this, damager, weapon });
+                };
+                addWeaponDamageEvent(m_pDriver);
+                rng::for_each(GetPassengers(), addWeaponDamageEvent);
+            }
+        }
+
+        if (prevHealth >= 250.f && m_fHealth < 250.f && m_nVehicleType == VEHICLE_TYPE_AUTOMOBILE && IsAutomobile()) {
+            auto& au = *AsAutomobile();
+            au.m_damageManager.SetEngineStatus(225u);
+            if (damager) {
+                CEntity::ChangeEntityReference(au.m_pExplosionVictim, damager->GetIsTypePed() ? damager->AsPed() : nullptr);
+            }
+        }
+    } else {
+        m_fHealth = 0.f;
+
+        CPed* const playerPed = FindPlayerPed(-1);
+        if (playerPed == damager) {
+            eCrimeType crime = CRIME_DESTROY_VEHICLE;
+            if (m_nVehicleType == VEHICLE_TYPE_PLANE && IsMissionVehicle()) {
+                crime = CRIME_DESTROY_PLANE;
+            } else if (m_nVehicleType == VEHICLE_TYPE_HELI && IsMissionVehicle()) {
+                crime = CRIME_DESTROY_HELI;
+            }
+            CCrime::ReportCrime(crime, this, playerPed);
+        }
+
+        if (weapon == WEAPON_EXPLOSION) {
+            m_wBombTimer = static_cast<int16>((CGeneral::GetRandomNumber() & 0x7FF) + 1000);
+            if (damager && damager->GetIsTypePed()) {
+                CEntity::ChangeEntityReference(m_pWhoDetonatedMe, damager->AsPed());
+            } else {
+                CEntity::CleanUpOldReference(m_pWhoDetonatedMe);
+                m_pWhoDetonatedMe = nullptr;
+            }
+        } else {
+            BlowUpCar(damager, false);
+        }
+    }
+
+    if (vehicleFlags.bIsLawEnforcer && FindPlayerPed(-1) == damager && damager && damager->GetIsTypePed()) {
+        FindPlayerPed(-1)->SetWantedLevelNoDrop(1);
+    }
 }
 
 // 0x6D82F0

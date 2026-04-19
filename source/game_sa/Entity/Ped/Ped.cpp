@@ -31,6 +31,69 @@
 #include "TaskComplexEnterCarAsDriver.h"
 #include "RealTimeShadowManager.h"
 #include "WindModifiers.h"
+#include "Game.h"
+#include "Population.h"
+#include "Localisation.h"
+#include "World.h"
+#include "FxManager.h"
+#include "FxSystem.h"
+#include "Collision.h"
+#include "Camera.h"
+#include "VisibilityPlugins.h"
+#include "PlayerPed.h"
+#include "PedGroups.h"
+#include "Enums/eAudioEvents.h"
+#include "Enums/eCarNodes.h"
+#include "General.h"
+
+#include <cstring>
+
+namespace {
+
+// FUN_005e3e90 reads `m_pAttachedTo` at SA PC offset 0xFC from `CPed` (via `CPhysical`).
+static_assert(offsetof(CPed, m_pAttachedTo) == 0xFC);
+static_assert(offsetof(CPed, m_standingOnEntity) == 0x568);
+static_assert(offsetof(CPed, m_fElasticity) == 0x9C);
+
+[[nodiscard]] CVector GetPedWorldPosForSort(const CPed* ped) {
+    return ped->GetPosition();
+}
+
+[[nodiscard]] float DistPedToPed(const CPed* self, const CPed* other) {
+    const CVector a = GetPedWorldPosForSort(self);
+    const CVector b = GetPedWorldPosForSort(other);
+    const CVector d = a - b;
+    return d.Magnitude();
+}
+
+void SortPedsRecurse(CPed* self, CPed** pedList, int32 lo, int32 hi) {
+    while (hi > lo) {
+        const int32 mid = (lo + hi) / 2;
+        const float pivotDist = DistPedToPed(self, pedList[mid]);
+
+        int32 i = lo;
+        int32 j = hi;
+        do {
+            while (pivotDist > DistPedToPed(self, pedList[i])) {
+                i++;
+            }
+            while (DistPedToPed(self, pedList[j]) > pivotDist) {
+                j--;
+            }
+            if (j < i) {
+                break;
+            }
+            std::swap(pedList[i], pedList[j]);
+            i++;
+            j--;
+        } while (i <= j);
+
+        SortPedsRecurse(self, pedList, lo, j);
+        lo = i;
+    }
+}
+
+} // namespace
 
 void CPed::InjectHooks() {
     RH_ScopedVirtualClass(CPed, 0x86C358, 26);
@@ -44,6 +107,7 @@ void CPed::InjectHooks() {
     RH_ScopedInstall(AttachPedToBike, 0x5E7E60);
     RH_ScopedInstall(AttachPedToEntity, 0x5E7CB0);
     RH_ScopedInstall(OurPedCanSeeThisEntity, 0x5E1660);
+    RH_ScopedInstall(SortPeds, 0x5E17E0);
     RH_ScopedOverloadedInstall(operator delete, "anon", 0x5E4760, void (*)(void*));
     RH_ScopedOverloadedInstall(operator new, "anon", 0x5E4720, void* (*)(unsigned));
     RH_ScopedOverloadedInstall(operator new, "poolIndexed", 0x5E4730, void* (*)(unsigned, int32));
@@ -168,15 +232,16 @@ void CPed::InjectHooks() {
     RH_ScopedInstall(GetBikeRidingSkill, 0x5DF510);
     RH_ScopedInstall(SetPedPositionInCar, 0x5DF910);
     RH_ScopedInstall(SetRadioStation, 0x5DFD90);
-    RH_ScopedInstall(PositionAttachedPed, 0x5DFDF0, { .reversed = false });
+    RH_ScopedInstall(PositionAttachedPed, 0x5DFDF0);
     RH_ScopedInstall(ResetGunFlashAlpha, 0x5DF4E0);
 
     RH_ScopedVMTInstall(SetModelIndex, 0x5E4880);
     RH_ScopedVMTInstall(DeleteRwObject, 0x5DEBF0);
-    //RH_ScopedVirtualInstall(ProcessControl, 0x5E8CD0, { .reversed = false });
+    // Body still calls original exe; leave VMT hook off until ProcessControl is fully native.
+    //RH_ScopedVMTInstall(ProcessControl, 0x5E8CD0);
     RH_ScopedVMTInstall(Teleport, 0x5E4110);
-    //RH_ScopedVirtualInstall(SpecialEntityPreCollisionStuff, 0x5E3C30, { .reversed = false });
-    //RH_ScopedVirtualInstall(SpecialEntityCalcCollisionSteps, 0x5E3E90, { .reversed = false });
+    RH_ScopedVMTInstall(SpecialEntityPreCollisionStuff, 0x5E3C30);
+    RH_ScopedVMTInstall(SpecialEntityCalcCollisionSteps, 0x5E3E90);
     RH_ScopedVMTInstall(PreRender, 0x5E8A20);
     RH_ScopedVMTInstall(Render, 0x5E7680);
     RH_ScopedVMTInstall(SetupLighting, 0x553F00);
@@ -1360,7 +1425,88 @@ void CPed::SetRadioStation()
 */
 void CPed::PositionAttachedPed()
 {
-    ((void(__thiscall *)(CPed*))0x5DFDF0)(this);
+    CPhysical* const attachedPhys = m_pAttachedTo;
+    if (!attachedPhys) {
+        return;
+    }
+    CEntity* const attached = attachedPhys;
+
+    CVector attachOffset = m_vecTurretOffset;
+
+    RwFrame* fireLaMiscFrame = nullptr;
+    if (attached->m_nModelIndex == eModelID::MODEL_FIRELA && attached->GetIsTypeVehicle()) {
+        CVehicle* const veh = attached->AsVehicle();
+        if (veh->IsAutomobile()) {
+            fireLaMiscFrame = veh->AsAutomobile()->m_aCarNodes[eCarNodes::CAR_MISC_D];
+        }
+    }
+
+    CMatrix entMatrix{};
+    if (attached->m_nModelIndex != eModelID::MODEL_FIRELA || !fireLaMiscFrame || attachOffset.z > -900.f) {
+        entMatrix = attached->GetMatrix();
+    } else {
+        entMatrix.Attach(RwFrameGetLTM(fireLaMiscFrame), false);
+        entMatrix.Detach();
+        attachOffset.z += 1000.f;
+    }
+
+    const CVector rotatedOffset = entMatrix.TransformVector(attachOffset);
+    entMatrix.GetPosition() += rotatedOffset;
+
+    const float fEntHeading = std::atan2(-entMatrix.GetRight().y, entMatrix.GetForward().y);
+
+    if (!IsPlayer()) {
+        float fHeading = fEntHeading;
+        switch (m_fTurretAngleA) {
+        case 1:
+            fHeading = fEntHeading + HALF_PI;
+            break;
+        case 2:
+            fHeading = fEntHeading + PI;
+            break;
+        case 3:
+            fHeading = fEntHeading - HALF_PI;
+            break;
+        default:
+            break;
+        }
+        fHeading = CGeneral::LimitRadianAngle(fHeading);
+
+        float limCur = CGeneral::LimitRadianAngle(m_fCurrentRotation);
+        float diff = limCur - fHeading;
+        m_fCurrentRotation = limCur;
+
+        if (diff > PI) {
+            diff -= TWO_PI;
+        } else if (diff < -PI) {
+            diff += TWO_PI;
+        }
+
+        const float lim = m_fTurretAngleB;
+        if (diff > lim) {
+            limCur = fHeading + lim;
+            m_fCurrentRotation = limCur;
+        } else if (diff < -lim) {
+            limCur = fHeading - lim;
+            m_fCurrentRotation = limCur;
+        }
+        m_fCurrentRotation = CGeneral::LimitRadianAngle(m_fCurrentRotation);
+    }
+
+    CMatrix rotZ{};
+    rotZ.SetRotateZ(m_fCurrentRotation - fEntHeading);
+    CMatrix finalMat = entMatrix * rotZ;
+    SetMatrix(finalMat);
+
+    if (attached->GetIsTypeVehicle()) {
+        CVehicle* const veh = attached->AsVehicle();
+        if (veh->IsBike() || veh->IsSubQuad()) {
+            m_vecMoveSpeed = veh->m_vecMoveSpeed;
+            m_vecTurnSpeed = veh->m_vecTurnSpeed;
+        }
+    }
+
+    bIsStanding = true;
 }
 
 /*!
@@ -1658,9 +1804,8 @@ bool CPed::OurPedCanSeeThisEntity(CEntity* entity, bool isSpotted) {
 * @addr 0x5E17E0
 * @unused
 */
-void CPed::SortPeds(CPed** pedList, int32 arg1, int32 arg2)
-{
-    ((void(__thiscall *)(CPed*, CPed**, int32, int32))0x5E17E0)(this, pedList, arg1, arg2);
+void CPed::SortPeds(CPed** pedList, int32 firstIdx, int32 lastIdx) {
+    SortPedsRecurse(this, pedList, firstIdx, lastIdx);
 }
 
 /*!
@@ -2217,237 +2362,6 @@ void CPed::DoFootLanded(bool leftFoot, uint8 arg1) {
 */
 void CPed::PlayFootSteps() {
     return plugin::CallMethod<0x5E57F0>(this);
-    // Below code is kinda working.. kinda. I'm too lazy to fix it, good luck future me!
-    /* auto& anim = *RpAnimBlendClumpGetFirstAssociation(m_pRwClump);
-
-    const auto IsWalkRunSprintAnim = [&] {
-        switch (anim.m_nAnimId) {
-        case ANIM_ID_WALK:
-        case ANIM_ID_RUN:
-        case ANIM_ID_SPRINT: {
-            return true;
-        }
-        }
-        return false;
-    };
-
-    if (bDoBloodyFootprints) {
-        if (m_nDeathTimeMS && m_nDeathTimeMS < 300) {
-            m_nDeathTimeMS -= 1;
-            if (!m_nDeathTimeMS) {
-                bDoBloodyFootprints = false;
-            }
-        }
-    }
-
-    if (!bIsStanding) {
-        return;
-    }
-
-    // 0x5E58FB, 0x5E5A0B, 0x5E5AB9, 0x5E5E64, 0x5E5D87
-    const auto DoProcessLanding = [this] {
-        if (bIsLanding) { // Redundant check.. probably inlined function?
-            if (const auto task = GetTaskManager().GetSimplestActiveTask(); task->GetTaskType() == TASK_SIMPLE_LAND) {
-                auto landedTask = task->As<CTaskSimpleLand>();
-                if (landedTask->RightFootLanded()) {
-                    DoFootLanded(false, true);
-                } else if (landedTask->RightFootLanded()) {
-                    DoFootLanded(true, true);
-                }
-            }
-        }
-    };
-
-    // TODO: Is this inlined? What is this doing exactly? (Anim stuff)
-    float walkBlendTotal{}, idleBlendTotal{};
-    CAnimBlendAssociation* walkAssoc{};
-    auto* lastAssoc = &anim;
-    do { // 0x5E58A1
-        if (lastAssoc->m_nFlags & ANIMATION_WALK) {
-            walkBlendTotal += lastAssoc->m_fBlendAmount;
-            walkAssoc = lastAssoc;
-        } else {
-            if ((lastAssoc->m_nFlags & ANIMATION_ADD_TO_BLEND) == 0) {
-                if (lastAssoc->m_nAnimId != ANIM_ID_FIGHT_IDLE) {
-                    if (lastAssoc->m_nFlags & ANIMATION_IS_PARTIAL || bIsDucking) {
-                        idleBlendTotal += lastAssoc->m_fBlendAmount;
-                    }
-                }
-            }
-        }
-
-        lastAssoc = RpAnimBlendGetNextAssociation(lastAssoc);
-    } while (lastAssoc);
-
-
-    if (!walkAssoc || walkBlendTotal <= 0.5f || idleBlendTotal >= 1.f) { // 0x5E58FB
-        DoProcessLanding();
-        return;
-    }
-
-    auto* walkAssocHier = walkAssoc->m_pHierarchy;
-
-    float minAnimTime = walkAssocHier->m_fTotalTime / 15.f;
-    float maxAnimTime = walkAssocHier->m_fTotalTime / 2.f + minAnimTime; // Weird.. Why adding `minAnimTime` to it?
-
-    if (bIsDucking) {
-        minAnimTime += 0.2f;
-        maxAnimTime += 0.2f;
-    }
-
-    if (m_pStats == &CPedStats::ms_apPedStats[STAT_BURGULAR_STATUS]) { // 0X5E5968
-
-        // NOTE: The number `15` seems to be reoccurring, it's used above as well.
-        const float animTimeMult = walkAssoc->m_nAnimId != AnimationId::ANIM_ID_WALK ? 8.f / 15.f : 5.f / 15.f;
-
-        float adhesionMult{ 1.f };
-        switch (g_surfaceInfos.GetAdhesionGroup(m_nContactSurface)) {
-        case eAdhesionGroup::ADHESION_GROUP_SAND: { // 0X5E599F
-            if (CGeneral::GetRandomNumber() % 64) {
-                m_vecAnimMovingShiftLocal *= 0.2f;
-            }
-
-            DoProcessLanding();
-            return;
-        }
-        case eAdhesionGroup::ADHESION_GROUP_WET: { // 0X5E59B1
-            m_vecAnimMovingShiftLocal *= 0.3f;
-            DoProcessLanding();
-            return;
-        }
-        case eAdhesionGroup::ADHESION_GROUP_LOOSE: { // 0x5E5A25
-            if (CGeneral::GetRandomNumber() % 128) {
-                m_vecAnimMovingShiftLocal *= 0.5f;
-            }
-            adhesionMult = 0.5f;
-            break;
-        }
-        }
-
-        if (m_pedAudio.m_iRadioStationScriptRequest) { // Move condition out here, but originally it was at 0x5E5AFA and 0x5E5A68
-            const auto DoAddSkateAE = [&, this](eAudioEvents audio) {
-                // 0x5E5AB4
-                m_pedAudio.AddAudioEvent(audio,
-                    CAEAudioUtility::AudioLog10(adhesionMult) * 20.f,
-                    walkAssoc->m_nAnimId == AnimationId::ANIM_ID_WALK ? 1.f : 0.75f
-                );
-            };
-
-            if (   walkAssoc->m_fCurrentTime <= 0.f
-                || walkAssoc->m_fCurrentTime - walkAssoc->m_fTimeStep > 0.f
-            ) {
-                if (adhesionMult > 0.2f
-                    && walkAssoc->m_fCurrentTime > animTimeMult
-                    && walkAssoc->m_fCurrentTime - walkAssoc->m_fTimeStep <= animTimeMult
-                ) {
-                    // 0x5E5B46
-                    DoAddSkateAE(eAudioEvents::AE_PED_SKATE_RIGHT);
-                }
-            } else {
-                // 0x5E5AB4
-                DoAddSkateAE(eAudioEvents::AE_PED_SKATE_LEFT);
-            }
-        }
-
-        DoProcessLanding();
-        return;
-    }
-
-    // 0x5E5E56 and 0x5E5D57.. Seems like inlined?
-    const auto DoFootStepAE = [&, this](bool isLeftFoot) {
-        if (m_pedAudio.m_iRadioStationScriptRequest) {
-            const auto DoAddFootStepAE = [&, this](float volume, float speed) {
-                m_pedAudio.AddAudioEvent(isLeftFoot ? eAudioEvents::AE_PED_FOOTSTEP_RIGHT : eAudioEvents::AE_PED_FOOTSTEP_LEFT, volume, speed);
-            };
-
-            if (bIsDucking) {
-                DoAddFootStepAE(-18.f, 0.8f);
-            } else {
-                const auto DoAddMovingFootStepAE = [&, this](float volume, float speed) {
-                    if (m_nAnimGroup == ANIM_GROUP_PLAYERSNEAK) {
-                        DoAddFootStepAE(volume - 6.f, speed - 0.1f);
-                    } else {
-                        DoAddFootStepAE(volume, speed);
-                    }
-                };
-
-                switch (m_nMoveState) {
-                case PEDMOVE_RUN:
-                    DoAddMovingFootStepAE(-6.f, 1.1f);
-                    break;
-                case PEDMOVE_SPRINT:
-                    DoAddMovingFootStepAE(0.f, 1.2f);
-                    break;
-                default:
-                    DoAddMovingFootStepAE(-12.f, 0.9f);
-                    break;
-                }
-            }
-        }
-        DoFootLanded(isLeftFoot, IsWalkRunSprintAnim());
-    };
-
-    // 0x5E5B50
-    if (   minAnimTime > walkAssoc->m_fCurrentTime
-        || walkAssoc->m_fCurrentTime - walkAssoc->m_fTimeStep >= minAnimTime
-    ) {
-        // 0x5E5D8E
-        if (walkAssoc->m_fCurrentTime >= (double)maxAnimTime
-            && walkAssoc->m_fCurrentTime - walkAssoc->m_fTimeStep < maxAnimTime)
-        {
-            // 0x5E592B - 0x5E5E56
-            DoFootStepAE(false); // Do right footstep AE
-            DoProcessLanding();
-            return;
-        }
-    }
-
-    if (IsPlayer()) { // 0x5E5B79
-        if (const auto pd = GetPlayerData()) {
-            const auto DoEventSoundQuiet = [this](float volume) {
-                // 0x5E5BCB
-                CEventSoundQuiet event{ this, volume, (uint32)-1, {0.f, 0.f, 0.f}};
-                GetEventGlobalGroup()->Add(&event);
-            };
-
-            const auto isWearingBalaclava = pd->m_pPedClothesDesc->GetIsWearingBalaclava();
-            switch (m_nMoveState) {
-            case PEDMOVE_JOG:   // 0x5E5BAD -- hehehe, 0x 5E5 - BAD
-            case PEDMOVE_RUN: { // 0x5E5BB6
-                // 0x5E5BDD
-                if (pd->m_fMoveBlendRatio >= 2.f) {
-                    DoEventSoundQuiet(isWearingBalaclava ? 55.f : 45.f);
-                } else {
-                    const auto DoEventSoundQuiet_MoveBlendFactor = [&](float moveBlendFactor) {
-                        // 0x5E5C31
-                        if (const auto volume = (pd->m_fMoveBlendRatio - 1.f) * moveBlendFactor + 30.f; volume > 0.f) {
-                            DoEventSoundQuiet(volume);
-                        }
-                    };
-
-                    // 0x05E5BF3
-                    if (isWearingBalaclava && pd->m_fMoveBlendRatio > 1.1f) {
-                        DoEventSoundQuiet_MoveBlendFactor(20.f);
-                    } else if (pd->m_fMoveBlendRatio > 1.5f) {
-                        DoEventSoundQuiet_MoveBlendFactor(15.f);
-                    }
-                }
-                break;
-            }
-            case PEDMOVE_SPRINT: { // 0x5E5BBB
-                DoEventSoundQuiet(isWearingBalaclava ? 65.f : 55.f);
-                break;
-            }
-            }
-            if (pd->m_pPedClothesDesc->GetIsWearingBalaclava()) {
-            }
-        }
-    }
-
-    // 0x5E5C8D
-    DoFootStepAE(true); // Do left foot step AE
-    DoFootLanded(true, IsWalkRunSprintAnim());
-    DoProcessLanding(); */
 }
 
 /*!
@@ -3744,7 +3658,105 @@ void CPed::SpecialEntityPreCollisionStuff(CPhysical* colPhysical,
                                           bool& bCollidedEntityUnableToMove,
                                           bool& bThisOrCollidedEntityStuck)
 {
-    plugin::CallMethod<0x5E3C30, CPed*, CPhysical*, bool, bool&, bool&, bool&, bool&>(this, colPhysical, bIgnoreStuckCheck, bCollisionDisabled, bCollidedEntityCollisionIgnored, bCollidedEntityUnableToMove, bThisOrCollidedEntityStuck);
+    // Ported from FUN_005e3c30 (0x5E3C30). First packed dword of ped bitflags (exe offset 0x470) — cannot take address of bit-fields.
+    uint32 pedFlagsDword470{};
+    static_assert(offsetof(CPed, field_468) + sizeof(int32) == 0x470);
+    std::memcpy(&pedFlagsDword470, reinterpret_cast<const std::byte*>(this) + 0x470, sizeof(uint32));
+
+    auto*       col = colPhysical;
+    const auto  colType = col->GetType() & 7u;
+    const auto  colPhysFlags = col->m_nPhysicalFlags;
+
+    bool skipSetSkipLineCol = false;
+
+    if (colType == 2u
+        && (int32)pedFlagsDword470 < 0
+        && m_pVehicle == col->AsVehicle())
+    {
+        bCollisionDisabled = true;
+        skipSetSkipLineCol = true;
+    } else if (m_pEntityIgnoredCollision == col || col->m_pEntityIgnoredCollision == this) {
+        bCollidedEntityCollisionIgnored = true;
+        if ((pedFlagsDword470 & 0x10u) != 0 && (int32)pedFlagsDword470 >= 0) {
+            skipSetSkipLineCol = true;
+        }
+    } else {
+        if (m_pAttachedTo == col || col->m_pAttachedTo == this) {
+            bCollisionDisabled = true;
+            skipSetSkipLineCol = true;
+        } else if (m_pAttachedTo != nullptr && col->m_pAttachedTo != nullptr) {
+            bCollisionDisabled = true;
+            skipSetSkipLineCol = true;
+        }
+
+        if (!skipSetSkipLineCol) {
+            if ((colPhysFlags & 0x20u) == 0) {
+                if ((colPhysFlags & 0xC0u) == 0) {
+                    if (colType == 4u) {
+                        auto* obj = col->AsObject();
+                        if ((obj->m_nObjectFlags & 0x100u) == 0 || col->m_matrix->GetUp().z >= 0.66f) {
+                            if (col->m_nModelIndex != 0x156
+                                || GetPosition().z <= col->GetPosition().z)
+                            {
+                                const float colDamageMult = obj->m_pObjectInfo ? obj->m_pObjectInfo->m_fColDamageMultiplier : 0.f;
+                                const bool cond54 =
+                                    ((colDamageMult <= 0.f) && ((colPhysFlags & 4u) == 0))
+                                    || (std::abs(col->m_vecMoveSpeed.x) >= 0.001f)
+                                    || (std::abs(col->m_vecMoveSpeed.y) >= 0.001f)
+                                    || (std::abs(col->m_vecMoveSpeed.z) >= 0.001f);
+                                if (cond54) {
+                                    if (((col->m_nFlags >> 4) & 1u) != 0) {
+                                        bCollidedEntityUnableToMove = true;
+                                    }
+                                } else {
+                                    bCollidedEntityUnableToMove = true;
+                                }
+                                skipSetSkipLineCol = true;
+                            } else {
+                                bCollidedEntityCollisionIgnored = true;
+                            }
+                        } else {
+                            bCollidedEntityCollisionIgnored = true;
+                        }
+                    } else {
+                        const int16 mid = (int16)col->m_nModelIndex;
+                        if (mid != 0x1B9 && mid != 0x234 && mid != 0x252) {
+                            if (((col->m_nFlags >> 4) & 1u) != 0) {
+                                bCollidedEntityUnableToMove = true;
+                            }
+                            skipSetSkipLineCol = true;
+                        } else {
+                            bCollidedEntityCollisionIgnored = true;
+                        }
+                    }
+                } else if (!bIgnoreStuckCheck) {
+                    if ((((m_nFlags >> 4) & 1u) != 0) || (((col->m_nFlags >> 4) & 1u) != 0)) {
+                        bThisOrCollidedEntityStuck = true;
+                    }
+                } else {
+                    bCollidedEntityCollisionIgnored = true;
+                }
+            } else if (((colPhysFlags & 4u) == 0) && ((colPhysFlags & 0x40000000u) == 0)) {
+                if (!bIgnoreStuckCheck) {
+                    if ((((m_nFlags >> 4) & 1u) != 0) || (((col->m_nFlags >> 4) & 1u) != 0)) {
+                        bThisOrCollidedEntityStuck = true;
+                    }
+                } else {
+                    bCollisionDisabled = true;
+                }
+            } else {
+                bCollidedEntityUnableToMove = true;
+            }
+        }
+    }
+
+    if (!skipSetSkipLineCol) {
+        physicalFlags.bSkipLineCol = true;
+    }
+
+    if (IsPlayer() && GetIntelligence()->GetTaskClimb()) {
+        physicalFlags.bSkipLineCol = true;
+    }
 }
 
 /*!
@@ -3752,7 +3764,56 @@ void CPed::SpecialEntityPreCollisionStuff(CPhysical* colPhysical,
 */
 uint8 CPed::SpecialEntityCalcCollisionSteps(bool& bProcessCollisionBeforeSettingTimeStep, bool& unk2)
 {
-    return plugin::CallMethodAndReturn<uint8, 0x5E3E90, CPed*, bool&, bool&>(this, bProcessCollisionBeforeSettingTimeStep, unk2);
+    // Ported from Android `CPed::SpecialEntityCalcCollisionSteps` (0x69d97c, DWARF). PC `FUN_005e3e90` uses legacy
+    // x87 helpers but matches this branching for step counts on non-attached peds.
+    UNUSED(bProcessCollisionBeforeSettingTimeStep);
+    UNUSED(unk2);
+
+    if (m_pAttachedTo != nullptr) {
+        return 1;
+    }
+
+    float fVar1 = m_vecMoveSpeed.x;
+    float fVar2 = m_vecMoveSpeed.y;
+    float fVar3 = m_vecMoveSpeed.z;
+
+    if (m_pPlayerData == nullptr) {
+        const float ts = CTimer::GetTimeStep();
+        if (ts * ts * (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) < 0.09f) {
+            return 1;
+        }
+    } else {
+        fVar2 = m_vecMoveSpeed.y;
+        fVar3 = m_vecMoveSpeed.z;
+    }
+
+    const float ts = CTimer::GetTimeStep();
+    fVar1 = ts * std::sqrt(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3);
+
+    if (m_pPlayerData == nullptr) {
+        const float el = m_fElasticity;
+        m_fElasticity = el + el;
+        return static_cast<uint8>((int32)((fVar1 * 1.5f) / 0.3f));
+    }
+
+    CPhysical* groundPhysical{};
+    if (m_standingOnEntity != nullptr && m_standingOnEntity->GetIsTypePhysical()) {
+        groundPhysical = m_standingOnEntity->AsPhysical();
+    }
+
+    if (groundPhysical == nullptr) {
+        fVar2 = (float)(int32)(fVar1 / 0.3f);
+        if (fVar2 < 2.0f) {
+            return 2;
+        }
+    } else {
+        fVar2 = (float)(int32)((fVar1 + fVar1) / 0.3f);
+        if (fVar2 < 4.0f) {
+            return 4;
+        }
+    }
+    fVar1 = fVar2;
+    return static_cast<uint8>((int32)fVar1);
 }
 
 /*!
