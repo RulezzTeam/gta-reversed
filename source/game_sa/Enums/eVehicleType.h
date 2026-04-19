@@ -1,5 +1,6 @@
 #pragma once
 
+/// Android `m_vehicleType` / `m_baseVehicleType` use the same numeric plane as PC `CVehicle::m_nVehicleType` (e.g. bike = 9).
 enum eVehicleType : int32 {
     VEHICLE_TYPE_IGNORE      = -1,
     VEHICLE_TYPE_AUTOMOBILE  = 0,

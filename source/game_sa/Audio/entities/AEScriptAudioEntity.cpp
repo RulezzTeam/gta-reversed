@@ -40,24 +40,55 @@ void CAEScriptAudioEntity::AddAudioEvent(int32) {
     /* Android NOP */
 }
 
-// 0x4EC100
+// 0x4EC100 — CAEScriptAudioEntity_AttachMissionAudioToPhysical_0x5816b8 (Android)
 CVector* CAEScriptAudioEntity::AttachMissionAudioToPhysical(uint8 sampleId, CPhysical* physical) {
-    return plugin::CallMethodAndReturn<CVector*, 0x4EC100, CAEScriptAudioEntity*, uint8, CPhysical*>(this, sampleId, physical);
+    if (sampleId >= MISSION_AUDIO_COUNT) {
+        return nullptr;
+    }
+    auto& link = wavLinks[sampleId];
+    link.m_pEntity = physical;
+    link.m_vPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
+    return &link.m_vPosition;
 }
 
-// 0x4EC040
+// 0x4EC040 — CAEScriptAudioEntity_ClearMissionAudio_0x580948 (Android)
 void CAEScriptAudioEntity::ClearMissionAudio(uint8 sampleId) {
-    plugin::CallMethod<0x4EC040, CAEScriptAudioEntity*, uint8>(this, sampleId);
+    if (sampleId >= MISSION_AUDIO_COUNT) {
+        return;
+    }
+    AESoundManager.CancelSoundsInBankSlot(static_cast<int16>(SND_BANK_SLOT_MISSION1 + sampleId), true);
+    auto& link = wavLinks[sampleId];
+    link.m_pEntity = nullptr;
+    link.m_Sound   = nullptr;
+    link.m_vPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
 }
 
-// 0x4EBFE0
+// 0x4EBFE0 — CAEScriptAudioEntity_IsMissionAudioSampleFinished_0x5812c4 (Android)
 bool CAEScriptAudioEntity::IsMissionAudioSampleFinished(uint8 sampleId) {
-    return plugin::CallMethodAndReturn<bool, 0x4EBFE0, CAEScriptAudioEntity*, uint8>(this, sampleId);
+    if (sampleId >= MISSION_AUDIO_COUNT) {
+        return true;
+    }
+    if (sampleId > 1u) {
+        return AESoundManager.AreSoundsPlayingInBankSlot(static_cast<int16>(SND_BANK_SLOT_MISSION1 + sampleId)) == 0;
+    }
+    return wavLinks[sampleId].m_Sound == nullptr;
 }
 
-// 0x4EBF60
+// 0x4EBF60 — CAEScriptAudioEntity_GetMissionAudioLoadingStatus_0x581324 (Android)
 int8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(uint8 sampleId) {
-    return plugin::CallMethodAndReturn<int8, 0x4EBF60, CAEScriptAudioEntity*, uint8>(this, sampleId);
+    if (sampleId >= MISSION_AUDIO_COUNT) {
+        return 1;
+    }
+    auto& link = wavLinks[sampleId];
+    if (link.m_nBankId < 0) {
+        return 1;
+    }
+    const auto bank = static_cast<eSoundBank>(link.m_nBankId);
+    const auto slot = static_cast<eSoundBankSlot>(SND_BANK_SLOT_MISSION1 + sampleId);
+    if (link.m_nBankSlotId >= 0) {
+        return static_cast<int8>(AEAudioHardware.GetSoundLoadingStatus(bank, static_cast<eSoundID>(link.m_nBankSlotId), slot));
+    }
+    return AEAudioHardware.GetSoundBankLoadingStatus(bank, slot);
 }
 
 // 0x4EC020
@@ -65,14 +96,31 @@ int32 CAEScriptAudioEntity::GetMissionAudioEvent(uint8 sampleId) {
     return wavLinks[sampleId].m_nAudioEvent;
 }
 
-// 0x4EC0C0
+// 0x4EC0C0 — CAEScriptAudioEntity_SetMissionAudioPosition_0x581694 (Android)
 void CAEScriptAudioEntity::SetMissionAudioPosition(uint8 sampleId, CVector& posn) {
-    plugin::CallMethod<0x4EC0C0, CAEScriptAudioEntity*, uint8, CVector&>(this, sampleId, posn);
+    if (sampleId >= MISSION_AUDIO_COUNT) {
+        return;
+    }
+    auto& link = wavLinks[sampleId];
+    link.m_vPosition = posn;
+    link.m_pEntity     = nullptr;
 }
 
-// 0x4EC4D0
+// 0x4EC4D0 — CAEScriptAudioEntity_GetMissionAudioPosition_0x5815e8 (Android) / FUN_004ec4d0 (Windows)
 CVector* CAEScriptAudioEntity::GetMissionAudioPosition(uint8 sampleId) {
-    return plugin::CallMethodAndReturn<CVector*, 0x4EC4D0, CAEScriptAudioEntity*, uint8>(this, sampleId);
+    if (sampleId >= MISSION_AUDIO_COUNT) {
+        return nullptr;
+    }
+    auto& link = wavLinks[sampleId];
+    if (link.m_pEntity) {
+        return &link.m_pEntity->GetPosition();
+    }
+    const bool sentinel = link.m_vPosition.x == -1000.0f && link.m_vPosition.y == -1000.0f && link.m_vPosition.z == -1000.0f;
+    const bool allZero  = link.m_vPosition.x == 0.0f && link.m_vPosition.y == 0.0f && link.m_vPosition.z == 0.0f;
+    if (sentinel || allZero) {
+        return nullptr;
+    }
+    return &link.m_vPosition;
 }
 
 // 0x4EC6D0 — logic from CAEScriptAudioEntity_PlayMissionBankSound_0x580f64 (Android)
@@ -164,14 +212,98 @@ void CAEScriptAudioEntity::PlayResidentSoundEvent(eSoundBankSlot slot, eSoundBan
     });
 }
 
-// 0x4EC270
+// 0x4EC270 — CAEScriptAudioEntity_PlayLoadedMissionAudio_0x581378 (Android)
 void CAEScriptAudioEntity::PlayLoadedMissionAudio(uint8 sampleId) {
-    plugin::CallMethod<0x4EC270, CAEScriptAudioEntity*, uint8>(this, sampleId);
+    if (sampleId >= MISSION_AUDIO_COUNT) {
+        return;
+    }
+    auto& link = wavLinks[sampleId];
+    if (link.m_nBankId < 0 || link.m_nBankSlotId < 0) {
+        return;
+    }
+    const auto bank = static_cast<eSoundBank>(link.m_nBankId);
+    const auto sfx  = static_cast<eSoundID>(link.m_nBankSlotId);
+    const auto slot = static_cast<eSoundBankSlot>(SND_BANK_SLOT_MISSION1 + sampleId);
+    if (!AEAudioHardware.GetSoundLoadingStatus(bank, sfx, slot)) {
+        return;
+    }
+
+    float volumeDb{};
+    bool  tf{};
+    const int32 audioEv = link.m_nAudioEvent;
+    if (audioEv == -1) {
+        volumeDb = -100.0f;
+    } else {
+        const float tableVol = CAEAudioEntity::GetDefaultVolume(static_cast<eAudioEvents>(audioEv));
+        if (sampleId > 1u) {
+            volumeDb = tableVol;
+        } else {
+            volumeDb = 6.0f;
+            if (tableVol != -128.0f) {
+                volumeDb = tableVol;
+            }
+            tf = true;
+        }
+    }
+
+    CVector position{};
+    bool    tf00{};
+    if (link.m_pEntity) {
+        position = link.m_pEntity->GetPosition();
+        tf00     = false;
+    } else {
+        const bool sentinel = link.m_vPosition.x == -1000.0f && link.m_vPosition.y == -1000.0f && link.m_vPosition.z == -1000.0f;
+        const bool allZero  = link.m_vPosition.x == 0.0f && link.m_vPosition.y == 0.0f && link.m_vPosition.z == 0.0f;
+        if (sentinel || allZero) {
+            tf00     = true;
+            position = CVector{ 0.0f, 1.0f, 0.0f };
+        } else {
+            position = link.m_vPosition;
+            tf00     = false;
+        }
+    }
+
+    m_tempSound.Initialise(slot, sfx, this, position, volumeDb, 2.0f, 1.0f, 1.0f, 0u,
+                           static_cast<uint16>(SOUND_IS_CANCELLABLE | SOUND_REQUEST_UPDATES | SOUND_PLAY_PHYSICALLY), 0.0f, 0);
+    m_tempSound.SetFlags(SOUND_FRONT_END, tf00);
+    m_tempSound.SetFlags(SOUND_IS_DUCKABLE, tf);
+    m_tempSound.SetFlags(SOUND_IS_COMPRESSABLE, tf);
+    m_tempSound.SetFlags(SOUND_SMOOTH_DUCKING, tf);
+
+    link.m_Sound = AESoundManager.RequestNewSound(&m_tempSound);
 }
 
-// 0x4EC190
+// 0x4EC190 — CAEScriptAudioEntity_PreloadMissionAudio_0x5811c4 (Android)
 void CAEScriptAudioEntity::PreloadMissionAudio(uint8 slotId, int32 sampleId) {
-    plugin::CallMethod<0x4EC190, CAEScriptAudioEntity*>(this, slotId, sampleId);
+    if (slotId >= MISSION_AUDIO_COUNT) {
+        return;
+    }
+    eAudioEvents scriptEvent = static_cast<eAudioEvents>(sampleId);
+    auto&      link          = wavLinks[slotId];
+    if (slotId < 2u) {
+        if (link.m_Sound != nullptr) {
+            return;
+        }
+    } else {
+        if (AESoundManager.AreSoundsPlayingInBankSlot(static_cast<int16>(SND_BANK_SLOT_MISSION1 + slotId)) != 0) {
+            return;
+        }
+    }
+    eSoundBankS32 bankOut{};
+    int32         soundOut{};
+    if (!CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(scriptEvent, bankOut, soundOut, static_cast<int32>(slotId))) {
+        return;
+    }
+    link.m_nBankId     = static_cast<int32>(bankOut);
+    link.m_nBankSlotId = soundOut;
+    if (soundOut < 0) {
+        AEAudioHardware.LoadSoundBank(static_cast<eSoundBank>(bankOut), static_cast<eSoundBankSlot>(SND_BANK_SLOT_MISSION1 + slotId));
+    } else {
+        AEAudioHardware.LoadSound(static_cast<eSoundBank>(bankOut), static_cast<uint16>(soundOut), static_cast<eSoundBankSlot>(SND_BANK_SLOT_MISSION1 + slotId));
+    }
+    link.m_pEntity   = nullptr;
+    link.m_vPosition   = CVector(-1000.0f, -1000.0f, -1000.0f);
+    link.m_nAudioEvent = static_cast<int32>(scriptEvent);
 }
 
 // 0x4ECCF0 — case dispatch matches CAEScriptAudioEntity_ProcessMissionAudioEvent_0x5816f0 jump table (Android)
@@ -942,15 +1074,15 @@ void CAEScriptAudioEntity::InjectHooks() {
     RH_ScopedInstall(Initialise, 0x5B9B60);
     RH_ScopedInstall(Service, 0x4EC900);
     RH_ScopedInstall(Reset, 0x4EC150);
-    RH_ScopedInstall(GetMissionAudioLoadingStatus, 0x4EBF60, { .reversed = false });
-    RH_ScopedInstall(IsMissionAudioSampleFinished, 0x4EBFE0, { .reversed = false });
+    RH_ScopedInstall(GetMissionAudioLoadingStatus, 0x4EBF60);
+    RH_ScopedInstall(IsMissionAudioSampleFinished, 0x4EBFE0);
     RH_ScopedInstall(GetMissionAudioEvent, 0x4EC020);
-    RH_ScopedInstall(ClearMissionAudio, 0x4EC040, { .reversed = false });
-    RH_ScopedInstall(SetMissionAudioPosition, 0x4EC0C0, { .reversed = false });
-    RH_ScopedInstall(AttachMissionAudioToPhysical, 0x4EC100, { .reversed = false });
-    RH_ScopedInstall(PreloadMissionAudio, 0x4EC190, { .reversed = false });
-    RH_ScopedInstall(PlayLoadedMissionAudio, 0x4EC270, { .reversed = false });
-    RH_ScopedInstall(GetMissionAudioPosition, 0x4EC4D0, { .reversed = false });
+    RH_ScopedInstall(ClearMissionAudio, 0x4EC040);
+    RH_ScopedInstall(SetMissionAudioPosition, 0x4EC0C0);
+    RH_ScopedInstall(AttachMissionAudioToPhysical, 0x4EC100);
+    RH_ScopedInstall(PreloadMissionAudio, 0x4EC190);
+    RH_ScopedInstall(PlayLoadedMissionAudio, 0x4EC270);
+    RH_ScopedInstall(GetMissionAudioPosition, 0x4EC4D0);
     RH_ScopedInstall(PlayResidentSoundEvent, 0x4EC550);
     RH_ScopedInstall(PlayMissionBankSound, 0x4EC6D0);
     RH_ScopedInstall(ProcessMissionAudioEvent, 0x4ECCF0);

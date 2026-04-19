@@ -10,6 +10,7 @@
 #include "Stats.h"
 #include "MenuSystem.h"
 #include "Hud.h"
+#include "GameLogic.h"
 
 void CStats::InjectHooks() {
     RH_ScopedClass(CStats);
@@ -41,6 +42,7 @@ void CStats::InjectHooks() {
     RH_ScopedInstall(UpdateStatsWhenRunning, 0x55C6F0);
     RH_ScopedInstall(UpdateStatsWhenOnMotorBike, 0x55CD60);
     RH_ScopedInstall(UpdateStatsWhenFighting, 0x55CFA0);
+    RH_ScopedInstall(UpdateStatsWhenWeaponHit, 0x55CEB0, { .reversed = true });
     RH_ScopedInstall(ModifyStat, 0x55D090);
 
     // unused
@@ -605,9 +607,79 @@ void CStats::UpdateStatsWhenOnMotorBike(CBike* bike) {
     }
 }
 
-// 0x55CEB0
+// 0x55CEB0 — matches PC FUN_0055ceb0 / Android CStats::UpdateStatsWhenWeaponHit (skill gain + HUD throttle)
 void CStats::UpdateStatsWhenWeaponHit(eWeaponType weaponType) {
-    plugin::Call<0x55CEB0, eWeaponType>(weaponType);
+    // PC FUN_00743cd0 (also CWeaponInfo hook 0x743CD0): map skill weapons to stat table index, else -1
+    const auto skillStatIndex = [](eWeaponType wt) -> int32 {
+        const int32 t = static_cast<int32>(wt);
+        if (t < 0x16 || t > 0x20) {
+            return -1;
+        }
+        if (t < 0x20) {
+            return t + 0x2f;
+        }
+        if (t != 0x20) {
+            if (t == 0x21) {
+                return 0x51;
+            }
+            return t + 0x45;
+        }
+        return 0x4b;
+    }(weaponType);
+
+    if (skillStatIndex < 0) {
+        return;
+    }
+
+    const uint32 uVar4 = static_cast<uint32>(skillStatIndex);
+    const auto     idx = static_cast<uint16>(uVar4 & 0xFFFFu);
+
+    float currentSkill{};
+    if (idx < 0x52u) {
+        currentSkill = StatTypesFloat[idx];
+    } else {
+        const auto* const legacyInts = reinterpret_cast<const int32*>(0xB78E20);
+        currentSkill = static_cast<float>(legacyInts[idx]);
+    }
+
+    if (CGameLogic::IsCoopGameGoingOn() || currentSkill >= 1000.0f) {
+        return;
+    }
+
+    const int32 iVar1   = skillStatIndex - 0x45;
+    const auto  statId = static_cast<eStats>(idx);
+
+    const int32 reactBase = 12 + iVar1;
+    const size_t reactIdx = static_cast<size_t>(reactBase);
+    if (reactIdx >= StatReactionValue.size()) {
+        return;
+    }
+    const float incPerHit = StatReactionValue[reactIdx];
+
+    IncrementStat(statId, incPerHit);
+
+    if (static_cast<int32>(m_LastWeaponTypeFired) != iVar1) {
+        m_LastWeaponTypeFired = static_cast<uint32>(iVar1);
+        m_WeaponCounter       = 0;
+        return;
+    }
+
+    const float counterAsF = static_cast<float>(m_WeaponCounter);
+
+    const int32 thIdx = 46 + iVar1;
+    const size_t thArr = static_cast<size_t>(thIdx);
+    if (thArr >= StatReactionValue.size()) {
+        return;
+    }
+    const float timeGate = StatReactionValue[thArr];
+
+    if (timeGate < counterAsF) {
+        DisplayScriptStatUpdateMessage(STAT_UPDATE_INCREASE, statId, counterAsF * incPerHit);
+        m_WeaponCounter = 0;
+        return;
+    }
+
+    m_WeaponCounter++;
 }
 
 // 0x55CFA0

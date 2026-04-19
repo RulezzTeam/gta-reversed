@@ -880,10 +880,9 @@ void CTrain::ProcessControl() {
                 m_nFakePhysics = 0;
             } else {
                 m_nFakePhysics += 1;
-                if (m_nFakePhysics > 10 /*&& !plugin::Call<0x424100>()*/) {
-                    // if (m_nFakePhysics > 10) { // OG redundant check
-                        m_nFakePhysics = 10;
-                    // }
+                // PC `FUN_00424100` @ 0x424100 always returns 0 — extra gate was a no-op.
+                if (m_nFakePhysics > 10) {
+                    m_nFakePhysics = 10;
 
                     ResetMoveSpeed();
                     ResetTurnSpeed();

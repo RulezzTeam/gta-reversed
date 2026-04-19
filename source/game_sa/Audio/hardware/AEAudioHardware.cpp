@@ -4,7 +4,10 @@
 #include "AEMP3BankLoader.h"
 #include "AEMP3TrackLoader.h"
 #include "AEAudioEnvironment.h"
+#include "AEAudioUtility.h"
 #include "AEStaticChannel.h"
+
+#include <cmath>
 #include "AEUserRadioTrackManager.h"
 
 auto& AEAudioHardware = StaticRef<CAEAudioHardware>(0xB5F8B8);
@@ -31,7 +34,7 @@ void CAEAudioHardware::InjectHooks() {
     RH_ScopedInstall(StopSound, 0x4D88E0);
     RH_ScopedInstall(SetChannelPosition, 0x4D8920);
     RH_ScopedInstall(SetChannelFrequencyScalingFactor, 0x4D8960);
-    RH_ScopedInstall(RescaleChannelVolumes, 0x4D8990, { .reversed = false });
+    RH_ScopedInstall(RescaleChannelVolumes, 0x4D8990);
     RH_ScopedInstall(UpdateReverbEnvironment, 0x4D8DA0);
     RH_ScopedInstall(GetSoundHeadroom, 0x4D8E30);
     RH_ScopedInstall(EnableEffectsLoading, 0x4D8E40);
@@ -370,9 +373,167 @@ void CAEAudioHardware::SetChannelFrequencyScalingFactor(int16 channel, uint16 ch
     }
 }
 
-// 0x4D8990
+// 0x4D8990 — CAEAudioHardware_RescaleChannelVolumes_0x56cc48 (Android) / FUN_004d8990 (Win)
 void CAEAudioHardware::RescaleChannelVolumes() {
-    return plugin::Call<0x4D8990, CAEAudioHardware*>(this);
+    constexpr float kLinearFull = 16383.0f;
+
+    const uint16 n = m_nNumChannels;
+
+    float loudestOverall = 0.f;
+    float loudestFrontend = 0.f;
+    uint8 bLoudestOverallSmooth = 0;
+    uint8 bLoudestFrontendSmooth = 0;
+
+    for (uint32 i = 0; i < n; i++) {
+        float&      reqVol = m_afChannelVolumes[i];
+        const auto  flags  = static_cast<uint16>(m_awChannelFlags[i]);
+        CAEAudioChannel* ch  = m_aChannels[i];
+
+        if (!ch || ch->GetPlayTime() == -1) {
+            reqVol = -100.f;
+        } else {
+            if (loudestOverall < reqVol) {
+                loudestOverall            = reqVol;
+                bLoudestOverallSmooth     = static_cast<uint8>((flags >> 7) & 1u);
+            }
+            if (((flags & 1u) != 0u) && loudestFrontend < reqVol) {
+                loudestFrontend            = reqVol;
+                bLoudestFrontendSmooth     = static_cast<uint8>((flags >> 7) & 1u);
+            }
+        }
+    }
+
+    const uint8 prevOverallSmooth  = field_3;
+    const uint8 prevFrontendSmooth = m_prev;
+
+    float fStack_1c = loudestOverall;
+    if (loudestOverall < field_42C) {
+        if (prevOverallSmooth == 0) {
+            const float t = field_42C - 1.2f;
+            fStack_1c       = (t <= loudestOverall) ? loudestOverall : t;
+        } else {
+            const float t = field_42C - 0.5f;
+            if (t <= loudestOverall) {
+                fStack_1c = loudestOverall;
+            } else {
+                bLoudestOverallSmooth = 1;
+                fStack_1c             = t;
+            }
+        }
+    }
+
+    float fStack_20 = loudestFrontend;
+    if (loudestFrontend < field_428) {
+        if (prevFrontendSmooth == 0) {
+            const float t = field_428 - 1.2f;
+            fStack_20       = (loudestFrontend < t) ? t : loudestFrontend;
+        } else {
+            const float t = field_428 - 0.5f;
+            if (loudestFrontend < t) {
+                bLoudestFrontendSmooth = 1;
+                fStack_20              = t;
+            } else {
+                fStack_20 = loudestFrontend;
+            }
+        }
+    }
+
+    float fStack_18 = 0.f;
+    float fStack_10 = 0.f;
+
+    for (uint32 i = 0; i < n; i++) {
+        float&      reqVol = m_afChannelVolumes[i];
+        const auto  flags  = static_cast<uint16>(m_awChannelFlags[i]);
+        CAEAudioChannel* ch  = m_aChannels[i];
+        float&      linVol = m_afUnkn[i];
+
+        float fVar8 = reqVol;
+        if ((flags & 4u) == 0u) {
+            if ((flags & 1u) == 0u) {
+                fVar8 -= fStack_1c;
+            } else {
+                fVar8 -= fStack_20;
+            }
+        } else if (fVar8 >= 0.f) {
+            fVar8 = 0.f;
+        } else {
+            fVar8 = reqVol;
+        }
+
+        linVol = std::pow(10.f, fVar8 / 20.f);
+
+        if ((flags & 2u) == 0u) {
+            if (((flags & 0x40u) == 0u) || !ch) {
+                fStack_18 += linVol;
+            } else {
+                const int32 pt = ch->GetPlayTime();
+                if (pt < 0) {
+                    fStack_18 += linVol;
+                } else {
+                    const int32 len = static_cast<int32>(static_cast<int16>(ch->GetLength()));
+                    if (len <= 0) {
+                        fStack_18 += linVol;
+                    } else {
+                        float fPart = (static_cast<float>(len - pt) * linVol) / static_cast<float>(len);
+                        if (fPart >= 0.f) {
+                            fStack_18 += std::min(fPart, linVol);
+                        }
+                    }
+                }
+            }
+        } else {
+            fStack_10 += linVol;
+        }
+    }
+
+    field_42C = fStack_1c;
+    field_428 = fStack_20;
+    m_prev    = bLoudestFrontendSmooth;
+    field_3   = bLoudestOverallSmooth;
+
+    float compressMul = 0.f;
+    if (fStack_18 != 0.f) {
+        compressMul = ((6.4f - fStack_10 * 0.8f) * kLinearFull) / fStack_18;
+        if (compressMul > kLinearFull) {
+            compressMul = kLinearFull;
+        }
+    }
+
+    for (uint32 i = 0; i < n; i++) {
+        const auto  flags = static_cast<uint16>(m_awChannelFlags[i]);
+        float&      lin   = m_afUnkn[i];
+        CAEAudioChannel* ch = m_aChannels[i];
+
+        float fScaled = ((flags & 2u) == 0u) ? (compressMul * lin) : (lin * kLinearFull);
+        lin           = fScaled;
+
+        // Frequency scaling follows the linear gain after dynamic-range compression, before music/effect faders.
+        const float linearForFrequency = fScaled;
+
+        if (((flags >> 4) & 1u) == 0u) {
+            fScaled *= m_fEffectMasterScalingFactor * m_fEffectsFaderScalingFactor;
+        } else {
+            fScaled *= m_fMusicMasterScalingFactor * m_fMusicFaderScalingFactor;
+        }
+        lin = fScaled;
+
+        if (((flags >> 5) & 1u) == 0u) {
+            fScaled *= m_fNonStreamFaderScalingFactor;
+        } else {
+            fScaled *= m_fStreamFaderScalingFactor;
+        }
+        lin = fScaled;
+
+        if (ch) {
+            if (lin == 0.f) {
+                ch->SetVolume(-100.f);
+            } else {
+                const float volDb = CAEAudioUtility::AudioLog10(lin * (1.f / kLinearFull)) * 20.f;
+                ch->SetVolume(volDb);
+            }
+            ch->SetFrequencyScalingFactor(linearForFrequency);
+        }
+    }
 }
 
 // 0x4D8DA0

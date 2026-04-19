@@ -41,12 +41,24 @@
 #include "PointLights.h"
 #include "DamageManager.h"
 #include "Automobile.h"
+#include "Trailer.h"
 #include "Crime.h"
 #include "EventVehicleDamageWeapon.h"
-#include "PlayerPed.h"
-#include "Enums/eCrimeType.h"
+#include "AnimManager.h"
+#include "AnimationEnums.h"
+#include "Weapon.h"
+#include "WeaponInfo.h"
+#include "Plugins/RpAnimBlendPlugin/RpAnimBlend.h"
+#include "Audio/AudioEngine.h"
 
 static_assert(offsetof(CVehicle, m_nGunFiringTime) == 0x4D4, "SA layout: Hydra flare cooldown uses m_nGunFiringTime (see FUN_006e3440 @ 0x6E3440)");
+
+namespace detail {
+// PC CVehicle+0x4A9 — ordnance hard-point cycle bits (see FUN_006e05c0 / libGTASA FireHeatSeakingMissile).
+inline uint8& OrdnanceHardpointByte(CVehicle& v) noexcept {
+    return *reinterpret_cast<uint8*>(reinterpret_cast<uintptr_t>(&v) + 0x4A9u);
+}
+} // namespace detail
 
 auto& planeRotorDmgTimeMS = StaticRef<uint32>(0xC1CC1C);
 
@@ -204,7 +216,7 @@ void CVehicle::InjectHooks() {
     RH_ScopedInstall(KillPedsGettingInVehicle, 0x6D82F0);
     RH_ScopedInstall(UsesSiren, 0x6D8470);
     RH_ScopedInstall(IsSphereTouchingVehicle, 0x6D84D0);
-    // RH_ScopedInstall(FlyingControl, 0x6D85F0);
+    // RH_ScopedInstall(FlyingControl, 0x6D85F0); // body still delegates to game (hook would recurse if enabled before full port)
     RH_ScopedInstall(BladeColSectorList<CPtrListSingleLink<CEntity*>>, 0x6DAF00);
     RH_ScopedInstall(SetComponentRotation, 0x6DBA30);
     RH_ScopedInstall(SetTransmissionRotation, 0x6DBBB0);
@@ -216,11 +228,11 @@ void CVehicle::InjectHooks() {
     RH_ScopedInstall(GetSpecialColModel, 0x6DF3D0);
     RH_ScopedInstall(RemoveVehicleUpgrade, 0x6DF930, { .reversed = true });
     RH_ScopedInstall(AddUpgrade, 0x6DFA20, { .reversed = true });
-    // RH_ScopedInstall(UpdateTrailerLink, 0x6DFC50);
-    // RH_ScopedInstall(UpdateTractorLink, 0x6E0050);
-    // RH_ScopedInstall(ScanAndMarkTargetForHeatSeekingMissile, 0x6E0400);
-    // RH_ScopedInstall(FireHeatSeakingMissile, 0x6E05C0);
-    // RH_ScopedInstall(PossiblyDropFreeFallBombForPlayer, 0x6E07E0);
+    RH_ScopedInstall(UpdateTrailerLink, 0x6DFC50, { .reversed = true });
+    RH_ScopedInstall(UpdateTractorLink, 0x6E0050, { .reversed = true });
+    RH_ScopedInstall(ScanAndMarkTargetForHeatSeekingMissile, 0x6E0400, { .reversed = true });
+    RH_ScopedInstall(FireHeatSeakingMissile, 0x6E05C0, { .reversed = true });
+    RH_ScopedInstall(PossiblyDropFreeFallBombForPlayer, 0x6E07E0, { .reversed = true });
     RH_ScopedInstall(ProcessSirenAndHorn, 0x6E0950, { .reversed = true });
     RH_ScopedInstall(DoHeadLightEffect, 0x6E0A50, { .reversed = true });
     RH_ScopedInstall(DoHeadLightReflectionSingle, 0x6E1440);
@@ -235,8 +247,8 @@ void CVehicle::InjectHooks() {
     RH_ScopedInstall(GetPlaneWeaponFiringStatus, 0x6E3440, { .reversed = true });
     RH_ScopedInstall(ProcessWeapons, 0x6E3950, { .reversed = true });
     RH_ScopedInstall(DoFixedMachineGuns, 0x73F400);
-    // RH_ScopedInstall(FireFixedMachineGuns, 0x73DF00);
-    // RH_ScopedInstall(DoDriveByShootings, 0x741FD0);
+    RH_ScopedInstall(FireFixedMachineGuns, 0x73DF00, { .reversed = true });
+    RH_ScopedInstall(DoDriveByShootings, 0x741FD0, { .reversed = true });
     RH_ScopedInstall(ReleasePickedUpEntityWithWinch, 0x6D3CB0);
     RH_ScopedInstall(PickUpEntityWithWinch, 0x6D3CD0);
     RH_ScopedInstall(QueryPickedUpEntityWithWinch, 0x6D3CF0);
@@ -4572,16 +4584,9 @@ void CVehicle::DoBoatSplashes(float fWaterDamping) {
     g_fx.m_BoatSplash->AddParticle(&p1, &vel1, 0.0f, &particleData, -1.0f, 1.2f, 0.6f, false);
 }
 
-// 0x6DD6F0
+// 0x6DD6F0 — Android `CVehicle_DoSunGlare_0x7adba4` (coronas on body polys vs sun).
 void CVehicle::DoSunGlare() {
-    return ((void(__thiscall*)(CVehicle*))0x6DD6F0)(this);
-
-    /*
-    * Below code should be good so far, I'm lazy to finish it, srry.
-    if (physicalFlags.bDestroyed || GetUp().z < 0.f || GetVehicleAppearance() != eVehicleAppearance::VEHICLE_APPEARANCE_AUTOMOBILE || CWeather::SunGlare <= 0.f) {
-        return;
-    }
-    */
+    plugin::CallMethod<0x6DD6F0, CVehicle*>(this);
 }
 
 // 0x6DDF60
@@ -4728,10 +4733,10 @@ void CVehicle::AddExhaustParticles() {
     }
 }
 
-// always return false?
-// 0x6DE880
+// 0x6DE880 — PC thunk → FUN_006de886; Android `CVehicle_AddSingleWheelParticles_0x7aef8c`.
 bool CVehicle::AddSingleWheelParticles(tWheelState wheelState, uint32 arg1, float arg2, float arg3, CColPoint* arg4, CVector* arg5, float arg6, int32 arg7, uint32 surfaceType, bool* bloodState, uint32 arg10) {
-    return ((bool(__thiscall*)(CVehicle*, tWheelState, uint32, float, float, CColPoint*, CVector*, float, int32, uint32, bool*, uint32))0x6DE880)(this, wheelState, arg1, arg2, arg3, arg4, arg5, arg6, arg7, surfaceType, bloodState, arg10);
+    return plugin::CallMethodAndReturn<bool, 0x6DE880, CVehicle*, tWheelState, uint32, float, float, CColPoint*, CVector*, float, int32, uint32, bool*, uint32>(
+        this, wheelState, arg1, arg2, arg3, arg4, arg5, arg6, arg7, surfaceType, bloodState, arg10);
 }
 
 // 0x6DF3D0
@@ -4872,29 +4877,252 @@ void CVehicle::AddUpgrade(int32 modelIndex, int32 upgradeIndex) {
     }
 }
 
-// 0x6DFC50
-void CVehicle::UpdateTrailerLink(bool arg0, bool arg1) {
-    ((void(__thiscall*)(CVehicle*, bool, bool))0x6DFC50)(this, arg0, arg1);
+// 0x6DFC50 — Android `CVehicle_UpdateTrailerLink_0x7b161c` (PC real body FUN_006dfc5d @ 0x6dfc5d).
+void CVehicle::UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed) {
+    CVehicle* const tractor = m_pTowingVehicle;
+    CVector           towBar{};
+    CVector           towHitch{};
+
+    if (!tractor
+        || m_nVehicleType != VEHICLE_TYPE_TRAILER
+        || !GetTowBarPos(towBar, true, tractor)
+        || !tractor->GetTowHitchPos(towHitch, true, this)) {
+        BreakTowLink();
+        return;
+    }
+
+    const float maxDist = std::max(CTimer::GetTimeStep(), 0.7f);
+    const CVector w     = towHitch - towBar;
+    if (w.Magnitude() > maxDist) {
+        BreakTowLink();
+        return;
+    }
+
+    if (!m_matrix || !tractor->m_matrix) {
+        BreakTowLink();
+        return;
+    }
+
+    const float alignFwd = DotProduct(tractor->GetForward(), GetForward());
+    const float alignUp  = DotProduct(tractor->GetUp(), GetUp());
+    if (alignFwd < -0.3f || alignUp < 0.f) {
+        BreakTowLink();
+        return;
+    }
+
+    if (tractor->m_nModelIndex == MODEL_TOWTRUCK || tractor->m_nModelIndex == MODEL_TRACTOR) {
+        if (tractor->IsAutomobile()) {
+            const uint16 hoist = tractor->AsAutomobile()->m_wMiscComponentAngle;
+            if (static_cast<int32>(hoist) > static_cast<int32>(TOWTRUCK_HOIST_DOWN_LIMIT - 100)) {
+                return;
+            }
+        }
+    }
+
+    CVector vBar   = GetSpeed(towBar);
+    CVector vHitch = tractor->GetSpeed(towHitch);
+    CVector dV     = vHitch - vBar;
+
+    if (bApplyDistToSpeed && !bApplyFullVelocityAtHookUp) {
+        const float ts = std::max(CTimer::GetTimeStep(), 1.f);
+        dV = w * (0.3f / ts);
+    }
+
+    if (IsSubTrailer()) {
+        auto* tr = static_cast<CTrailer*>(this);
+        if (tr->m_fTrailerTowedRatio == -1000.0f) {
+            const CVector up = GetUp();
+            dV -= up * DotProduct(dV, up);
+        }
+    }
+
+    if (dV.SquaredMagnitude() < 1e-10f) {
+        return;
+    }
+
+    const CVector dir = Normalized(dV);
+    const CVector comWorld = m_matrix->TransformPoint(m_vecCentreOfMass);
+    const CVector lever    = towBar - comWorld;
+    const CVector tau      = CrossProduct(lever, dir);
+    const float     scale  = 1.f / (1.f / m_fMass + tau.SquaredMagnitude() / m_fTurnMass);
+    ApplyForce(dV * scale, towBar, true);
 }
 
-// 0x6E0050
-void CVehicle::UpdateTractorLink(bool arg0, bool arg1) {
-    ((void(__thiscall*)(CVehicle*, bool, bool))0x6E0050)(this, arg0, arg1);
+// 0x6E0050 — Android `CVehicle_UpdateTractorLink_0x7b1978`.
+void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed) {
+    CVehicle* const trailer = m_pVehicleBeingTowed;
+    if (!trailer) {
+        return;
+    }
+
+    CVector towBar{};
+    CVector towHitch{};
+    if (!trailer->GetTowBarPos(towBar, true, this)
+        || !GetTowHitchPos(towHitch, true, trailer)) {
+        return;
+    }
+
+    const bool tractorIsTowModel = (m_nModelIndex == MODEL_TOWTRUCK || m_nModelIndex == MODEL_TRACTOR);
+    if (tractorIsTowModel && IsAutomobile()) {
+        const uint16 hoist = AsAutomobile()->m_wMiscComponentAngle;
+        if (static_cast<int32>(hoist) > static_cast<int32>(TOWTRUCK_HOIST_DOWN_LIMIT - 100)) {
+            return;
+        }
+    }
+
+    CVector vTr  = trailer->GetSpeed(towBar);
+    CVector vTc  = GetSpeed(towHitch);
+    CVector dV   = vTr - vTc;
+
+    if (!bApplyFullVelocityAtHookUp) {
+        if (bApplyDistToSpeed) {
+            const float ts = std::max(CTimer::GetTimeStep(), 1.f);
+            const CVector delta = towBar - towHitch;
+            dV                  = delta * (0.1f / ts);
+        } else {
+            float mt = m_fMass;
+            const float rat = 0.5f - (mt / (mt + trailer->m_fMass)) * 0.5f;
+            dV *= rat;
+        }
+    }
+
+    if (trailer->IsSubTrailer()) {
+        auto* tr = static_cast<CTrailer*>(trailer);
+        if (tr->m_fTrailerTowedRatio == -1000.0f) {
+            const CVector up = trailer->GetUp();
+            dV -= up * DotProduct(dV, up);
+        }
+    }
+
+    if (dV.SquaredMagnitude() < 1e-10f) {
+        return;
+    }
+
+    const CVector dir = Normalized(dV);
+    const CVector comWorld = m_matrix->TransformPoint(m_vecCentreOfMass);
+    const CVector lever    = towHitch - comWorld;
+    const CVector tau      = CrossProduct(lever, dir);
+    const float     scale  = 1.f / (1.f / m_fMass + tau.SquaredMagnitude() / m_fTurnMass);
+    ApplyForce(dV * scale, towHitch, true);
 }
 
-// 0x6E0400
-CEntity* CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* entity) {
-    return ((CEntity * (__thiscall*)(CVehicle*, CEntity*))0x6E0400)(this, entity);
+// 0x6E0400 — PC `FUN_006e0400`; Android `CVehicle::ScanAndMarkTargetForHeatSeekingMissile_0x7b3928`.
+CEntity* CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity* preferredExistingTarget) {
+    CEntity* target = CWeapon::PickTargetForHeatSeekingMissile(
+        GetPosition(),
+        GetForward(),
+        1.2f,
+        this,
+        true,
+        preferredExistingTarget
+    );
+
+    if (m_nVehicleType == VEHICLE_TYPE_PLANE) {
+        auto* plane = static_cast<CPlane*>(this);
+        if (!target) {
+            CWeaponEffects::ClearCrossHairImmediately(0);
+            return nullptr;
+        }
+        const uint32 saveThis = m_nFlags & 1u;
+        const uint32 saveTgt  = target->m_nFlags & 1u;
+        m_nFlags &= ~1u;
+        target->m_nFlags &= ~1u;
+        const bool los = CWorld::GetIsLineOfSightClear(
+            GetPosition(),
+            target->GetPosition(),
+            true,
+            true,
+            false,
+            true,
+            false,
+            true,
+            false
+        );
+        m_nFlags         = (m_nFlags & ~1u) | saveThis;
+        target->m_nFlags = (target->m_nFlags & ~1u) | saveTgt;
+
+        plane->field_9E4 = static_cast<int32>((CTimer::GetTimeInMS() > 1u ? 1u : 0u) | (los ? 0x80000000u : 0u));
+        if (!los) {
+            CWeaponEffects::ClearCrossHairImmediately(0);
+            return nullptr;
+        }
+    } else if (!target) {
+        CWeaponEffects::ClearCrossHairImmediately(0);
+        return nullptr;
+    }
+
+    CWeaponEffects::MarkTarget(0, target->GetPosition(), 255, 255, 255, 100, 1.3f, true);
+    return target;
 }
 
-// 0x6E05C0
-void CVehicle::FireHeatSeakingMissile(CEntity* targetEntity, eOrdnanceType type, bool arg2) {
-    ((void(__thiscall*)(CVehicle*, CEntity*, eOrdnanceType, bool))0x6E05C0)(this, targetEntity, type, arg2);
+// 0x6E05C0 — Android `CVehicle_FireHeatSeakingMissile_0x7b2bf8` (AddProjectile WEAPON_ROCKET_HS).
+void CVehicle::FireHeatSeakingMissile(CEntity* targetEntity, eOrdnanceType type, bool useFiringRate) {
+    uint32* timerSlot = (type == 1) ? &m_nProjectileWeaponFiringTime : &m_nAdditionalProjectileWeaponFiringTime;
+
+    if (useFiringRate) {
+        if (CTimer::GetTimeInMS() <= *timerSlot + GetPlaneOrdnanceRateOfFire(type)) {
+            return;
+        }
+    }
+
+    if (!m_matrix) {
+        return;
+    }
+
+    CVector ord = GetPlaneOrdnancePosition(type);
+    uint8&  hb  = detail::OrdnanceHardpointByte(*this);
+    const uint8 b  = hb;
+    const uint8 b3 = (b >> 2) & 3u;
+    if (b3 != 0) {
+        ord.x = -ord.x;
+    }
+    hb = static_cast<uint8>((((b3 == 0 ? 1u : 0u) << 2u) ^ b) & 0x0Cu ^ b);
+
+    const float fwdDot = std::max(0.f, DotProduct(m_vecMoveSpeed, GetForward()));
+    const CVector world =
+        m_matrix->TransformPoint(ord) + GetForward() * (fwdDot * CTimer::GetTimeStep());
+    const CVector dir = GetForward();
+    CProjectileInfo::AddProjectile(this, WEAPON_ROCKET_HS, world, 0.f, &dir, targetEntity);
+
+    if (m_pDriver && m_pDriver->IsPlayer()) {
+        CPad::GetPad(m_pDriver->GetPadNumber())->StartShake(240, 160, 0);
+    }
+
+    *timerSlot = CTimer::GetTimeInMS();
 }
 
-// 0x6E07E0
-void CVehicle::PossiblyDropFreeFallBombForPlayer(eOrdnanceType type, bool arg1) {
-    ((void(__thiscall*)(CVehicle*, eOrdnanceType, bool))0x6E07E0)(this, type, arg1);
+// 0x6E07E0 — Android `PossiblyDropFreeFallBombForPlayer` (WEAPON_FREEFALL_BOMB).
+void CVehicle::PossiblyDropFreeFallBombForPlayer(eOrdnanceType type, bool useFiringRate) {
+    uint32* timerSlot = (type == 1) ? &m_nProjectileWeaponFiringTime : &m_nAdditionalProjectileWeaponFiringTime;
+
+    if (useFiringRate) {
+        if (CTimer::GetTimeInMS() <= *timerSlot + GetPlaneOrdnanceRateOfFire(type)) {
+            return;
+        }
+    }
+
+    if (!m_matrix) {
+        return;
+    }
+
+    CVector ord = GetPlaneOrdnancePosition(type);
+    uint8&  hb  = detail::OrdnanceHardpointByte(*this);
+    const uint8 b  = hb;
+    const uint8 b3 = (b >> 2) & 3u;
+    if (b3 != 0) {
+        ord.x = -ord.x;
+    }
+    hb = static_cast<uint8>((((b3 == 0 ? 1u : 0u) << 2u) ^ b) & 0x0Cu ^ b);
+
+    const CVector world = m_matrix->TransformPoint(ord);
+    const CVector dir   = GetForward();
+    CProjectileInfo::AddProjectile(this, WEAPON_FREEFALL_BOMB, world, 0.f, &dir, nullptr);
+
+    if (m_pDriver && m_pDriver->IsPlayer()) {
+        CPad::GetPad(m_pDriver->GetPadNumber())->StartShake(240, 160, 0);
+    }
+
+    *timerSlot = CTimer::GetTimeInMS();
 }
 
 namespace {
@@ -4934,6 +5162,14 @@ inline uint8& GetVehicleLightControlByte(CVehicle& veh) noexcept {
     return *reinterpret_cast<uint8*>(reinterpret_cast<uintptr_t>(&veh) + 0x428u);
 }
 } // namespace
+
+void CVehicle::ClearPackedLightScriptByteForGaragePedExit() noexcept {
+    GetVehicleLightControlByte(*this) &= 0xBFu;
+}
+
+void CVehicle::ClearGarageRelatedPackedByteAt0x4A8() noexcept {
+    *reinterpret_cast<uint8*>(reinterpret_cast<uintptr_t>(this) + 0x4A8u) &= 0xE7u;
+}
 
 // 0x6E0950
 void CVehicle::ProcessSirenAndHorn(bool hornDisabled) {
@@ -6057,14 +6293,185 @@ void CVehicle::DoFixedMachineGuns() {
     }
 }
 
-// 0x73DF00
+// 0x73DF00 — Android `CVehicle_FireFixedMachineGuns_0x808448` (tank / boat fixed MGs).
 void CVehicle::FireFixedMachineGuns() {
-    plugin::CallMethod<0x73DF00, CVehicle*>(this);
+    if (m_nGunFiringTime + 150u >= CTimer::GetTimeInMS()) {
+        return;
+    }
+    if (!m_matrix) {
+        return;
+    }
+
+    const float fwdX = GetForward().x;
+    const float fwdY = GetForward().y;
+    float len2d = std::sqrt(fwdX * fwdX + fwdY * fwdY);
+    if (len2d < 0.1f) {
+        len2d = 0.1f;
+    }
+    const float vx = (fwdX / len2d) * 60.f;
+    const float vy = (fwdY / len2d) * 60.f;
+
+    m_nGunFiringTime = CTimer::GetTimeInMS();
+
+    const auto fireBurst = [&](const CVector& localGunOffset) {
+        CVector gunPos = GetPosition() + m_matrix->TransformVector(localGunOffset);
+        CVector end    = gunPos + CVector{ vx, vy, 0.f };
+        end.x += static_cast<float>((CGeneral::GetRandomNumber() & 0xFF) - 0x80) * 0.015f;
+        end.y += static_cast<float>((CGeneral::GetRandomNumber() & 0xFF) - 0x80) * 0.015f;
+        end.z += static_cast<float>((CGeneral::GetRandomNumber() & 0xFF) - 0x80) * 0.02f;
+        CWeapon::DoTankDoomAiming(this, m_pDriver, &gunPos, &end);
+        FireOneInstantHitRound(gunPos, end, 0xF);
+    };
+
+    fireBurst({ 2.f, 2.5f, 1.f });
+    fireBurst({ -2.f, 2.5f, 1.f });
+
+    AudioEngine.ReportWeaponEvent(AE_WEAPON_FIRE_PLANE, WEAPON_M4, this);
+
+    m_nAmmoInClip = static_cast<uint8>(m_nAmmoInClip - 1);
+    if (m_nAmmoInClip == 0) {
+        m_nAmmoInClip      = 20;
+        m_nGunFiringTime = CTimer::GetTimeInMS() + 0x578u;
+    }
 }
 
-// 0x741FD0
+// 0x741FD0 — Android `CVehicle_DoDriveByShootings_0x80801c`.
 void CVehicle::DoDriveByShootings() {
-    plugin::CallMethod<0x741FD0, CVehicle*>(this);
+    auto* const driver = m_pDriver;
+    if (!driver || !driver->IsPlayer()) {
+        return;
+    }
+    auto* const player = driver->AsPlayer();
+    if (!player) {
+        return;
+    }
+    CPlayerInfo* const info = player->GetPlayerInfoForThisPlayerPed();
+    if (!info || !info->m_bCanDoDriveBy) {
+        return;
+    }
+    CPad* const pad = player->GetPadFromPlayer();
+    if (!pad) {
+        return;
+    }
+
+    CWeapon& wpn = player->GetActiveWeapon();
+    if (CWeaponInfo::GetWeaponInfo(wpn.GetType(), eWeaponSkill::STD)->m_nSlot != static_cast<int32>(eWeaponSlot::SMG)) {
+        return;
+    }
+
+    const bool bike = IsSubBike();
+    const AssocGroupId rideGrp = bike ? GetAnimGroupId() : ANIM_GROUP_DRIVEBYS;
+
+    AnimationId idLeft;
+    AnimationId idRight;
+    AnimationId idFwd;
+    if (!bike) {
+        const int32 driveByAnimBump = vehicleFlags.bLowVehicle ? 2 : 0;
+        idLeft  = static_cast<AnimationId>(static_cast<int32>(ANIM_ID_DRIVEBY_L) + driveByAnimBump);
+        idRight = static_cast<AnimationId>(static_cast<int32>(ANIM_ID_DRIVEBY_R) + driveByAnimBump);
+        idFwd   = ANIM_ID_NO_ANIMATION_SET;
+    } else {
+        idLeft  = ANIM_ID_BIKE_DRIVEBYLHS;
+        idRight = ANIM_ID_BIKE_DRIVEBYRHS;
+        idFwd   = ANIM_ID_BIKE_DRIVEBYFT;
+    }
+
+    const bool canShootFwd = bike;
+    int16 gunFired         = pad->GetCarGunFired();
+    bool wantFire          = gunFired == 1;
+    if (m_nVehicleType != VEHICLE_TYPE_QUAD) {
+        wantFire = gunFired != 0;
+    }
+
+    wpn.Update(nullptr);
+
+    bool lookLeft  = false;
+    bool lookRight = false;
+    if (!TheCamera.m_bObbeCinematicCarCamOn) {
+        const auto& cam = TheCamera.GetActiveCam();
+        if (cam.m_nMode == MODE_TWOPLAYER_IN_CAR_AND_SHOOTING || cam.m_nMode == MODE_AIMWEAPON_FROMCAR) {
+            lookLeft  = cam.m_bLookingLeft;
+            lookRight = cam.m_bLookingRight;
+        } else {
+            lookLeft  = pad->GetLookLeft();
+            lookRight = pad->GetLookRight();
+        }
+    } else {
+        lookLeft  = pad->GetLookLeft();
+        lookRight = pad->GetLookRight();
+    }
+
+    const int32 ammoTotal = wpn.GetAmmoInClip() + wpn.GetTotalAmmo(); // align with Android total check
+    (void)ammoTotal;
+    const int32 ammoCheck = static_cast<int32>(player->GetWeaponInSlot(eWeaponSlot::SMG).m_TotalAmmo);
+
+    bool trigger = wantFire;
+    if (!canShootFwd) {
+        trigger = lookLeft || lookRight;
+    }
+
+    RpClump* clump = player->m_pRwClump;
+    if (!trigger || ammoCheck < 1) {
+        if (ammoCheck != 0) {
+            const auto* wi = CWeaponInfo::GetWeaponInfo(wpn.GetType(), eWeaponSkill::STD);
+            int32 clip = std::min(static_cast<int32>(wi->m_nAmmoClip), static_cast<int32>(player->GetWeaponInSlot(eWeaponSlot::SMG).m_TotalAmmo));
+            player->GetWeaponInSlot(eWeaponSlot::SMG).m_AmmoInClip = static_cast<uint32>(clip);
+        }
+        if (auto* a = RpAnimBlendClumpGetAssociation(clump, idLeft)) {
+            a->m_BlendDelta = -8.f;
+        }
+        if (auto* a = RpAnimBlendClumpGetAssociation(clump, idRight)) {
+            a->m_BlendDelta = -8.f;
+        }
+        if (canShootFwd) {
+            if (auto* a = RpAnimBlendClumpGetAssociation(clump, idFwd)) {
+                a->m_BlendDelta = -8.f;
+            }
+        }
+        return;
+    }
+
+    if (!lookLeft && !lookRight) {
+        if (canShootFwd) {
+            if (auto* a = RpAnimBlendClumpGetAssociation(clump, idFwd)) {
+                if (a->m_BlendDelta < 0.f) {
+                    CAnimManager::BlendAnimation(clump, rideGrp, idFwd, 16.f);
+                }
+            } else {
+                CAnimManager::BlendAnimation(clump, rideGrp, idFwd, 16.f);
+            }
+            if (!wantFire) {
+                return;
+            }
+        } else if (!wantFire) {
+            return;
+        }
+    } else if (lookLeft) {
+        auto* a = RpAnimBlendClumpGetAssociation(clump, idLeft);
+        if (!a || a->m_BlendDelta < 0.f) {
+            a = CAnimManager::BlendAnimation(clump, rideGrp, idLeft, 16.f);
+        }
+        // Match OG: wait until drive-by anim is blended in (see TaskSimpleGangDriveBy blend checks).
+        if (!a || a->m_BlendAmount <= 0.99f || !wantFire) {
+            return;
+        }
+    } else {
+        auto* a = RpAnimBlendClumpGetAssociation(clump, idRight);
+        if (!a || a->m_BlendDelta < 0.f) {
+            a = CAnimManager::BlendAnimation(clump, rideGrp, idRight, 16.f);
+        }
+        if (!a || a->m_BlendAmount <= 0.99f || !wantFire) {
+            return;
+        }
+    }
+
+    if (CTimer::GetTimeInMS() <= wpn.m_TimeForNextShotMs) {
+        return;
+    }
+
+    wpn.FireFromCar(this, lookLeft, lookRight);
+    wpn.m_TimeForNextShotMs = CTimer::GetTimeInMS() + 0x46u;
+    player->DoGunFlash(250, false);
 }
 
 // NOTSA

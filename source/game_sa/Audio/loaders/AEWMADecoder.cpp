@@ -4,8 +4,12 @@
 
 #include "MemoryMgr.h"
 
-// WMA functions
-HRESULT(__stdcall*& CAEWMADecoder::WMCreateSyncReader)(IUnknown*, DWORD, IWMSyncReader**) = *(HRESULT(__stdcall**)(IUnknown*, DWORD, IWMSyncReader**))0xb6bad8;
+namespace {
+HMODULE s_WmvCoreModule{};
+}
+
+// Resolved at runtime via InitLibrary() (LoadLibraryA("wmvcore.dll") + GetProcAddress("WMCreateSyncReader"))
+HRESULT(__stdcall* CAEWMADecoder::WMCreateSyncReader)(IUnknown*, DWORD, IWMSyncReader**) = nullptr;
 
 // 0x502720
 CAEWMADecoder::CAEWMADecoder(CAEDataStream* dataStream) : CAEStreamingDecoder(dataStream) {
@@ -204,10 +208,10 @@ bool CAEWMADecoder::InitLibrary() {
     if (WMCreateSyncReader != nullptr)
         return true;
 
-    wmvCoreModule = LoadLibraryA("wmvcore.dll");
-    if (wmvCoreModule != nullptr) {
+    s_WmvCoreModule = LoadLibraryA("wmvcore.dll");
+    if (s_WmvCoreModule != nullptr) {
         using WMCreateSyncReaderFunc = HRESULT(__stdcall*)(IUnknown*, DWORD, IWMSyncReader**);
-        WMCreateSyncReader = (WMCreateSyncReaderFunc)GetProcAddress(wmvCoreModule, "WMCreateSyncReader");
+        WMCreateSyncReader = (WMCreateSyncReaderFunc)GetProcAddress(s_WmvCoreModule, "WMCreateSyncReader");
 
         if (WMCreateSyncReader) {
             IWMSyncReader* reader = nullptr;
@@ -221,8 +225,8 @@ bool CAEWMADecoder::InitLibrary() {
             WMCreateSyncReader = nullptr;
         }
 
-        FreeLibrary(wmvCoreModule);
-        wmvCoreModule = nullptr;
+        FreeLibrary(s_WmvCoreModule);
+        s_WmvCoreModule = nullptr;
     }
 
     return false;
@@ -231,9 +235,9 @@ bool CAEWMADecoder::InitLibrary() {
 void CAEWMADecoder::Shutdown() {
     // Free WMV core
     if (WMCreateSyncReader) {
-        FreeLibrary(wmvCoreModule);
+        FreeLibrary(s_WmvCoreModule);
         WMCreateSyncReader = nullptr;
-        wmvCoreModule = nullptr;
+        s_WmvCoreModule = nullptr;
     }
 }
 

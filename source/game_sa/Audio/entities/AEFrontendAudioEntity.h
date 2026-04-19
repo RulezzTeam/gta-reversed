@@ -23,6 +23,7 @@ public:
     void Initialise();
     void Reset();
 
+    // Android DWARF: void AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling)
     void AddAudioEvent(eAudioEvents event, float fVolumeBoost = 0.0f, float fSpeed = 1.0f);
 
     bool IsRadioTuneSoundActive();

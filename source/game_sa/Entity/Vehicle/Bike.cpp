@@ -88,6 +88,10 @@ constexpr uint8 kBikeFlagsMask_PickupOrStand    = kBikeFlags_GettingPickedUp_Bit
 
 } // namespace
 
+void CBike::MarkDriveByPedExitedFromNearlyStationaryBike() noexcept {
+    *reinterpret_cast<uint8*>(reinterpret_cast<uintptr_t>(static_cast<CVehicle*>(this)) + 0x614u) |= 0x10u;
+}
+
 void CBike::InjectHooks() {
     RH_ScopedVirtualClass(CBike, 0x871360, 67);
     RH_ScopedCategory("Vehicle");

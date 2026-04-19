@@ -18,15 +18,15 @@ enum eWeaponEffectsLockTexture {
 
 class CWeaponEffects {
 public:
-    bool    m_bActive;
-    int32   m_nTimeWhenToDeactivate; // -1 default
-    CVector m_vecPosn;
-    CRGBA   m_color;
-    float   m_fSize;
-    int32   field_1C;
-    int32   field_20;
-    float   m_fRotation;
-    bool    m_bClearImmediately;
+    bool    m_bActive;               // Android DWARF: m_bRender
+    int32   m_nTimeWhenToDeactivate; // Android DWARF: clearTargetTimer (uint32 on Android)
+    CVector m_vecPosn;               // Android DWARF: m_vecTargetPos
+    CRGBA   m_color;                 // Android: m_red, m_green, m_blue, m_alpha scalars
+    float   m_fSize;                 // Android DWARF: m_fScale
+    int32   field_1C;                // Android DWARF: m_fRadius (float); kept as int32 for layout
+    int32   field_20;                // Android DWARF: m_bLockedOn stored as float in DWARF — layout field only
+    float   m_fRotation;             // Android DWARF: m_fRotate
+    bool    m_bClearImmediately;     // Android DWARF: related to m_type / lock state (see CWeaponEffects_Render)
 
 public:
     static void InjectHooks();

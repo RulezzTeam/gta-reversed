@@ -10,7 +10,10 @@
 #include "Enums/eSoundBank.h"
 #include "Enums/SoundIDs.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
 #include "Timer.h"
+#include "Vehicle.h"
+#include "common.h"
 
 void CAEPedAudioEntity::InjectHooks() {
     RH_ScopedClass(CAEPedAudioEntity);
@@ -37,7 +40,7 @@ void CAEPedAudioEntity::InjectHooks() {
     RH_ScopedInstall(HandleSwimSplash, 0x4E26A0);
     RH_ScopedInstall(HandleSwimWake, 0x4E2790);
     RH_ScopedInstall(PlayShirtFlap, 0x4E2A90);
-    RH_ScopedInstall(Service, 0x4E2EE0, { .reversed = false });
+    RH_ScopedInstall(Service, 0x4E2EE0);
 }
 
 // 0x5DE8D0
@@ -1162,7 +1165,101 @@ void CAEPedAudioEntity::PlayShirtFlap(float volume, float speed) {
     }
 }
 
-// 0x4E2EE0
+// 0x4E2EE0 — CAEPedAudioEntity_Service_0x574fc0 (Android)
 void CAEPedAudioEntity::Service() {
-    plugin::CallMethod<0x4E2EE0, CAEPedAudioEntity*>(this);
+    if (!m_pPed || !m_pPed->IsPlayer()) {
+        return;
+    }
+    CPed* ped = m_pPed;
+
+    bool bAllowAirNoise = true;
+    if (CEntity* attach = ped->m_pAttachedTo) {
+        if (attach->GetIsTypeVehicle() || ped->bIsStanding) {
+            bAllowAirNoise = false;
+        }
+    } else if (ped->bIsStanding) {
+        bAllowAirNoise = false;
+    }
+
+    float fWindRushVolume = -100.0f;
+    float fShirtFlapSpeed = 1.0f;
+
+    if (ped->m_nPedState == PEDSTATE_DRIVING && ped->m_pVehicle) {
+        CVehicle* veh = ped->m_pVehicle;
+        bool doVehicleWind = false;
+        if (veh->m_nVehicleType == VEHICLE_TYPE_BIKE) {
+            doVehicleWind = true;
+        } else if (veh->m_nVehicleType == VEHICLE_TYPE_AUTOMOBILE && !veh->vehicleFlags.bIsRCVehicle) {
+            doVehicleWind = true;
+        }
+        if (doVehicleWind) {
+            const CVector& ms = veh->m_vecMoveSpeed;
+            float          speed = std::sqrt(ms.x * ms.x + ms.y * ms.y + ms.z * ms.z);
+            if (speed > 0.0f) {
+                speed = std::min(speed, 1.0f);
+                const float offset =
+                    (veh->m_vehicleAudio.m_AuSettings.VehicleAudioType != eAEVehicleSoundType::AE_BMX) ? -17.0f : -10.0f;
+                fWindRushVolume = offset + CAEAudioUtility::AudioLog10(speed) * 20.0f;
+                fShirtFlapSpeed = speed * 0.4f + 0.8f;
+            }
+        }
+    }
+
+    CPedIntelligence* intel = ped->GetIntelligence();
+    const bool        usingParachute = intel != nullptr && intel->GetUsingParachute();
+
+    float skyBlend = 0.0f;
+    float paraBlend = 0.0f;
+
+    if (bAllowAirNoise) {
+        float speed = ped->m_vecMoveSpeed.Magnitude() / 0.7f;
+        float baseVol{};
+        if (!usingParachute) {
+            baseVol = -16.0f;
+            if (speed >= 0.5f) {
+                speed = (speed - 0.5f) * 2.0f;
+            } else {
+                speed = 0.0f;
+            }
+        } else {
+            baseVol = -7.0f;
+            if (CAnimBlendAssociation* skydive = RpAnimBlendClumpGetAssociation(ped->m_pRwClump, "FALL_SkyDive_accel")) {
+                skyBlend = std::clamp(skydive->m_BlendAmount, 0.0f, 1.0f);
+            }
+            if (CAnimBlendAssociation* para = RpAnimBlendClumpGetAssociation(ped->m_pRwClump, "Para_decel")) {
+                paraBlend = std::clamp(para->m_BlendAmount, 0.0f, 1.0f);
+            }
+        }
+        speed = std::clamp(speed, 0.0f, 1.0f);
+        fWindRushVolume = baseVol + CAEAudioUtility::AudioLog10(speed) * 20.0f;
+        fShirtFlapSpeed = speed * 0.8f + 0.8f;
+    } else if (intel != nullptr) {
+        skyBlend = paraBlend = 0.0f;
+    }
+
+    fWindRushVolume += skyBlend * 4.0f + paraBlend * -6.0f;
+
+    float smoothed = field_158;
+    if (fWindRushVolume <= smoothed) {
+        if (!(smoothed < fWindRushVolume)) {
+            smoothed -= 2.0f;
+            if (smoothed <= fWindRushVolume) {
+                smoothed = fWindRushVolume;
+            }
+        }
+    } else {
+        smoothed = std::min(smoothed + 5.0f, fWindRushVolume);
+    }
+    field_158 = smoothed;
+
+    if (fWindRushVolume < -20.0f && smoothed < -20.0f) {
+        field_158 = fWindRushVolume;
+        smoothed  = fWindRushVolume;
+    }
+
+    if (smoothed > -100.0f) {
+        PlayShirtFlap(smoothed, fShirtFlapSpeed + fShirtFlapSpeed * skyBlend * 0.5f);
+        return;
+    }
+    m_sTwinLoopSoundEntity.StopSoundAndForget();
 }

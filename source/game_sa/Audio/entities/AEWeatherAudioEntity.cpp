@@ -5,13 +5,25 @@
 #include "AEWeatherAudioEntity.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
+#include "AESound.h"
+#include "AESoundManager.h"
+#include "Game.h"
+#include "CullZones.h"
+#include "Weather.h"
 
 enum class eWeatherEvent {
-    THUNDER    = 1,
-    CITY_NOISE = 3,
-    UNK_4      = 4,
-    UNK_5      = 5,
+    THUNDER       = 1, //!< Android `m_AudioEvent` for distant thunder layers (rumble)
+    THUNDER_PEAL  = 2, //!< Android `m_AudioEvent` for near strike (no per-frame envelope in UpdateParameters)
+    CITY_NOISE    = 3,
+    UNK_4         = 4,
+    UNK_5         = 5,
 };
+
+namespace {
+constexpr std::array<float, 3> gfThunderFrequencyVariations{
+    1.15f, 1.0f, 0.85f
+}; //!< PC/Android .rodata `gfThunderFrequencyVariations` (hex 33 33 93 3f / 00 00 80 3f / 9a 99 59 3f)
+} // namespace
 
 
 constexpr CVector DEFAULT_POS = { -0.906f, 0.f, 0.423f };
@@ -43,9 +55,62 @@ void CAEWeatherAudioEntity::StaticReset() {
     }
 }
 
-// 0x506800, see discord gists channel
+// 0x506800 — CAEWeatherAudioEntity_AddAudioEvent_0x59a624 (Android) / FUN_00506800 (Win)
 void CAEWeatherAudioEntity::AddAudioEvent(eAudioEvents event) {
-    plugin::CallMethod<0x506800, CAEWeatherAudioEntity*, eAudioEvents>(this, event);
+    if (event != AE_THUNDER) {
+        return;
+    }
+    if (CGame::currArea != AREA_CODE_NORMAL_WORLD || CCullZones::PlayerNoRain() || CCullZones::CamNoRain()) {
+        return;
+    }
+
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS)) {
+        AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS);
+        return;
+    }
+
+    const uint32 idx = (static_cast<uint32>(m_nThunderFrequencyVariationCounter) + 1u) % 3u;
+    m_nThunderFrequencyVariationCounter = static_cast<uint8>(idx);
+
+    const float freqMul = gfThunderFrequencyVariations[idx];
+    const float thunderVol = std::min(
+        CAEAudioEntity::GetDefaultVolume(AE_THUNDER)
+            + std::log10f((static_cast<float>(CWeather::LightningDuration) * 0.75f) / 20.0f + 0.25f) * 20.0f,
+        0.0f
+    );
+
+    const CVector posLeft{ -0.906f, 0.105f, 0.f };
+    const CVector posRight{ 0.902f, 0.105f, 0.f };
+
+    auto playLayer = [&](float vol, const CVector& pos, float speedMul, uint16 envFlags, int32 evTag, uint16 sfxInExplosionsBank) {
+        CAESound s{};
+        s.m_PhysicalEntity = nullptr;
+        s.Initialise(
+            SND_BANK_SLOT_EXPLOSIONS,
+            static_cast<eSoundID>(sfxInExplosionsBank),
+            this,
+            pos,
+            vol,
+            1.f,
+            speedMul,
+            1.f,
+            0,
+            envFlags,
+            0.f,
+            0
+        );
+        s.m_Event = evTag;
+        AESoundManager.RequestNewSound(&s);
+    };
+
+    constexpr uint16 kEnvThunderRumble = static_cast<uint16>(SOUND_FRONT_END | SOUND_IS_CANCELLABLE | SOUND_REQUEST_UPDATES);
+    constexpr uint16 kEnvThunderPeal =
+        static_cast<uint16>(SOUND_FRONT_END | SOUND_IS_CANCELLABLE | SOUND_REQUEST_UPDATES | SOUND_ROLLED_OFF);
+
+    playLayer(-100.f, posLeft, freqMul * 0.4f * 0.8909f, kEnvThunderRumble, +eWeatherEvent::THUNDER, 4u);
+    playLayer(-100.f, posRight, freqMul * 0.4f, kEnvThunderRumble, +eWeatherEvent::THUNDER, 4u);
+    playLayer(thunderVol, posLeft, freqMul * 0.4f * 0.8909f, kEnvThunderPeal, +eWeatherEvent::THUNDER_PEAL, 1u);
+    playLayer(thunderVol, posRight, freqMul * 0.4f, kEnvThunderPeal, +eWeatherEvent::THUNDER_PEAL, 1u);
 }
 
 // 0x505A00
@@ -65,6 +130,8 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, int16 curPlayPos) 
     };
 
     switch ((eWeatherEvent)(sound->m_Event)) {
+    case eWeatherEvent::THUNDER_PEAL:
+        return;
     case eWeatherEvent::THUNDER: { // 0x505A7F
         const auto reqVolume  = CAEAudioUtility::AudioLog10(CWeather::LightningDuration * 0.0375f + 0.25f) * 20.f + GetDefaultVolume(AE_THUNDER);
         const auto reqPlayPos = 600 - 500 * (CWeather::LightningDuration / 20);
@@ -304,7 +371,7 @@ void CAEWeatherAudioEntity::InjectHooks() {
 
     RH_ScopedInstall(StaticInitialise, 0x5B9A70);
     RH_ScopedInstall(StaticReset, 0x5052B0);
-    RH_ScopedInstall(AddAudioEvent, 0x506800, { .reversed = false });
+    RH_ScopedInstall(AddAudioEvent, 0x506800);
     RH_ScopedVMTInstall(UpdateParameters, 0x505A00);
     RH_ScopedInstall(Service, 0x5052F0);
 }

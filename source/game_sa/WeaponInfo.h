@@ -45,12 +45,12 @@ class CWeaponInfo {
     static inline auto& ms_WeaponAimOffsets = StaticRef<std::array<tAnimAimOffsets, (+ANIM_GROUP_SPRAYCAN + 1) - (+ANIM_GROUP_PYTHON)>>(0xC8A8A8);
 
 public:
-    eWeaponFire m_nWeaponFire;
+    eWeaponFire m_nWeaponFire; // Android DWARF: m_eFireType (eFireType in mobile debug info)
     float       m_fTargetRange; // max targeting range
     float       m_fWeaponRange; // absolute gun range / default melee attack range
-    int32       m_nModelId1;    // modelInfo id
-    int32       m_nModelId2;    // second modelInfo id
-    int32       m_nSlot;
+    int32       m_nModelId1;    // Android DWARF: m_modelId
+    int32       m_nModelId2;    // Android DWARF: m_modelId2
+    int32       m_nSlot;        // Android DWARF: m_nWeaponSlot
     union {
         struct {
             uint32 bCanAim : 1;
@@ -78,8 +78,8 @@ public:
         } flags;
         uint32 m_nFlags;
     };
-    AssocGroupId m_eAnimGroup;      // instead of storing pointers directly to anims, use anim association groups
-    uint16       m_nAmmoClip;       // ammo in one clip // todo: should be uint32, see
+    AssocGroupId m_eAnimGroup;      // Android DWARF: m_animGroup — instead of storing pointers directly to anims, use anim association groups
+    uint16       m_nAmmoClip;       // Android DWARF: m_nAmmo (int16 on Android); ammo in one clip
     uint16       m_nDamage;         // damage inflicted per hit
     CVector      m_vecFireOffset;   // offset from weapon origin to projectile starting point
     notsa::WEnumU32<eWeaponSkill> m_nSkillLevel;
@@ -87,7 +87,7 @@ public:
     float        m_fAccuracy;       // modify accuracy of weapon
     float        m_fMoveSpeed;      // how fast can move with weapon
 
-    // Could probably pack this into a struct like AnimLoopInfo, and use an array.
+    // Android DWARF: m_animLoopStart / m_animLoopEnd / m_animFireTime (and m_anim2*). Could pack into AnimLoopInfo.
     float        m_fAnimLoopStart;  // start of animation loop
     float        m_fAnimLoopEnd;    // end of animation loop
     float        m_fAnimLoopFire;   // time in animation when weapon should be fired
@@ -96,7 +96,7 @@ public:
     float        m_fAnimLoop2End;   // end of animation2 loop
     float        m_fAnimLoop2Fire;  // time in animation2 when weapon should be fired
 
-    float        m_fBreakoutTime;   // time after which player can break out of attack and run off
+    float        m_fBreakoutTime;   // Android DWARF: m_animBreakoutTime — time after which player can break out of attack and run off
     float        m_Speed;          // speed of projectile
     float        m_fRadius;         // radius affected
     float        m_fLifespan;       // time taken for shot to dissipate

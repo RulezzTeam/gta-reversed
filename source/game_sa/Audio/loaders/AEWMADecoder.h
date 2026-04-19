@@ -24,8 +24,7 @@ private:
 
     HRESULT SelectStreamIndex(IWMProfile* profile);
 
-    static HRESULT(__stdcall*& WMCreateSyncReader)(IUnknown*, DWORD, IWMSyncReader**);
-    static inline auto& wmvCoreModule = StaticRef<HMODULE>(0xb6bad4);
+    static HRESULT(__stdcall* WMCreateSyncReader)(IUnknown*, DWORD, IWMSyncReader**);
 
 public:
     CAEWMADecoder(CAEDataStream* dataStream);

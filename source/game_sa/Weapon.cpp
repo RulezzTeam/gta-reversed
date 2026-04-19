@@ -16,6 +16,23 @@
 #include "Shadows.h"
 #include "Birds.h"
 
+#include "Automobile.h"
+#include "Camera.h"
+#include "Collision/ColLine.h"
+#include "Collision/ColSphere.h"
+#include "Collision/Collision.h"
+#include "Enums/eBoneTag.h"
+#include "Enums/eVehicleType.h"
+#include "RwHelper.h"
+#include "SurfaceInfos_c.h"
+#include "World.h"
+
+#include "DamageManager.h"
+#include "Ped.h"
+#include "Matrix.h"
+#include "General.h"
+#include "Timer.h"
+
 //float& PELLET_COL_SCALE_RATIO_MULT = *(float*)0x8D6128; // 1.3
 
 void CWeapon::InjectHooks() {
@@ -47,7 +64,7 @@ void CWeapon::InjectHooks() {
     RH_ScopedInstall(Update, 0x73DB40);
     RH_ScopedInstall(SetUpPelletCol, 0x73C710);
     RH_ScopedInstall(FireAreaEffect, 0x73E800);
-    RH_ScopedInstall(FireInstantHitFromCar, 0x73EC40, { .reversed = false });
+    RH_ScopedInstall(FireInstantHitFromCar, 0x73EC40, { .reversed = true });
     RH_ScopedInstall(FireFromCar, 0x73FA20);
     RH_ScopedInstall(FireInstantHit, 0x73FB10, { .reversed = false });
     RH_ScopedInstall(FireProjectile, 0x741360);
@@ -55,11 +72,11 @@ void CWeapon::InjectHooks() {
     RH_ScopedInstall(LaserScopeDot, 0x73A8D0);
     RH_ScopedInstall(FireM16_1stPerson, 0x741C00);
     RH_ScopedInstall(Fire, 0x742300);
-    RH_ScopedGlobalInstall(DoTankDoomAiming, 0x73D1E0, { .reversed = false });
-    RH_ScopedGlobalInstall(DoDriveByAutoAiming, 0x73D720, { .reversed = false });
-    RH_ScopedGlobalInstall(FindNearestTargetEntityWithScreenCoors, 0x73E240, { .reversed = false });
+    RH_ScopedGlobalInstall(DoTankDoomAiming, 0x73D1E0, { .reversed = true });
+    RH_ScopedGlobalInstall(DoDriveByAutoAiming, 0x73D720, { .reversed = true });
+    RH_ScopedGlobalInstall(FindNearestTargetEntityWithScreenCoors, 0x73E240, { .reversed = true });
     RH_ScopedGlobalInstall(EvaluateTargetForHeatSeekingMissile, 0x73E560);
-    RH_ScopedGlobalInstall(CheckForShootingVehicleOccupant, 0x73F480, { .reversed = false });
+    RH_ScopedGlobalInstall(CheckForShootingVehicleOccupant, 0x73F480, { .reversed = true });
     RH_ScopedGlobalInstall(PickTargetForHeatSeekingMissile, 0x73F910);
     RH_ScopedOverloadedInstall(CanBeUsedFor2Player, "Static", 0x73B240, bool(*)(eWeaponType));
     RH_ScopedOverloadedInstall(CanBeUsedFor2Player, "Method", 0x73DEF0, bool(CWeapon::*)());
@@ -1011,14 +1028,159 @@ void CWeapon::DoDoomAiming(CEntity* owner, CVector* start, CVector* end) {
     }
 }
 
-// 0x73D1E0
+// 0x73D1E0 — tank main-gun “doom” aim: snap vertical aim toward the best vehicle target along the sweep (see `FUN_0073d1e6`).
 void CWeapon::DoTankDoomAiming(CEntity* vehicle, CEntity* owner, CVector* startPoint, CVector* endPoint) {
-    plugin::Call<0x73D1E0, CEntity*, CEntity*, CVector*, CVector*>(vehicle, owner, startPoint, endPoint);
+    int16 inRangeCount{};
+    std::array<CEntity*, 16> objInRange{};
+    const float lineLen = (*startPoint - *endPoint).Magnitude();
+    if (lineLen <= 0.001f) {
+        return;
+    }
+
+    CWorld::FindObjectsInRange(*startPoint, lineLen, true, &inRangeCount, (int16)objInRange.size(), objInRange.data(), false, true, false, false, false);
+
+    const float dzNorm = (endPoint->z - startPoint->z) / lineLen;
+
+    float bestDist = 10'000.f;
+    int   bestI    = -1;
+
+    for (auto i = 0; i < inRangeCount; i++) {
+        CEntity* const e = objInRange[i];
+        if (!e || e == vehicle || e == owner) {
+            continue;
+        }
+        if (!e->GetIsTypeVehicle()) {
+            continue;
+        }
+
+        const uint8 t = e->GetType();
+        if (t == ENTITY_TYPE_DUMMY || t == ENTITY_TYPE_NOTINPOOLS) {
+            continue;
+        }
+        if (e->GetIsTypeBuilding() && (e->m_nFlags & 0x20000000) == 0) {
+            continue;
+        }
+
+        const float distLine = CCollision::DistToLine(*startPoint, *endPoint, e->GetPosition());
+        const float f6       = dzNorm * distLine;
+
+        float cmpZ = 0.f;
+        if (e->m_matrix) {
+            const auto& m = e->GetMatrix();
+            const CVector d = e->GetPosition() - *startPoint;
+            cmpZ = m.GetUp().z * d.y + m.GetRight().z * d.x + m.GetForward().z * d.z;
+        }
+
+        const float vz = [&] {
+            const CVector d = *endPoint - *startPoint;
+            if (e->m_matrix) {
+                const auto& m = e->GetMatrix();
+                return m.GetUp().z * d.y + m.GetRight().z * d.x + m.GetForward().z * d.z;
+            }
+            return d.z;
+        }();
+
+        float adj = vz - (f6 + cmpZ);
+        if (adj < 0.f) {
+            adj = -adj;
+        }
+
+        if (adj * 3.f < distLine && distLine < bestDist) {
+            bestDist = distLine;
+            bestI    = i;
+        }
+    }
+
+    if (bestI < 0 || bestDist >= 9000.f) {
+        return;
+    }
+
+    CEntity* const hit = objInRange[bestI];
+    {
+        CEntity*  tmp{};
+        CColPoint cp{};
+        if (CWorld::ProcessLineOfSight(*startPoint, hit->GetPosition(), cp, tmp, true, false, false, false, false, false, false, true)) {
+            return;
+        }
+    }
+
+    float targetZ = hit->GetPosition().z + 0.3f;
+    if (hit->GetIsTypePed() && hit->AsPed()->bIsDucking) {
+        targetZ -= 0.8f;
+    }
+
+    const float t = (*startPoint - *endPoint).Magnitude2D() / std::max(0.001f, (*startPoint - hit->GetPosition()).Magnitude2D());
+    endPoint->z = startPoint->z + (targetZ - startPoint->z) * t;
 }
 
-// 0x73D720
+// 0x73D720 — drive-by auto-aim: bias end point toward a ped (and optionally another vehicle) in the cone.
 void CWeapon::DoDriveByAutoAiming(CEntity* owner, CVehicle* vehicle, CVector* startPoint, CVector* endPoint, bool canAimVehicles) {
-    plugin::Call<0x73D720, CEntity*, CVehicle*, CVector*, CVector*, bool>(owner, vehicle, startPoint, endPoint, canAimVehicles);
+    const float lineLen = (*endPoint - *startPoint).Magnitude();
+    if (lineLen <= 0.001f || !owner) {
+        return;
+    }
+
+    int16 pedCount{};
+    std::array<CEntity*, 16> peds{};
+    CWorld::FindObjectsInRange(*startPoint, lineLen, true, &pedCount, (int16)peds.size(), peds.data(), false, false, true, false, false);
+
+    int16 vehCount{};
+    std::array<CEntity*, 16> vehs{};
+    if (canAimVehicles) {
+        CWorld::FindObjectsInRange(*startPoint, lineLen, true, &vehCount, (int16)vehs.size(), vehs.data(), false, true, false, false, false);
+    }
+
+    std::array<CEntity*, 32> merged{};
+    size_t n = 0;
+    for (auto i = 0; i < pedCount && n < merged.size(); i++) {
+        merged[n++] = peds[i];
+    }
+    for (auto i = 0; i < vehCount && n < merged.size(); i++) {
+        merged[n++] = vehs[i];
+    }
+
+    float best = 10'000.f;
+    int   bestI  = -1;
+
+    for (auto i = 0u; i < n; i++) {
+        CEntity* const e = merged[i];
+        if (!e || e == owner || e == vehicle) {
+            continue;
+        }
+        float f = CCollision::DistToLine(*startPoint, *endPoint, e->GetPosition());
+        if (vehicle && (vehicle->m_nVehicleSubType == VEHICLE_TYPE_BOAT || vehicle->m_nVehicleSubType == VEHICLE_TYPE_PLANE)) {
+            const float d = (vehicle->GetPosition() - e->GetPosition()).Magnitude();
+            f /= std::max(d, 5.f);
+        } else {
+            f += (owner->GetPosition() - e->GetPosition()).Magnitude() * 0.15f;
+        }
+
+        const CVector toTgt = e->GetPosition() - *startPoint;
+        if (DotProduct(toTgt, *endPoint - *startPoint) <= 0.f) {
+            continue;
+        }
+
+        if (f < best) {
+            best  = f;
+            bestI = (int)i;
+        }
+    }
+
+    float lim = TheCamera.m_f3rdPersonCHairMultY;
+    if (lim <= 0.5f) {
+        lim = 2.5f;
+    } else {
+        lim = std::tan(lim * (PI / 180.f));
+    }
+
+    if (bestI < 0 || best >= lim) {
+        return;
+    }
+
+    CEntity* const tgt = merged[(size_t)bestI];
+    const CVector    tp = tgt->GetPosition();
+    const float      scale = lineLen / std::max(0.001f, (*startPoint - tp).Magnitude());
+    *endPoint = *startPoint + (tp - *startPoint) * scale;
 }
 
 // 0x73DB40
@@ -1114,11 +1276,19 @@ void CWeapon::Update(CPed* owner) {
     }
 }
 
+#define CALL_BARRIER(fn, ...)                                \
+    do {                                                     \
+        std::atomic_signal_fence(std::memory_order_seq_cst); \
+        fn(__VA_ARGS__);                                     \
+        std::atomic_signal_fence(std::memory_order_seq_cst); \
+    } while (0)
+
 // 0x73A360
 void CWeapon::UpdateWeapons() {
     ZoneScoped;
-
-    CShotInfo::Update();
+    CALL_BARRIER([] {
+        CShotInfo::Update();
+    });
     CExplosion::Update();
     CProjectileInfo::Update();
     CBulletInfo::Update();
@@ -1319,14 +1489,155 @@ bool CWeapon::FireAreaEffect(CEntity* firingEntity, const CVector& origin, CEnti
     return true;
 }
 
-// 0x73EC40
+// 0x73EC40 — instant hit from vehicle (drive-by / bike); see `CWeapon_FireInstantHitFromCar_0x804418.md`. Bike without driver not ported.
 bool CWeapon::FireInstantHitFromCar(CVehicle* vehicle, bool leftSide, bool rightSide) {
-    return plugin::CallMethodAndReturn<bool, 0x73EC40, CWeapon*, CVehicle*, bool, bool>(this, vehicle, leftSide, rightSide);
+    if (!vehicle || !vehicle->m_pDriver) {
+        return false;
+    }
+
+    CWeaponInfo* const wi = CWeaponInfo::GetWeaponInfo(m_Type, eWeaponSkill::STD);
+    CVector            local = wi->m_vecFireOffset;
+
+    if (vehicle->m_nVehicleType != VEHICLE_TYPE_BIKE) {
+        if (rightSide) {
+            local.x *= 1.8f;
+            local.y *= 1.8f;
+            local.z = local.z * 1.8f - 0.1f;
+        }
+    }
+
+    CPed* const driver = vehicle->m_pDriver;
+    RwV3d       rwLocal{ local.x, local.y, local.z };
+    if (RpHAnimHierarchy* const hier = GetAnimHierarchyFromSkinClump(reinterpret_cast<RpClump*>(driver->GetRwObject()))) {
+        if (driver->m_apBones[PED_NODE_RIGHT_HAND]) {
+            const RwInt32 boneIx = RpHAnimIDGetIndex(hier, driver->m_apBones[PED_NODE_RIGHT_HAND]->BoneTag);
+            RwMatrix* const mats = RpHAnimHierarchyGetMatrixArray(hier);
+            RwV3dTransformPoints(&rwLocal, &rwLocal, 1, &mats[boneIx]);
+        }
+    }
+
+    CVector shotOrigin{ rwLocal.x, rwLocal.y, rwLocal.z };
+    shotOrigin += vehicle->m_vecMoveSpeed * CTimer::GetTimeStep();
+
+    const CMatrix& M  = vehicle->GetMatrix();
+    const float    wr = wi->m_fWeaponRange;
+
+    const CVector col0{ M.GetRight().x, M.GetForward().x, M.GetUp().x };
+    const CVector col1{ M.GetRight().y, M.GetForward().y, M.GetUp().y };
+
+    CVector shotEnd;
+    if (leftSide) {
+        shotEnd = shotOrigin - col0 * wr;
+    } else if (rightSide) {
+        shotEnd = shotOrigin + col0 * wr;
+    } else {
+        shotEnd = shotOrigin + col1 * wr;
+    }
+
+    shotEnd.x += (float)(CGeneral::GetRandomNumber() & 0xFF) * 0.01f - 1.28f;
+    shotEnd.y += (float)(CGeneral::GetRandomNumber() & 0xFF) * 0.01f - 1.28f;
+    shotEnd.z += (float)(CGeneral::GetRandomNumber() & 0xFF) * 0.01f - 1.28f;
+
+    DoDriveByAutoAiming(FindPlayerPed(), vehicle, &shotOrigin, &shotEnd, false);
+    FireInstantHitFromCar2(shotOrigin, shotEnd, vehicle, driver);
+    return true;
 }
 
-// 0x73F480
+// 0x73F480 — if LOS hits a vehicle, retarget to driver/passenger head or windshield glass; see `CWeapon_CheckForShootingVehicleOccupant_0x804b18.md`.
 bool CWeapon::CheckForShootingVehicleOccupant(CEntity** pCarEntity, CColPoint* colPoint, eWeaponType weaponType, const CVector& origin, const CVector& target) {
-    return plugin::CallAndReturn<bool, 0x73F480, CEntity**, CColPoint*, eWeaponType, const CVector&, const CVector&>(pCarEntity, colPoint, weaponType, origin, target);
+    (void)weaponType;
+
+    if (!pCarEntity || !*pCarEntity || !colPoint) {
+        return false;
+    }
+
+    CEntity* const entity = *pCarEntity;
+    if (!entity->GetIsTypeVehicle()) {
+        return false;
+    }
+
+    CVehicle* const vehicle = entity->AsVehicle();
+    const CColPoint savedCol = *colPoint;
+
+    float       collisionRatio = 1.0f;
+    const CColLine line(origin, target);
+
+    bool hitOccupant = false;
+
+    auto testHead = [&](CPed* ped) {
+        if (!ped || !ped->bInVehicle) {
+            return;
+        }
+        if (!ped->m_apBones[PED_NODE_HEAD]) {
+            return;
+        }
+
+        RwV3d local{};
+        if (RpHAnimHierarchy* const hier = GetAnimHierarchyFromSkinClump(reinterpret_cast<RpClump*>(ped->GetRwObject()))) {
+            const RwInt32 boneIx = RpHAnimIDGetIndex(hier, ped->m_apBones[PED_NODE_HEAD]->BoneTag);
+            RwMatrix* const mats = RpHAnimHierarchyGetMatrixArray(hier);
+            RwV3dTransformPoints(&local, &local, 1, &mats[boneIx]);
+        }
+
+        const CVector headPos(local.x, local.y, local.z + 0.1f);
+        CColSphere sphere;
+        sphere.Set(0.2f, headPos, SURFACE_DEFAULT, PED_COL_SPHERE_HEAD);
+        if (CCollision::ProcessLineSphere(line, sphere, *colPoint, collisionRatio)) {
+            hitOccupant = true;
+            *pCarEntity = ped;
+        }
+    };
+
+    testHead(vehicle->m_pDriver);
+    for (CPed* passenger : vehicle->GetPassengers()) {
+        testHead(passenger);
+    }
+
+    if (vehicle->IsAutomobile()) {
+        auto* const automobile = reinterpret_cast<CAutomobile*>(vehicle);
+        const CMatrix& M = vehicle->GetMatrix();
+        const CVector  shotDir = target - origin;
+
+        const float row1Dot = M.GetRight().y * shotDir.x + M.GetForward().y * shotDir.y + M.GetUp().y * shotDir.z;
+        const float row2Dot = M.GetRight().z * shotDir.x + M.GetForward().z * shotDir.y + M.GetUp().z * shotDir.z;
+
+        if (row1Dot < 0.f && (row2Dot <= 0.f || automobile->IsOpenTopCar())) {
+            CColModel* const colModel = vehicle->GetColModel();
+            CCollisionData*  cd       = colModel ? colModel->m_pColData : nullptr;
+            if (cd && cd->m_nNumTriangles > 0) {
+                const CMatrix inv = Invert(M);
+                const CColLine osLine(inv.TransformPoint(origin), inv.TransformPoint(target));
+
+                CCollision::CalculateTrianglePlanes(colModel);
+
+                for (uint16 i = 0; i < cd->m_nNumTriangles; i++) {
+                    const CColTriangle& tri = cd->m_pTriangles[i];
+                    if (!g_surfaceInfos.IsGlass((SurfaceId)tri.GetSurfaceType())) {
+                        continue;
+                    }
+                    if (!CCollision::TestLineTriangle(osLine, cd->m_pVertices, tri, cd->m_pTrianglePlanes[i])) {
+                        continue;
+                    }
+
+                    CDamageManager& dmg = automobile->m_damageManager;
+                    if (dmg.ProgressPanelDamage(ePanels::WINDSCREEN_PANEL)) {
+                        if (dmg.GetPanelStatus(ePanels::WINDSCREEN_PANEL) == DAMSTATE_DAMAGED) {
+                            dmg.ProgressPanelDamage(ePanels::WINDSCREEN_PANEL);
+                        }
+                        automobile->SetPanelDamage(ePanels::WINDSCREEN_PANEL, true);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    if (!hitOccupant) {
+        *pCarEntity = vehicle;
+        *colPoint   = savedCol;
+    }
+
+    return hitOccupant;
 }
 
 // 0x73F910

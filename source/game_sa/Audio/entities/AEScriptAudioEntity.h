@@ -9,11 +9,11 @@ class CVector;
 
 struct CAudioLink {
     CVector  m_vPosition;
-    CEntity* m_pEntity;
-    CAESound*m_Sound;
-    int32    m_nAudioEvent;
-    int32    m_nBankId;
-    int32    m_nBankSlotId;
+    CEntity* m_pEntity; // Android DWARF: pAttachedPhysical (mission slot)
+    CAESound*m_Sound;   // Android DWARF: pSound
+    int32    m_nAudioEvent; // Android DWARF: AudioEvent
+    int32    m_nBankId;     // Android DWARF: BankID
+    int32    m_nBankSlotId; // Android DWARF: SoundID (sample index within bank; name kept for layout)
 
     void Init() {
         m_nAudioEvent = -1;
@@ -54,7 +54,7 @@ public:
     void AddAudioEvent(int32);
     CVector* AttachMissionAudioToPhysical(uint8 sampleId, CPhysical* physical);
 
-    void ClearMissionAudio(uint8 id);
+    void ClearMissionAudio(uint8 id); // Android DWARF: ClearMissionAudio(UInt8 Slot)
 
     bool IsMissionAudioSampleFinished(uint8 sampleId);
     int8 GetMissionAudioLoadingStatus(uint8 sampleId);

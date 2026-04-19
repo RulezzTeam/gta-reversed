@@ -50,6 +50,7 @@ enum eCarLock : uint32 {
     CARLOCK_LOCKED,
     CARLOCK_LOCKOUT_PLAYER_ONLY,
     CARLOCK_LOCKED_PLAYER_INSIDE,
+    /// Android DWARF name `CARLOCK_LOCKED_INITIALLY` uses the same numeric index (5) as this PC value.
     CARLOCK_COP_CAR,
     CARLOCK_FORCE_SHUT_DOORS,
     CARLOCK_SKIP_SHUT_DOORS
@@ -564,6 +565,10 @@ public:
     void SetGettingOutFlags(uint8 doorId);
     void ClearGettingInFlags(uint8 doorId);
     void ClearGettingOutFlags(uint8 doorId);
+    /// PC `CVehicle`+0x428 packed light/script byte; garage exit clears bit with mask `0xBF` (see `GetVehicleLightControlByte` in Vehicle.cpp). Android docs reference a different byte offset for similar state.
+    void ClearPackedLightScriptByteForGaragePedExit() noexcept;
+    /// PC `CVehicle`+0x4A8; masked with `0xE7` when a ped exits inside a garage (`CTaskSimpleCarSetPedOut::ProcessPed` / Android `0x710dc4`).
+    void ClearGarageRelatedPackedByteAt0x4A8() noexcept;
     void SetWindowOpenFlag(uint8 doorId);
     void ClearWindowOpenFlag(uint8 doorId);
     bool SetVehicleUpgradeFlags(int32 upgradeModelIndex, int32 mod, int32& resultModelIndex);
@@ -637,6 +642,7 @@ public:
     void UpdateTrailerLink(bool arg0, bool arg1);
     void UpdateTractorLink(bool arg0, bool arg1);
     CEntity* ScanAndMarkTargetForHeatSeekingMissile(CEntity* entity);
+    // Android DWARF / libGTASA symbol: `FireHeatSeekingMissile` (spelling); PC SDK name kept for layout/binary compatibility.
     void FireHeatSeakingMissile(CEntity* targetEntity, eOrdnanceType ordnanceType, bool arg2);
     void PossiblyDropFreeFallBombForPlayer(eOrdnanceType ordnanceType, bool arg1);
     void ProcessSirenAndHorn(bool arg0);

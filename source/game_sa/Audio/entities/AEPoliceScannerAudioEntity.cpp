@@ -3,6 +3,40 @@
 #include "AEPoliceScannerAudioEntity.h"
 
 #include "AEAudioHardware.h"
+#include "AEAudioUtility.h"
+#include "AudioEngine.h"
+#include "Camera.h"
+#include "Enums/eCrimeType.h"
+#include "Ped.h"
+#include "PedIntelligence.h"
+#include "PlayerPed.h"
+#include "TheZones.h"
+#include "Timer.h"
+#include "Vehicle.h"
+#include "Wanted.h"
+#include "World.h"
+
+namespace {
+// PC `gta_sa.exe` .rodata used by `CAEPoliceScannerAudioEntity::AddAudioEvent` (see `FUN_004e71e0` / Android `0x579e68`).
+static inline auto& gnPoliceCrimeInstructions = StaticRef<std::array<int16, 3>>(0x8C8160);
+static inline auto& gnPoliceCrimeNumberLookup = StaticRef<std::array<int16, 32>>(0x8C8168);
+static inline auto& gszPoliceCrimeAreaLabels = StaticRef<std::array<std::array<char, 8>, 194>>(0x8C8198);
+static inline auto& gnPoliceCrimeAreaSound = StaticRef<std::array<int16, 194>>(0x8C87A8);
+static inline auto& gPoliceCrimeAreaScannerByte = StaticRef<std::array<uint8, 194>>(0x8C8930);
+static inline auto& gnPoliceScannerVehAudio = StaticRef<std::array<int16, 64>>(0x8C89F8);
+static inline auto& gPoliceScannerVehMask = StaticRef<std::array<uint8, 64>>(0x8C8A54);
+static inline auto& gnPoliceScannerColour = StaticRef<std::array<int16, 128>>(0x8C8A88);
+
+constexpr uint64 kPoliceScannerVehicleAudioBitset = 0x00373EFB5BBE7FULL;
+
+[[nodiscard]] tScannerSlot PoliceScannerPackSlot(uint16 loWord, uint16 hiWord) {
+    return { static_cast<eSoundBank>(loWord), static_cast<eSoundID>(hiWord) };
+}
+
+[[nodiscard]] tScannerSlot PoliceScannerPackU32(uint32 packed) {
+    return PoliceScannerPackSlot(static_cast<uint16>(packed & 0xFFFFu), static_cast<uint16>(packed >> 16));
+}
+} // namespace
 
 // 0x4E6E00
 CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity() {
@@ -32,9 +66,223 @@ void CAEPoliceScannerAudioEntity::Reset() {
     FinishedPlayingScannerDialogue();
 }
 
-// 0x4E71E0
+// 0x4E71E0 — CAEPoliceScannerAudioEntity_AddAudioEvent_0x579e68 (Android) / FUN_004e71e0 (Win)
 void CAEPoliceScannerAudioEntity::AddAudioEvent(eAudioEvents event, eCrimeType crimeType, const CVector& point) {
-    plugin::CallMethod<0x4E71E0, CAEPoliceScannerAudioEntity*, eAudioEvents, eCrimeType, const CVector&>(this, event, crimeType, point);
+    if (event != AE_CRIME_COMMITTED) {
+        return;
+    }
+    const uint32 ct = static_cast<uint32>(crimeType);
+    if (ct < CRIME_DAMAGED_PED || ct > 22u) {
+        return;
+    }
+
+    const int32 instructionPick = CAEAudioUtility::GetRandomNumberInRange(0, 2);
+    const uint16 uVar2 = static_cast<uint16>(gnPoliceCrimeInstructions[static_cast<size_t>(instructionPick)]);
+    const uint16 uVar3 = static_cast<uint16>(gnPoliceCrimeNumberLookup[ct]);
+
+    CZone* pZone = CTheZones::FindSmallestZoneForPosition(point, true);
+    if (!pZone) {
+        return;
+    }
+
+    int32 zoneIdx = -1;
+    for (int32 z = 0; z < 194; z++) {
+        if (std::memcmp(gszPoliceCrimeAreaLabels[static_cast<size_t>(z)].data(), pZone->m_TextLabel, 8) != 0) {
+            continue;
+        }
+        if (gnPoliceCrimeAreaSound[static_cast<size_t>(z)] < 0) {
+            continue;
+        }
+        zoneIdx = z;
+        break;
+    }
+    if (zoneIdx < 0 || zoneIdx > 0xC1) {
+        return;
+    }
+
+    const uint16 uVar5 = static_cast<uint16>(gnPoliceCrimeAreaSound[static_cast<size_t>(zoneIdx)]);
+
+    uint32 uVar21 = 0xFFFFu;
+    uint32 uVar19 = 0xFFFFu;
+    uint32 uVar23 = 0xFFFFu;
+    uint32 uVar25 = 0u;
+
+    if (gPoliceCrimeAreaScannerByte[static_cast<size_t>(zoneIdx)] == 0) {
+        uVar21 = uVar19 = uVar23 = 0xFFFFu;
+        uVar25 = 0xFFFF0000u;
+    } else {
+        const float py = point.y;
+        const float f30 = static_cast<float>(pZone->m_fX2 - pZone->m_fX1);
+        const float f29 = static_cast<float>(pZone->m_fY2 - pZone->m_fY1);
+        const float f28 = static_cast<float>(pZone->m_fY1) + f29 * 0.5f;
+        const float f29q = f29 * 0.25f;
+        const float f26 = static_cast<float>(pZone->m_fX1) + f30 * 0.5f;
+        const float f30q = f30 * 0.25f;
+
+        bool bNorthSouthUsed = false;
+        if (py <= f29q + f28) {
+            if (py < f28 - f29q) {
+                uVar21 = 3u;
+                bNorthSouthUsed = true;
+                uVar19 = 0x95u;
+            } else {
+                bNorthSouthUsed = false;
+                uVar21 = 0xFFFFu;
+                uVar19 = 0xFFFFu;
+            }
+        } else {
+            uVar21 = 2u;
+            bNorthSouthUsed = true;
+            uVar19 = 0x95u;
+        }
+
+        const float px = point.x;
+        if (px <= f30q + f26) {
+            uVar23 = 0x95u;
+            if (f26 - f30q <= px) {
+                if (bNorthSouthUsed) {
+                    uVar23 = 0xFFFFu;
+                }
+                uVar25 = 0u;
+                if (bNorthSouthUsed) {
+                    uVar25 = 0xFFFF0000u;
+                }
+            } else {
+                uVar25 = 0x40000u;
+            }
+        } else {
+            uVar23 = 0x95u;
+            uVar25 = 0x10000u;
+        }
+    }
+
+    CPlayerPed* pPlayerPed = nullptr;
+    for (int32 pi = 0; pi < 2; pi++) {
+        if (CWanted* w = FindPlayerWanted(pi)) {
+            if (&w->m_PoliceScannerAudio == this) {
+                pPlayerPed = FindPlayerPed(pi);
+            }
+        }
+    }
+
+    tScannerSlot tVar20{ SND_BANK_UNK, static_cast<eSoundID>(-1) };
+    uint32 uVar12 = 0xFFFFu;
+    uint32 uVar15 = 0xFFFF0000u;
+    uint32 uVar22 = 0xFFFFu;
+    uint32 uVar14 = 0xFFFFu;
+    uint32 uVar24 = 0xFFFFu;
+    uint32 uVar17 = 0xFFFF0000u;
+
+    const auto setInactiveLastRow = [&] {
+        tVar20 = { SND_BANK_UNK, static_cast<eSoundID>(-1) };
+        uVar24 = 0xFFFFu;
+        uVar17 = 0xFFFF0000u;
+    };
+
+    enum class PedSlotKind : uint8 { Inactive, Vehicle, OnFoot };
+    PedSlotKind pedKind = PedSlotKind::Inactive;
+
+    if (!pPlayerPed) {
+        setInactiveLastRow();
+    } else if (pPlayerPed->bInVehicle && pPlayerPed->m_pVehicle) {
+        CVehicle* veh = pPlayerPed->m_pVehicle;
+        const auto audioName = static_cast<uint8>(veh->m_vehicleAudio.m_AuSettings.VehicleAudioTypeForName);
+        if (!(audioName < 0x2Eu && audioName != 5u)) {
+            setInactiveLastRow();
+        } else {
+            uint32 uVar15Pack = 0x30000u;
+            if (((((static_cast<uint32>(audioName) | 4u) != 0x1Du) && audioName != 0x1Eu && audioName != 0x25u && audioName != 0x29u) && audioName != 0x22u)) {
+                uVar15Pack = 0x10000u;
+            }
+            if (((kPoliceScannerVehicleAudioBitset >> (static_cast<uint64>(audioName) & 0x3Fu)) & 1u) == 0u) {
+                uVar12 = 0xFFFFu;
+                uVar14 = 0xFFFFu;
+            } else {
+                const int32 remap = veh->GetRemapIndex();
+                if (remap == -1) {
+                    const uint8 b = veh->m_nPrimaryColor;
+                    uVar12 = 0xFFFFu;
+                    if (b == 6u) {
+                        uVar14 = 0xFFFFu;
+                    } else if (b >= 1u && b < 0x7Fu) {
+                        uVar12 = static_cast<uint32>(static_cast<uint16>(gnPoliceScannerColour[b]));
+                        uVar14 = 0x94u;
+                    } else {
+                        uVar14 = 0xFFFFu;
+                    }
+                } else {
+                    uVar14 = 0x94u;
+                    uVar12 = 4u;
+                }
+            }
+            uVar24 = 0x96u;
+            uVar17 = 0x70000u;
+            tVar20 = PoliceScannerPackSlot(
+                static_cast<uint16>(SND_BANK_SCRIPT_SCANNER_VEHICLES),
+                static_cast<uint16>(gnPoliceScannerVehAudio[static_cast<size_t>(audioName)])
+            );
+            uVar22 = 0x96u;
+            uVar15 = uVar15Pack;
+            pedKind = PedSlotKind::Vehicle;
+        }
+    } else {
+        pedKind = PedSlotKind::OnFoot;
+        tVar20 = { static_cast<eSoundBank>(SND_BANK_SCRIPT_SCANNER_INSTRUCTIONS), static_cast<eSoundID>(2) };
+        uVar24 = 0x96u;
+        uVar17 = 0x70000u;
+        if (pPlayerPed->GetIntelligence()->GetTaskSwim() == nullptr) {
+            if (pPlayerPed->GetIntelligence()->GetTaskJetPack() != nullptr) {
+                uVar17 = 0xFFFF0000u;
+                uVar24 = 0xFFFFu;
+                tVar20 = { SND_BANK_UNK, static_cast<eSoundID>(-1) };
+            }
+        }
+    }
+
+    if (pedKind == PedSlotKind::OnFoot) {
+        uVar12 = 0xFFFFu;
+        uVar15 = 0xFFFF0000u;
+        uVar22 = 0xFFFFu;
+        uVar14 = 0xFFFFu;
+    }
+
+    if (s_nScannerPlaybackState != STATE_INITIAL) {
+        return;
+    }
+    if (CTimer::m_snTimeInMilliseconds < s_NextNewScannerDialogueTime) {
+        return;
+    }
+    if (s_bScannerDisabled || TheCamera.m_bWideScreenOn) {
+        return;
+    }
+
+    s_SlotState[2] = static_cast<int16>(static_cast<int16>(uVar21) >> 15);
+    s_SlotState[3] = static_cast<int16>(static_cast<int32>(uVar25) >> 31);
+    if (static_cast<int16>(uVar19) < 0) {
+        s_SlotState[2] = 1;
+    }
+    if (static_cast<int16>(uVar23) < 0) {
+        s_SlotState[3] = 1;
+    }
+    s_pCurrentSlots = s_ScannerSlotFirst;
+    s_nScannerPlaybackState = TWO;
+    s_pPSControlling = this;
+    s_ScannerSlotFirst[0] = PoliceScannerPackU32((static_cast<uint32>(uVar2) << 16) | 0x96u);
+    s_ScannerSlotFirst[1] = PoliceScannerPackU32((static_cast<uint32>(uVar3) << 16) | 0x97u);
+    s_ScannerSlotFirst[2] = PoliceScannerPackU32(uVar19 | (uVar21 << 16));
+    s_ScannerSlotFirst[3] = PoliceScannerPackU32(uVar23 | uVar25);
+    s_ScannerSlotFirst[4] = PoliceScannerPackU32((static_cast<uint32>(uVar5) << 16) | 0x93u);
+    s_ScannerSlotSecond[0] = PoliceScannerPackU32(uVar24 | uVar17);
+    s_ScannerSlotSecond[1] = PoliceScannerPackU32(uVar22 | uVar15);
+    s_ScannerSlotSecond[2] = { SND_BANK_UNK, static_cast<eSoundID>(-1) };
+    s_ScannerSlotSecond[3] = PoliceScannerPackU32(uVar14 | (uVar12 << 16));
+    s_ScannerSlotSecond[4] = tVar20;
+    s_SlotState[0] = static_cast<int16>(static_cast<int16>(uVar2) >> 15);
+    s_SlotState[1] = static_cast<int16>(static_cast<int16>(uVar3) >> 15);
+    s_SlotState[4] = static_cast<int16>(static_cast<int16>(uVar5) >> 15);
+    s_nPlaybackStartTime = CTimer::m_snTimeInMilliseconds + 2000;
+    s_nAbortPlaybackTime = CTimer::m_snTimeInMilliseconds + 5000;
+    s_nSectionPlaying = 0;
 }
 
 // 0x4E6BC0
@@ -233,8 +481,9 @@ void CAEPoliceScannerAudioEntity::PopulateScannerDialogueLists(const tScannerSlo
 // inlined
 // 0x4E6C00
 bool CAEPoliceScannerAudioEntity::CanWePlayNewScannerDialogue() {
-    if (s_nScannerPlaybackState == STATE_INITIAL)
+    if (s_nScannerPlaybackState != STATE_INITIAL) {
         return false;
+    }
 
     if (CTimer::GetTimeInMS() < s_NextNewScannerDialogueTime)
         return false;
@@ -352,9 +601,9 @@ void CAEPoliceScannerAudioEntity::InjectHooks() {
     RH_ScopedInstall(Destructor, 0x4E6E00);
     RH_ScopedInstall(StaticInitialise, 0x5B9C30);
     RH_ScopedInstall(Reset, 0x4E6E90);
-    RH_ScopedInstall(AddAudioEvent, 0x4E71E0, { .reversed = false });
+    RH_ScopedInstall(AddAudioEvent, 0x4E71E0);
     RH_ScopedInstall(PrepSlots, 0x4E6BC0);
-    RH_ScopedInstall(LoadSlots, 0x4E6CD0, { .reversed = false });
+    RH_ScopedInstall(LoadSlots, 0x4E6CD0);
     RH_ScopedInstall(EnableScanner, 0x4E6DB0);
     RH_ScopedInstall(DisableScanner, 0x4E71B0);
     RH_ScopedInstall(StopScanner, 0x4E6DC0);
@@ -364,7 +613,7 @@ void CAEPoliceScannerAudioEntity::InjectHooks() {
     RH_ScopedInstall(CanWePlayNewScannerDialogue, 0x4E6C00);
     RH_ScopedInstall(PlayPoliceScannerDialogue, 0x4E6ED0);
     RH_ScopedVMTInstall(UpdateParameters, 0x4E7590);
-    RH_ScopedInstall(Service, 0x4E7630, { .reversed = false });
+    RH_ScopedInstall(Service, 0x4E7630);
 }
 
 CAEPoliceScannerAudioEntity* CAEPoliceScannerAudioEntity::Constructor() {

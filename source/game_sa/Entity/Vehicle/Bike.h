@@ -153,6 +153,9 @@ public:
     void PlaceOnRoadProperly();
     void GetCorrectedWorldDoorPosition(CVector& out, CVector arg1, CVector arg2);
 
+    /// PC `CVehicle`+0x614 (only used for bikes in `CTaskSimpleCarSetPedOut::ProcessPed`): OR bit `0x10` when driver leaves a nearly stationary bike.
+    void MarkDriveByPedExitedFromNearlyStationaryBike() noexcept;
+
 public: // NOTSA
     [[nodiscard]] bool IsAnyWheelMakingContactWithGround()  const { return std::ranges::any_of(m_aWheelRatios, [](const auto& r) { return r != 1.0F; }); };
     [[nodiscard]] bool IsAnyWheelNotMakingContactWithGround() const { return std::ranges::any_of(m_aWheelRatios, [](const auto& r) { return r == 1.0F; }); };
