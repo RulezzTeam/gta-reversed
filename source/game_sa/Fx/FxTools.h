@@ -8,49 +8,16 @@
 
 extern bool ReadLine(FILESTREAM file, char* pszBuffer, int32 iBufferSize);
 
-namespace traits {
+/** Strips trailing \\n and \\r from a buffer filled by ReadLine (CRLF on Windows). */
+void StripFxLineEndings(char* line);
 
-template <typename type>
-struct fx_field_scanf_format;
+void ReadFieldImpl(FILESTREAM file, float& refValue, const char* fieldName = nullptr);
+void ReadFieldImpl(FILESTREAM file, int32& refValue, const char* fieldName = nullptr);
+void ReadFieldImplCharArray(FILESTREAM file, char* valueBuf, size_t valueBufSize, const char* fieldName = nullptr);
 
-template <>
-struct fx_field_scanf_format<int32> {
-    static inline const char* value() {
-        return "%s %d";
-    }
-
-    static inline size_t num_parts() { return 2; }
-};
-
-template <>
-struct fx_field_scanf_format<float> {
-    static inline const char* value() {
-        return "%s %f";
-    }
-
-    static inline size_t num_parts() { return 2; }
-};
-
-template <int32 size>
-struct fx_field_scanf_format<char[size]> {
-    static inline const char* value() {
-        return "%s %s";
-    }
-
-    static inline size_t num_parts() { return 2; }
-};
-
-} // namespace traits
-
-template <typename Type>
-inline void ReadFieldImpl(FILESTREAM file, Type& refValue, const char* fieldName = nullptr) {
-    char line[256]{}, field[128]{0};
-    ReadLine(file, line, sizeof(line));
-    VERIFY(sscanf(line, traits::fx_field_scanf_format<Type>::value(), field, &refValue) == traits::fx_field_scanf_format<Type>::num_parts());
-
-    if (fieldName != nullptr && strcmp(field, fieldName) != 0) {
-        NOTSA_UNREACHABLE("Fx Project field mismatch!\nExpected:\t{}\nGot:\t{}", fieldName, field);
-    }
+template <size_t N>
+inline void ReadFieldImpl(FILESTREAM file, char (&refValue)[N], const char* fieldName = nullptr) {
+    ReadFieldImplCharArray(file, refValue, N, fieldName);
 }
 
 template <typename Type>
@@ -58,16 +25,32 @@ Type ReadField(FILESTREAM file, const char* fieldName = nullptr);
 
 template <typename Type>
 Type ReadField(FILESTREAM file, const char* fieldName) {
-    Type value;
+    Type value{};
     ReadFieldImpl(file, value, fieldName);
     return value;
 }
 
 template <>
 inline void ReadField<void>(FILESTREAM file, const char* fieldName) {
-    char line[256], field[128];
-    ReadLine(file, line, sizeof(line));
-    RET_IGNORED(sscanf(line, "%s", field) == 1);
+    char line[512]{};
+    if (!ReadLine(file, line, sizeof(line))) {
+        VERIFY(false);
+        return;
+    }
+    StripFxLineEndings(line);
+
+    if (!fieldName) {
+        return;
+    }
+
+    char token[256]{};
+    if (sscanf(line, "%255s", token) != 1) {
+        VERIFY(false);
+        return;
+    }
+    if (strcmp(token, fieldName) != 0) {
+        NOTSA_UNREACHABLE("Fx Project field mismatch (void/skip)!\nExpected:\t{}\nGot:\t{}\nLine:\t{}", fieldName, token, line);
+    }
 }
 
 template <>

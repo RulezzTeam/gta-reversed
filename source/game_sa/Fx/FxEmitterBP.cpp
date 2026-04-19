@@ -279,17 +279,22 @@ FxPrim_c* FxEmitterBP_c::CreateInstance() {
 
 // 0x4A2BC0
 
-
+// Какая-то хуйня с m_Particles.RemoveItem (или гонка или два разных экземпляра)
 void FxEmitterBP_c::Update(float deltaTime) {
     for (auto it = m_Particles.GetHead(); it; it = m_Particles.GetNext(it)) {
-        if (it->m_System->m_nKillStatus == eFxSystemKillStatus::FX_3) {
-            it->m_System->m_nKillStatus = eFxSystemKillStatus::FX_KILLED;
-        }
+        if (it->m_System) {
+            if (it->m_System->m_nKillStatus == eFxSystemKillStatus::FX_3) {
+                it->m_System->m_nKillStatus = eFxSystemKillStatus::FX_KILLED;
+            }
 
-        // wrong casts or smth
-        if (it->m_System->m_nPlayStatus != eFxSystemPlayStatus::T2 && UpdateParticle(deltaTime, reinterpret_cast<FxEmitterPrt_c*>(it))) {
-            m_Particles.RemoveItem(it);
-            g_fxMan.ReturnParticle(reinterpret_cast<FxEmitterPrt_c*>(it));
+            // wrong casts or smth
+            if (it->m_System->m_nPlayStatus != eFxSystemPlayStatus::T2 && UpdateParticle(deltaTime, reinterpret_cast<FxEmitterPrt_c*>(it))) {
+                if (!m_Particles.IsEmpty()) {
+                    m_Particles.RemoveItem(it);
+
+                    g_fxMan.ReturnParticle(reinterpret_cast<FxEmitterPrt_c*>(it));
+                }
+            }
         }
     }
 }
