@@ -10,6 +10,10 @@
 #include "Particle.h"
 #include "FxTools.h"
 
+#ifdef _DEBUG
+#include "app_debug.h"
+#endif
+
 #include "Camera.h"
 #include "Fx.h"
 #include "FxManager.h"
@@ -278,23 +282,29 @@ FxPrim_c* FxEmitterBP_c::CreateInstance() {
 }
 
 // 0x4A2BC0
-
-// Какая-то хуйня с m_Particles.RemoveItem (или гонка или два разных экземпляра)
+// `m_Particles` lives on the prim blueprint and is shared by every FxSystem_c using this prim; particles are
+// tagged by `Particle_c::m_System`. After `ReturnParticle`, `cur`'s list links are repurposed for the free pool —
+// never advance the emitter list using `GetNext` on a pointer after `RemoveItem` + `ReturnParticle` on it.
 void FxEmitterBP_c::Update(float deltaTime) {
-    for (auto it = m_Particles.GetHead(); it; it = m_Particles.GetNext(it)) {
-        if (it->m_System) {
-            if (it->m_System->m_nKillStatus == eFxSystemKillStatus::FX_3) {
-                it->m_System->m_nKillStatus = eFxSystemKillStatus::FX_KILLED;
-            }
+    for (Particle_c* it = m_Particles.GetHead(); it;) {
+        Particle_c* const cur = it;
+        it = m_Particles.GetNext(it);
 
-            // wrong casts or smth
-            if (it->m_System->m_nPlayStatus != eFxSystemPlayStatus::T2 && UpdateParticle(deltaTime, reinterpret_cast<FxEmitterPrt_c*>(it))) {
-                if (!m_Particles.IsEmpty()) {
-                    m_Particles.RemoveItem(it);
+        if (!cur->m_System) {
+#ifdef _DEBUG
+            NOTSA_LOG_ERR("FxEmitterBP_c::Update: particle {:p} in m_Particles has null m_System", static_cast<void*>(cur));
+#endif
+            continue;
+        }
 
-                    g_fxMan.ReturnParticle(reinterpret_cast<FxEmitterPrt_c*>(it));
-                }
-            }
+        if (cur->m_System->m_nKillStatus == eFxSystemKillStatus::FX_3) {
+            cur->m_System->m_nKillStatus = eFxSystemKillStatus::FX_KILLED;
+        }
+
+        auto* const emitterPrt = reinterpret_cast<FxEmitterPrt_c*>(cur);
+        if (cur->m_System->m_nPlayStatus != eFxSystemPlayStatus::T2 && UpdateParticle(deltaTime, emitterPrt)) {
+            m_Particles.RemoveItem(cur);
+            g_fxMan.ReturnParticle(emitterPrt);
         }
     }
 }
@@ -494,10 +504,13 @@ void FxEmitterBP_c::Render(RwCamera* camera, uint32 txdHashKey, float brightness
 
 // 0x4A2510
 bool FxEmitterBP_c::FreePrtFromPrim(FxSystem_c* system) {
-    for (auto* p = m_Particles.GetHead(); p; p = m_Particles.GetNext(p)) {
-        if (p->m_System == system) {
-            m_Particles.RemoveItem(p);
-            g_fxMan.ReturnParticle(static_cast<FxEmitterPrt_c*>(p));
+    for (Particle_c* it = m_Particles.GetHead(); it;) {
+        Particle_c* const cur = it;
+        it = m_Particles.GetNext(it);
+
+        if (cur->m_System == system) {
+            m_Particles.RemoveItem(cur);
+            g_fxMan.ReturnParticle(static_cast<FxEmitterPrt_c*>(cur));
             return true;
         }
     }
