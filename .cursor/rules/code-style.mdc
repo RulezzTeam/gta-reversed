@@ -1,0 +1,229 @@
+---
+name: code-style
+description: Project code style conventions — naming (m_/g_/s_/ms_), formatting, indentation, type aliases, header layout, helpers, comment policy. Companion summary of docs/CodingGuidelines.md.
+---
+
+# Code Style
+
+This rule summarizes the project's code style for quick reference. The full normative document is `docs/CodingGuidelines.md` — consult it for edge cases.
+
+## 1. Formatting
+
+- **Indentation**: 4 spaces. No tabs.
+- **Line endings**: LF.
+- **Braces**: opening brace on the same line as the statement.
+- **Line length**: prefer under 120 columns; not strict.
+- **One declaration per line**.
+
+## 2. Naming Conventions
+
+| Construct | Convention | Example |
+| --------- | ---------- | ------- |
+| Variable (local, parameter) | `camelCase` | `int32 currentSpeed;` |
+| Type (class, struct, enum, alias) | `PascalCase` | `class CHeli`, `using PedId = uint32;` |
+| Class / struct member function | `CamelCase` | `void UpdateState();` |
+| Class non-static member variable | `m_<CamelCase>` | `m_PlayerHealth`, `m_pCurrZone` |
+| Class static member variable | `ms_<CamelCase>` | `ms_TotalFoos` |
+| Global variable (header-defined) | `g_<CamelCase>` | `g_InlineGlobalCounter` |
+| File-static variable | `s_<CamelCase>` | `s_StaticCounter` |
+| Constant (`constexpr`) | `UPPER_SNAKE_CASE` | `MAX_PEDS`, `VEHICLE_FLAG_PLAYER` |
+| Enum (legacy `enum`) | `e<PascalCase>` for the type, `UPPER_SNAKE_CASE` enumerators | `enum eVehicleType { VEHICLE_AUTOMOBILE };` |
+| Enum (`enum class`, new) | `e<PascalCase>` for the type, `PascalCase` enumerators | `enum class eVehicleSubType { Automobile };` |
+| Macro | `UPPER_SNAKE_CASE` (avoid macros — prefer `constexpr`) | rare |
+
+**No Hungarian notation** on the type. `m_iPlayerHealth` is bad; `m_PlayerHealth` is good. The exception is the project's existing `m_p<Name>` for pointer members (legacy convention) — preserve it.
+
+## 3. Pointer / Reference Style
+
+- Place `*`/`&` next to the type: `T* p`, `T& r`.
+- `const T*` for read-only pointer-to-const; `T* const` for const pointer.
+- Prefer references over pointers for non-null parameters.
+- For nullable parameters, `T*` with documentation.
+
+## 4. `auto` Usage
+
+- In function bodies — when the type is obvious from the right-hand side.
+- In structured bindings: `auto [a, b] = pair;`.
+- In range-for: `for (const auto& item : container)`.
+- **Avoid** in trivial scalar locals (`int32 i = 0;` over `auto i = 0;`).
+- **Avoid** in public API signatures (use explicit return type).
+
+## 5. `using` over `typedef`
+
+```cpp
+// BAD
+typedef std::map<int32, CPed*> PedMap;
+
+// GOOD
+using PedMap = std::map<int32, CPed*>;
+```
+
+## 6. Const-Correctness
+
+- Mark member functions `const` when they don't mutate state.
+- Pass non-trivial types as `const T&` when read-only.
+- Return `const T&` for shared/owned data; `T` for new/computed values.
+- Use `[[nodiscard]]` on functions whose return value matters.
+
+## 7. Range-Based For
+
+```cpp
+// GOOD
+for (auto& element : array) {
+    Process(element);
+}
+
+// BAD
+for (int i = 0; i < std::size(array); i++) {
+    Process(array[i]);
+}
+```
+
+For dynamic counts with fixed-size arrays:
+
+```cpp
+// GOOD
+for (auto& thing : std::span{m_things, m_numThings}) { /* ... */ }
+// or
+for (auto& thing : m_things | rngv::take(m_numThings)) { /* ... */ }
+```
+
+Index + element via C++23 enumerate:
+
+```cpp
+for (auto [i, e] : rngv::enumerate(array)) {
+    Log("Item {}: {}", i, e);
+}
+```
+
+## 8. Ranges Aliases
+
+The project uses these namespace aliases (set up in a project header):
+
+```cpp
+namespace rng  = std::ranges;
+namespace rngv = std::ranges::views;
+```
+
+Use `rng::` and `rngv::` instead of `std::ranges::` / `std::views::` for brevity.
+
+## 9. Headers
+
+- `#pragma once` at top of every header.
+- Include order: `<system>` headers → project headers (`"Path/To/Header.h"`) → siblings.
+- Within each group, alphabetical.
+- Forward-declare classes referenced only via pointer/reference.
+- Use `inline` / `constexpr` where appropriate for header-defined entities.
+
+```cpp
+#pragma once
+
+#include <array>
+#include <optional>
+#include <span>
+
+#include "Core/Vector.h"
+#include "Entity/Entity.h"
+#include "Enums/eVehicleType.h"
+
+class CWorld;
+class CPlayerPed;
+
+class CHeli : public CAutomobile {
+    // ...
+};
+```
+
+## 10. Float Literals
+
+```cpp
+float speed = 1.5f;   // GOOD — 'f' suffix
+float speed = 1.5;    // BAD — double literal, implicit narrowing
+```
+
+## 11. Fixed-Width Integer Types
+
+Always use:
+- `int8`, `int16`, `int32`, `int64`.
+- `uint8`, `uint16`, `uint32`, `uint64`.
+- `size_t` for sizes/counts.
+
+Never use:
+- `char`, `short`, `int`, `long`, `long long` (raw).
+- `DWORD`, `WORD`, `BYTE`, `BOOL` (Win32 types — only in Win32-exclusive code).
+
+For array sizes / loop counts, prefer unsigned (`uint32`, `size_t`) over signed.
+
+## 12. SA Types over RW Types
+
+Prefer:
+- `CVector` over `RwV3d`.
+- `CRGBA` over `RwRGBA`.
+- `CMatrix` over `RwMatrix` (except where the API demands `RwMatrix*`).
+- `CRect` over `RwRect`.
+
+## 13. `StaticRef<T>(addr)` for Globals
+
+```cpp
+class CTimer {
+public:
+    static inline auto& ms_TimeInMs = StaticRef<uint32>(0xB7CB84);
+};
+```
+
+This anchors the variable to a fixed game address while keeping a typed C++ name. See `.cursor/rules/memory-references.mdc`.
+
+## 14. Getters / Setters
+
+Prefer getter/setter methods over raw public members when the member needs validation, conversion, or future-proofing. For trivial POD-like getters, mark `[[nodiscard]]`, `const`, `noexcept`.
+
+## 15. Helper Functions
+
+- File-local helpers in `.cpp`: `static`.
+- File-local helpers in headers: prefer `inline` or `constexpr`.
+- Mark helpers added by the project (not in original SA) with `// NOTSA` comment.
+- Cross-cutting helpers go to `source/game_sa/extensions/`.
+
+## 16. Comments
+
+Default: **no comment**. Code should explain itself through names and structure.
+
+Add a comment only when:
+- A non-obvious invariant or hidden constraint exists.
+- A workaround for a specific bug (link the bug ID).
+- A surprising behavior that a reader would otherwise question.
+
+**Never** write what the code does — names already do that. **Never** reference the current task or PR — those rot.
+
+Bugfix comments use the project's `notsa::bugfixes` framework. See `reversiblebugfixes/Bugs.hpp`.
+
+For a field whose original-game name differs from the Android symbol name, add:
+```cpp
+int32 m_NumOther_Cars; // libGTASA: numOtherCars
+```
+
+## 17. `assert` vs Early Return
+
+- **`assert(condition)`** — for invariants that *must* hold in correct execution.
+- **Early return** — for expected error conditions (user input out of range, missing file).
+- Do **not** silently early-return when an invariant is violated — `assert` instead.
+
+## 18. GXT Strings
+
+GXT (game text) strings have a custom encoding. Use:
+- `AsciiToGxtChar`, `GxtCharToUTF8` for safe conversions.
+- `AsciiFromGxtChar` (or `""_gxt` literal) for explicit ASCII → GXT.
+- Read `docs/CodingGuidelines.md` "Handling translated (GXT) text" for full rules.
+
+## 19. Testing
+
+- For UI/frontend changes, start the dev game and verify in-engine.
+- Test golden paths and edge cases.
+- Use the debug menu (F7) for quick checks.
+
+## 20. See Also
+
+- `docs/CodingGuidelines.md` — full normative style document.
+- `.cursor/rules/modern-cpp.mdc` — modern C++23 requirements.
+- `.cursor/rules/std-library-usage.mdc` — standard library catalog.
+- `.cursor/rules/reverse.mdc` — reverse-engineering rules.

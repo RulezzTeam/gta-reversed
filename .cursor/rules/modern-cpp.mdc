@@ -1,0 +1,240 @@
+---
+name: modern-cpp
+description: Mandatory modern C++23 requirements when restoring or writing new code — strong typing, RAII, const correctness, enum class, constexpr, structured bindings, forbidden legacy patterns. Layout-bound code is exempt where noted.
+---
+
+# Modern C++23 Requirements
+
+This project targets **C++23** on MSVC (Win32 Debug). New code must use modern C++ facilities; legacy patterns are forbidden unless required for binary-layout compatibility.
+
+## 1. Target Standard
+
+- **Language**: C++23.
+- **Compiler**: MSVC (`/std:c++latest` or `/std:c++23`).
+- **Platform**: Win32 (x86, 32-bit).
+- **Build**: CMake, Debug configuration.
+
+Use the newest available facility from the highest standard the compiler supports. Fall back to C++20/17 forms only when the C++23 feature is not yet implemented in the current MSVC version.
+
+## 2. Mandatory Modern Features
+
+### 2.1 `enum class` over plain `enum` (for new enums only)
+
+```cpp
+// New enum — REQUIRED
+enum class eVehicleSubType : uint8 {
+    Automobile = 0,
+    Bike       = 1,
+    Heli       = 2,
+    Plane      = 3,
+    COUNT
+};
+```
+
+- Always specify the underlying type (`: uint8`, `: int32`, etc.).
+- Provide a `COUNT` sentinel for iteration / array sizing where appropriate.
+- Use `PascalCase` for enumerators, prefixed `e<Name>` for the enum type.
+
+**Existing C-style enums in the project** (those used as `int32` in memory references, hook signatures, or save-game formats) **must not be converted** — doing so breaks ABI. Only new enums use `enum class`.
+
+For bitmask enums, see `docs/recovery/examples/example-enum-to-enum-class.md` for the operator-overload pattern.
+
+### 2.2 `constexpr` / `consteval` / `constinit` over `#define`
+
+```cpp
+// BAD
+#define MAX_PEDS 140
+#define VEHICLE_FLAG_PLAYER 0x4
+
+// GOOD
+constexpr uint32 MAX_PEDS = 140;
+constexpr uint32 VEHICLE_FLAG_PLAYER = 0x4u;
+```
+
+Compile-time lookup tables — use `constexpr std::array`:
+
+```cpp
+constexpr std::array<std::string_view, eWeaponType::COUNT> WEAPON_NAMES = {
+    "Fist", "BrassKnuckles", "GolfClub", /* ... */
+};
+
+[[nodiscard]] constexpr std::string_view GetWeaponName(eWeaponType id) noexcept {
+    return WEAPON_NAMES[std::to_underlying(id)];
+}
+```
+
+### 2.3 `const` correctness
+
+- Methods that do not mutate state → `const`.
+- Pointer/reference parameters that are read-only → `const T*` / `const T&`.
+- Return immutable references where the lifetime allows: `[[nodiscard]] const T& Get() const noexcept;`.
+- Prefer east-const where the file's style permits: `T const& x` is equivalent to `const T& x`.
+
+### 2.4 Strong typing
+
+Avoid passing raw `int32` for IDs, handles, addresses. Wrap or alias:
+
+```cpp
+// Weak — easy to mix up
+void DamagePed(int32 pedId, int32 amount);
+
+// Strong
+using PedId = uint32; // simple alias if mixing isn't a worry
+
+// Stronger
+struct PedHandle { uint32 value; };
+void DamagePed(PedHandle id, int32 amount);
+```
+
+For layout-bound structs, use the original type (often `int32`) and document with a `using` alias in the public API.
+
+### 2.5 `[[nodiscard]]`
+
+Apply `[[nodiscard]]` to every function/method that returns a value the caller is expected to consume:
+
+```cpp
+[[nodiscard]] std::optional<CVehicle*> FindNearestVehicle() const noexcept;
+[[nodiscard]] bool IsAlive() const noexcept;
+[[nodiscard]] float DistanceTo(const CVector& other) const noexcept;
+```
+
+Skip on functions whose return is a side helper (rare).
+
+### 2.6 `auto`
+
+- In function bodies: use `auto` when the RHS makes the type obvious. Avoid for trivial scalars (`auto i = 0;` is worse than `int32 i = 0;`).
+- In public API signatures: write explicit types — `auto`-returning APIs are harder to read.
+- Use `auto*` for pointers, `auto&` for references, `const auto&` for read-only loops.
+
+### 2.7 `if constexpr` over SFINAE / preprocessor
+
+```cpp
+template<class T>
+void Process(T& obj) {
+    if constexpr (std::derived_from<T, CEntity>) {
+        obj.UpdateAsEntity();
+    } else {
+        obj.UpdateGeneric();
+    }
+}
+```
+
+### 2.8 Structured bindings
+
+```cpp
+auto [pos, normal, distance] = collisionResult;
+for (auto& [key, value] : m_map) { /* ... */ }
+for (auto [i, item] : rngv::enumerate(items)) { /* ... */ }
+```
+
+### 2.9 `noexcept` where applicable
+
+Mark functions `noexcept` when they cannot throw — the compiler optimizes better, and callers can rely on it for `std::move`-friendliness. All hook handlers must be `noexcept` (the game ABI does not expect exceptions).
+
+## 3. Forbidden Legacy Patterns
+
+| Forbidden | Use instead |
+| --------- | ----------- |
+| `#define CONST 5` | `constexpr int32 CONST = 5;` |
+| `#define MACRO(x) ((x)*2)` | `constexpr auto Macro(int32 x) noexcept { return x * 2; }` |
+| `NULL` | `nullptr` |
+| C-style cast `(T)expr` | `static_cast`, `reinterpret_cast`, `const_cast`, `dynamic_cast`, `std::bit_cast` |
+| `printf("%d", x)` | `std::format("{}", x)`, `std::print("{}", x)` |
+| `strcmp(a, b) == 0` | `std::string_view{a} == std::string_view{b}` |
+| `goto label` | Restructure with loops / early returns / lambdas |
+| `setjmp`/`longjmp` | Exceptions (rarely needed; usually neither belongs in restored code) |
+| Raw `new T(...)` for owned resource | `std::make_unique<T>(...)` |
+| Raw `delete` | RAII — let smart pointers destroy |
+| `typedef T MyType;` | `using MyType = T;` |
+| Function pointer member `void (*cb)(int)` for callbacks | `std::function<void(int)>` or `std::move_only_function` |
+| `union` for type-punning | `std::bit_cast<T>(value)` (or `memcpy` for non-POD) |
+| `extern "C"` raw functions for callbacks | `std::function` with capture |
+
+**Exception**: `*(T*)0xADDR` for memory references is allowed — there is no other way to bind to a fixed address. See `.cursor/rules/memory-references.mdc`.
+
+**Exception**: `union { uint32 raw; struct { uint32 bit:1; ... }; };` for bit-flag naming is allowed and encouraged. This is not type-punning; it is layout-aliased naming.
+
+## 4. Use the Standard Library — Don't Reinvent
+
+**Strict rule**: if the C++ standard library has a facility for what you're doing, use it. Do not write your own:
+
+- Linked lists → `std::list`, `std::forward_list`.
+- Hash maps → `std::unordered_map`, `std::unordered_set`.
+- Ordered maps → `std::map`, `std::set`, `std::flat_map` (C++23).
+- Stacks/queues → `std::stack`, `std::queue`, `std::priority_queue`.
+- Fixed arrays → `std::array`.
+- Dynamic arrays → `std::vector`.
+- Strings → `std::string`, `std::string_view`.
+- Optional → `std::optional`.
+- Either-of-two → `std::variant`, `std::expected`.
+- Type-erased callable → `std::function`, `std::move_only_function`.
+- Sorting/searching/transforming → `std::ranges::*` (sort, find, transform, copy, accumulate, reduce, etc.).
+- Smart pointers → `std::unique_ptr`, `std::shared_ptr`, `std::weak_ptr`.
+- Threads → `std::jthread`, `std::atomic`, `std::mutex`, `std::semaphore`, `std::latch`, `std::barrier`.
+- Time → `std::chrono`.
+- Random → `std::mt19937` (project's `CRandom` may be required for determinism — use it when the game's behavior must match).
+- Formatting → `std::format`, `std::print`.
+- Numeric parsing → `std::from_chars`, `std::to_chars`.
+- Bit ops → `std::popcount`, `std::countl_zero`, `std::bit_width`, `std::has_single_bit`.
+- Hashing → `std::hash` specializations.
+
+**Exception**: the project has its own `CVector`, `CMatrix`, `CRGBA`, `CPool<T>`, and similar fixed-layout game types. Use those — they are part of the binary ABI.
+
+For the complete catalog, see `.cursor/rules/std-library-usage.mdc`.
+
+## 5. Fixed-Width Integer Types
+
+Always use fixed-width types from the project's typedef header (or `<cstdint>`):
+
+- `int8`, `int16`, `int32`, `int64`.
+- `uint8`, `uint16`, `uint32`, `uint64`.
+- `size_t` for sizes/counts (unsigned, platform-width).
+- `ptrdiff_t` for pointer differences.
+
+Never use:
+- Raw `char`, `short`, `int`, `long`, `long long` (except for literal `char` text).
+- Win32 `DWORD`, `WORD`, `BYTE`, `BOOL` (except in Win32-exclusive code).
+- `unsigned`/`signed` prefixes on raw types.
+
+## 6. Contracts and Assertions
+
+- **`assert(condition)`** — for invariants that must hold in a correct run.
+- **Early return** — only for genuinely expected error conditions (file not found at user-supplied path, out-of-range when caller supplies external input).
+- **`std::source_location::current()`** — for logging "where did this fire" without `__FILE__`/`__LINE__` macros.
+- **`<stacktrace>` (C++23)** — for capturing call stacks at critical errors.
+
+Do not silently early-return for impossible conditions. Use `assert` and let the assertion failure surface the bug.
+
+## 7. Lifetime and Ownership
+
+- **Owned heap resource** → `std::unique_ptr<T>` (move-only).
+- **Shared ownership (rare in this codebase)** → `std::shared_ptr<T>`.
+- **Non-owning view** → raw pointer `T*` (may be null), reference `T&` (non-null), `std::span<T>` (range).
+- **Optional non-owning** → `std::optional<T*>` or `T*` with `// nullable` comment.
+
+Existing class members that own raw pointers and manage them in destructor — leave alone if part of binary layout. New members: use `std::unique_ptr`.
+
+## 8. Working with Layout-Bound Code
+
+When modernizing code that touches binary-layout structures:
+
+- Do **not** change member types, order, or count.
+- Do **not** add virtual methods to non-virtual classes.
+- Do **not** replace raw `T[N]` arrays inside layout-bound classes with `std::array` unless `static_assert(sizeof(...))` confirms identical layout — and even then, prefer raw arrays inside the class with `std::span` accessors on the public API.
+- **Method bodies** are free to modernize: local variables, loops, helpers — anything that doesn't change the class definition or memory references.
+
+## 9. Header Discipline
+
+- `#pragma once` at top of every header.
+- Includes ordered: `<system>` (`<algorithm>`, `<vector>`, ...) → project (`"Core/Vector.h"`, ...) → siblings.
+- Forward declarations for pointer/reference members where possible.
+- `inline` / `constexpr` definitions visible in the header; out-of-line in `.cpp` for non-trivial bodies.
+
+## 10. See Also
+
+- `.cursor/rules/std-library-usage.mdc` — full catalog of standard library facilities and when to use each.
+- `.cursor/rules/code-style.mdc` — naming, formatting, project conventions.
+- `.cursor/rules/class-layout.mdc` — what cannot be changed in layout-bound types.
+- `docs/recovery/cpp-modernization-guide.md` — before/after patterns for porting legacy code.
+- `docs/recovery/std-library-cheatsheet.md` — quick-reference for "what to use for X".
+- `docs/CodingGuidelines.md` — project naming and stylistic conventions.

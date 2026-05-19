@@ -1,0 +1,167 @@
+---
+name: memory-references
+description: Rules for restoring memory references (globals/statics anchored to fixed game addresses), including type recovery, naming, includes, and binary-layout preservation.
+---
+
+# Memory References
+
+Memory references are class/global static fields that bind a typed C++ name to a fixed address inside the original game binary. They are critical for hook-based code injection — every read/write must hit the same physical address as the original game.
+
+## 1. What a Memory Reference Looks Like
+
+Two equivalent forms appear in the codebase:
+
+```cpp
+// Form A — raw cast (legacy, common in older recovered classes)
+static inline float& m_NumOther_Cars = *(float*)0xC0BC30;
+static inline CZone*& m_pCurrZone   = *(CZone**)0xC0BC64;
+static inline bool& m_bCurrentZoneIsGangArea = *(bool*)0xC0BC5C;
+
+// Form B — StaticRef wrapper (preferred per CodingGuidelines.md)
+static inline auto& m_NumOther_Cars = StaticRef<float>(0xC0BC30);
+static inline auto& m_pCurrZone     = StaticRef<CZone*>(0xC0BC64);
+```
+
+Arrays — both single and multi-dimensional — appear too:
+
+```cpp
+// Single-dimension array
+static inline CVehicle* (&m_apActivePool)[140] = *(CVehicle*(*)[140])0xB74494;
+
+// Multi-dimensional array (CPopCycle::m_nPercTypeGroup)
+static inline uint8 (&m_nPercTypeGroup)[12][2][20][18] =
+    *(uint8(*)[12][2][20][18])0xC0BC78;
+```
+
+## 2. Why the Layout Must Be Preserved
+
+The project hooks compiled code into the original `gta_sa.exe` at runtime via fixed addresses. Globals at `0xC0BC30` must still occupy `0xC0BC30` and have the same width/alignment as the original. Any of these break the build:
+
+- Replacing `static inline float& var = *(float*)0xC0BC30;` with `static inline float var = 0.0f;` (local copy — loses the bind).
+- Changing the type width (`float` → `double` doubles the size).
+- Changing the array dimensions (`uint8[12][2][20][18]` → `std::array<...>` may have different alignment).
+- Moving the declaration to a different class (the address itself doesn't move, but `static inline` may produce a duplicate symbol that the linker rejects).
+
+## 3. Preferred Form: `StaticRef<T>(addr)`
+
+`StaticRef<T>(0xADDR)` is the project helper (see `docs/CodingGuidelines.md`). It encapsulates the cast and gives the linker a single anchor.
+
+```cpp
+// In header
+class CPopCycle {
+public:
+    static inline auto& m_NumOther_Cars = StaticRef<float>(0xC0BC30);
+    static inline auto& m_pCurrZone     = StaticRef<CZone*>(0xC0BC64);
+};
+```
+
+When introducing a **new** memory reference, prefer `StaticRef`. When editing an existing file that uses raw casts, **match the file's style** for consistency — do not mix forms unless converting the whole file in one commit.
+
+## 4. Multi-dimensional Arrays
+
+`std::array<std::array<...>>` is **not** layout-equivalent to a raw `T[N][M]` C-array in all cases — `std::array` has implementation-defined padding and is not guaranteed to be a transparent wrapper at all nesting levels. For memory references, **use raw arrays**:
+
+```cpp
+// Correct — layout-equivalent to original
+static inline uint8 (&m_nPercTypeGroup)[12][2][20][18] =
+    *(uint8(*)[12][2][20][18])0xC0BC78;
+```
+
+For a modern accessor on top of the raw array, expose a `std::mdspan` view:
+
+```cpp
+using TypeGroupExtents = std::extents<size_t, 12, 2, 20, 18>;
+using TypeGroupView    = std::mdspan<uint8, TypeGroupExtents>;
+
+[[nodiscard]] static TypeGroupView GetTypeGroupView() noexcept {
+    return TypeGroupView{ &m_nPercTypeGroup[0][0][0][0] };
+}
+```
+
+The raw array stays in the header (binary-bound); callers can use the mdspan view (`view[hour, weekday, type, group]`) for safety.
+
+## 5. Resolution Algorithm — From Address to Real Name and Type
+
+Given an address like `0xC0BC30`:
+
+1. **Search Android global variables**:
+   - Open `libGTASA/global_variables/` (browse index or grep).
+   - Match by the Android address or by name if you already have a hint.
+   - Read the DWARF type and symbol name.
+
+2. **Cross-check via call sites**:
+   - In `libGTASA/functions/`, grep `code.c` files for the address.
+   - The surrounding decompiled C reveals usage (read/write, width, type).
+
+3. **Confirm type in `libGTASA/types_*`**:
+   - For structs/unions/enums referenced by the global, open `libGTASA/types_structs/<TypeName>.md` or `libGTASA/types_enums/<EnumName>.md`.
+   - Verify field offsets and `sizeof` match the original Windows layout.
+
+4. **Cross-check Windows**:
+   - In `reversed/gta_sa_exe/functions/`, find a function known to use this address; open `code.c` and validate the access width.
+   - In `reversed/gta_sa_exe/types/`, look for type definitions if the global is a structure.
+
+5. **Required includes**:
+   - For every type appearing in a memory reference declaration in the header, the header must `#include` the type's defining header (or forward-declare for pointers).
+   - Example: `static inline CZone*& m_pCurrZone = *(CZone**)0xC0BC64;` requires either `#include "Zone.h"` or a forward declaration `class CZone;` at top of the file.
+
+## 6. Type Restoration Rules
+
+- **Allowed substitutions** (same size, no UB):
+  - `int32` ↔ `float` (both 4 bytes; choose what matches semantic use).
+  - `uint32` ↔ pointer-to-anything (both 4 bytes on Win32).
+  - `uint8` ↔ `bool` (both 1 byte; prefer `bool` for boolean semantics).
+- **Forbidden substitutions** (different size — breaks layout):
+  - `int32` → `int16`/`int64`.
+  - `float` → `double`.
+  - Pointer → non-pointer of different width.
+- When in doubt, check `sizeof` in both Windows and Android decompiled code.
+
+## 7. Name Restoration Rules
+
+- **Existing names**: do not rename. If the project already calls a field `m_NumOther_Cars`, keep that. If the Android symbol is `numOtherCars`, add a comment: `// libGTASA: numOtherCars`.
+- **Unknown / `field_XXX` fields**: when Android exposes a real name, you may replace `field_C0BC30` → `m_NumOther_Cars`.
+- Capitalization is preserved as-is — do not "fix" PascalCase to camelCase or vice versa.
+
+## 8. Replacing Old Memory References in `.cpp` Files
+
+After upgrading a memory reference in the header, scan all `.cpp` files that previously used the raw cast directly:
+
+```cpp
+// Old usage scattered in .cpp files:
+auto val = *(float*)0xC0BC30;
+
+// New usage:
+auto val = CPopCycle::m_NumOther_Cars;
+```
+
+Use `Grep` to find all occurrences:
+```
+Grep -r '\*\(float\*\)0xC0BC30' source/
+```
+
+Replace each call site with the named accessor. Do not leave both forms in the codebase.
+
+## 9. CMake / Includes
+
+When you introduce new memory references that involve types not previously included by the header:
+
+1. Add `#include "Path/To/Header.h"` at the top of the header (after `<system>` includes, in alphabetical order per project style).
+2. If a new source file is added (e.g. a separated `.cpp` for the class), update `CMakeLists.txt` to include it in the `gta_reversed` library target.
+3. No CMake changes are typically needed when only modifying existing files.
+
+## 10. Delegating to `memory-ref-restorer` agent
+
+For a class with many globals to restore (CPopCycle, CGangs, CStats), delegate to the `memory-ref-restorer` agent. It batches:
+- Looking up each address in `libGTASA/global_variables/`.
+- Cross-checking types in `libGTASA/types_*`.
+- Producing a unified-diff suggestion for the header.
+
+See `.claude/agents/memory-ref-restorer.md`.
+
+## 11. See Also
+
+- `.cursor/rules/class-layout.mdc` — preserving struct/class layout overall.
+- `.cursor/rules/address-resolution.mdc` — finding functions by address.
+- `docs/recovery/memory-references-restoration.md` — extended guide with full CPopCycle walkthrough.
+- `docs/CodingGuidelines.md` — `StaticRef<T>(addr)` convention.

@@ -20,13 +20,19 @@ description: This is a new rule
 ### Windows версия игры
 У нас есть декомпилированный код windows версии игры на основе которой сейчас и происходит восстановление кода.
 
-В исходном коде, в cpp файлах из папки source\game_sa. ты можешь найти комментарии с адресом метода (например адрес: "0x6C4760" для метода CHeli::FindSwatPositionRelativeToHeli в файле "source\game_sa\Entity\Vehicle\Heli.cpp" значит что тебе нужно найти метод "sub_6C4760" в reversed\gtasa.exe\functions. Для упрощения поиска необходимого метода, я тебе сгенерировал карту методов в виде файлов index.md и index_{PART}.md (в папке "reversed\gtasa.exe\functions") где ты можешь найти метод по названию названию метода (Колонка "Name") или найти метод по адресу метода (колонка "Address") что тебя приведет в папку с декомпилированным кодом этого метода (например в libGTASA\functions\CHeli_FindSwatPositionRelativeToHeli_0x7945ec).
+В исходном коде, в cpp файлах из папки `source/game_sa`, ты можешь найти комментарии с адресом метода (например адрес `0x6C4760` для метода `CHeli::FindSwatPositionRelativeToHeli` в файле `source/game_sa/Entity/Vehicle/Heli.cpp` значит что тебе нужно найти метод по этому адресу в `reversed/gta_sa_exe/functions/`). Для упрощения поиска необходимого метода, есть карта методов в виде файлов `index.md` и `index_{PART}.md` (всего 21 part) в папке `reversed/gta_sa_exe/functions/`, где ты можешь найти метод по названию метода (колонка `Name`) или по адресу метода (колонка `Address`). Ссылка в колонке `Link` приведёт в папку с декомпилированным кодом этого метода (`method.md` + `code.c`), например `reversed/gta_sa_exe/functions/CHeli_FindSwatPositionRelativeToHeli_0x6c4760/`.
+
+Дополнительные ресурсы Windows:
+- `reversed/gta_sa_exe/classes/index.md` — карта классов с полями, методами, vtable.
+- `reversed/gta_sa_exe/types/` — определения структур (`structs/`), enum-ов (`enums/`), union-ов (`unions/`), typedef-ов (`typedefs/`).
 
 ### Android версия игры
 
 Поскольку windows версия содержит сырой, необработанный код без debug symbols, то мы не знаем как называются переменные, аргументы и как устроен был код в реальности. Поэтому ты можешь использовать android версию игры в которой остались android debug symbols что нам позволяет получить информацию о код в том виде в котором он изначально был, позволяет узнать назване методов, свойств, полей, классов, переменных и так далее. Но учти что в android и windows версии могут различаться название свойств и их типы (например float / int). Так-же учти что в android и windows версии отличаются адреса методов, свойств, классов поэтому ты можешь их сопастовлять только по названию.
 
-Аналогично и для android версии кода у тебя есть справочники и декомпилирвоный код методов в папке "libGTASA\functions". Так-же в папках types ты можешь  найти информацию о типах (enums, clases, structs, unions). в папке classes ты можешь найти боелее подробную информацию о класах, их properties (fields) и methods. Так-же большинство файлов с классами, методами, моделями содержат информацию о references, dependcies, callers, callee и другой полезной информации. в файлах "code.c" ты можешь найти декомпилирвоный си (c, cpp, c++) код конкретного метода, а в pcode.md ты можешь найти ir (ast, p-code) код из ghidra decompiler ide где реализация методов описана в виде opcodes / pcodes. в файлах method.md ты можешь найти информацию о логике, алгоритме метода описпном на основе "pcode.md", а так-же можешь найти информацию о ссылках, refernces между переменными, глобальными константами, методами, классами и так далее..
+Аналогично и для android версии кода у тебя есть справочники и декомпилирвоный код методов в папке `libGTASA/functions/`. В папках `libGTASA/types_structs/`, `libGTASA/types_enums/`, `libGTASA/types_unions/`, `libGTASA/types_typedefs/` ты можешь найти информацию о типах. В папке `libGTASA/classes/` ты можешь найти более подробную информацию о классах, их properties (fields) и methods. В папке `libGTASA/global_variables/` — именованные глобалы с DWARF-символами (критично для restoration memory references).
+
+Большинство файлов с классами, методами содержат информацию о references, dependencies, callers, callee. В файлах `code.c` ты можешь найти декомпилированный C-код конкретного метода (с DWARF-именами параметров и локальных переменных). В `pcode.md` — IR (AST, p-code) код из Ghidra decompiler IDE, где реализация описана в виде opcodes / pcodes. В `method.md` — информация о логике, алгоритме метода на основе pcode, и ссылки между переменными, глобальными константами, методами, классами.
 
 ### Как и что нужно восстанавливать
 
@@ -54,4 +60,44 @@ description: This is a new rule
 
 ## Проверка изменений
 
-Ты должен скомпилировать код используя debug win32 используя cmake
+Ты должен скомпилировать код используя `cmake --build build --config Debug --target gta_reversed` (Debug Win32).
+
+## См. также
+
+- `.cursor/rules/address-resolution.mdc` — паттерны вызовов по адресу, regex для поиска, алгоритм разрешения `0xADDR` → код.
+- `.cursor/rules/memory-references.mdc` — restoration globals (`static inline T& var = *(T*)0xADDR;`), типы из Android DWARF, multi-dim arrays.
+- `.cursor/rules/class-layout.mdc` — преcервация порядка/размера/типов полей, VMT, bit-flag pattern, `static_assert(sizeof)`.
+- `.cursor/rules/modern-cpp.mdc` — обязательные C++23 паттерны, `enum class`, `constexpr`, RAII, запрещённые legacy-конструкции.
+- `.cursor/rules/std-library-usage.mdc` — каталог std lib (containers, ranges, algorithms, smart pointers, concurrency, formatting).
+- `.cursor/rules/code-style.mdc` — naming (`m_`/`g_`/`s_`/`ms_`), formatting, header layout, `StaticRef<T>(addr)`.
+
+## Специализированные агенты
+
+Делегируй сложные подзадачи специализированным агентам в `.claude/agents/`:
+
+### Восстановление и модификация
+- `reverse-engineer` — основной агент end-to-end восстановления метода.
+- `address-resolver` — batch-поиск по адресам (`0xADDR` → Windows/Android код).
+- `memory-ref-restorer` — restoration globals для целого класса.
+- `android-windows-comparator` — diff текущей реализации vs Android (для планирования).
+- `cpp-modernizer` — модернизация legacy C-кода на C++23 без нарушения layout.
+
+### Верификация (после восстановления — обязательная стадия)
+- `logic-verifier` — **post-recovery**: сверка восстановленной логики метода с Windows `code.c` и Android `code.c`. Ловит расходящиеся ветвления, забытые side-effects, неправильные loop bounds, пропущенные edge cases, off-by-one ошибки.
+- `global-data-verifier` — **post-restoration**: сверка имён, типов, sizeof, address gaps глобалов / memory references. Проверяет соответствие Android DWARF, отсутствие дубликатов адресов, корректность multi-dim array dimensions, наличие нужных includes, отсутствие leftover raw-cast usages.
+- `recovery-validator` — формальные проверки: нет TODO/goto/stub, есть `static_assert` для layout, hooks зарегистрированы, build проходит.
+
+### Рекомендуемая последовательность после восстановления
+1. `logic-verifier` → правда ли C++ ведёт себя как референс?
+2. `global-data-verifier` → правильно ли определены глобалы?
+3. `recovery-validator` → проходит ли build и формальные правила?
+
+## Полная документация
+
+См. `docs/recovery/`:
+- `README.md` — индекс гайдов.
+- `workflow.md` — пошаговый процесс восстановления.
+- `developer-onboarding.md` — onboarding нового разработчика.
+- `parallelization-strategy.md` — как делить работу.
+- `task-template.md` — шаблон задачи для PR.
+- `examples/` — worked примеры (CHeli, CPopCycle, plugin::Call замена, etc.).

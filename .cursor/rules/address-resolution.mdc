@@ -1,0 +1,151 @@
+---
+name: address-resolution
+description: How to find decompiled code by Windows address (0xADDR) — patterns, extraction rules, regex, and resolution algorithm across Windows and Android sources.
+---
+
+# Address Resolution
+
+This rule describes how to take a Windows address (`0xADDR`) from a `plugin::Call*` or raw cast in `source/game_sa/` and find the corresponding decompiled function in both Windows (`reversed/gta_sa_exe/`) and Android (`libGTASA/`) sources.
+
+## 1. Call Pattern Catalog
+
+Seven distinct patterns occur in `source/game_sa/`:
+
+### 1.1 `plugin::Call` — free function
+
+```cpp
+plugin::Call<0x4336D0, CVehicle*, CVehicle*, float, float, float*, float*, float*, bool*>(
+    vehicle1, vehicle2, arg3, arg4, arg5, arg6, arg7, arg8);
+```
+- **Address position**: **1st** template parameter (`0x4336D0`).
+- **Calling convention**: `__cdecl` free function.
+- **No implicit `this`**.
+
+### 1.2 `plugin::CallMethod` — non-virtual member
+
+```cpp
+plugin::CallMethod<0x6C6D30, CHeli*, CEntity*, uint8>(this, damager, bHideExplosion);
+```
+- **Address position**: **1st** template parameter (`0x6C6D30`).
+- **Calling convention**: `__thiscall`.
+- **First runtime argument** = `this` (typed as the class pointer in template args).
+
+### 1.3 `plugin::CallAndReturn` — free function with return value
+
+```cpp
+plugin::CallAndReturn<bool, 0x421FE0, CVehicle*>(vehicle);
+```
+- **Address position**: **2nd** template parameter (`0x421FE0`). The 1st is the return type (`bool`).
+- **Calling convention**: `__cdecl`.
+
+### 1.4 `plugin::CallMethodAndReturn` — non-virtual member with return value
+
+```cpp
+plugin::CallMethodAndReturn<bool, 0x449050, CGarage*, CEntity*, CVector*>(this, entity, sphereCenter);
+```
+- **Address position**: **2nd** template parameter (`0x449050`). The 1st is the return type.
+- **Calling convention**: `__thiscall`.
+
+### 1.5 Raw `__thiscall` cast
+
+```cpp
+((void(__thiscall*)(CHeli*, CVector*, int32))0x6C4760)(this, &result, swatNumber);
+```
+- **Address position**: literal `0xADDR` immediately before `(args)`.
+- **Calling convention**: from the function-pointer type cast (`__thiscall`).
+- **First argument** = `this` (visible in the cast type).
+
+### 1.6 Raw `__cdecl` cast
+
+```cpp
+((void(__cdecl*)())0x6C79A0)();
+```
+- **Address position**: literal `0xADDR` immediately before `()`.
+- **Calling convention**: `__cdecl`.
+- May or may not have arguments depending on the cast type.
+
+### 1.7 Raw cast with return value
+
+```cpp
+((RwObject*(__cdecl*)(RwObject*, void*))0x6D2690)(object, data);
+```
+- **Address position**: literal `0xADDR` immediately before `(args)`.
+- **Return type** visible in the cast.
+
+## 2. Regex Patterns for Search
+
+Use these with `Grep` (ripgrep syntax) over `source/`:
+
+| Pattern Type | Regex |
+| ------------ | ----- |
+| `plugin::Call` | `plugin::Call\s*<\s*0x[0-9A-Fa-f]+` |
+| `plugin::CallMethod` | `plugin::CallMethod\s*<\s*0x[0-9A-Fa-f]+` |
+| `plugin::CallAndReturn` | `plugin::CallAndReturn\s*<[^,]+,\s*0x[0-9A-Fa-f]+` |
+| `plugin::CallMethodAndReturn` | `plugin::CallMethodAndReturn\s*<[^,]+,\s*0x[0-9A-Fa-f]+` |
+| Raw cast call | `\)\)\s*0x[0-9A-Fa-f]+\s*\(` |
+| Any cast to typed pointer | `\(\([^)]+\)\s*0x[0-9A-Fa-f]+\s*\)\s*\(` |
+
+To list **all** binary-backed calls in a file:
+```
+plugin::(Call|CallMethod|CallAndReturn|CallMethodAndReturn)\s*<\s*(?:[^,>]+,\s*)?0x[0-9A-Fa-f]+
+```
+
+## 3. Address → Decompiled Code Resolution
+
+### 3.1 Windows side (logic source of truth)
+
+1. Open `reversed/gta_sa_exe/functions/index.md` (or `index_2.md` … `index_21.md` — 21 parts total).
+2. The table has columns: `Name | Address | Namespace | Signature | Link`.
+3. Grep the `Address` column for the address (exact match, case-insensitive — addresses use lowercase `0x6c4760` in folders but the index may use either).
+4. Follow the `Link` column → folder is named `<Class>_<Method>_<addr>` (e.g. `CHeli_FindSwatPositionRelativeToHeli_0x6c4760/`).
+5. Read `method.md` for high-level reconstruction notes and `code.c` for the decompiled C representation.
+6. If only `FUN_<addr>` is shown (no class/name), the symbol is anonymous — still use `code.c` for behavior.
+
+**Faster shortcut**: use `Glob` directly:
+```
+Glob "reversed/gta_sa_exe/functions/*_0x<addr>/method.md"
+```
+
+### 3.2 Android side (names source of truth)
+
+1. Open `libGTASA/functions/index.md` (also split into parts).
+2. **Match by name, NOT by address** — Android addresses differ (different image base).
+3. Folder name format: `<Class>_<Method>_<androidAddr>/` (e.g. `CHeli_FindSwatPositionRelativeToHeli_0x6c4760/`).
+4. Read `code.c` for DWARF-named parameters and locals.
+5. For overloads (multiple entries with the same `Name`), compare `Signature` to disambiguate.
+
+### 3.3 Cross-reference for missing data
+
+- If Windows has no class name (anonymous `FUN_<addr>`): search Android by the call-graph context (callers/callees).
+- If Android has no symbol: rely on Windows `code.c` + project headers for the signature.
+- For overloads, the project's existing `.h` file is the tiebreaker.
+
+## 4. Resolution Cheat Sheet
+
+| You have... | You need to find... | How |
+| ----------- | ------------------- | --- |
+| Windows address `0xADDR` | Windows code | `Glob "reversed/gta_sa_exe/functions/*_0xADDR/method.md"` |
+| Windows address `0xADDR` | Class+method name | Read `Namespace` and `Name` columns in `reversed/gta_sa_exe/functions/index*.md` |
+| Class+method name | Android code | `Glob "libGTASA/functions/<Class>_<Method>_*/code.c"` |
+| Class+method name (overload) | Right overload | Compare `Signature` in `libGTASA/functions/index*.md` |
+| Android function name | Android type definitions | `Glob "libGTASA/types_*/<TypeName>.md"` |
+
+## 5. Common Pitfalls
+
+- **CallAndReturn address mistake**: developers often grab the 1st template arg, which is the return type. The address is the **2nd**.
+- **Hex case mismatch**: `0x6C4760` vs `0x6c4760` — index files and folder names may differ. Always grep case-insensitively (`-i` in ripgrep).
+- **Different platform addresses**: `0x6C4760` (Windows) is unrelated to any Android address — never compare across platforms by number.
+- **Trailing comment addresses**: a method may have `// 0xADDR` comment above the body listing its install address; this is the canonical address (matches what's used in `RH_ScopedInstall`).
+
+## 6. Delegating to the `address-resolver` agent
+
+When resolving multiple addresses or scanning entire files, delegate to the `address-resolver` agent — it knows how to batch lookups efficiently and returns a table.
+
+See `.claude/agents/address-resolver.md`.
+
+## 7. See Also
+
+- `.cursor/rules/reverse.mdc` — overall reverse-engineering rules.
+- `.cursor/rules/memory-references.mdc` — for restoring global/static data references.
+- `docs/recovery/workflow.md` — end-to-end recovery process.
+- `docs/recovery/address-lookup-guide.md` — extended guide with worked examples.

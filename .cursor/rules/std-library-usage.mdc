@@ -1,0 +1,565 @@
+---
+name: std-library-usage
+description: Catalog of C++ standard library modules with when and how to use each — algorithms, ranges, containers, smart pointers, concurrency, formatting, bit ops, mdspan, expected, variant, etc.
+---
+
+# Standard Library Usage
+
+This rule catalogues the C++ standard library modules available in C++23 and prescribes when to use each in this project. Pair with `.cursor/rules/modern-cpp.mdc` for the broader "use the standard library, don't reinvent" rule.
+
+The general principle: **prefer a standard solution over a custom one**. If the standard library has a facility for what you're doing, use it.
+
+---
+
+## 1. Language Support & Diagnostics
+
+### `<type_traits>`, `<concepts>`
+
+For template constraints and metaprogramming. Prefer concepts over SFINAE.
+
+```cpp
+#include <concepts>
+
+template<class T>
+concept CEntityLike = std::derived_from<T, CEntity>;
+
+template<CEntityLike T>
+void Process(T& obj) { /* ... */ }
+```
+
+Common traits used in this project:
+- `std::same_as<T, U>`, `std::derived_from<T, B>`, `std::convertible_to<T, U>`.
+- `std::integral<T>`, `std::floating_point<T>`, `std::signed_integral<T>`.
+- `std::is_trivially_copyable_v<T>` — required for `memcpy` / `std::bit_cast`.
+- `std::is_standard_layout_v<T>` — required for layout-bound POD assumptions.
+- `std::underlying_type_t<E>` — for `enum class`.
+
+### `<source_location>` (C++20)
+
+For logging without macros:
+
+```cpp
+#include <source_location>
+
+void LogError(std::string_view msg, std::source_location loc = std::source_location::current()) {
+    std::println("[{}:{}] {}", loc.file_name(), loc.line(), msg);
+}
+```
+
+### `<stacktrace>` (C++23)
+
+For capturing call stacks at critical errors / asserts:
+
+```cpp
+#include <stacktrace>
+
+if (badCondition) {
+    auto trace = std::stacktrace::current();
+    LogCritical("Unexpected state, trace:\n{}", std::to_string(trace));
+}
+```
+
+### `<stdexcept>`, `<system_error>`
+
+Standard exception hierarchy. Note: **do not throw across hook boundaries** — the game's calling code is not exception-safe. Use `std::optional` or `std::expected` instead.
+
+---
+
+## 2. Memory Management
+
+### `<memory>`
+
+- **`std::unique_ptr<T>`** — owned heap resource. Use `std::make_unique<T>(...)` to construct. Move-only.
+- **`std::shared_ptr<T>`** — shared ownership. Use only when ownership is genuinely shared (counted references).
+- **`std::weak_ptr<T>`** — non-owning observer of a `shared_ptr`.
+- **`std::addressof(x)`** — take address bypassing overloaded `&`.
+- **`std::construct_at`, `std::destroy_at`** — placement new/delete for pool managers.
+- **`std::launder`** — re-launder a pointer after placement new on a union.
+- **`std::start_lifetime_as<T>`** (C++23) — UB-free type-punning for trivially-copyable types.
+
+```cpp
+auto vehicle = std::make_unique<CVehicle>(modelIndex, createdBy);
+// auto-cleanup on scope exit
+```
+
+### `<new>`
+
+- **`alignas(T)`** — control alignment of storage.
+- **Placement new**: `new (storage) T(args)` — for pool objects. Pair with explicit destructor call.
+
+### `<memory_resource>` (C++17)
+
+For custom allocators (e.g. pool-based, arena). Wrap the project's `CMemoryMgr` in a `std::pmr::memory_resource` derived class to use std containers with game memory.
+
+```cpp
+class GameMemoryResource : public std::pmr::memory_resource {
+    void* do_allocate(size_t bytes, size_t align) override {
+        return CMemoryMgr::MallocAlign(bytes, align);
+    }
+    void do_deallocate(void* p, size_t, size_t) override {
+        CMemoryMgr::Free(p);
+    }
+    bool do_is_equal(const std::pmr::memory_resource& o) const noexcept override {
+        return this == &o;
+    }
+};
+
+std::pmr::vector<int32> v(/*alloc=*/&gameAlloc);
+```
+
+---
+
+## 3. Containers
+
+### `<array>` — `std::array<T, N>`
+
+Fixed-size, layout-compatible with `T[N]` in most cases. **Default for new fixed-size members and locals**.
+
+```cpp
+std::array<CVector, 8> hardpoints;
+for (auto& point : hardpoints) point.Set(0.0f);
+```
+
+⚠️ For binary-bound class members, prefer raw `T[N]` if `static_assert(sizeof(std::array<T,N>) == sizeof(T[N]))` is not verified.
+
+### `<vector>` — `std::vector<T>`
+
+Dynamic array. Default container choice when size is not known at compile time.
+
+```cpp
+std::vector<CPed*> nearbyPeds;
+nearbyPeds.reserve(32);
+```
+
+### `<deque>` — `std::deque<T>`
+
+Double-ended queue. Efficient push/pop at both ends.
+
+### `<list>` — `std::list<T>` / `<forward_list>` — `std::forward_list<T>`
+
+Doubly/singly linked lists. Use only when stable iterators across insertion/deletion are needed (rare).
+
+### `<map>`, `<set>`, `<unordered_map>`, `<unordered_set>`
+
+- `std::map<K, V>` / `std::set<K>` — ordered, log-time.
+- `std::unordered_map<K, V>` / `std::unordered_set<K>` — hash, amortized constant-time.
+
+Default to `unordered_*` unless ordered iteration matters.
+
+### `<flat_map>`, `<flat_set>` (C++23)
+
+Cache-friendly small ordered containers backed by sorted vectors. Use for small key sets where iteration speed matters more than insertion speed.
+
+### `<span>` — `std::span<T>` / `std::span<T, N>`
+
+Non-owning view over a contiguous range. Use for function arguments instead of `T*` + count.
+
+```cpp
+void ProcessVehicles(std::span<CVehicle*> vehicles) {
+    for (auto* v : vehicles) Update(v);
+}
+
+// Caller can pass anything contiguous:
+std::array<CVehicle*, 100> arr;
+std::vector<CVehicle*> vec;
+ProcessVehicles(arr);                            // OK
+ProcessVehicles(vec);                            // OK
+ProcessVehicles({rawPtr, count});                // OK
+ProcessVehicles(std::span{arr}.first(activeCount)); // limit
+```
+
+### `<mdspan>` — `std::mdspan<T, Extents>` (C++23)
+
+Multi-dimensional view over a contiguous range. **Critical for accessing multi-dim memory references safely**:
+
+```cpp
+// Raw memory reference (layout-bound, cannot change)
+static inline uint8 (&rawData)[12][2][20][18] = *(uint8(*)[12][2][20][18])0xC0BC78;
+
+// Modern accessor on top of the raw layout
+using Ext = std::extents<size_t, 12, 2, 20, 18>;
+using View = std::mdspan<uint8, Ext>;
+
+[[nodiscard]] static View GetView() noexcept {
+    return View{ &rawData[0][0][0][0] };
+}
+
+// Caller:
+auto view = CPopCycle::GetView();
+auto value = view[hour, weekday, zoneType, group];
+```
+
+### Container Adaptors: `<stack>`, `<queue>`
+
+`std::stack<T>`, `std::queue<T>`, `std::priority_queue<T>` — adaptors over deque/vector.
+
+---
+
+## 4. Iterators
+
+### `<iterator>`
+
+- `std::back_inserter(c)`, `std::front_inserter(c)`, `std::inserter(c, it)` — for algorithms that need an output iterator.
+- `std::istream_iterator<T>`, `std::ostream_iterator<T>` — for stream-based pipelines.
+- `std::contiguous_iterator<It>` — concept for pointer-like iterators.
+- `std::iter_value_t<It>`, `std::iter_reference_t<It>` — for generic code.
+
+---
+
+## 5. Algorithms and Ranges
+
+### `<algorithm>`, `<ranges>`, `<numeric>`
+
+**Always prefer `std::ranges::*` over the classic two-iterator forms.** The project aliases these as `rng::` and `rngv::`:
+
+```cpp
+namespace rng = std::ranges;
+namespace rngv = std::ranges::views;
+```
+
+#### Common ranges algorithms
+
+```cpp
+rng::sort(items, std::less{}, &Item::priority); // sort by priority field
+rng::find_if(peds, [](auto* p) { return p->IsCop(); });
+rng::transform(src, std::back_inserter(dst), [](auto x) { return x * 2; });
+rng::for_each(vehicles, &CVehicle::Update);
+rng::any_of(items, &Item::active);
+rng::all_of(items, &Item::valid);
+rng::count_if(items, &Item::completed);
+auto sum = rng::fold_left(values, 0.0f, std::plus{});
+```
+
+#### Views (lazy pipelines)
+
+```cpp
+auto activeCops = peds
+    | rngv::filter(&CPed::IsCop)
+    | rngv::filter(&CPed::IsAlive)
+    | rngv::take(10);
+
+for (auto* cop : activeCops) Notify(cop);
+
+// Enumerate with index (C++23)
+for (auto [i, item] : rngv::enumerate(items)) {
+    items[i] = Process(item);
+}
+
+// Zip two ranges (C++23)
+for (auto [a, b] : rngv::zip(left, right)) {
+    Combine(a, b);
+}
+
+// Chunk into groups (C++23)
+for (auto chunk : rngv::chunk(items, 4)) {
+    ProcessGroup(chunk);
+}
+
+// Split delimited input (C++23)
+for (auto part : line | rngv::split(',')) {
+    Parse(part);
+}
+```
+
+#### Numeric
+
+```cpp
+#include <numeric>
+auto total = std::ranges::fold_left(distances, 0.0f, std::plus{});
+auto gcd = std::gcd(a, b);
+auto lerped = std::lerp(start, end, t);
+auto mid = std::midpoint(a, b);
+```
+
+---
+
+## 6. Utilities
+
+### `<optional>` — `std::optional<T>`
+
+For "may not have a value" return types and members.
+
+```cpp
+[[nodiscard]] std::optional<CPed*> FindNearestPed(const CVector& pos) const;
+
+if (auto ped = FindNearestPed(pos)) {
+    Damage(*ped);
+}
+```
+
+### `<expected>` — `std::expected<T, E>` (C++23)
+
+For operations that may fail with a typed error.
+
+```cpp
+enum class eLoadError { FileNotFound, ParseError, OutOfMemory };
+
+[[nodiscard]] std::expected<std::unique_ptr<CModel>, eLoadError>
+LoadModel(std::string_view path);
+
+auto result = LoadModel("models/player.dff");
+if (!result) {
+    LogError("Load failed: {}", static_cast<int>(result.error()));
+    return;
+}
+auto model = std::move(*result);
+```
+
+### `<variant>` — `std::variant<T1, T2, ...>`
+
+Type-safe union. Use `std::visit` for dispatch.
+
+```cpp
+using Event = std::variant<EventDamage, EventDeath, EventInjury>;
+
+std::visit([](auto& e) {
+    using T = std::decay_t<decltype(e)>;
+    if constexpr (std::same_as<T, EventDamage>) HandleDamage(e);
+    else if constexpr (std::same_as<T, EventDeath>) HandleDeath(e);
+    else /* EventInjury */ HandleInjury(e);
+}, event);
+```
+
+### `<tuple>` — `std::tuple<...>`, `std::pair<...>`
+
+For grouping multiple return values. Decompose with structured bindings.
+
+```cpp
+[[nodiscard]] std::tuple<float, float, float> GetEulerAngles() const noexcept;
+
+auto [pitch, yaw, roll] = entity.GetEulerAngles();
+```
+
+### `<chrono>`
+
+For all temporal values. Avoid `int milliseconds` — use `std::chrono::milliseconds`.
+
+```cpp
+#include <chrono>
+using namespace std::chrono_literals;
+
+auto deadline = std::chrono::steady_clock::now() + 250ms;
+std::chrono::milliseconds duration = end - start;
+```
+
+### `<bit>`
+
+- `std::bit_cast<T>(value)` — type-pun without UB.
+- `std::byteswap(x)` (C++23) — endianness flip.
+- `std::popcount(x)`, `std::countl_zero(x)`, `std::countr_zero(x)`.
+- `std::bit_width(x)`, `std::bit_ceil(x)`, `std::bit_floor(x)`, `std::has_single_bit(x)`.
+
+```cpp
+auto floatBits = std::bit_cast<uint32>(0.5f);
+auto isPowerOf2 = std::has_single_bit(alignment);
+auto log2 = std::bit_width(n) - 1;
+```
+
+---
+
+## 7. Strings & Text
+
+### `<string>`, `<string_view>`
+
+- `std::string` — owned.
+- `std::string_view` — borrowed. **Default for parameters**.
+
+```cpp
+[[nodiscard]] bool IsMissionName(std::string_view name) const {
+    return name == "main";
+}
+```
+
+### `<format>` (C++20), `<print>` (C++23)
+
+```cpp
+std::string s = std::format("Vehicle {} at ({:.2f}, {:.2f})", id, x, y);
+std::println("Loaded {} vehicles", count);
+```
+
+### `<charconv>`
+
+Locale-free, non-throwing numeric ↔ string conversion. Use over `atoi`/`strtoul`/`sscanf`.
+
+```cpp
+int32 value{};
+auto [ptr, ec] = std::from_chars(begin, end, value);
+if (ec != std::errc{}) { /* parse error */ }
+```
+
+### `<regex>`
+
+Use only when no simpler form works — `std::regex` is slow. For simple delimiter splits, prefer `rngv::split`.
+
+---
+
+## 8. Concurrency
+
+⚠️ **The game is largely single-threaded.** Do not introduce threading where the original game has none — synchronization differences can change visible behavior.
+
+For places where the original game is already multi-threaded (streaming, audio):
+
+### `<thread>`, `<jthread>`
+
+```cpp
+std::jthread loader([](std::stop_token st) {
+    while (!st.stop_requested()) {
+        LoadNextChunk();
+    }
+});
+// auto-joins on scope exit
+```
+
+### `<atomic>`
+
+```cpp
+std::atomic<bool> g_loadingDone{false};
+std::atomic<uint32> g_frameCounter{0};
+
+g_frameCounter.fetch_add(1, std::memory_order_relaxed);
+```
+
+### `<mutex>`
+
+```cpp
+std::mutex g_streamingMutex;
+{
+    std::scoped_lock lock(g_streamingMutex);
+    // critical section
+}
+```
+
+### `<shared_mutex>`
+
+Reader-writer lock. Use when many readers / few writers.
+
+### `<semaphore>`, `<latch>`, `<barrier>` (C++20)
+
+For worker-pool synchronization.
+
+### `<stop_token>` (C++20)
+
+Cancellation token, paired with `std::jthread`.
+
+---
+
+## 9. Numerics
+
+### `<numbers>` (C++20)
+
+Named constants:
+
+```cpp
+constexpr auto twoPi = 2.0f * std::numbers::pi_v<float>;
+constexpr auto invSqrt2 = std::numbers::inv_sqrt2_v<float>;
+```
+
+### `<cmath>`
+
+Math operations. Project has its own `CMaths` helpers — use those when present for consistency.
+
+### `<random>`
+
+For non-deterministic random:
+
+```cpp
+std::mt19937 rng{std::random_device{}()};
+std::uniform_int_distribution<int32> dist(0, 100);
+auto roll = dist(rng);
+```
+
+For **game-deterministic** random (e.g. replay-safe), use the project's `CRandom`.
+
+### `<complex>`, `<valarray>`
+
+Rarely needed. Project math is mostly `CVector`/`CMatrix`.
+
+---
+
+## 10. Function Objects
+
+### `<functional>`
+
+- **`std::function<R(Args...)>`** — type-erased callable. Use for callback registration:
+
+  ```cpp
+  void RegisterEventCallback(std::function<void(CEvent*)> cb);
+  ```
+
+- **`std::move_only_function<R(Args...)>`** (C++23) — like `std::function` but supports move-only captures (e.g. `std::unique_ptr`).
+
+- **`std::reference_wrapper<T>`** — store references in containers:
+
+  ```cpp
+  std::vector<std::reference_wrapper<CPed>> targets;
+  ```
+
+- **`std::bind_front(f, args...)`** (C++20) — partial application.
+
+- **`std::invoke(f, args...)`** — call any callable (member pointer, lambda, function pointer) uniformly.
+
+- **`std::less{}`, `std::greater{}`, `std::plus{}`** — function objects for algorithms.
+
+---
+
+## 11. I/O
+
+### `<iostream>`, `<fstream>`, `<sstream>`, `<spanstream>` (C++23)
+
+- `std::ifstream` / `std::ofstream` with `std::ios::binary` for binary files.
+- `std::spanstream` for parsing in-memory buffers (e.g. decompressed save data).
+- For logging, use the project's logger if present, else `std::print` to stderr.
+
+```cpp
+std::ifstream file("models.img", std::ios::binary);
+ImgHeader header;
+file.read(reinterpret_cast<char*>(&header), sizeof(header));
+```
+
+---
+
+## 12. Quick Decision Table
+
+| You need to... | Use |
+| -------------- | --- |
+| Iterate a fixed array | `std::array<T, N>` + range-for |
+| Iterate a dynamic list | `std::vector<T>` + range-for |
+| Receive any contiguous range as parameter | `std::span<T>` |
+| Multi-dim array view | `std::mdspan<T, Extents>` |
+| Optional return | `std::optional<T>` |
+| Error-or-value return | `std::expected<T, E>` |
+| Tagged union | `std::variant<...>` |
+| Owned heap object | `std::unique_ptr<T>` + `std::make_unique` |
+| Non-null reference param | `T&` |
+| Nullable pointer param | `T*` or `std::optional<T*>` |
+| Read-only string param | `std::string_view` |
+| Format a string | `std::format` |
+| Print | `std::println` / `std::print` |
+| Parse a number | `std::from_chars` |
+| Compare strings without null-terminator | `std::string_view` ops |
+| Type-pun safely | `std::bit_cast` |
+| Bit width / count | `std::popcount`, `std::bit_width`, `std::countl_zero` |
+| Bitmask of named flags | `enum class` + operator overloads OR `union { uint32 raw; struct { uint32 bit:1; }; };` (layout-bound) |
+| Sort | `std::ranges::sort` |
+| Find | `std::ranges::find_if` |
+| Transform | `std::ranges::transform` |
+| Reduce / accumulate | `std::ranges::fold_left` (C++23), else `std::accumulate` |
+| Type-erased callback | `std::function` |
+| Move-only callback | `std::move_only_function` |
+| Background task | `std::jthread` + `std::stop_token` |
+| Thread-safe flag | `std::atomic<bool>` |
+| Lock | `std::scoped_lock` + `std::mutex` |
+| Time interval | `std::chrono::milliseconds` |
+| Sleep | `std::this_thread::sleep_for(250ms)` |
+| Compile-time table | `constexpr std::array` |
+| Compile-time string | `std::string_view` constant |
+| Math constants | `std::numbers::pi_v<float>`, etc. |
+
+---
+
+## 13. See Also
+
+- `.cursor/rules/modern-cpp.mdc` — overall C++23 requirements.
+- `docs/recovery/std-library-cheatsheet.md` — extended quick-reference with examples.
+- `docs/recovery/cpp-modernization-guide.md` — before/after for porting legacy code.
+- `docs/CodingGuidelines.md` — project-specific naming and conventions.

@@ -1,0 +1,163 @@
+---
+name: class-layout
+description: Rules for preserving class and struct binary layout — forbidden mutations (size, order, types), allowed cleanups, bit-flag patterns, VMT placement, and verification via static_assert.
+---
+
+# Class Layout
+
+Every class and struct in `source/game_sa/` that participates in hook-based code injection must preserve the **exact byte layout** of its original Windows counterpart. Hook handlers receive pointers to game-allocated memory; field access must dereference the right offsets, or the game crashes / behaves erratically.
+
+## 1. Why Layout Matters
+
+The project compiles `gta_reversed` as a static library linked into a host that hooks into the original `gta_sa.exe`. When a hook runs:
+
+- `this` points to game-allocated memory (e.g. a `CVehicle*` allocated by the game's pool).
+- Member access (`this->m_nFlags`) reads at the offset baked into our compiled code.
+- That offset **must** match the original game's offset, or we read garbage.
+
+This means the layout of every class is part of the project's ABI. Touching layout breaks every hook that uses that class.
+
+## 2. Forbidden Layout Mutations
+
+**Do NOT** do any of these on a class that has memory references, hook handlers, or appears in the game's pool/save-game format:
+
+- Reorder fields.
+- Insert new fields between existing ones.
+- Remove fields (even if "unused" — the game still writes there).
+- Change a field's type to one with a different `sizeof`:
+  - `int32` → `int16` — different size, forbidden.
+  - `int32` → `int64` — different size, forbidden.
+  - `float` → `double` — different size, forbidden.
+  - `bool` (1 byte) → `int32` (4 bytes) — forbidden.
+- Change a field's alignment requirement (e.g. introducing a `double` may force 8-byte alignment).
+- Change inheritance (add/remove base class, change order of base classes, change `virtual` on inheritance).
+- Add a virtual method to a class that previously had none (introduces a vtable pointer at offset 0).
+- Remove a virtual method from a class with a vtable (shifts vtable slots).
+- Reorder virtual methods in the VMT.
+- Rename existing fields. (Only `field_XXX` placeholders may be renamed.)
+
+## 3. Allowed Cleanups (Layout-Preserving)
+
+These transformations keep the byte layout identical and are encouraged:
+
+- **Rename a `field_XXXX` placeholder** to its real name from `libGTASA/classes/<Class>.md`.
+- **Swap `int32` for `float`** (or vice versa) when semantics require it — both are 4 bytes.
+- **Swap `int32` for an `enum` with the right underlying type** (`enum class eFoo : int32 { ... }`) — same size, better type safety.
+- **Group bit-flags into a `struct { uint32 b1:1; uint32 b2:1; ... };` inside a `union` with the original `uint32`** — same 4-byte layout, named access.
+- **Add methods** (non-virtual, non-static) — methods don't affect layout.
+- **Add static members** — statics live outside the instance.
+- **Replace a raw array with a transparent wrapper of equal layout** — but verify with `static_assert(sizeof(...))`.
+
+## 4. Bit-Flag Pattern (Layout-Preserving)
+
+Original code often uses raw bitmasks:
+
+```cpp
+uint32 m_nFlags;
+// ...
+if (m_nFlags & 0x01) ...  // active?
+if (m_nFlags & 0x02) ...  // visible?
+m_nFlags |= 0x04;         // mark dirty
+```
+
+The layout-preserving modern form puts named bits in a `struct` inside a `union` with the original raw word:
+
+```cpp
+union {
+    uint32 m_nFlags;
+    struct {
+        uint32 bActive   : 1;
+        uint32 bVisible  : 1;
+        uint32 bDirty    : 1;
+        uint32 bReserved : 29;
+    };
+};
+
+// Usage
+if (bActive) ...
+if (bVisible) ...
+bDirty = true;
+```
+
+Constraints:
+- The struct's bit-field widths must sum to the original word width (32 here).
+- Bit-field order matches MSVC's left-to-right ordering on Win32 (least-significant-bit first for the first declared field).
+- Existing call sites that test `m_nFlags & 0x01` continue to compile, because `m_nFlags` is still accessible via the union.
+
+## 5. Verification with `static_assert`
+
+Every layout-bound class **should** carry a `static_assert` for its size, ideally at the bottom of the header:
+
+```cpp
+class CHeli : public CAutomobile {
+    // ... fields ...
+};
+VALIDATE_SIZE(CHeli, 0xA2C); // project macro, usually expands to static_assert(sizeof(...) == ...)
+```
+
+When the project does not yet have this assertion for a class you touch, **add it** based on the size reported by:
+- `reversed/gta_sa_exe/classes/<Class>/<Class>.md` (Windows authoritative).
+- The MSVC `sizeof()` after build.
+
+If you accidentally change layout, the assertion fires at compile time — fast feedback.
+
+For specific field offsets, use `static_assert(offsetof(MyClass, m_field) == 0xNN);`.
+
+## 6. VMT (Virtual Method Table) Reconstruction
+
+For classes with virtual methods, the project pins each method to its VMT slot via:
+
+```cpp
+RH_ScopedVirtualClass(CHeli, 0x871680, 71); // vtable address + slot count
+// ...
+RH_ScopedVMTInstall(Render,              0x6C4400);
+RH_ScopedVMTInstall(Fix,                 0x6C4530);
+RH_ScopedVMTInstall(BurstTyre,           0x6C4330);
+RH_ScopedVMTInstall(ProcessControl,      0x6C7050);
+```
+
+Rules:
+- The slot count in `RH_ScopedVirtualClass` must equal the original class's vtable size (read from `reversed/gta_sa_exe/classes/<Class>/<Class>.md`).
+- Each `RH_ScopedVMTInstall` declares the original implementation address.
+- Method declaration order in the C++ class **must** match the original vtable order — MSVC lays out the vtable in declaration order.
+- Do not add or remove virtual methods unless you can verify the same change in the original game (you cannot — leave the vtable alone).
+
+## 7. Adding New Non-Virtual Methods
+
+Free game. Non-virtual methods do not affect layout. Add helpers (often marked `// NOTSA` for "not in the original San Andreas") as needed for code clarity:
+
+```cpp
+class CHeli {
+    // ... original fields ...
+public:
+    // NOTSA — helper accessor
+    [[nodiscard]] bool IsPolice() const noexcept {
+        return m_nVehicleSubClass == VEHICLE_SUBCLASS_POLICE_HELI;
+    }
+};
+```
+
+## 8. Forward-Declaration vs Include
+
+In headers:
+- For **pointer or reference** members (e.g. `CZone*`), prefer `class CZone;` forward declaration over `#include "Zone.h"`. Reduces compile time.
+- For **value-type** members (e.g. `CVector m_vecPosition;`), full `#include "Vector.h"` is required — the compiler must know the size.
+- For **memory references typed as pointers** (`static inline CZone*& var = *(CZone**)0xADDR;`), the cast `(CZone**)` only needs `CZone` to be a complete type at the place of the dereference, not at the declaration — forward decl + include in the corresponding `.cpp` works.
+
+When in doubt, include the full header — readability beats microscopic compile-time gain.
+
+## 9. Verification Workflow
+
+After editing a class definition:
+
+1. Build Debug Win32 (`cmake --build build --config Debug --target gta_reversed`).
+2. If a `VALIDATE_SIZE` macro fires — your edit changed layout. Revert and investigate.
+3. If runtime tests pass but the game misbehaves (corrupted ped/vehicle/etc state), suspect layout drift in a class you didn't `VALIDATE_SIZE`.
+4. Use the `recovery-validator` agent to scan for missing `static_assert` and other layout checks.
+
+## 10. See Also
+
+- `.cursor/rules/memory-references.mdc` — for global/static data binding to addresses.
+- `.cursor/rules/address-resolution.mdc` — finding methods by address.
+- `.cursor/rules/reverse.mdc` — overall reverse-engineering rules.
+- `docs/recovery/workflow.md` — end-to-end recovery process including layout verification.

@@ -6,6 +6,29 @@
 - Windows reversed root: `reversed/gta_sa_exe`
 - Android reversed root: `libGTASA`
 
+## Recovery Documentation
+
+This file is the **inventory** of remaining work. For the **process** of recovering each entry, see:
+
+- [`docs/recovery/README.md`](README.md) — index of all recovery docs.
+- [`docs/recovery/workflow.md`](workflow.md) — the 11-step end-to-end recovery process applied to every method.
+- [`docs/recovery/developer-onboarding.md`](developer-onboarding.md) — new-contributor guide.
+- [`docs/recovery/class-recovery-checklist.md`](class-recovery-checklist.md) — checklist for completing a full class.
+- [`docs/recovery/parallelization-strategy.md`](parallelization-strategy.md) — how to split work across contributors.
+- [`docs/recovery/task-template.md`](task-template.md) — issue/PR template.
+- [`docs/recovery/address-lookup-guide.md`](address-lookup-guide.md) — extended guide on resolving `0xADDR` → decompiled code.
+- [`docs/recovery/memory-references-restoration.md`](memory-references-restoration.md) — restoring globals at fixed addresses.
+- [`docs/recovery/android-windows-comparison.md`](android-windows-comparison.md) — when sources disagree.
+- [`docs/recovery/cpp-modernization-guide.md`](cpp-modernization-guide.md) — porting legacy patterns to C++23.
+- [`docs/recovery/std-library-cheatsheet.md`](std-library-cheatsheet.md) — "what to use for X" reference.
+- [`docs/recovery/examples/`](examples/) — worked walkthroughs (CHeli, CPopCycle, plugin::Call replacement, C arrays, smart pointers, enum class).
+
+**Project rules**: [`.cursor/rules/`](../../.cursor/rules/) — `reverse.mdc`, `address-resolution.mdc`, `memory-references.mdc`, `class-layout.mdc`, `modern-cpp.mdc`, `std-library-usage.mdc`, `code-style.mdc`.
+
+**Specialized agents**: [`.claude/agents/`](../../.claude/agents/) — `reverse-engineer`, `address-resolver`, `memory-ref-restorer`, `android-windows-comparator`, `recovery-validator`, `cpp-modernizer`.
+
+**Entry points**: [`AGENTS.md`](../../AGENTS.md) (root, for any AI agent), [`CLAUDE.md`](../../CLAUDE.md) (root, for Claude Code).
+
 ## Scope And Rules
 
 - This document inventories methods detected in `source/game_sa` that still depend on original binary code, plus explicit `reversed = false` hook registrations.
