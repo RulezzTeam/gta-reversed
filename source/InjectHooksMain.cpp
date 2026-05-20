@@ -679,6 +679,7 @@ void InjectHooksMain() {
     CPedIntelligence::InjectHooks();
     CPedGroupIntelligence::InjectHooks();
     CCollision::InjectHooks();
+    CCollisionEventScanner::InjectHooks();
     CTempColModels::InjectHooks();
     CColSphere::InjectHooks();
     CColLine::InjectHooks();
