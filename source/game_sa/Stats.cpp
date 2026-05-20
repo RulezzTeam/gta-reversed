@@ -296,9 +296,59 @@ void CStats::CheckForStatsMessage() {
     plugin::Call<0x559760>();
 }
 
-// 0x559860
+// 0x559860 — Windows FUN_00559860. Parses `DATA\STATDISP.DAT` into the `StatMessage` table.
+// Each non-comment line has the form `<statId> <statName> <condition> <value> <textKey>` where
+// <condition> is `lessthan` or `morethan`. Sets `TotalNumStatMessages` to the parsed count.
 void CStats::LoadStatUpdateConditions() {
-    plugin::Call<0x559860>();
+    CFileMgr::SetDir("");
+
+    auto* file = CFileMgr::OpenFile("DATA\\STATDISP.DAT", "r");
+    TotalNumStatMessages = 0;
+    uint32 count = 0;
+
+    for (char* line = CFileLoader::LoadLine(file); line != nullptr; line = CFileLoader::LoadLine(file)) {
+        if (line[0] == '#' || line[0] == NULL) {
+            continue;
+        }
+
+        int32 statId       = 0;
+        float threshold    = 0.0f;
+        char  statName[84] = {};
+        char  condition[12]= {};
+        char  textKey[8]   = {};
+
+        VERIFY(sscanf_s(
+            line, "%d %s %s %f %s",
+            &statId,
+            SCANF_S_STR(statName),
+            SCANF_S_STR(condition),
+            &threshold,
+            SCANF_S_STR(textKey)
+        ) == 5);
+
+        auto& msg     = StatMessage[count];
+        msg.stat_num  = static_cast<int16>(statId);
+        msg.displayed = false;
+
+        if (strcmp(condition, "lessthan") == 0) {
+            msg.condition = STATMESSAGE_LESSTHAN;
+        } else if (strcmp(condition, "morethan") == 0) {
+            msg.condition = STATMESSAGE_MORETHAN;
+        }
+
+        msg.value = threshold;
+        for (size_t i = 0; i < std::size(msg.text_id); i++) {
+            msg.text_id[i] = textKey[i];
+            if (textKey[i] == '\0') {
+                break;
+            }
+        }
+
+        count++;
+    }
+
+    TotalNumStatMessages = count;
+    CFileMgr::CloseFile(file);
 }
 
 // 0x5599B0
