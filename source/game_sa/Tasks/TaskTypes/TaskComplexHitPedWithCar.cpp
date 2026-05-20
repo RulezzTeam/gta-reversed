@@ -11,7 +11,7 @@ void CTaskComplexHitPedWithCar::InjectHooks() {
 
     RH_ScopedGlobalInstall(ComputeEvasiveStepMoveDir, 0x653B40);
 
-    RH_ScopedInstall(HitHurtsPed, 0x653AE0, { .reversed = false });
+    RH_ScopedInstall(HitHurtsPed, 0x653AE0);
     RH_ScopedInstall(CreateSubTask, 0x6560E0, { .reversed = false });
 
     RH_ScopedVMTInstall(Clone, 0x6559B0);
@@ -45,9 +45,22 @@ CVector CTaskComplexHitPedWithCar::ComputeEvasiveStepMoveDir(const CPed* ped, CV
     return CPedGeometryAnalyser::ComputeEntityDir(*veh, (eDirection)CPedGeometryAnalyser::ComputeEntityHitSide(*ped, *veh)); // Same shit, difference packaging
 }
 
-// 0x653AE0
+// 0x653AE0 (libGTASA: 0x71c458, TaskCollisionResponse.cpp:695)
+// Faithful port. libGTASA references the field as `m_vecDamageNormal`; in our project the
+// equivalent field is `CPhysical::m_vecLastCollisionImpactVelocity` (z component used here).
 bool CTaskComplexHitPedWithCar::HitHurtsPed(CPed* ped) {
-    return plugin::CallMethodAndReturn<bool, 0x653AE0, CTaskComplexHitPedWithCar*, CPed*>(this, ped);
+    constexpr float PLAYER_LETHAL_IMPULSE    = 10.0f;
+    constexpr float NONPLAYER_LETHAL_IMPULSE = 6.0f;
+    constexpr float WEAK_IMPULSE_MIN         = 3.0f;
+    constexpr float DOWNWARD_NORMAL_CUTOFF   = -0.8f;
+
+    const float threshold = ped->IsPlayer() ? PLAYER_LETHAL_IMPULSE : NONPLAYER_LETHAL_IMPULSE;
+    if (m_ImpulseMag > threshold) {
+        return true;
+    }
+    // Weak hit: only hurts if the impact came from above (downward normal). libGTASA: m_vecDamageNormal.
+    return m_ImpulseMag > WEAK_IMPULSE_MIN
+        && ped->m_vecLastCollisionImpactVelocity.z < DOWNWARD_NORMAL_CUTOFF;
 }
 
 // 0x6560E0
