@@ -4,6 +4,8 @@
 #include "TaskSimpleStandStill.h"
 #include "TaskComplexFollowNodeRoute.h"
 
+#include <cmath>
+
 void CTaskComplexTrackEntity::InjectHooks() {
     RH_ScopedVirtualClass(CTaskComplexTrackEntity, 0x86F998, 11);
     RH_ScopedCategory("Tasks/TaskTypes");
@@ -13,7 +15,7 @@ void CTaskComplexTrackEntity::InjectHooks() {
 
     RH_ScopedInstall(SetOffsetPos, 0x65F760, {.enabled = false, .locked = true});
     RH_ScopedInstall(CalcTargetPos, 0x65F780, {.enabled = false, .locked = true});
-    RH_ScopedInstall(CalcMoveRatio, 0x65F930, {.enabled = false, .locked = true});
+    RH_ScopedInstall(CalcMoveRatio, 0x65F930, { .reversed = true });
 
     RH_ScopedVMTInstall(Clone, 0x65F4E0);
     RH_ScopedVMTInstall(GetTaskType, 0x65F450);
@@ -58,9 +60,34 @@ void CTaskComplexTrackEntity::CalcTargetPos(CPed* ped) {
     plugin::CallMethod<0x65F780, CTaskComplexTrackEntity*, CPed*>(this, ped);
 }
 
-// 0x65F930
-void CTaskComplexTrackEntity::CalcMoveRatio(CPed* ped) {
-    plugin::CallMethod<0x65F930, CTaskComplexTrackEntity*, CPed*>(this, ped);
+// 0x65F930 — Android `CTaskComplexTrackEntity::CalcMoveRatio_0x72bf70`.
+// Picks a target move-blend ratio from distance buckets, then smooths the cached value at 0.2/frame.
+void CTaskComplexTrackEntity::CalcMoveRatio(CPed* /*ped*/) {
+    constexpr float kIdleDistSq      = 0.04f;
+    constexpr float kRunDistSq       = 1.0f;
+    constexpr float kSprintDistSq    = 25.0f;
+    constexpr float kRunToIdleScale  = 1.25f;   // 1 / (kRunDist - kIdleDist)
+    constexpr float kSprintToRunInv  = 0.25f;   // 1 / (kSprintDist - kRunDist)
+    constexpr float kSprintCap       = 2.0f;
+    constexpr float kBlendStep       = 0.2f;
+
+    float ratioSq = 0.0f;
+    if (kIdleDistSq <= m_distToTargetSq) {
+        if (m_distToTargetSq <= kSprintDistSq) {
+            ratioSq = (m_distToTargetSq < kRunDistSq)
+                ? (std::sqrt(m_distToTargetSq) - 0.2f) * kRunToIdleScale * 0.5f
+                : (std::sqrt(m_distToTargetSq) - 1.0f) * kSprintToRunInv * 0.5f + 0.5f;
+        } else {
+            ratioSq = 1.0f;
+        }
+    }
+
+    const float computed = std::sqrt(ratioSq) * 3.0f;
+    // `a` at offset 0x1C is `m_useSprint` per Android — non-zero allows sprint speed (>2.0).
+    float40 = (a == 0 && computed > kSprintCap) ? kSprintCap : computed;
+
+    // Smooth toward target: rise by at most 0.2/frame, snap downward freely.
+    m_fMoveRatio = (float40 - m_fMoveRatio <= kBlendStep) ? float40 : (m_fMoveRatio + kBlendStep);
 }
 
 // 0x65F4C0
