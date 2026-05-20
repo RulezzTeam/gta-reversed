@@ -4,6 +4,22 @@
 #include "TaskSimpleRunAnim.h"
 #include "TaskSimpleAchieveHeading.h"
 
+void CTaskComplexCrossRoadLookAndAchieveHeading::InjectHooks() {
+    RH_ScopedVirtualClass(CTaskComplexCrossRoadLookAndAchieveHeading, 0x86f4f4, 11);
+    RH_ScopedCategory("Tasks/TaskTypes");
+
+    RH_ScopedInstall(Constructor, 0x631AE0);
+
+    RH_ScopedInstall(CreateSubTask, 0x631B60);
+
+    RH_ScopedVMTInstall(GetTaskType, 0x631B10);
+    RH_ScopedVMTInstall(Clone, 0x636500);
+    RH_ScopedVMTInstall(MakeAbortable, 0x631B20);
+    RH_ScopedVMTInstall(CreateNextSubTask, 0x631C40);
+    RH_ScopedVMTInstall(CreateFirstSubTask, 0x631C90);
+    RH_ScopedVMTInstall(ControlSubTask, 0x631CB0);
+}
+
 // 0x631AE0
 CTaskComplexCrossRoadLookAndAchieveHeading::CTaskComplexCrossRoadLookAndAchieveHeading(int32 durationInMs, float fTargetHeading) : CTaskComplex() {
     m_nDuration      = durationInMs;
