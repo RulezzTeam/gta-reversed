@@ -4090,7 +4090,7 @@ void CAutomobile::ReduceHornCounter() {
     }
 }
 
-static RwTexture*& renderLicensePlateTexture{ *(RwTexture**)0xC1BFD8 };
+static auto& renderLicensePlateTexture = StaticRef<RwTexture*>(0xC1BFD8);
 
 // 0x6A2F00
 void CAutomobile::CustomCarPlate_BeforeRenderingStart(const CVehicleModelInfo& mi)

@@ -8,6 +8,7 @@
 
 #include "Rect.h"
 #include "Vector.h"
+#include "Enums/eAreaCodes.h"
 
 class CObject;
 class CPed;

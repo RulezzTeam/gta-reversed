@@ -23,7 +23,9 @@ public:
 public:
     static constexpr auto Type = eTaskType::TASK_COMPLEX_GANG_FOLLOWER;
 
-    static constexpr bool ms_bUseClimbing = true; // 0x8D2EDC
+    // libGTASA: ms_nUseClimbing (stored as int32 at 0x8D2EDC; non-zero == enabled).
+    // Bound to game memory so the original game's runtime state propagates into recovered code.
+    static inline auto& ms_bUseClimbing = StaticRef<int32>(0x8D2EDC);
 
     CTaskComplexGangFollower(CPedGroup* pedGroup, CPed* ped, uint8 a4, CVector pos, float a6);
     ~CTaskComplexGangFollower() override;

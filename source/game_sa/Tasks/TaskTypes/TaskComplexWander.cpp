@@ -67,10 +67,13 @@ void CTaskComplexWander::ContinueFrom(CTaskComplexWander* other) {
     }
 }
 
-// 0x674140
+// 0x674140 — Verified against reversed/gta_sa_exe/functions/FUN_00674140_0x674140/code.c
+// and libGTASA/functions/CTaskComplexWander_CreateNextSubTask_0x736fc4.md.
+// Switch dispatch matches Windows numeric layout (0x1A5/0xE1/0xE3/0xF4/0x2C0/0x2CF/900).
 CTask* CTaskComplexWander::CreateNextSubTask(CPed* ped) {
     switch (m_pSubTask->GetTaskType()) {
     case TASK_SIMPLE_SCRATCH_HEAD: {
+        // Windows 0x1A5 branch: m_nDir++, UpdatePathNodes; if ValidNodes → inline GoToPoint, else inline ScratchHead.
         m_nDir++;
         UpdatePathNodes(ped, m_nDir, m_LastNode, m_NextNode, m_nDir);
 
@@ -80,36 +83,37 @@ CTask* CTaskComplexWander::CreateNextSubTask(CPed* ped) {
 
         return new CTaskSimpleScratchHead();
     }
-    case TASK_COMPLEX_CROSS_ROAD_LOOK_AND_ACHIEVE_HEADING:
-    case TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS_AND_ACHIEVE_HEADING:
+
+    case TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS_AND_ACHIEVE_HEADING: // 0xE1
+    case TASK_COMPLEX_CROSS_ROAD_LOOK_AND_ACHIEVE_HEADING:        // 0xE3
         return CreateSubTask(ped, TASK_SIMPLE_GO_TO_POINT);
 
-    case TASK_SIMPLE_CAR_DRIVE_TIMED:
-        return CreateFirstSubTask(ped);
-
-    case TASK_COMPLEX_LEAVE_CAR:
-        // Windows 0x674140 (iVar5 == 0x2c0 path): if still bInVehicle, allocate a 2000ms CarDriveTimed
-        // re-entry; otherwise fall through to CreateFirstSubTask.
+    case TASK_SIMPLE_CAR_DRIVE_TIMED: {
+        // Windows 0x2C0 branch: if (ped->bInVehicle) build CTaskSimpleCarDriveTimed inline (2000 ms timer);
+        // otherwise fall through to CreateFirstSubTask via vtable (no goto into big block).
         if (ped->bInVehicle) {
-            return CreateSubTask(ped, TASK_SIMPLE_CAR_DRIVE_TIMED);
+            return new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 2000);
         }
         return CreateFirstSubTask(ped);
+    }
 
-    case TASK_COMPLEX_SEQUENCE:
-    case TASK_SIMPLE_GO_TO_POINT: {
+    case TASK_COMPLEX_SEQUENCE:                                   // Windows 0x2CF
+        return CreateFirstSubTask(ped);
+
+    case TASK_COMPLEX_LEAVE_CAR:                                  // Windows 0xF4 — falls into big block
+    case TASK_SIMPLE_GO_TO_POINT: {                               // Windows 900 — same big block
         if (m_bAllNodesBlocked) {
             m_bAllNodesBlocked = false;
             return new CTaskSimpleScratchHead();
         }
 
         UpdateDir(ped);
-        // Save the previous m_LastNode before UpdatePathNodes overwrites it (Windows/Android: compare
-        // the freshly-picked m_NextNode against the OLD m_LastNode value).
-        const CNodeAddress savedLastNode = m_LastNode;
+        // Save the old m_LastNode BEFORE UpdatePathNodes — it overwrites m_LastNode with the old m_NextNode.
+        // We then compare the NEW m_NextNode against this saved value to detect "node we just came from".
+        const CNodeAddress prevLastNode = m_LastNode;
         UpdatePathNodes(ped, m_nDir, m_LastNode, m_NextNode, m_nDir);
 
-        if (m_NextNode.m_wAreaId == savedLastNode.m_wAreaId
-            && m_NextNode.m_wNodeId == savedLastNode.m_wNodeId) {
+        if (m_NextNode.m_wAreaId == prevLastNode.m_wAreaId && m_NextNode.m_wNodeId == prevLastNode.m_wNodeId) {
             CVector outTargetPos;
             ComputeTargetPos(ped, outTargetPos, m_NextNode);
 
@@ -136,6 +140,7 @@ CTask* CTaskComplexWander::CreateNextSubTask(CPed* ped) {
         return CreateSubTask(ped, TASK_SIMPLE_GO_TO_POINT);
     }
 
+    case TASK_COMPLEX_IN_AIR_AND_LAND:
     default:
         return nullptr;
     }
