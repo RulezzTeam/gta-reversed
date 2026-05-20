@@ -310,6 +310,8 @@
 #include "TaskSimpleGoToPoint.h"
 #include "TaskComplexWanderMedic.h"
 #include "TaskComplexEvasiveDiveAndGetUp.h"
+#include "TaskComplexEvasiveCower.h"
+#include "TaskComplexEvasiveStep.h"
 #include "TaskComplexMoveBackAndJump.h"
 #include "TaskComplexSeekEntityAiming.h"
 #include "TaskSimpleCarDriveTimed.h"
@@ -975,9 +977,9 @@ void InjectHooksMain() {
         CTaskComplexEnterCarAsDriverTimed::InjectHooks();
         CTaskComplexEnterCarAsPassengerTimed::InjectHooks();
         // CTaskComplexEnterCarAsPassengerWait::InjectHooks();
-        // CTaskComplexEvasiveCower::InjectHooks();
+        CTaskComplexEvasiveCower::InjectHooks();
         // CTaskComplexEvasiveDiveAndGetUp::InjectHooks();
-        // CTaskComplexEvasiveStep::InjectHooks();
+        CTaskComplexEvasiveStep::InjectHooks();
         // CTaskComplexExtinguishFireOnFoot::InjectHooks();
         CTaskComplexExtinguishFires::InjectHooks();
         // CTaskComplexFallAndStayDown::InjectHooks();

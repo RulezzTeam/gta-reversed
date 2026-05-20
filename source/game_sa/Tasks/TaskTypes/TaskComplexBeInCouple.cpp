@@ -2,9 +2,26 @@
 
 #include "TaskComplexBeInCouple.h"
 #include "TaskComplexWanderStandard.h"
+#include "TaskComplexWalkAlongsidePed.h"
 #include "IKChainManager_c.h"
+#include "PedIntelligence.h"
+#include "General.h"
 
-// TODO: Inject Hooks
+void CTaskComplexBeInCouple::InjectHooks() {
+    RH_ScopedVirtualClass(CTaskComplexBeInCouple, 0x86e468, 11);
+    RH_ScopedCategory("Tasks/TaskTypes");
+
+    RH_ScopedInstall(Constructor, 0x6836F0);
+    RH_ScopedInstall(Destructor, 0x683780);
+
+    RH_ScopedInstall(AbortArmIK, 0x6837F0);
+    RH_ScopedVMTInstall(Clone, 0x6839C0);
+    RH_ScopedVMTInstall(GetTaskType, 0x683770);
+    RH_ScopedVMTInstall(MakeAbortable, 0x6847C0);
+    RH_ScopedVMTInstall(CreateFirstSubTask, 0x6837E0);
+    RH_ScopedVMTInstall(CreateNextSubTask, 0x684840);
+    RH_ScopedVMTInstall(ControlSubTask, 0x684930, { .reversed = false });
+}
 
 // 0x6836F0
 CTaskComplexBeInCouple::CTaskComplexBeInCouple(
@@ -67,24 +84,29 @@ bool CTaskComplexBeInCouple::MakeAbortable(CPed* ped, eAbortPriority priority, c
 
 // 0x684840
 CTask* CTaskComplexBeInCouple::CreateNextSubTask(CPed* ped) {
-    return plugin::CallMethodAndReturn<CTask*, 0x684840, CTaskComplexBeInCouple*, CPed*>(this, ped);
-    /*
-    if (!m_otherPed) {
+    if (!m_partner) {
         AbortArmIK(ped);
         return nullptr;
     }
 
-    if (this->m_isLeader) {
-        AbortArmIK(ped);
-        return new CTaskComplexWanderStandard(4, CGeneral::GetRandomNumberInRange(0, 8), true);
-    } else {
-        AbortArmIK(ped);
-        // todo: return new CTaskComplexWalkAlongsidePed(m_otherPed, m_giveUpDist);
+    AbortArmIK(ped);
+
+    if (m_isLeader) {
+        constexpr int32 WANDER_DIR_COUNT = 8;
+        return new CTaskComplexWanderStandard{
+            PEDMOVE_RUN,
+            static_cast<uint8>(CGeneral::GetRandomNumberInRange<int32>(0, WANDER_DIR_COUNT)),
+            true
+        };
     }
-    */
+
+    return new CTaskComplexWalkAlongsidePed{ m_partner, m_giveUpDist };
 }
 
 // 0x684930
+// NOTE: depends on CTaskComplexWaitForPed (constructor + virtuals) which has not yet been C++-restored
+// from the Windows binary (no entries in reversed/gta_sa_exe/functions/index*.md for that class).
+// Falling back to the binary entry point until CTaskComplexWaitForPed is restored.
 CTask* CTaskComplexBeInCouple::ControlSubTask(CPed* ped) {
     return plugin::CallMethodAndReturn<CTask*, 0x684930, CTaskComplexBeInCouple*, CPed*>(this, ped);
 }

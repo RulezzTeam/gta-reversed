@@ -24,6 +24,9 @@ public:
     CTask*    CreateFirstSubTask(CPed* ped) override;
     CTask*    ControlSubTask(CPed* ped) override;
 
+    /// Set the lateral offset relative to the target ped. Used by `CTaskComplexBeInCouple`.
+    void SetTargetOffset(const CVector& offset) { m_Offset = offset; } // NOTSA
+
 private: // Wrappers for hooks
     // 0x683240
     CTaskComplexWalkAlongsidePed* Constructor(CPed* a, float b) {

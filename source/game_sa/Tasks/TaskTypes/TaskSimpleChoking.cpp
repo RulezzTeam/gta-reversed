@@ -22,12 +22,79 @@ CTaskSimpleChoking::CTaskSimpleChoking(const CTaskSimpleChoking& o) :
 
 // 0x6203F0
 bool CTaskSimpleChoking::MakeAbortable(CPed* ped, eAbortPriority priority, CEvent const* event) {
-    return plugin::CallMethodAndReturn<bool, 0x6203F0, CTaskSimpleChoking*, CPed*, eAbortPriority, CEvent const*>(this, ped, priority, event);
+    if (priority == ABORT_PRIORITY_URGENT || priority == ABORT_PRIORITY_IMMEDIATE) {
+        if (event && event->GetEventPriority() <= 56) {
+            return false;
+        }
+        if (m_pAnim) {
+            m_pAnim->SetBlendDelta(-4.0f);
+            m_pAnim->SetDefaultFinishCallback();
+            m_pAnim = nullptr;
+        }
+        m_bIsFinished = true;
+        return true;
+    }
+
+    if (m_pAnim) {
+        m_pAnim->SetFlag(ANIMATION_IS_BLEND_AUTO_REMOVE);
+        m_pAnim->SetBlendDelta(-4.0f);
+        m_pAnim->SetDefaultFinishCallback();
+        m_pAnim = nullptr;
+    }
+    return true;
 }
 
 // 0x620490
 bool CTaskSimpleChoking::ProcessPed(CPed* ped) {
-    return plugin::CallMethodAndReturn<bool, 0x620490, CTaskSimpleChoking*, CPed*>(this, ped);
+    if (m_bIsFinished) {
+        return true;
+    }
+
+    if (m_pAttacker && !ped->IsPlayer() && !m_bIsTeargas) {
+        const auto& pedPos      = ped->GetPosition();
+        const auto& attackerPos = m_pAttacker->GetPosition();
+
+        const auto pedToAttacker = attackerPos - pedPos;
+        if (DotProduct(pedToAttacker, ped->GetForward()) > 0.0f) {
+            ped->m_fAimingRotation = std::atan2(-pedToAttacker.x, pedToAttacker.y); // libGTASA: m_fDesiredHeading
+        }
+    }
+
+    const auto timeStepMs = static_cast<uint32>(CTimer::GetTimeStepInMS());
+    if (m_nTimeRemaining < timeStepMs) {
+        m_nTimeRemaining = 0;
+    } else {
+        m_nTimeRemaining -= timeStepMs;
+    }
+
+    if (!m_pAnim) {
+        m_pAnim = CAnimManager::BlendAnimation(ped->m_pRwClump, ANIM_GROUP_DEFAULT, ANIM_ID_GAS_CWR, 4.0f);
+        m_pAnim->SetFinishCallback([](CAnimBlendAssociation* a, void* data) {
+            const auto self  = static_cast<CTaskSimpleChoking*>(data);
+            self->m_bIsFinished = true;
+            self->m_pAnim       = nullptr;
+        }, this);
+        m_pAnim->SetSpeed(CGeneral::GetRandomNumberInRange(0.75f, 1.0f));
+    } else if (m_nTimeRemaining == 0) {
+        if (m_pAnim->m_AnimId == ANIM_ID_GAS_CWR) {
+            m_pAnim->SetDefaultFinishCallback();
+            m_pAnim = CAnimManager::BlendAnimation(ped->m_pRwClump, ANIM_GROUP_DEFAULT, ANIM_ID_IDLE_TIRED, 4.0f);
+            m_pAnim->SetFinishCallback([](CAnimBlendAssociation* a, void* data) {
+                const auto self  = static_cast<CTaskSimpleChoking*>(data);
+                self->m_bIsFinished = true;
+                self->m_pAnim       = nullptr;
+            }, this);
+            const auto elapsed = CTimer::GetTimeInMS() - m_nTimeStarted;
+            const auto randTime = CGeneral::GetRandomNumberInRange(8000u, 12000u);
+            m_nTimeRemaining = elapsed < randTime ? elapsed : randTime;
+        } else {
+            m_pAnim->SetBlendDelta(-4.0f);
+            m_pAnim->SetFlag(ANIMATION_IS_BLEND_AUTO_REMOVE);
+        }
+    }
+
+    ped->Say(CTX_GLOBAL_PAIN_COUGH);
+    return false;
 }
 
 // 0x620660
@@ -62,6 +129,6 @@ void CTaskSimpleChoking::InjectHooks() {
 
     RH_ScopedVMTInstall(Clone, 0x623220);
     RH_ScopedVMTInstall(GetTaskType, 0x620360);
-    RH_ScopedVMTInstall(MakeAbortable, 0x6203F0, { .reversed = false });
-    RH_ScopedVMTInstall(ProcessPed, 0x620490, { .reversed = false });
+    RH_ScopedVMTInstall(MakeAbortable, 0x6203F0);
+    RH_ScopedVMTInstall(ProcessPed, 0x620490);
 }

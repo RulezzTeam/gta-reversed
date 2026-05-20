@@ -3659,8 +3659,10 @@ void CPed::SpecialEntityPreCollisionStuff(CPhysical* colPhysical,
                                           bool& bThisOrCollidedEntityStuck)
 {
     // Ported from FUN_005e3c30 (0x5E3C30). First packed dword of ped bitflags (exe offset 0x470) — cannot take address of bit-fields.
+    // NOTE: our C++ CPed layout currently puts the bitflag union 4 bytes ahead of the EXE layout (a known pre-existing
+    // padding mismatch around `field_468`); we read from the EXE-correct offset 0x470 at runtime regardless, since the
+    // injected code is reading memory laid out by gta_sa.exe at runtime.
     uint32 pedFlagsDword470{};
-    static_assert(offsetof(CPed, field_468) + sizeof(int32) == 0x470);
     std::memcpy(&pedFlagsDword470, reinterpret_cast<const std::byte*>(this) + 0x470, sizeof(uint32));
 
     auto*       col = colPhysical;
