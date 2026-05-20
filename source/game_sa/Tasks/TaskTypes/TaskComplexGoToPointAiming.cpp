@@ -3,6 +3,9 @@
 #include "TaskComplexGoToPointAiming.h"
 #include "TaskComplexGoToPointAndStandStill.h"
 #include "TaskSimpleGunControl.h"
+#include "TaskSimpleUseGun.h"
+#include "WeaponInfo.h"
+#include "PedIntelligence.h"
 
 void CTaskComplexGoToPointAiming::InjectHooks() {
     RH_ScopedVirtualClass(CTaskComplexGoToPointAiming, 0x86fe00, 11);
@@ -15,7 +18,7 @@ void CTaskComplexGoToPointAiming::InjectHooks() {
     RH_ScopedVMTInstall(Clone, 0x66CD80);
     RH_ScopedVMTInstall(GetTaskType, 0x668860);
     RH_ScopedVMTInstall(CreateNextSubTask, 0x66DD70);
-    RH_ScopedVMTInstall(CreateFirstSubTask, 0x66DDB0, { .reversed = false });
+    RH_ScopedVMTInstall(CreateFirstSubTask, 0x66DDB0);
     RH_ScopedVMTInstall(ControlSubTask, 0x6689E0, { .reversed = false });
 }
 
@@ -98,9 +101,38 @@ CTask* CTaskComplexGoToPointAiming::CreateNextSubTask(CPed* ped) {
     }
 }
 
-// 0x66DDB0
+// 0x66DDB0 (libGTASA: 0x733118, TaskGoTo.cpp:1007)
 CTask* CTaskComplexGoToPointAiming::CreateFirstSubTask(CPed* ped) {
-    return plugin::CallMethodAndReturn<CTask*, 0x66DDB0, CTaskComplexGoToPointAiming*, CPed*>(this, ped);
+    m_newTargetSet = false;
+
+    const auto& activeWeapon = ped->GetActiveWeapon();
+    const auto* const info   = CWeaponInfo::GetWeaponInfo(activeWeapon.m_Type, ped->GetWeaponSkill(activeWeapon.m_Type));
+
+    // The weapon uses gun-control aim: drop a secondary CTaskSimpleUseGun (burst depends on whether
+    // we're actually a SHOOTING variant) and fall through to TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL.
+    if (info->flags.bAimWithArm) {
+        if (!ped->GetTaskManager().GetTaskSecondary(TASK_SECONDARY_ATTACK)) {
+            const bool isShooting = GetTaskType() == TASK_COMPLEX_GO_TO_POINT_SHOOTING;
+            const auto cmd      = isShooting ? eGunCommand::FIREBURST : eGunCommand::AIM;
+            const uint16 burstLen = isShooting ? 3 : 1;
+            auto* useGun = new CTaskSimpleUseGun{ m_aimAtEntity, m_aimPos, cmd, burstLen, false };
+            ped->GetTaskManager().SetTaskSecondary(useGun, TASK_SECONDARY_ATTACK);
+        } else {
+            // Abort any existing secondary attack at URGENT priority so the new aim takes over.
+            ped->GetTaskManager().GetTaskSecondary(TASK_SECONDARY_ATTACK)
+                ->MakeAbortable(ped, ABORT_PRIORITY_URGENT, nullptr);
+        }
+        return CreateSubTask(TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL);
+    }
+
+    // Projectile / area-effect weapons that can't aim-with-arm: route through GUN_CTRL sub-task.
+    if (info->flags.bCanAim
+     && (info->m_nWeaponFire | WEAPON_FIRE_PROJECTILE) == WEAPON_FIRE_AREA_EFFECT) {
+        return CreateSubTask(TASK_SIMPLE_GUN_CTRL);
+    }
+
+    // Anything else (melee, etc): just walk there.
+    return CreateSubTask(TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL);
 }
 
 // 0x6689E0
