@@ -47,9 +47,12 @@ void CAutoPilot::ModifySpeed(float target) {
     plugin::CallMethod<0x41B980, CAutoPilot*, float>(this, target);
 }
 
-// 0x41B950
+// 0x41B950 — port of `thunk_FUN_01562000`. Decrements path-node count and shifts the array left by one.
 void CAutoPilot::RemoveOnePathNode() {
-    plugin::CallMethod<0x41B950, CAutoPilot*>(this);
+    --m_nPathFindNodesCount;
+    for (uint16 i = 0; i < m_nPathFindNodesCount; i++) {
+        m_aPathFindNodesInfo[i] = m_aPathFindNodesInfo[i + 1];
+    }
 }
 
 void CAutoPilot::SetCarMission(eCarMission carMission, uint32 timeOffsetMs) {
