@@ -16,7 +16,7 @@ void CTaskComplexGangJoinRespond::InjectHooks() {
 
     RH_ScopedVMTInstall(Clone, 0x662290);
     RH_ScopedVMTInstall(MakeAbortable, 0x661790);
-    RH_ScopedVMTInstall(CreateNextSubTask, 0x6617A0, { .reversed = false }); // depends on missing ANIM_GANG_JOIN_YES/NO enum entries
+    RH_ScopedVMTInstall(CreateNextSubTask, 0x6617A0);
     RH_ScopedVMTInstall(CreateFirstSubTask, 0x6618D0);
     RH_ScopedVMTInstall(ControlSubTask, 0x661950);
 }
@@ -35,12 +35,27 @@ CTaskComplexGangJoinRespond::~CTaskComplexGangJoinRespond() {
     }
 }
 
-// 0x6617A0
-// NOTE: depends on gang-join "yes/no" anim IDs that are not yet mapped to our AnimationEnums.h
-// (libGTASA uses ANIM_GANG_JOIN_YES / ANIM_GANG_JOIN_NO from ANIM_GANG_PED group). Restoration of
-// this method is blocked on those enum entries.
+// 0x6617A0 (libGTASA: 0x72f808, TaskGangs.cpp:4459)
+// If we're not currently standing still (i.e. we finished an anim or the turn-to-face task),
+// either play the gang invite "yes/no" anim once gang anims are streamed in, or keep stalling on
+// stand-still while we wait (up to 10 polls), then give up.
+// libGTASA: ANIM_GANG_JOIN_YES / ANIM_GANG_JOIN_NO — in our enum these are the GANGS_INVITE_YES /
+// GANGS_INVITE_NO entries (ids 306 / 307).
 CTask* CTaskComplexGangJoinRespond::CreateNextSubTask(CPed* ped) {
-    return plugin::CallMethodAndReturn<CTask*, 0x6617A0, CTaskComplexGangJoinRespond*, CPed*>(this, ped);
+    if (m_pSubTask->GetTaskType() != TASK_SIMPLE_STAND_STILL) {
+        if (m_animsReferenced) {
+            return new CTaskSimpleRunAnim{
+                ANIM_GROUP_GANGS,
+                m_response ? ANIM_ID_INVITE_YES : ANIM_ID_INVITE_NO,
+                4.0f,
+                false
+            };
+        }
+        if (m_attempts++ < 10) {
+            return new CTaskSimpleStandStill{ 250, false, false, 8.0f };
+        }
+    }
+    return nullptr;
 }
 
 // 0x6618D0

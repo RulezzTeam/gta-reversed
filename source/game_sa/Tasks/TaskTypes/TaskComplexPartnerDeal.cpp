@@ -2,6 +2,9 @@
 
 #include "TaskComplexPartnerDeal.h"
 #include "TaskComplexGangLeader.h"
+#include "TaskComplexSequence.h"
+#include "TaskComplexTurnToFaceEntityOrCoord.h"
+#include "TaskSimpleRunAnim.h"
 #include "Animation/AnimManager.h"
 #include "Streaming.h"
 
@@ -11,6 +14,7 @@ void CTaskComplexPartnerDeal::InjectHooks()
     RH_ScopedCategory("Tasks/TaskTypes");
     RH_ScopedInstall(Constructor, 0x684190);
     RH_ScopedInstall(StreamRequiredAnims, 0x6823C0);
+    RH_ScopedInstall(GetPartnerSequence, 0x682440);
 }
 
 CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(const char* commandName, CPed* partner, bool leadSpeaker, float distanceMultiplier, CVector point) :
@@ -56,7 +60,20 @@ void CTaskComplexPartnerDeal::StreamRequiredAnims()
     }
 }
 
+// 0x682440 (libGTASA: 0x74fe18, TaskPartner.cpp:744)
 CTaskComplexSequence* CTaskComplexPartnerDeal::GetPartnerSequence()
 {
-    return plugin::CallMethodAndReturn<CTaskComplexSequence*, 0x682440, CTask*>(this);
+    auto* seq = new CTaskComplexSequence{};
+
+    // Step 1: turn to face the partner (radius 0.5 / dot tolerance 0.02).
+    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord{ m_partner, 0.5f, 0.02f });
+
+    // Step 2: play the deal animation. Leader plays "drugs deal" (DEALER_DEAL=287),
+    // follower plays "drugs buy" (DRUGS_BUY=288). libGTASA: ANIM_GANG_DRUGS_DEAL / ANIM_GANG_DRUGS_BUY.
+    const auto animId = m_leadSpeaker
+        ? ANIM_ID_DEALER_DEAL
+        : ANIM_ID_DRUGS_BUY;
+    seq->AddTask(new CTaskSimpleRunAnim{ ANIM_GROUP_GANGS, animId, 4.0f, false });
+
+    return seq;
 }
