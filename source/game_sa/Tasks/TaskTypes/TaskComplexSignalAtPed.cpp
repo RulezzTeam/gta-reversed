@@ -50,7 +50,7 @@ CTask* CTaskComplexSignalAtPed::CreateNextSubTask(CPed* ped) {
     case TASK_COMPLEX_TURN_TO_FACE_ENTITY: {
         int32 pauseTime = m_initialPause;
         if (pauseTime == -1) {
-            pauseTime = CGeneral::GetRandomNumberInRange<int32>(0, 2001); // [0, 2000], matches rand16 * (2000/65536)
+            pauseTime = CGeneral::GetRandomNumberInRange<int32>(0, 2000); // Windows/Android: rand16 * (2000/65536) → [0, 1999]
         }
         return new CTaskSimpleStandStill{ pauseTime, false, false, 8.0f };
     }

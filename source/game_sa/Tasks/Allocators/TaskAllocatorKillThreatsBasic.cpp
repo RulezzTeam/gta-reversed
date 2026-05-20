@@ -113,14 +113,14 @@ void CTaskAllocatorKillThreatsBasic::ComputeClosestPeds(CPedGroup& group1, CPedG
                 }
             }
         }
-        if (bestI < 0 || bestJ < 0 || best >= kInf) {
-            break;
+        // Windows runs all 8 rounds unconditionally; assignment is gated on a valid minimum.
+        if (bestI >= 0 && bestJ >= 0) {
+            for (int32 k = 0; k < TOTAL_PED_GROUP_MEMBERS; k++) {
+                dist[bestI][k] = kInf;
+                dist[k][bestJ] = kInf;
+            }
+            peds[bestI] = threatMembership.GetMember(bestJ);
         }
-        for (int32 k = 0; k < TOTAL_PED_GROUP_MEMBERS; k++) {
-            dist[bestI][k] = kInf;
-            dist[k][bestJ] = kInf;
-        }
-        peds[bestI] = threatMembership.GetMember(bestJ);
     }
 
     // Match remaining slots to a single alive ped from the threat group (leader first, then 0..6).

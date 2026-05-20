@@ -62,7 +62,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
                 .BankSlotID      = SND_BANK_SLOT_FRONTEND_GAME,
                 .SoundID         = 26,
                 .AudioEntity     = this,
-                .Pos             = XVECP,
+                .Pos             = YVECP,
                 .Volume          = volume,
                 .Speed           = fSpeed,
                 .Flags           = SOUND_FORCED_FRONT | SOUND_ROLLED_OFF | SOUND_IS_DUCKABLE | SOUND_IS_PAUSABLE | SOUND_PLAY_PHYSICALLY | SOUND_IS_CANCELLABLE | SOUND_FRONT_END
@@ -84,7 +84,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
                 .BankSlotID      = SND_BANK_SLOT_FRONTEND_MENU,
                 .SoundID         = 7,
                 .AudioEntity     = this,
-                .Pos             = XVECP,
+                .Pos             = YVECP,
                 .Volume          = volume,
                 .Speed           = fSpeed,
                 .Flags           = SOUND_FORCED_FRONT | SOUND_ROLLED_OFF | SOUND_IS_DUCKABLE | SOUND_IS_PAUSABLE | SOUND_PLAY_PHYSICALLY | SOUND_IS_CANCELLABLE | SOUND_FRONT_END
@@ -106,7 +106,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
                 .BankSlotID      = SND_BANK_SLOT_FRONTEND_MENU,
                 .SoundID         = 1,
                 .AudioEntity     = this,
-                .Pos             = XVECP,
+                .Pos             = YVECP,
                 .Volume          = volume,
                 .Speed           = fSpeed,
                 .Flags           = SOUND_FORCED_FRONT | SOUND_ROLLED_OFF | SOUND_IS_DUCKABLE | SOUND_IS_PAUSABLE | SOUND_PLAY_PHYSICALLY | SOUND_IS_CANCELLABLE | SOUND_FRONT_END
@@ -128,7 +128,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
                 .BankSlotID      = SND_BANK_SLOT_FRONTEND_MENU,
                 .SoundID         = 5,
                 .AudioEntity     = this,
-                .Pos             = XVECP,
+                .Pos             = YVECP,
                 .Volume          = volume,
                 .Speed           = fSpeed,
                 .Flags           = SOUND_FORCED_FRONT | SOUND_IS_DUCKABLE | SOUND_IS_PAUSABLE | SOUND_PLAY_PHYSICALLY | SOUND_IS_CANCELLABLE | SOUND_FRONT_END
@@ -150,7 +150,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
                 .BankSlotID      = SND_BANK_SLOT_FRONTEND_MENU,
                 .SoundID         = 3,
                 .AudioEntity     = this,
-                .Pos             = XVECP,
+                .Pos             = YVECP,
                 .Volume          = volume,
                 .Speed           = fSpeed,
                 .Flags           = SOUND_FORCED_FRONT | SOUND_ROLLED_OFF | SOUND_IS_DUCKABLE | SOUND_IS_PAUSABLE | SOUND_PLAY_PHYSICALLY | SOUND_IS_CANCELLABLE | SOUND_FRONT_END
@@ -196,7 +196,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
                 .BankSlotID      = SND_BANK_SLOT_FRONTEND_GAME,
                 .SoundID         = 28,
                 .AudioEntity     = this,
-                .Pos             = XVECP,
+                .Pos             = YVECP,
                 .Volume          = volume,
                 .RollOffFactor   = 1.0f,
                 .Speed           = fSpeed,
@@ -233,7 +233,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
                 .BankSlotID      = SND_BANK_SLOT_FRONTEND_GAME,
                 .SoundID         = 17,
                 .AudioEntity     = this,
-                .Pos             = XVECP,
+                .Pos             = YVECP,
                 .Volume          = volume,
                 .RollOffFactor   = 1.0f,
                 .Speed           = fSpeed,
@@ -267,7 +267,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
                 .BankSlotID      = SND_BANK_SLOT_FRONTEND_GAME,
                 .SoundID         = 15,
                 .AudioEntity     = this,
-                .Pos             = XVECP,
+                .Pos             = YVECP,
                 .Volume          = volume,
                 .RollOffFactor   = 1.0f,
                 .Speed           = fSpeed,
@@ -303,7 +303,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
                 .BankSlotID      = SND_BANK_SLOT_FRONTEND_GAME,
                 .SoundID         = 19,
                 .AudioEntity     = this,
-                .Pos             = XVECP,
+                .Pos             = YVECP,
                 .Volume          = volume,
                 .RollOffFactor   = 1.0f,
                 .Speed           = fSpeed,
@@ -339,7 +339,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
                 .BankSlotID      = SND_BANK_SLOT_FRONTEND_GAME,
                 .SoundID         = 28,
                 .AudioEntity     = this,
-                .Pos             = XVECP,
+                .Pos             = YVECP,
                 .Volume          = volume,
                 .RollOffFactor   = 1.0f,
                 .Speed           = 1.0f,
@@ -375,7 +375,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
         };
         const auto choice = CAEAudioUtility::ResolveProbability(0.5f);
         PlaySound(XVECM, choice);
-        PlaySound(XVECP, !choice);
+        PlaySound(YVECP, !choice); // Windows 0x4DD4A0 case 0x10: second sound at (0,1,0), not (+1,0,0)
 
         m_nLastTimeCarRespray = CTimer::GetTimeInMS();
         return;
@@ -547,7 +547,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
                 .BankSlotID      = SND_BANK_SLOT_FRONTEND_GAME,
                 .SoundID         = 5,
                 .AudioEntity     = this,
-                .Pos             = XVECP,
+                .Pos             = YVECP,
                 .Volume          = volume,
                 .RollOffFactor   = 1.0f,
                 .Speed           = fSpeed,
@@ -688,7 +688,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
             && !AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AE_FRONTEND_LOADING_TUNE_START, this)
         ) {
             AESoundManager.PlaySound({
-                .BankSlotID      = SND_BANK_SLOT_WEAPON_GEN,
+                .BankSlotID      = SND_BANK_SLOT_COLLISIONS, // Windows 0x4DD4A0 case 0x32: first half lives in SLOT_COLLISIONS
                 .SoundID         = 2 * m_nbLoadingTuneSeed,
                 .AudioEntity     = this,
                 .Pos             = XVECM,
@@ -706,7 +706,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(eAudioEvents event, float fVolumeBoos
                 .BankSlotID      = SND_BANK_SLOT_WEAPON_GEN,
                 .SoundID         = 2 * m_nbLoadingTuneSeed + 1,
                 .AudioEntity     = this,
-                .Pos             = XVECP,
+                .Pos             = YVECP,
                 .Volume          = volume,
                 .RollOffFactor   = 1.0f,
                 .Speed           = fSpeed,

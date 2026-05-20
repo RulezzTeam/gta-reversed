@@ -75,6 +75,8 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* ped) {
         CVehicle* veh = ped->m_pVehicle;
         if (veh->m_pDriver == ped) {
             veh->RemoveDriver(!m_bSwitchOffEngine);
+            // Android 0x710dc4: after RemoveDriver the vehicle status is forced to STATUS_ABANDONED.
+            veh->SetStatus(STATUS_ABANDONED);
             if (veh->m_nDoorLock == CARLOCK_COP_CAR) {
                 veh->m_nDoorLock = CARLOCK_UNLOCKED;
             }

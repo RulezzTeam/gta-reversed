@@ -62,29 +62,34 @@ CTask* CTaskComplexWander::CreateNextSubTask(CPed* ped) {
     }
     case TASK_COMPLEX_CROSS_ROAD_LOOK_AND_ACHIEVE_HEADING:
     case TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS_AND_ACHIEVE_HEADING:
-    case TASK_COMPLEX_SIT_DOWN_THEN_IDLE_THEN_STAND_UP:
         return CreateSubTask(ped, TASK_SIMPLE_GO_TO_POINT);
 
     case TASK_SIMPLE_CAR_DRIVE_TIMED:
         return CreateFirstSubTask(ped);
 
     case TASK_COMPLEX_LEAVE_CAR:
+        // Windows 0x674140 (iVar5 == 0x2c0 path): if still bInVehicle, allocate a 2000ms CarDriveTimed
+        // re-entry; otherwise fall through to CreateFirstSubTask.
         if (ped->bInVehicle) {
             return CreateSubTask(ped, TASK_SIMPLE_CAR_DRIVE_TIMED);
         }
         return CreateFirstSubTask(ped);
 
     case TASK_COMPLEX_SEQUENCE:
-    case TASK_SIMPLE_GO_TO_POINT:
+    case TASK_SIMPLE_GO_TO_POINT: {
         if (m_bAllNodesBlocked) {
             m_bAllNodesBlocked = false;
             return new CTaskSimpleScratchHead();
         }
 
         UpdateDir(ped);
+        // Save the previous m_LastNode before UpdatePathNodes overwrites it (Windows/Android: compare
+        // the freshly-picked m_NextNode against the OLD m_LastNode value).
+        const CNodeAddress savedLastNode = m_LastNode;
         UpdatePathNodes(ped, m_nDir, m_LastNode, m_NextNode, m_nDir);
 
-        if (m_NextNode.m_wAreaId == m_LastNode.m_wAreaId || m_NextNode.m_wNodeId == m_LastNode.m_wNodeId) {
+        if (m_NextNode.m_wAreaId == savedLastNode.m_wAreaId
+            && m_NextNode.m_wNodeId == savedLastNode.m_wNodeId) {
             CVector outTargetPos;
             ComputeTargetPos(ped, outTargetPos, m_NextNode);
 
@@ -109,8 +114,8 @@ CTask* CTaskComplexWander::CreateNextSubTask(CPed* ped) {
             }
         }
         return CreateSubTask(ped, TASK_SIMPLE_GO_TO_POINT);
+    }
 
-    case TASK_COMPLEX_IN_AIR_AND_LAND:
     default:
         return nullptr;
     }

@@ -494,8 +494,10 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo* info, CProjectile* objec
         break;
     }
     case WEAPON_ROCKET_HS: {
+        // Windows FUN_007388f0: explosion type depends on pointer-identity to FindPlayerPed(-1), NOT
+        // type-ped+IsPlayer (a vehicle creator with a player driver still triggers WEAK here).
         CEntity* explosionCreator = info->m_pCreator;
-        const bool firedByPlayer  = info->m_pCreator && info->m_pCreator->GetIsTypePed() && info->m_pCreator->AsPed()->IsPlayer();
+        const bool firedByPlayer  = info->m_pCreator == FindPlayerPed(-1);
         const auto expType        = firedByPlayer ? EXPLOSION_ROCKET : EXPLOSION_WEAK_ROCKET;
         CExplosion::AddExplosion(nullptr, explosionCreator, expType, posn, 0, 1, -1.f, false);
         break;
@@ -505,7 +507,9 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo* info, CProjectile* objec
     }
 
     info->m_bActive = false;
-    info->RemoveFXSystem(true);
+    // Windows FUN_007388f0:129 — `FUN_004aa3f0` is `FxSystem_c::Kill` (non-instant), NOT
+    // `g_fxMan.DestroyFxSystem` (instant). Particles must finish playing after projectile is gone.
+    info->RemoveFXSystem(false);
 
     if (const auto handle = CPools::GetObjectRef(object); handle >= 0) {
         CRadar::ClearBlipForEntity(BLIP_OBJECT, handle);
@@ -877,22 +881,60 @@ bool CProjectileInfo::IsProjectileInRange(float xMin, float xMax, float yMin, fl
         }
         hit = true;
         if (bDestroy) {
-            RemoveProjectile(&info, proj);
+            // Windows FUN_00739860 inlines a no-detonation cleanup (Kill FX, CWorld::Remove, delete).
+            // Delegating to RemoveProjectile would spawn an explosion — not in the reference.
+            info.m_bActive = false;
+            info.RemoveFXSystem(false);
+
+            if (const auto handle = CPools::GetObjectRef(proj); handle >= 0) {
+                CRadar::ClearBlipForEntity(BLIP_OBJECT, handle);
+            }
+
+            CEntity::SafeCleanUpRef(info.m_pVictim);
+            CEntity::SafeCleanUpRef(info.m_pCreator);
+
+            CWorld::Remove(proj);
+            delete proj;
+
+            ms_apProjectile[i]   = nullptr;
+            info                 = {};
+            info.m_nWeaponType   = 0x10u;
+            info.m_bActive       = false;
         }
     }
     return hit;
 }
 
-// 0x7399B0
+// 0x7399B0 — Windows FUN_007399b9 inlines a no-detonation cleanup so end-of-mission resets don't
+// blow up live ordnance left behind. Do NOT delegate to `RemoveProjectile` (which detonates).
 void CProjectileInfo::RemoveAllProjectiles() {
     for (uint32 i = 0; i < MAX_PROJECTILE_INFOS; i++) {
         auto& info = gaProjectileInfo[i];
         if (!info.m_bActive) {
             continue;
         }
-        if (auto* proj = ms_apProjectile[i]) {
-            RemoveProjectile(&info, proj);
+        auto* const proj = ms_apProjectile[i];
+        if (!proj) {
+            continue;
         }
+
+        info.m_bActive = false;
+        info.RemoveFXSystem(false);
+
+        if (const auto handle = CPools::GetObjectRef(proj); handle >= 0) {
+            CRadar::ClearBlipForEntity(BLIP_OBJECT, handle);
+        }
+
+        CEntity::SafeCleanUpRef(info.m_pVictim);
+        CEntity::SafeCleanUpRef(info.m_pCreator);
+
+        CWorld::Remove(proj);
+        delete proj;
+
+        ms_apProjectile[i]   = nullptr;
+        info                 = {};
+        info.m_nWeaponType   = 0x10u;
+        info.m_bActive       = false;
     }
 }
 
@@ -901,9 +943,33 @@ bool CProjectileInfo::RemoveIfThisIsAProjectile(CObject* object) {
     if (!object) {
         return false;
     }
+    // Windows FUN_00739a40: matches BOTH pointer identity AND m_bActive — stale entries with the same
+    // address but inactive slot do not trigger removal.
     for (uint32 i = 0; i < MAX_PROJECTILE_INFOS; i++) {
-        if (ms_apProjectile[i] == object) {
-            RemoveProjectile(&gaProjectileInfo[i], static_cast<CProjectile*>(object));
+        if (ms_apProjectile[i] == object && gaProjectileInfo[i].m_bActive) {
+            // Windows inlines the cleanup (Kill FX, CWorld::Remove, delete) WITHOUT detonation. The
+            // generic `RemoveProjectile` triggers explosions for grenades/rockets, which the reference
+            // does NOT in this entry path. Mirror Windows by clearing flags + Kill FX + remove + delete.
+            auto&     info = gaProjectileInfo[i];
+            auto* const proj = static_cast<CProjectile*>(object);
+
+            info.m_bActive = false;
+            info.RemoveFXSystem(false);
+
+            if (const auto handle = CPools::GetObjectRef(proj); handle >= 0) {
+                CRadar::ClearBlipForEntity(BLIP_OBJECT, handle);
+            }
+
+            CEntity::SafeCleanUpRef(info.m_pVictim);
+            CEntity::SafeCleanUpRef(info.m_pCreator);
+
+            CWorld::Remove(proj);
+            delete proj;
+
+            ms_apProjectile[i]   = nullptr;
+            info                 = {};
+            info.m_nWeaponType   = 0x10u;
+            info.m_bActive       = false;
             return true;
         }
     }

@@ -74,40 +74,41 @@ void Interior_c::InjectHooks() {
 
 // 0x593BF0 — `Interior_c_Init_0x62ae30` (Android) / `FUN_00593bf0` (Windows).
 int32 Interior_c::Init(const CVector& pos) {
-    if (m_box == nullptr) {
-        return 0;
-    }
+    assert(m_box != nullptr);
 
     CalcMatrix(const_cast<CVector*>(&pos));
     ResetTiles();
 
-    CMatrix entityMat{};
-    if (m_pGroup != nullptr) {
-        if (auto* entity = m_pGroup->GetEntity()) {
-            if (entity->m_matrix == nullptr) {
-                entity->AllocateMatrix();
-                entity->UpdateRwMatrix();
-            }
-            entityMat = CMatrix(entity->GetMatrix());
-        }
+    // Windows FUN_00593bf0:53-58 — unconditional entity matrix allocation/refresh.
+    CEntity* const entity = m_pGroup->GetEntity();
+    if (entity->m_matrix == nullptr) {
+        entity->AllocateMatrix();
+        entity->UpdateRwMatrix();
     }
+    // Local CMatrix copy is constructed but the Windows reference only uses it for the destructor
+    // (`FUN_0059bcf0(entity->m_matrix)` followed by `FUN_0059acd0()` at end). Keep parity with the
+    // reference's stack frame; no further reads here.
+    CMatrix entityMat(entity->GetMatrix());
 
     if (m_box->m_type != static_cast<uint8>('c')) {
+        // Windows FUN_00593bf0:62-73 — RNG seed depends on whether an EnEx is active.
         unsigned seed{};
         if (g_interiorMan.GetEnEx() == nullptr) {
-            const auto& p = entityMat.GetPosition();
-            seed = static_cast<unsigned>(static_cast<float>(m_box->m_seed) + p.z * p.x * p.y);
+            seed = static_cast<unsigned>(std::rand());
         } else {
-            const auto* ex = g_interiorMan.GetEnEx();
-            const auto& p  = entityMat.GetPosition();
-            const auto& r  = ex->m_recEntrance;
-            seed           = static_cast<unsigned>(
-                static_cast<int>(p.y) * static_cast<int>(p.x) * static_cast<int>(p.z)
-                + static_cast<int>(r.bottom) * static_cast<int>(r.left) * static_cast<int>(ex->m_fEntranceZ)
-                + m_box->m_seed);
+            const int r1 = std::rand();
+            const int r2 = std::rand();
+            const int r3 = std::rand();
+            const int r4 = std::rand();
+            const int r5 = std::rand();
+            const int r6 = std::rand();
+            seed = static_cast<unsigned>(
+                r1 * r2 * r3 + r4 * r5 * r6
+                + static_cast<int>(static_cast<uint8>(m_box->m_seed)));
         }
         std::srand(seed);
     }
+    (void)entityMat; // keep constructed for matching stack lifetime
 
     field_40C              = 0;
     m_interiorInfosCount = 0;
@@ -419,9 +420,9 @@ FurnitureEntity_c* Interior_c::GetFurnitureEntity(CEntity* entity) {
 
 // 0x5913E0 — `Interior_c_IsPtInside_0x62cdec` / `FUN_005913e0`.
 bool Interior_c::IsPtInside(const CVector& pt, CVector bias) {
-    if (m_box == nullptr) {
-        return false;
-    }
+    // Windows FUN_005913e0 unconditionally derefs m_box; the project never invokes IsPtInside on a
+    // partially-initialised interior, so an assert is appropriate per "no silent early-return" rule.
+    assert(m_box != nullptr);
 
     const float fx = pt.x - m_matrix.pos.x;
     const float fy = pt.y - m_matrix.pos.y;
@@ -449,9 +450,9 @@ bool Interior_c::IsPtInside(const CVector& pt, CVector bias) {
 
 // 0x5914D0 — `Interior_c_CalcMatrix_0x62aff4` / `FUN_005914d0`.
 void Interior_c::CalcMatrix(CVector* translation) {
-    if (m_box == nullptr || translation == nullptr) {
-        return;
-    }
+    // Windows FUN_005914d0 unconditionally derefs m_box and translation; preserve invariants via assert.
+    assert(m_box != nullptr);
+    assert(translation != nullptr);
 
     RwV3d       axis{ 0.f, 0.f, 1.f };
     RwMatrix&   rw = m_matrix;
@@ -469,12 +470,11 @@ void Interior_c::CalcMatrix(CVector* translation) {
 
     RwMatrix baked = rw;
 
-    RwMatrix* parentLw{};
-    if (m_pGroup != nullptr) {
-        if (auto* ent = m_pGroup->GetEntity()) {
-            parentLw = ent->GetModellingMatrix();
-        }
-    }
+    // Windows FUN_005914d0:44-49 — entity is taken unconditionally; the gate is on the RwObject of the
+    // entity (the parent frame). When the entity has no RwObject the multiply is invoked with a NULL
+    // parent (effectively a copy).
+    CEntity* const ent       = m_pGroup->GetEntity();
+    RwMatrix* const parentLw = ent->m_pRwObject ? ent->GetModellingMatrix() : nullptr;
 
     if (parentLw != nullptr) {
         RwMatrixMultiply(&m_matrix, &baked, parentLw);

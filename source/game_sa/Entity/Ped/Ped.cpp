@@ -3658,9 +3658,12 @@ void CPed::SpecialEntityPreCollisionStuff(CPhysical* colPhysical,
                                           bool& bCollidedEntityUnableToMove,
                                           bool& bThisOrCollidedEntityStuck)
 {
-    // Ported from FUN_005e3c30 (0x5E3C30). First packed dword of ped bitflags (exe offset 0x470) — cannot take address of bit-fields.
+    // Ported from FUN_005e3c30 (0x5E3C30). Reads the packed dword at exe offset 0x470 — that is the
+    // SECOND ped-flags dword (`m_nSecondPedFlags`), since `m_nPedFlags` occupies 0x46C-0x46F.
+    // bit-fields can't be address-taken so we go through memcpy at a verified offset.
     uint32 pedFlagsDword470{};
-    static_assert(offsetof(CPed, field_468) + sizeof(int32) == 0x470);
+    static_assert(offsetof(CPed, field_468) + 2 * sizeof(int32) == 0x470,
+                  "CPed layout drift: m_nSecondPedFlags must follow field_468 + m_nPedFlags at 0x470");
     std::memcpy(&pedFlagsDword470, reinterpret_cast<const std::byte*>(this) + 0x470, sizeof(uint32));
 
     auto*       col = colPhysical;

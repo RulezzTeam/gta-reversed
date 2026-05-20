@@ -16,7 +16,7 @@ void CGarages::InjectHooks() {
     RH_ScopedInstall(Init, 0x447120);
     RH_ScopedInstall(Init_AfterRestart, 0x448B60);
     RH_ScopedInstall(Shutdown, 0x4471B0);
-    //RH_ScopedInstall(AddOne, 0x4471E0);
+    RH_ScopedInstall(AddOne, 0x4471E0, { .reversed = true });
     RH_ScopedInstall(CloseHideOutGaragesBeforeSave, 0x44A170);
     RH_ScopedInstall(PlayerArrestedOrDied, 0x449E60);
     RH_ScopedInstall(AllRespraysCloseOrOpen, 0x448B30);
@@ -31,7 +31,7 @@ void CGarages::InjectHooks() {
     RH_ScopedInstall(ActivateGarage, 0x447CD0);
     RH_ScopedInstall(DeActivateGarage, 0x447CB0);
     RH_ScopedInstall(SetTargetCarForMissionGarage, 0x447C40);
-    //RH_ScopedInstall(StoreCarInNearestImpoundingGarage, 0x44A3C0);
+    RH_ScopedInstall(StoreCarInNearestImpoundingGarage, 0x44A3C0, { .reversed = true });
     RH_ScopedInstall(TriggerMessage, 0x447B80);
     RH_ScopedInstall(PrintMessages, 0x447790);
     RH_ScopedInstall(ChangeGarageType, 0x4476D0);
@@ -160,8 +160,13 @@ int16 CGarages::AddOne(
         fVar12 = Point2X;
     }
 
+    const float fOppositeX = (Point1X + Point2X) - BaseX;
+    if (fVar12 <= fOppositeX) {
+        fVar12 = fOppositeX; // Windows 0x4471E0: m_fRightCoord uses 4-way max including opposite corner
+    }
+
     float uVar14 = std::min(BaseY, Point1Y);
-    float fVar11 = std::min(uVar10, (Point1X + Point2X) - BaseX);
+    float fVar11 = std::min(uVar10, fOppositeX);
 
     float fVar13 = (BaseY <= Point1Y) ? Point1Y : BaseY;
     uVar10 = std::min(uVar14, Point2Y);
@@ -640,11 +645,14 @@ void CGarages::StoreCarInNearestImpoundingGarage(CVehicle* vehicle) {
     const int32 safeHouseIdx = FindSafeHouseIndexForGarageType(aGarages[closestIdx].m_nType);
     CStoredCar (&row)[MAX_CARS_IN_SAFEHOUSE] = aCarsInSafeHouse[safeHouseIdx];
 
-    uint32 slot = 0;
-    for (; slot < 3u; slot++) {
-        if (!row[slot].HasCar()) {
-            break;
-        }
+    // Windows 0x44A3C0 / Android `0x4da860`: count occupied slots in [0..2] — new car goes at that count.
+    // (Equivalent to "first-empty" when slots fill contiguously, but matches reference semantics on gaps.)
+    uint32 slot = row[0].HasCar() ? 1u : 0u;
+    if (row[1].HasCar()) {
+        slot++;
+    }
+    if (row[2].HasCar()) {
+        slot++;
     }
     if (slot == 3u) {
         row[0] = row[1];

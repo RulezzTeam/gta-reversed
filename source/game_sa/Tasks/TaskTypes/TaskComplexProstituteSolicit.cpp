@@ -78,7 +78,10 @@ void CTaskComplexProstituteSolicit::GetRidOfPlayerProstitute() {
 CTask* CTaskComplexProstituteSolicit::CreateSubTask(eTaskType taskType, CPed* prostitute) {
     switch (taskType) {
     case TASK_COMPLEX_CAR_DRIVE:
+        // Windows FUN_00666360 (case 0x2d5): m_Flags = (m_Flags & 0xfffd) | 1 — sets
+        // bSearchingForSecludedPlace, clears bSexProcessStarted.
         bSearchingForSecludedPlace = true;
+        bSexProcessStarted         = false;
         return new CTaskComplexCarDrive(m_pClient->m_pVehicle);
 
     case TASK_SIMPLE_STAND_STILL:
@@ -187,7 +190,9 @@ CTask* CTaskComplexProstituteSolicit::CreateFirstSubTask(CPed* ped) {
 
     auto player = FindPlayerPed();
     m_pClient->GetPlayerData()->m_pCurrentProstitutePed = ped;
-    player->GetPlayerData()->m_pCurrentProstitutePed->RegisterReference(player->GetPlayerData()->m_pCurrentProstitutePed);
+    // Windows 0x6666A0: second RegisterReference is taken via m_pClient (in_ECX + 0xC), not the local
+    // `player` alias — preserve identity even if they happen to be equal in normal play.
+    m_pClient->GetPlayerData()->m_pCurrentProstitutePed->RegisterReference(m_pClient->GetPlayerData()->m_pCurrentProstitutePed);
 
     if (m_pClient->GetPlayerData()->m_pLastProstituteShagged != ped) {
         CEntity::SafeCleanUpRef(m_pClient->GetPlayerData()->m_pLastProstituteShagged);

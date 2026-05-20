@@ -5004,6 +5004,7 @@ void CVehicle::UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDis
     const CVector tau      = CrossProduct(lever, dir);
     const float     scale  = 1.f / (1.f / m_fMass + tau.SquaredMagnitude() / m_fTurnMass);
     ApplyForce(dV * scale, towHitch, true);
+    m_nFakePhysics = 0; // Windows FUN_006e0050 line 144 / Android `m_nNoOfStaticFrames = 0` — reset on success.
 }
 
 // 0x6E0400 — PC `FUN_006e0400`; Android `CVehicle::ScanAndMarkTargetForHeatSeekingMissile_0x7b3928`.
