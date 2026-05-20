@@ -11,6 +11,7 @@
 #include "MenuSystem.h"
 #include "Hud.h"
 #include "GameLogic.h"
+#include "Audio/AudioEngine.h"
 
 void CStats::InjectHooks() {
     RH_ScopedClass(CStats);
@@ -113,9 +114,20 @@ bool CStats::IsStatFloat(eStats stat) {
     return stat < FIRST_UNUSED_STAT;
 }
 
-// 0x558EC0
+// 0x558EC0 — Windows FUN_00558ec0. Snapshots `CAERadioTrackManager::m_aListenTimes` into
+// `FavoriteRadioStationList`; returns `true` when every listen-time slot is zero (no listening data
+// recorded yet). Both buffers hold 14 int32 entries (one per radio station including OFF).
 bool CStats::PopulateFavoriteRadioStationList() {
-    return plugin::CallAndReturn<bool, 0x558EC0>();
+    const int32* const listenTimes = AudioEngine.GetRadioStationListenTimes();
+    bool allZero = true;
+    for (size_t i = 0; i < FavoriteRadioStationList.size(); i++) {
+        const int32 v = listenTimes[i];
+        FavoriteRadioStationList[i] = v;
+        if (v != 0) {
+            allZero = false;
+        }
+    }
+    return allZero;
 }
 
 // 0x558FA0 — Windows FUN_00558fa0. Returns the radio-station index with the highest play count.
