@@ -69,7 +69,14 @@ void CTaskComplexWander::ContinueFrom(CTaskComplexWander* other) {
 
 // 0x674140 — Verified against reversed/gta_sa_exe/functions/FUN_00674140_0x674140/code.c
 // and libGTASA/functions/CTaskComplexWander_CreateNextSubTask_0x736fc4.md.
-// Switch dispatch matches Windows numeric layout (0x1A5/0xE1/0xE3/0xF4/0x2C0/0x2CF/900).
+// Windows numeric switch values map to eTaskType enum as follows:
+//   0x1A5 (421) = TASK_SIMPLE_SCRATCH_HEAD
+//   0xE1  (225) = TASK_COMPLEX_OBSERVE_TRAFFIC_LIGHTS_AND_ACHIEVE_HEADING
+//   0xE3  (227) = TASK_COMPLEX_CROSS_ROAD_LOOK_AND_ACHIEVE_HEADING
+//   0xF4  (244) = TASK_COMPLEX_SEQUENCE         → falls into "big block" (LAB_0067425a)
+//   0x2C0 (704) = TASK_COMPLEX_LEAVE_CAR        → if(bInVehicle) inline CarDriveTimed; else CreateFirstSubTask
+//   0x2CF (719) = TASK_SIMPLE_CAR_DRIVE_TIMED   → CreateFirstSubTask
+//   0x384 (900) = TASK_SIMPLE_GO_TO_POINT       → falls into "big block" (same as 0xF4)
 CTask* CTaskComplexWander::CreateNextSubTask(CPed* ped) {
     switch (m_pSubTask->GetTaskType()) {
     case TASK_SIMPLE_SCRATCH_HEAD: {
@@ -88,20 +95,19 @@ CTask* CTaskComplexWander::CreateNextSubTask(CPed* ped) {
     case TASK_COMPLEX_CROSS_ROAD_LOOK_AND_ACHIEVE_HEADING:        // 0xE3
         return CreateSubTask(ped, TASK_SIMPLE_GO_TO_POINT);
 
-    case TASK_SIMPLE_CAR_DRIVE_TIMED: {
-        // Windows 0x2C0 branch: if (ped->bInVehicle) build CTaskSimpleCarDriveTimed inline (2000 ms timer);
-        // otherwise fall through to CreateFirstSubTask via vtable (no goto into big block).
+    case TASK_COMPLEX_LEAVE_CAR:                                  // 0x2C0
+        // Windows 0x2C0 branch: if (ped->bInVehicle) build CTaskSimpleCarDriveTimed inline (2000 ms timer)
+        // via CreateSubTask(TASK_SIMPLE_CAR_DRIVE_TIMED); otherwise fall through to CreateFirstSubTask.
         if (ped->bInVehicle) {
-            return new CTaskSimpleCarDriveTimed(ped->m_pVehicle, 2000);
+            return CreateSubTask(ped, TASK_SIMPLE_CAR_DRIVE_TIMED);
         }
         return CreateFirstSubTask(ped);
-    }
 
-    case TASK_COMPLEX_SEQUENCE:                                   // Windows 0x2CF
+    case TASK_SIMPLE_CAR_DRIVE_TIMED:                             // 0x2CF
         return CreateFirstSubTask(ped);
 
-    case TASK_COMPLEX_LEAVE_CAR:                                  // Windows 0xF4 — falls into big block
-    case TASK_SIMPLE_GO_TO_POINT: {                               // Windows 900 — same big block
+    case TASK_COMPLEX_SEQUENCE:                                   // 0xF4 — falls into big block
+    case TASK_SIMPLE_GO_TO_POINT: {                               // 900 — same big block
         if (m_bAllNodesBlocked) {
             m_bAllNodesBlocked = false;
             return new CTaskSimpleScratchHead();
