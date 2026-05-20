@@ -35,6 +35,8 @@ void CTaskComplexWander::InjectHooks() {
     RH_ScopedOverloadedInstall(ScanForBlockedNode, "", 0x671EF0, bool(CTaskComplexWander::*)(CPed*, const CNodeAddress&));
     RH_ScopedOverloadedInstall(ScanForBlockedNode, "1", 0x66F4C0, bool(CTaskComplexWander::*)(const CVector&, CEntity*));
     RH_ScopedInstall(GetWanderTaskByPedType, 0x673D00);
+    RH_ScopedInstall(SetDir, 0x669D30);
+    RH_ScopedInstall(ContinueFrom, 0x669D50);
 }
 CTaskComplexWander* CTaskComplexWander::Constructor(eMoveState moveState, uint8 dir, bool bWanderSensibly, float fTargetRadius) { this->CTaskComplexWander::CTaskComplexWander(moveState, dir, bWanderSensibly, fTargetRadius); return this; }
 
@@ -45,6 +47,24 @@ CTaskComplexWander::CTaskComplexWander(eMoveState moveState, uint8 dir, bool bWa
     m_fTargetRadius = fTargetRadius;
     m_bWanderSensibly = bWanderSensibly;
     m_nLastUpdateDirFrameCount = 0;
+}
+
+// 0x669D30 (libGTASA: 0x736c68 — TaskGoTo.cpp:3023)
+void CTaskComplexWander::SetDir(uint32 dir) {
+    if (static_cast<uint32>(m_nDir) != dir) {
+        m_nDir   = static_cast<uint8>(dir);
+        m_nFlags = m_nFlags | 2; // m_bNewDir = true
+    }
+}
+
+// 0x669D50 (libGTASA: 0x736c88 — TaskGoTo.cpp:3032)
+void CTaskComplexWander::ContinueFrom(CTaskComplexWander* other) {
+    if (m_LastNode != other->m_LastNode || m_NextNode != other->m_NextNode) {
+        m_LastNode = other->m_LastNode;
+        m_NextNode = other->m_NextNode;
+        m_nFlags   = m_nFlags | 4; // m_bNewNodes = true
+        m_nDir     = other->m_nDir;
+    }
 }
 
 // 0x674140
