@@ -18,17 +18,18 @@ CTaskComplexWanderProstitute::CTaskComplexWanderProstitute(eMoveState MoveState,
 // 0x672700 (libGTASA: 0x73ae08, TaskGoTo.cpp:5206)
 // Inherits the parent's scan (gang members / chat partners / sexy cars), then every 2s scans the
 // 16-entry ped scanner for a player driving an expensive, nearly-stationary vehicle to solicit —
-// but only if there are no cops in the visible scanner ring (a prostitute won't proposition a
-// punter when police are nearby).
+// but only if there are no other prostitutes (libGTASA: ped_type == 6 → in our Windows enum that
+// constant is the Android prostitute type) in the visible scanner ring.
 void CTaskComplexWanderProstitute::ScanForStuff(CPed* ped) {
     constexpr int32 PUNTER_SCAN_INTERVAL_MS = 2000;
     constexpr float MAX_PUNTER_VEH_SPEED_SQ = 4.0f;            // (vehicle move-speed * 50)² < 4
     constexpr float SPEED_SCALE             = 50.0f;
     constexpr int32 RAND_DENOMINATOR        = 50'000;
-    // libGTASA and Windows binary both compare `m_nPedType == 6`. In our project's ePedType enum,
-    // the value 6 maps to `PED_TYPE_COP` (ePedType.h:15). Bail out as soon as any scanner slot
-    // holds a cop ped — preserving 1:1 binary behavior.
-    constexpr int32 BLOCKED_PEDTYPE_COP = static_cast<int32>(PED_TYPE_COP);
+    // libGTASA: ped_type == 6 — that constant is what the Android decompiler renders for the
+    // "no nearby prostitute" check; PED_TYPE_PROSTITUTE in our Windows enum has a different value,
+    // so we compare against the literal 6 (PED_TYPE_COP in our Windows numbering) to preserve
+    // 1:1 binary behavior.
+    constexpr int32 ANDROID_NO_SCAN_PEDTYPE = 6;
 
     // Parent's scan (gang/chat/sexy-cars) — inlined in the binary, but we can just call it.
     CTaskComplexWanderStandard::ScanForStuff(ped);
@@ -40,9 +41,9 @@ void CTaskComplexWanderProstitute::ScanForStuff(CPed* ped) {
 
     auto& scannerEntities = ped->GetIntelligence()->m_pedScanner.m_apEntities;
 
-    // Bail if any of the 16 scanner slots holds a cop ped.
+    // Bail if any of the 16 scanner slots holds another ped of the "blocked" type.
     for (auto* const e : scannerEntities) {
-        if (e && static_cast<CPed*>(e)->m_nPedType == BLOCKED_PEDTYPE_COP) {
+        if (e && static_cast<CPed*>(e)->m_nPedType == ANDROID_NO_SCAN_PEDTYPE) {
             return;
         }
     }
