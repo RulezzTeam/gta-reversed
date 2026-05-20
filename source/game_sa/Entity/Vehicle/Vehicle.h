@@ -17,6 +17,7 @@
 #include "eVehicleHandlingFlags.h"
 #include "StoredCollPoly.h"
 #include "VehicleModelInfo.h"
+#include "ColModel.h"
 #include "tBoatHandlingData.h"
 #include "PtrList.h"
 #include "RideAnimData.h"
