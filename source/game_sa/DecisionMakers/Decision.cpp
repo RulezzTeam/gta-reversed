@@ -2,11 +2,13 @@
 
 #include "Decision.h"
 
-void CDecision::InjectHooks() {    
+#include "Enums/eTaskType.h"
+
+void CDecision::InjectHooks() {
     RH_ScopedClass(CDecision);
     RH_ScopedCategory("DecisionMakers");
 
-    RH_ScopedInstall(SetDefault, 0x600530, { .reversed = false });
+    RH_ScopedInstall(SetDefault, 0x600530, { .reversed = true });
     RH_ScopedInstall(Set, 0x600570);
     //RH_ScopedInstall(Add, 0x600600, { .reversed = false });
     RH_ScopedInstall(From, 0x6006B0);
@@ -19,9 +21,19 @@ CDecision::CDecision() {
     SetDefault();
 }
 
-// 0x600530
+// 0x600530 — Windows FUN_00600530: clears m_Tasks (-1), m_Probs (0), m_Bools (0) for all 6 choices.
 void CDecision::SetDefault() {
-    plugin::CallMethod<0x600530, CDecision*>(this);
+    for (int32 i = 0; i < MAX_NUM_CHOICES; i++) {
+        m_Tasks[i] = TASK_INVALID;
+        for (auto& v : m_Probs[i]) {
+            v = 0;
+        }
+    }
+    for (auto& row : m_Bools) {
+        for (auto& v : row) {
+            v = false;
+        }
+    }
 }
 
 // 0x6006B0
