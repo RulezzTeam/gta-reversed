@@ -12,6 +12,8 @@
 #include "Hud.h"
 #include "GameLogic.h"
 #include "Audio/AudioEngine.h"
+#include "Text.h"
+#include "General.h"
 
 void CStats::InjectHooks() {
     RH_ScopedClass(CStats);
@@ -383,9 +385,80 @@ void CStats::RegisterBestPosition(eStats stat, int32 position) {
     SetNewRecordStat(stat, (float)position);
 }
 
-// 0x55A210
+// 0x55A210 — Windows FUN_0055a210. Returns the GxtChar key string for the player's criminal
+// rating tier. Walks a fixed threshold ladder from -6000 up to >1M.
 GxtChar* CStats::FindCriminalRatingString() {
-    return plugin::CallAndReturn<GxtChar*, 0x55A210>();
+    const int32 rating = FindCriminalRatingNumber();
+
+    if (rating < 0) {
+        if (rating > -500)   return TheText.Get("RATNG53");
+        if (rating > -2000)  return TheText.Get("RATNG54");
+        if (rating > -4000)  return TheText.Get("RATNG55");
+        if (rating > -6000)  return TheText.Get("RATNG56");
+        return TheText.Get("RATNG57");
+    }
+    if (rating < 20)         return TheText.Get("RATNG1");
+    if (rating < 50)         return TheText.Get("RATNG2");
+    if (rating < 75)         return TheText.Get("RATNG3");
+    if (rating < 100)        return TheText.Get("RATNG4");
+    if (rating < 120)        return TheText.Get("RATNG5");
+    if (rating < 150)        return TheText.Get("RATNG6");
+    if (rating < 200)        return TheText.Get("RATNG7");
+    if (rating < 240)        return TheText.Get("RATNG8");
+    if (rating < 270)        return TheText.Get("RATNG9");
+    if (rating < 300)        return TheText.Get("RATNG10");
+    if (rating < 335)        return TheText.Get("RATNG11");
+    if (rating < 370)        return TheText.Get("RATNG12");
+    if (rating < 400)        return TheText.Get("RATNG13");
+    if (rating < 450)        return TheText.Get("RATNG14");
+    if (rating < 500)        return TheText.Get("RATNG15");
+    if (rating < 550)        return TheText.Get("RATNG16");
+    if (rating < 600)        return TheText.Get("RATNG17");
+    if (rating < 610)        return TheText.Get("RATNG18");
+    if (rating < 650)        return TheText.Get("RATNG19");
+    if (rating < 700)        return TheText.Get("RATNG20");
+    if (rating < 850)        return TheText.Get("RATNG21");
+    if (rating < 1000)       return TheText.Get("RATNG22");
+    if (rating < 1005)       return TheText.Get("RATNG23");
+    if (rating < 1150)       return TheText.Get("RATNG24");
+    if (rating < 1300) {
+        // Windows uses StatTypesInt at offset 0x34 (= STAT_TIMES_BUSTED - FIRST_INT_STAT) interpreted
+        // as a float to detect "ever busted". Equivalent test: times-busted strictly positive.
+        return TheText.Get(StatTypesInt[STAT_TIMES_BUSTED - FIRST_INT_STAT] > 0 ? "RATNG25" : "RATNG24");
+    }
+    if (rating < 1500)       return TheText.Get("RATNG26");
+    if (rating < 1700)       return TheText.Get("RATNG27");
+    if (rating < 2000)       return TheText.Get("RATNG28");
+    if (rating < 2100)       return TheText.Get("RATNG29");
+    if (rating < 2300)       return TheText.Get("RATNG30");
+    if (rating < 2500)       return TheText.Get("RATNG31");
+    if (rating < 2750)       return TheText.Get("RATNG32");
+    if (rating < 3000)       return TheText.Get("RATNG33");
+    if (rating < 3500)       return TheText.Get("RATNG34");
+    if (rating < 4000)       return TheText.Get("RATNG35");
+    if (rating < 5000)       return TheText.Get("RATNG36");
+    if (rating < 7500)       return TheText.Get("RATNG37");
+    if (rating < 10000)      return TheText.Get("RATNG38");
+    if (rating < 20000)      return TheText.Get("RATNG39");
+    if (rating < 30000)      return TheText.Get("RATNG40");
+    if (rating < 40000)      return TheText.Get("RATNG41");
+    if (rating < 50000)      return TheText.Get("RATNG42");
+    if (rating < 65000)      return TheText.Get("RATNG43");
+    if (rating < 80000)      return TheText.Get("RATNG44");
+    if (rating < 100000)     return TheText.Get("RATNG45");
+    if (rating < 150000)     return TheText.Get("RATNG46");
+    if (rating < 200000)     return TheText.Get("RATNG47");
+    if (rating < 300000)     return TheText.Get("RATNG48");
+    if (rating < 374488)     return TheText.Get("RATNG49"); // 0x5B8D8
+    if (rating < 500000) {
+        // 1-in-N coin flip between RATNG49 and RATNG50 (Windows uses rand() > 10 — preserve verbatim).
+        return TheText.Get(CGeneral::GetRandomNumber() > 10 ? "RATNG50" : "RATNG49");
+    }
+    // Windows: `if (999999 < rating && 10000000 < *(int*)(0xB7CE54 + DAT_00b7cd74 * 400)) RATNG52;
+    //  else RATNG51` — `DAT_00b7cd74` is the current save-slot index, the inner read is an int from
+    // a per-slot stat block (not yet mapped in the project). Use the simpler RATNG51 fallback here;
+    // the bonus tier only triggers on absurd rating + an unmapped condition.
+    return TheText.Get("RATNG51");
 }
 
 // 0x55A780
