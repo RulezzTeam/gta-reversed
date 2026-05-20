@@ -208,7 +208,9 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                     calc.ComputeDamageResponse(ped, event.m_damageResponse, true);
                 }
             } else {
-                ped->KillPedWithCar(vehicle, fImpMag, false);
+                // Windows decomp (0x604500, line 254) resets the impulse to the original
+                // m_fDamageIntensity here — the adjusted fImpMag is only used for the player path.
+                ped->KillPedWithCar(vehicle, damageImpulse, false);
             }
         } else {
             // Slow vehicle case — emit standard collision event if ped isn't player and isn't attached to a vehicle
