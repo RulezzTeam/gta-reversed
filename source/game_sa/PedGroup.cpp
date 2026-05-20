@@ -5,14 +5,26 @@
 #include <TaskComplexFollowLeaderInFormation.h>
 
 //! @addr 0x5FB010
-//! @returns Distance of the furthers member from the leader
+//! @returns Distance from leader to the furthest follower (0..6); 0 if leader is null or no followers.
 float CPedGroup::FindDistanceToFurthestMember() {
-    return plugin::CallMethodAndReturn<float, 0x5FB010, CPedGroup*>(this);
-    /*
-    const auto leader = GetMembership().GetLeader();
-    for (const auto& mem : GetMembership().GetMembers(true)) {
+    float maxDist = 0.0f;
+    CPed* const leader = GetMembership().GetLeader();
+    if (!leader) {
+        return maxDist;
+    }
 
-    }*/
+    const CVector& leaderPos = leader->GetPosition();
+    for (int32 i = 0; i < CPedGroupMembership::LEADER_MEM_ID; i++) {
+        CPed* const member = GetMembership().GetMember(i);
+        if (!member) {
+            continue;
+        }
+        const float dist = DistanceBetweenPoints(member->GetPosition(), leaderPos);
+        if (maxDist <= dist) {
+            maxDist = dist;
+        }
+    }
+    return maxDist;
 }
 
 // 0x5FB0A0
@@ -148,7 +160,7 @@ void CPedGroup::InjectHooks() {
     RH_ScopedInstall(PlayerGaveCommand_Attack, 0x5F7CC0);
     RH_ScopedInstall(IsAnyoneUsingCar, 0x5F7DB0);
     RH_ScopedInstall(GetClosestGroupPed, 0x5FACD0);
-    RH_ScopedInstall(FindDistanceToFurthestMember, 0x5FB010, {.reversed = false});
+    RH_ScopedInstall(FindDistanceToFurthestMember, 0x5FB010, {.reversed = true});
     RH_ScopedInstall(FindDistanceToNearestMember, 0x5FB0A0);
     RH_ScopedInstall(Flush, 0x5FB790);
     RH_ScopedInstall(Process, 0x5FC7E0);

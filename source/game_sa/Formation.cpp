@@ -1,14 +1,36 @@
 #include "StdInc.h"
+
 #include "Formation.h"
 
-// 0x699F50
-void CFormation::ReturnTargetPedForPed(CPed* ped, CPed** pOutTargetPed) {
-    return plugin::Call<0x699F50, CPed*, CPed**>(ped, pOutTargetPed);
+#include "PedList.h"
+#include "PointList.h"
+
+// 0x699F50 — Android `CFormation::ReturnTargetPedForPed_0x7685d0` (formation.cpp:890).
+// Locates `pPed` in `m_Peds` and, if linked to a destination ped, writes that target into *ppTargetPed.
+void CFormation::ReturnTargetPedForPed(CPed* pPed, CPed** ppTargetPed) {
+    const int32 count = static_cast<int32>(m_Peds.m_count);
+    for (int32 i = 0; i < count; i++) {
+        // libGTASA: `m_aFinalPedLinkToDestinations[i]` — project preserves legacy name.
+        if (m_Peds.m_peds[i] == pPed && m_aPedLinkToDestinations[i] >= 0) {
+            *ppTargetPed = m_DestinationPeds.m_peds[m_aPedLinkToDestinations[i]];
+            return;
+        }
+    }
 }
 
-// 0x699FA0
-bool CFormation::ReturnDestinationForPed(CPed* ped, CVector* out) {
-    return plugin::CallAndReturn<bool, 0x699FA0>(ped, out);
+// 0x699FA0 — Android `CFormation::ReturnDestinationForPed_0x768630`.
+// Locates `pPed` and copies the linked CVector destination into *out; returns true if found.
+bool CFormation::ReturnDestinationForPed(CPed* pPed, CVector* out) {
+    // Windows FUN_00699fa0: iterates exactly 24 slots (0x18) without bounding by m_count.
+    constexpr int32 kSlotLimit = 24;
+    for (int32 i = 0; i < kSlotLimit; i++) {
+        if (m_Peds.m_peds[i] == pPed && m_aPedLinkToDestinations[i] >= 0) {
+            const int32 destIdx = m_aPedLinkToDestinations[i];
+            *out                = m_Destinations.m_Points[destIdx];
+            return true;
+        }
+    }
+    return false;
 }
 
 // 0x699FF0
@@ -98,8 +120,8 @@ void CFormation::InjectHooks() {
     RH_ScopedClass(CFormation);
     RH_ScopedCategoryGlobal();
 
-    RH_ScopedGlobalInstall(ReturnTargetPedForPed, 0x699F50, { .reversed = false });
-    RH_ScopedGlobalInstall(ReturnDestinationForPed, 0x699FA0, { .reversed = false });
+    RH_ScopedGlobalInstall(ReturnTargetPedForPed, 0x699F50, { .reversed = true });
+    RH_ScopedGlobalInstall(ReturnDestinationForPed, 0x699FA0, { .reversed = true });
     RH_ScopedGlobalInstall(FindCoverPointsBehindBox, 0x699FF0);
     RH_ScopedGlobalInstall(GenerateGatherDestinations, 0x69A620, { .reversed = false });
     RH_ScopedGlobalInstall(GenerateGatherDestinations_AroundCar, 0x69A770, { .reversed = false });

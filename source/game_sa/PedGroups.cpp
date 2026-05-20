@@ -6,24 +6,40 @@ void CPedGroups::InjectHooks() {
     RH_ScopedClass(CPedGroups);
     RH_ScopedCategoryGlobal();
 
-    RH_ScopedInstall(Process, 0x5FC800);
+    RH_ScopedInstall(AddGroup, 0x5FB800, {.reversed = true});
     RH_ScopedInstall(RemoveGroup, 0x5FB870);
+    RH_ScopedInstall(RemoveAllFollowersFromGroup, 0x5FB8A0, {.reversed = true});
+    RH_ScopedInstall(Init, 0x5FB8C0, {.reversed = true});
+    RH_ScopedInstall(CleanUpForShutDown, 0x5FB930, {.reversed = true});
+    RH_ScopedInstall(IsGroupLeader, 0x5F7E40, {.reversed = true});
+    RH_ScopedInstall(GetPedsGroup, 0x5F7E80, {.reversed = true});
+    RH_ScopedInstall(GetGroupId, 0x5F7EE0, {.reversed = true});
+    RH_ScopedInstall(Process, 0x5FC800);
+    RH_ScopedInstall(IsInPlayersGroup, 0x5F7F10, {.reversed = true});
+    RH_ScopedInstall(AreInSameGroup, 0x5F7F40, {.reversed = true});
 }
 
 #ifdef ANDROID
 void CPedGroups::Save() {
-    
+
 }
 
 void CPedGroups::Load() {
-    
+
 }
 #endif
 
 // return the index of the added group , return -1 if failed.
 // 0x5FB800
 int32 CPedGroups::AddGroup() {
-    return plugin::CallAndReturn<int32, 0x5FB800>();
+    for (int32 i = 0; i < static_cast<int32>(ms_activeGroups.size()); i++) {
+        if (!ms_activeGroups[i]) {
+            ms_activeGroups[i] = true;
+            ms_groups[i].Flush();
+            return i;
+        }
+    }
+    return -1;
 }
 
 // 0x5FB870
@@ -37,12 +53,21 @@ void CPedGroups::RemoveGroup(int32 groupId) {
 
 // 0x5FB8A0
 void CPedGroups::RemoveAllFollowersFromGroup(int32 groupId) {
-    plugin::Call<0x5FB8A0, int32>(groupId);
+    if (!ms_activeGroups[groupId]) {
+        return;
+    }
+    ms_groups[groupId].RemoveAllFollowers();
 }
 
 // 0x5FB8C0
 void CPedGroups::Init() {
-    plugin::Call<0x5FB8C0>();
+    for (int32 i = 0; i < static_cast<int32>(ms_groups.size()); i++) {
+        if (ms_activeGroups[i]) {
+            ms_activeGroups[i] = false;
+            ms_groups[i].Flush();
+        }
+        ScriptReferenceIndex[i] = 1;
+    }
 }
 
 // 0x5F7E30
@@ -53,22 +78,48 @@ void CPedGroups::RegisterKillByPlayer() {
 
 // 0x5FB930
 void CPedGroups::CleanUpForShutDown() {
-    plugin::Call<0x5FB930>();
+    for (auto& group : ms_groups) {
+        group.Flush();
+    }
 }
 
 // 0x5F7E40
 bool CPedGroups::IsGroupLeader(CPed* ped) {
-    return plugin::CallAndReturn<bool, 0x5F7E40, CPed*>(ped);
+    if (!ped) {
+        return false;
+    }
+    for (int32 i = 0; i < static_cast<int32>(ms_groups.size()); i++) {
+        if (ms_activeGroups[i] && ms_groups[i].GetMembership().GetLeader() == ped) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // 0x5F7E80
 CPedGroup* CPedGroups::GetPedsGroup(const CPed* ped) {
-    return plugin::CallAndReturn<CPedGroup*, 0x5F7E80>(ped);
+    if (!ped) {
+        return nullptr;
+    }
+    for (int32 i = 0; i < static_cast<int32>(ms_groups.size()); i++) {
+        if (!ms_activeGroups[i]) {
+            continue;
+        }
+        if (ms_groups[i].GetMembership().IsMember(ped)) {
+            return &ms_groups[i];
+        }
+    }
+    return nullptr;
 }
 
 // 0x5F7EE0
 int32 CPedGroups::GetGroupId(const CPedGroup* pedGroup) {
-    return plugin::CallAndReturn<int32, 0x5F7EE0, const CPedGroup*>(pedGroup);
+    for (int32 i = 0; i < static_cast<int32>(ms_groups.size()); i++) {
+        if (&ms_groups[i] == pedGroup) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 // 0x5FC800
@@ -103,7 +154,10 @@ void CPedGroups::Process() {
 
 // 0x5F7F10
 bool CPedGroups::IsInPlayersGroup(CPed* ped) {
-    return plugin::CallAndReturn<bool, 0x5F7F10, CPed*>(ped);
+    if (ped->GetPlayerData()) {
+        return false;
+    }
+    return ms_groups[0].GetMembership().IsMember(ped);
 }
 
 CPedGroup& CPedGroups::GetGroup(int32 groupId) {
@@ -113,5 +167,9 @@ CPedGroup& CPedGroups::GetGroup(int32 groupId) {
 
 // 0x5F7F40
 bool CPedGroups::AreInSameGroup(const CPed* ped1, const CPed* ped2) {
-    return plugin::CallAndReturn<bool, 0x5F7F40, const CPed*, const CPed*>(ped1, ped2);
+    if (!ped1 || !ped2) {
+        return false;
+    }
+    const auto* const group = GetPedsGroup(ped1);
+    return group != nullptr && group == GetPedsGroup(ped2);
 }
