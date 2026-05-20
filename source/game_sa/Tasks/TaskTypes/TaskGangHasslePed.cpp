@@ -60,8 +60,10 @@ namespace {
 
 // 0x6642C0 (libGTASA: 0x72d328 — TaskGangs.cpp:3004)
 CTask* CTaskGangHasslePed::CreateNextSubTask(CPed* ped) {
-    // If the sub-task that just finished was TASK_SIMPLE_STAND_STILL, the hassle has finished.
-    if (m_pSubTask->GetTaskType() == TASK_SIMPLE_STAND_STILL) {
+    // Windows FUN_006642c0 / Android 0x72d328 both check the raw value `1000` which is
+    // `TASK_COMPLEX_KILL_PED_ON_FOOT` (eTaskType.h:371). If the hassled ped retaliated and a
+    // kill-on-foot sub-task was just running, the hassle interaction is over — return nullptr.
+    if (m_pSubTask->GetTaskType() == TASK_COMPLEX_KILL_PED_ON_FOOT) {
         return nullptr;
     }
     return CreateGoToHassledPedSubTask(m_Ped);
