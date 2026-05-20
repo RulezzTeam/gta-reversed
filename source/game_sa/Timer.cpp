@@ -8,6 +8,10 @@
 
 #include "oswrapper.h"
 
+#include <windows.h>
+#include <mmsystem.h>
+#pragma comment(lib, "winmm.lib")
+
 
 void CTimer::InjectHooks()
 {
@@ -29,11 +33,16 @@ void CTimer::InjectHooks()
     RH_ScopedInstall(Update, 0x561B10);
 }
 
-// 64-bit RsTimer wrapper
-// 0x5617C0
+// 0x5617C0 — Windows FUN_005617c0 thunks to FUN_00745270 which uses the multimedia timer with the
+// system's minimum supported period: timeBeginPeriod(min) -> timeGetTime() -> timeEndPeriod(min).
+// Returned as 64-bit so the higher-level math in CTimer cannot wrap inside the same session.
 uint64 GetMillisecondTime() {
-    return plugin::CallAndReturn<uint64, 0x5617C0>();
-    // return RsTimer();
+    TIMECAPS tc{};
+    ::timeGetDevCaps(&tc, sizeof(tc));
+    ::timeBeginPeriod(tc.wPeriodMin);
+    const DWORD ms = ::timeGetTime();
+    ::timeEndPeriod(tc.wPeriodMin);
+    return static_cast<uint64>(ms);
 }
 
 // 0x5617E0
