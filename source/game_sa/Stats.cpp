@@ -687,14 +687,39 @@ void CStats::UpdateStatsWhenFighting() {
     UpdateFatAndMuscleStats(static_cast<uint32>(StatReactionValue[STAT_EXERCISE_RATE_FIGHT]));
 }
 
-// 0x55CFC0
+// 0x55CFC0 — Windows FUN_0055cfc0. Every N deaths (threshold StatReactionValue[57]) and if max
+// health > 400, decrement max health by `StatReactionValue[25]`, push a stat-update message,
+// and reset the death counter; otherwise advance the counter by 1.
 void CStats::UpdateStatsOnRespawn() {
-    plugin::Call<0x55CFC0>();
+    constexpr size_t kRespawnThresholdIdx = 57; // StatReactionValue[57] holds the death-count gate
+    constexpr size_t kMaxHealthPenaltyIdx = 25; // StatReactionValue[25] holds the per-step penalty
+
+    const float deathsAsFloat = static_cast<float>(m_DeathCounter);
+    if (StatReactionValue[kRespawnThresholdIdx] < deathsAsFloat) {
+        if (StatTypesFloat[STAT_MAX_HEALTH] > 400.0f) {
+            IncrementStat(STAT_MAX_HEALTH, StatReactionValue[kMaxHealthPenaltyIdx]);
+            DisplayScriptStatUpdateMessage(STAT_UPDATE_DECREASE, STAT_MAX_HEALTH, StatReactionValue[kMaxHealthPenaltyIdx]);
+        }
+        m_DeathCounter = 0;
+        return;
+    }
+    m_DeathCounter = m_DeathCounter + 1;
 }
 
-// 0x55D030
+// 0x55D030 — Windows FUN_0055d030. Accumulates AddToHealth amount; once it crosses the threshold
+// in `StatReactionValue[58]`, bump STAT_MAX_HEALTH by `StatReactionValue[11]` and push the
+// "stat increased" message, then reset the counter.
 void CStats::UpdateStatsAddToHealth(uint32 addToHealth) {
-    plugin::Call<0x55D030, uint32>(addToHealth);
+    constexpr size_t kAddHealthThresholdIdx = 58; // StatReactionValue[58] gate
+    constexpr size_t kMaxHealthBonusIdx     = 11; // StatReactionValue[11] reward
+
+    m_AddToHealthCounter = m_AddToHealthCounter + addToHealth;
+    const float counterAsFloat = static_cast<float>(m_AddToHealthCounter);
+    if (StatReactionValue[kAddHealthThresholdIdx] < counterAsFloat) {
+        IncrementStat(STAT_MAX_HEALTH, StatReactionValue[kMaxHealthBonusIdx]);
+        DisplayScriptStatUpdateMessage(STAT_UPDATE_INCREASE, STAT_MAX_HEALTH, StatReactionValue[kMaxHealthBonusIdx]);
+        m_AddToHealthCounter = 0;
+    }
 }
 
 // 0x55D090
