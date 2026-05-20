@@ -118,14 +118,34 @@ bool CStats::PopulateFavoriteRadioStationList() {
     return plugin::CallAndReturn<bool, 0x558EC0>();
 }
 
-// 0x558FA0
+// 0x558FA0 — Windows FUN_00558fa0. Returns the radio-station index with the highest play count.
+// Searches stations 1..12 (RADIO_CLASSIC_HIP_HOP through RADIO_USER_TRACKS), ignoring slots 0
+// (RADIO_EMERGENCY_AA) and 13 (RADIO_OFF). Defaults to RADIO_CLASSIC_HIP_HOP when all counts are 0.
 eRadioID CStats::FindMostFavoriteRadioStation() {
-    return plugin::CallAndReturn<eRadioID, 0x558FA0>();
+    int32 bestCount = 0;
+    int32 bestIdx   = 1; // RADIO_CLASSIC_HIP_HOP fallback
+    for (int32 i = 1; i <= 12; i++) {
+        if (bestCount < FavoriteRadioStationList[i]) {
+            bestCount = FavoriteRadioStationList[i];
+            bestIdx   = i;
+        }
+    }
+    return static_cast<eRadioID>(bestIdx);
 }
 
-// 0x559010
+// 0x559010 — Windows FUN_00559010. Returns the radio-station index with the lowest play count.
+// Same sweep range as `FindMostFavoriteRadioStation`; the initial minimum is seeded with
+// `FavoriteRadioStationList[1]` so an empty list still yields index 1.
 int32 CStats::FindLeastFavoriteRadioStation() {
-    return plugin::CallAndReturn<int32, 0x559010>();
+    int32 worstCount = FavoriteRadioStationList[1];
+    int32 worstIdx   = 1;
+    for (int32 i = 1; i <= 12; i++) {
+        if (FavoriteRadioStationList[i] < worstCount) {
+            worstCount = FavoriteRadioStationList[i];
+            worstIdx   = i;
+        }
+    }
+    return worstIdx;
 }
 
 // 0x559080
