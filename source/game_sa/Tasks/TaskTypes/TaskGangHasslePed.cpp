@@ -1,7 +1,8 @@
-#include "SeekEntity/TaskComplexSeekEntityStandard.h"
 #include "StdInc.h"
 
 #include "TaskGangHasslePed.h"
+#include "SeekEntity/TaskComplexSeekEntityStandard.h"
+#include "General.h"
 
 void CTaskGangHasslePed::InjectHooks() {
     RH_ScopedVirtualClass(CTaskGangHasslePed, 0x86FA00, 11);
@@ -10,8 +11,8 @@ void CTaskGangHasslePed::InjectHooks() {
     RH_ScopedInstall(Constructor, 0x65FED0);
     RH_ScopedInstall(Destructor, 0x65FF60);
 
-    RH_ScopedVMTInstall(CreateNextSubTask, 0x6642C0, { .reversed = false });
-    RH_ScopedVMTInstall(CreateFirstSubTask, 0x664380, { .reversed = false });
+    RH_ScopedVMTInstall(CreateNextSubTask, 0x6642C0);
+    RH_ScopedVMTInstall(CreateFirstSubTask, 0x664380);
     RH_ScopedVMTInstall(ControlSubTask, 0x65FFE0, { .reversed = false });
 }
 
@@ -39,33 +40,46 @@ CTaskGangHasslePed::~CTaskGangHasslePed() {
     }
 }
 
-// 0x6642C0
-CTask* CTaskGangHasslePed::CreateNextSubTask(CPed* ped) {
-    return plugin::CallMethodAndReturn<CTask*, 0x6642C0, CTaskGangHasslePed*, CPed*>(this, ped);
-    /*
-    if (m_pSubTask->GetTaskType() == TASK_COMPLEX_KILL_PED_ON_FOOT)
-        return nullptr;
+namespace {
+// Build the per-hassle "go pester the ped" sub-task. Identical in libGTASA's CreateFirstSubTask
+// (0x72d428) and CreateNextSubTask (0x72d328).
+[[nodiscard]] CTaskComplexSeekEntityStandard* CreateGoToHassledPedSubTask(CPed* targetPed) {
+    const float radius = CGeneral::GetRandomNumberInRange(3.0f, 5.0f);
+    return new CTaskComplexSeekEntityStandard{
+        targetPed,
+        999'999, // maxSeekTime
+        1'000,   // scanInterval (period)
+        radius,  // maxEntityDist2D
+        2.0f,    // moveStateRadius
+        2.0f,    // followNodeThresholdHeightChange
+        false,   // bPlayTiredAnim
+        true     // bFaceEntityWhenDone
+    };
+}
+} // namespace
 
-    auto radius = CGeneral::GetRandomNumberInRange(3.0f, 5.0f); // strange math here
-    return new CEntitySeekPosCalculatorStandard(m_Ped, 999'999, 1000, radius, 2.0f, 2.0f, false, true);
-    */
+// 0x6642C0 (libGTASA: 0x72d328 — TaskGangs.cpp:3004)
+CTask* CTaskGangHasslePed::CreateNextSubTask(CPed* ped) {
+    // If the sub-task that just finished was TASK_SIMPLE_STAND_STILL, the hassle has finished.
+    if (m_pSubTask->GetTaskType() == TASK_SIMPLE_STAND_STILL) {
+        return nullptr;
+    }
+    return CreateGoToHassledPedSubTask(m_Ped);
 }
 
-// 0x664380
+// 0x664380 (libGTASA: 0x72d428 — TaskGangs.cpp:3023)
 CTask* CTaskGangHasslePed::CreateFirstSubTask(CPed* ped) {
-    return plugin::CallMethodAndReturn<CTask*, 0x664380, CTaskGangHasslePed*, CPed*>(this, ped);
-
-    /*
-    if (!m_Ped)
+    if (!m_Ped) {
         return nullptr;
+    }
 
-    m_spentWaitingMs = CTimer::GetTimeInMS();
+    // Start the hassle timer with a random duration in [m_RndMin, m_RndMax) — libGTASA's body
+    // computes this as `m_RndMin + (rand16 / 65536) * (m_RndMax - m_RndMin)`.
+    m_nTime = static_cast<int32>(CTimer::GetTimeInMS());
     m_nSomeRandomShit = CGeneral::GetRandomNumberInRange(m_RndMin, m_RndMax);
-    m_bFirstSubTaskInitialised = true;
+    m_bFirstSubTaskInitialised = 1;
 
-    auto radius = CGeneral::GetRandomNumberInRange(3.0f, 5.0f); // strange math here
-    return new CEntitySeekPosCalculatorStandard(m_Ped, 999'999, 1000, radius, 2.0f, 2.0f, false, true);
-    */
+    return CreateGoToHassledPedSubTask(m_Ped);
 }
 
 // 0x65FFE0
