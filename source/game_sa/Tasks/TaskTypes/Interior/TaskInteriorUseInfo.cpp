@@ -1,6 +1,7 @@
 #include "StdInc.h"
 
 #include "TaskInteriorUseInfo.h"
+#include "TaskInteriorGoToInfo.h"
 #include "Interior/Interior_c.h"
 #include "Interior/InteriorInfo_t.h"
 
@@ -15,7 +16,7 @@ void CTaskInteriorUseInfo::InjectHooks() {
     RH_ScopedVMTInstall(GetTaskType, 0x675A80);
     RH_ScopedVMTInstall(MakeAbortable, 0x675B30);
     RH_ScopedVMTInstall(CreateNextSubTask, 0x676880, { .reversed = false });
-    RH_ScopedVMTInstall(CreateFirstSubTask, 0x675B60, { .reversed = false });
+    RH_ScopedVMTInstall(CreateFirstSubTask, 0x675B60);
     RH_ScopedVMTInstall(ControlSubTask, 0x675C00);
 }
 
@@ -49,12 +50,21 @@ bool CTaskInteriorUseInfo::MakeAbortable(CPed* ped, eAbortPriority priority, CEv
 
 // 0x676880
 CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* ped) {
+    // Not yet restored: depends on the still-unrecovered CTaskInteriorSitInChair (FUN_00675c30 / case
+    // 1) and CTaskInteriorLieInBed (FUN_00675e20 / cases 3, 4). Restoring this dispatcher requires
+    // those classes to exist as proper C++ types so we can `new` them. Leaving the original game
+    // implementation in place until then.
     return plugin::CallMethodAndReturn<CTask*, 0x676880, CTaskInteriorUseInfo*, CPed*>(this, ped);
 }
 
 // 0x675B60
 CTask* CTaskInteriorUseInfo::CreateFirstSubTask(CPed* ped) {
-    return plugin::CallMethodAndReturn<CTask*, 0x675B60, CTaskInteriorUseInfo*, CPed*>(this, ped);
+    // libGTASA: this->m_pInteriorInfo
+    if (!m_IntInfo) {
+        return nullptr;
+    }
+    m_IntInfo->IsInUse = true; // libGTASA: m_pInteriorInfo->beingUsed = 1
+    return new CTaskInteriorGoToInfo{ m_IntInfo, m_Int, m_bDoInstantly };
 }
 
 // 0x675C00
