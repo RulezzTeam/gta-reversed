@@ -12,7 +12,7 @@
 #include "Hud.h"
 #include "GameLogic.h"
 #include "Audio/AudioEngine.h"
-#include "Text.h"
+#include "Text/Text.h"
 #include "General.h"
 
 void CStats::InjectHooks() {
@@ -387,7 +387,7 @@ void CStats::RegisterBestPosition(eStats stat, int32 position) {
 
 // 0x55A210 — Windows FUN_0055a210. Returns the GxtChar key string for the player's criminal
 // rating tier. Walks a fixed threshold ladder from -6000 up to >1M.
-GxtChar* CStats::FindCriminalRatingString() {
+const GxtChar* CStats::FindCriminalRatingString() {
     const int32 rating = FindCriminalRatingNumber();
 
     if (rating < 0) {

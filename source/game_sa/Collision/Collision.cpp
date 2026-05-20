@@ -1873,7 +1873,9 @@ void CCollision::ClosestPointOnPoly(CColTriangle* arg0, CVector* arg1, CVector* 
 void CCollision::CalculateTrianglePlanes(CColModel* colModel) {
     ZoneScoped;
 
-    plugin::Call<0x418580, CColModel*>(colModel);
+    if (colModel->m_pColData) {
+        CalculateTrianglePlanes(colModel->m_pColData);
+    }
     if (colModel->m_pColData && colModel->m_pColData->m_pTriangles) {
         assert(colModel->m_pColData->m_pTrianglePlanes); // If model has triangles it should also have triPls by now (otherwise random crashes will occour)
     }
@@ -1881,7 +1883,9 @@ void CCollision::CalculateTrianglePlanes(CColModel* colModel) {
 
 // 0x4185A0
 void CCollision::RemoveTrianglePlanes(CColModel* colModel) {
-    plugin::Call<0x4185A0, CColModel*>(colModel);
+    if (colModel->m_pColData) {
+        RemoveTrianglePlanes(colModel->m_pColData);
+    }
 }
 
 // TODO: This function could be refactored to use ranges instead of these ugly static variables :D
@@ -1918,9 +1922,6 @@ int32 CCollision::ProcessColModels(const CMatrix& transformA, CColModel& cmA,
 ) {
     ZoneScoped;
 
-    return plugin::CallAndReturn<int32, 0x4185C0, const CMatrix&, CColModel&, const CMatrix&, CColModel&, std::array<CColPoint, 32>*, CColPoint*, float*, bool>(
-        transformA, cmA, transformB, cmB, &sphereCPs, lineCPs, maxTouchDistances, bReturnAllCollisions);
-    /*
     // Don'maxTouchDist these this should ever happen, but okay?
     if (!cmA.m_pColData) {
         return 0;
@@ -2097,7 +2098,7 @@ int32 CCollision::ProcessColModels(const CMatrix& transformA, CColModel& cmA,
                 if (ProcessSphereBox(sphereA, bb, cp, minTouchDist)) {
                     cp.m_nSurfaceTypeA = bb.m_Surface.m_nMaterial;
                     cp.m_nPieceTypeA = bb.m_Surface.m_nPiece;
-                    cp.m_nLightingA = bb.m_Surface.ligthing;
+                    cp.m_nLightingA = bb.m_Surface.m_nLighting;
 
                     if (bReturnAllCollisions && sphereA.m_Surface.m_nPiece <= 2 && nNumSphereCPs < std::size(sphereCPs)) {
                         advanceColPointIdx = false;
@@ -2139,9 +2140,9 @@ int32 CCollision::ProcessColModels(const CMatrix& transformA, CColModel& cmA,
 
         // 0x41996E
         // Transform all colpoints into world space (Originally not here)
-        for (auto&& cp : std::span{sphereCPs, nNumSphereCPs}) {
+        for (auto&& cp : std::span{sphereCPs.data(), nNumSphereCPs}) {
             cp.m_vecPoint = transformB.TransformPoint(cp.m_vecPoint);
-            cp.m_vecNormal = Multiply3x3(transformB, cp.m_vecNormal);
+            cp.m_vecNormal = transformB.TransformVector(cp.m_vecNormal);
         }
     }
 
@@ -2201,7 +2202,7 @@ int32 CCollision::ProcessColModels(const CMatrix& transformA, CColModel& cmA,
             // Now, transform colpoint if it the line collided into world space
             if (hasCollided) {
                 thisLineCP.m_vecPoint = transformB.TransformPoint(thisLineCP.m_vecPoint);
-                thisLineCP.m_vecNormal = Multiply3x3(transformB, thisLineCP.m_vecNormal);
+                thisLineCP.m_vecNormal = transformB.TransformVector(thisLineCP.m_vecNormal);
             }
         }
     }
@@ -2276,11 +2277,11 @@ int32 CCollision::ProcessColModels(const CMatrix& transformA, CColModel& cmA,
                 if (ProcessSphereBox(sphere, bb, cp, minTouchDist)) {
                     cp.m_nSurfaceTypeA = bb.m_Surface.m_nMaterial;
                     cp.m_nPieceTypeA = bb.m_Surface.m_nPiece;
-                    cp.m_nLightingA = bb.m_Surface.ligthing;
+                    cp.m_nLightingA = bb.m_Surface.m_nLighting;
 
                     cp.m_nSurfaceTypeB = sphere.m_Surface.m_nMaterial;
                     cp.m_nPieceTypeB = sphere.m_Surface.m_nPiece;
-                    cp.m_nLightingB = sphere.m_Surface.ligthing;
+                    cp.m_nLightingB = sphere.m_Surface.m_nLighting;
 
                     cp.m_vecNormal *= -1.f; // Invert direction
 
@@ -2294,10 +2295,10 @@ int32 CCollision::ProcessColModels(const CMatrix& transformA, CColModel& cmA,
 
         // 0x419E56
         // Transform added colpoints into world space
-        if (numCPsPrev != nNumSphereCPs) {                                                   // If we've processed any items..
-            for (auto& cp : std::span{sphereCPs + numCPsPrev, nNumSphereCPs - numCPsPrev}) { // Transform all newly added colpoints
+        if (numCPsPrev != nNumSphereCPs) {                                                          // If we've processed any items..
+            for (auto& cp : std::span{sphereCPs.data() + numCPsPrev, nNumSphereCPs - numCPsPrev}) { // Transform all newly added colpoints
                 cp.m_vecPoint = transformA.TransformPoint(cp.m_vecPoint);
-                cp.m_vecNormal = Multiply3x3(transformA, cp.m_vecNormal);
+                cp.m_vecNormal = transformA.TransformVector(cp.m_vecNormal);
 
                 // Weird stuff, idk why they do this
                 cp.m_nSurfaceTypeB = cp.m_nSurfaceTypeA;
@@ -2310,8 +2311,7 @@ int32 CCollision::ProcessColModels(const CMatrix& transformA, CColModel& cmA,
     // Originally here there was a loop to transform all CPs that were added in the above section
     // I moved it into the above section to keep things clear.
 
-    return (int32)nNumSphereCPs;
-    */
+    return static_cast<int32>(nNumSphereCPs);
 }
 
 
@@ -3199,7 +3199,7 @@ void CCollision::InjectHooks() {
     RH_ScopedInstall(TestSphereTriangle, 0x4165B0, { .enabled = bEnableHooks, .locked = !bEnableHooks });
     RH_ScopedInstall(ProcessSphereTriangle, 0x416BA0, { .enabled = bEnableHooks, .locked = !bEnableHooks });
 
-    RH_ScopedInstall(ProcessColModels, 0x4185C0, { .reversed = false });
+    RH_ScopedInstall(ProcessColModels, 0x4185C0, { .enabled = bEnableHooks, .locked = !bEnableHooks });
 
     RH_ScopedInstall(TestLineOfSight, 0x417730, { .enabled = bEnableHooks, .locked = !bEnableHooks });
     RH_ScopedInstall(ProcessLineOfSight, 0x417950, { .enabled = bEnableHooks, .locked = !bEnableHooks });
@@ -3248,6 +3248,9 @@ void CCollision::InjectHooks() {
 
     RH_ScopedOverloadedInstall(CalculateTrianglePlanes, "colData", 0x416330, void (*)(CCollisionData*), { .enabled = bEnableHooks, .locked = !bEnableHooks });
     RH_ScopedOverloadedInstall(RemoveTrianglePlanes, "colData", 0x416400, void (*)(CCollisionData*), { .enabled = bEnableHooks, .locked = !bEnableHooks });
+
+    RH_ScopedOverloadedInstall(CalculateTrianglePlanes, "colModel", 0x418580, void (*)(CColModel*), { .enabled = bEnableHooks, .locked = !bEnableHooks });
+    RH_ScopedOverloadedInstall(RemoveTrianglePlanes, "colModel", 0x4185A0, void (*)(CColModel*), { .enabled = bEnableHooks, .locked = !bEnableHooks });
 }
 
 void CCollision::Tests(int32 i) {
