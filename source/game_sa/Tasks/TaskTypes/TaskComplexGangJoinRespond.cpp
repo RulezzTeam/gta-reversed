@@ -42,7 +42,12 @@ CTaskComplexGangJoinRespond::~CTaskComplexGangJoinRespond() {
 // libGTASA: ANIM_GANG_JOIN_YES / ANIM_GANG_JOIN_NO — in our enum these are the GANGS_INVITE_YES /
 // GANGS_INVITE_NO entries (ids 306 / 307).
 CTask* CTaskComplexGangJoinRespond::CreateNextSubTask(CPed* ped) {
-    if (m_pSubTask->GetTaskType() != TASK_SIMPLE_STAND_STILL) {
+    // Windows FUN_006617a0 / Android 0x6e2bcc compare against raw `400`, which in this project's
+    // eTaskType enum is TASK_SIMPLE_ANIM (eTaskType.h:400) — the base task-type that
+    // CTaskSimpleRunAnim returns from GetTaskType() (m_nTaskType is initialised to TASK_SIMPLE_ANIM
+    // in the 4-arg CTaskSimpleRunAnim ctor). Once the YES/NO invite anim has played, that sub-task's
+    // type equals 400 and we terminate by returning nullptr.
+    if (m_pSubTask->GetTaskType() != TASK_SIMPLE_ANIM) {
         if (m_animsReferenced) {
             return new CTaskSimpleRunAnim{
                 ANIM_GROUP_GANGS,
