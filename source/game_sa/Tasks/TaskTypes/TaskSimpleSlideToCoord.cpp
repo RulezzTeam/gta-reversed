@@ -51,8 +51,6 @@ bool CTaskSimpleSlideToCoord::MakeAbortable(CPed* ped, eAbortPriority priority, 
 
 // 0x66C4E0
 bool CTaskSimpleSlideToCoord::ProcessPed(CPed* ped) {
-    return plugin::CallMethodAndReturn<bool, 0x66C4E0, CTaskSimpleSlideToCoord*, CPed*>(this, ped); // untested/review
-
     const bool hasSuccessfullyProcessedRunAnim = m_bRunningAnim ? CTaskSimpleRunNamedAnim::ProcessPed(ped) : true; // Yeah could be simplified, but this is easier to understand.
 
     if (m_Time == (uint32)-1) {
