@@ -109,8 +109,10 @@ ePedStats CPedStats::GetPedStatType(const char* statName) {
 // unused
 // 0x608860
 CPedStat* CPedStats::GetPedStatInfo(const char* statName) {
+    // Previous code had inverted strcmp (`!= 0`) — it returned on the FIRST non-match.
+    // Correct behavior: return the entry whose name MATCHES.
     for (uint16 statIndex = 0; statIndex < PED_STATS_COUNT; statIndex++) {
-        if (strcmp(ms_apPedStats[statIndex].m_acName, statName) != 0) {
+        if (strcmp(ms_apPedStats[statIndex].m_acName, statName) == 0) {
             return &ms_apPedStats[statIndex];
         }
     }
