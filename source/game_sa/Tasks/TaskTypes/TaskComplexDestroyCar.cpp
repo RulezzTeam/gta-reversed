@@ -19,7 +19,7 @@ void CTaskComplexDestroyCar::InjectHooks() {
     RH_ScopedVMTInstall(MakeAbortable, 0x621C80);
     RH_ScopedVMTInstall(CreateNextSubTask, 0x62D9E0);
     RH_ScopedVMTInstall(CreateFirstSubTask, 0x62DA90);
-    RH_ScopedVMTInstall(ControlSubTask, 0x6288C0, { .reversed = false });
+    RH_ScopedVMTInstall(ControlSubTask, 0x6288C0);
 }
 
 // 0x621C00
@@ -94,5 +94,50 @@ CTask* CTaskComplexDestroyCar::CreateSubTask(eTaskType taskType, CPed* ped) {
 
 // 0x6288C0
 CTask* CTaskComplexDestroyCar::ControlSubTask(CPed* ped) {
-    return plugin::CallMethodAndReturn<CTask*, 0x6288C0, CTaskComplexDestroyCar*, CPed*>(this, ped);
+    if (!m_VehicleToDestroy || m_VehicleToDestroy->m_fHealth <= 0.0f) {
+        return nullptr;
+    }
+
+    if (m_arg0) { // libGTASA: m_bNewTarget
+        return CreateFirstSubTask(ped);
+    }
+
+    const auto currentSubType = m_pSubTask->GetTaskType();
+
+    if (currentSubType == TASK_COMPLEX_DESTROY_CAR_ARMED) {
+        // Ped is destroying with a ranged weapon. If ammo runs out on the active weapon and the ped
+        // isn't the player, find any other slot that still has ammo. If nothing has ammo, switch to
+        // unarmed and continue in melee mode.
+        if (ped->GetActiveWeapon().m_TotalAmmo != 0 || ped->IsPlayer()) {
+            return m_pSubTask;
+        }
+
+        auto newWeaponSlot = -1;
+        for (auto i = 0u; i < NUM_WEAPON_SLOTS; i++) {
+            if (ped->GetWeaponInSlot(i).m_TotalAmmo >= 1) {
+                newWeaponSlot = static_cast<int32>(i);
+                break;
+            }
+        }
+        if (newWeaponSlot < 0) {
+            // No ammo anywhere — fall back to unarmed and switch task to melee.
+            ped->SetCurrentWeapon(0);
+            if (m_pSubTask->MakeAbortable(ped, ABORT_PRIORITY_URGENT, nullptr)) {
+                return CreateSubTask(TASK_COMPLEX_DESTROY_CAR_MELEE, ped);
+            }
+            return m_pSubTask;
+        }
+        ped->SetCurrentWeapon(newWeaponSlot);
+        return m_pSubTask;
+    }
+
+    // Currently destroying with melee. If the active weapon is no longer melee (ped armed himself),
+    // switch back to the armed sub-task.
+    if (currentSubType != TASK_COMPLEX_DESTROY_CAR_MELEE || ped->GetActiveWeapon().IsTypeMelee()) {
+        return m_pSubTask;
+    }
+    if (m_pSubTask->MakeAbortable(ped, ABORT_PRIORITY_URGENT, nullptr)) {
+        return CreateSubTask(TASK_COMPLEX_DESTROY_CAR_ARMED, ped);
+    }
+    return m_pSubTask;
 }

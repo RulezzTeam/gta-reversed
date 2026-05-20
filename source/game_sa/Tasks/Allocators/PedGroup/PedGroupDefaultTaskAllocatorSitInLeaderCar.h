@@ -19,7 +19,8 @@ public:
 
     // 0x5F6FC0
     void AllocateDefaultTasks(CPedGroup* pedGroup, CPed* ped) const override {
-        const auto leader = pedGroup->GetMembership().GetLeader();
+        auto& membership = pedGroup->GetMembership();
+        const auto leader = membership.GetLeader();
         if (!leader) {
             return;
         }
@@ -27,7 +28,7 @@ public:
         if (!veh) {
             return;
         }
-        const auto SetPedDefaultTask = [&](CPed* p, int32 i, CTask* task) {
+        const auto SetPedDefaultTask = [&]([[maybe_unused]] CPed* p, int32 i, CTask* task) {
             auto* const tp = &pedGroup->GetIntelligence().GetDefaultPedTaskPairs()[i];
             if (tp->Ped && (!ped || tp->Ped == ped)) {
                 VERIFY(std::exchange(tp->Task, task) == nullptr);
@@ -39,15 +40,20 @@ public:
             new CTaskComplexEnterCarAsDriver{veh}, // 0x5F703E
             new CTaskSimpleCarDrive{veh} // 0x5F7074
         });
-        size_t seat{};
-        for (auto&& [i, mem] : rngv::enumerate(pedGroup->GetMembership().GetFollowers())) {
+        int32 seat{};
+        for (int32 i = 0; i < TOTAL_PED_GROUP_FOLLOWERS; i++) {
             if (seat >= veh->m_nMaxPassengers) {
                 break;
             }
-            SetPedDefaultTask(leader, CPedGroupMembership::LEADER_MEM_ID, new CTaskComplexSequence{
-                new CTaskComplexEnterCarAsPassenger{veh, CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(veh, seat++)}, // 0x5F714B
+            auto* const mem = membership.GetMember(i);
+            if (!mem) {
+                continue;
+            }
+            SetPedDefaultTask(mem, i, new CTaskComplexSequence{
+                new CTaskComplexEnterCarAsPassenger{veh, CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(veh, seat)}, // 0x5F714B
                 new CTaskSimpleCarDrive{veh} // 0x5F7184
             });
+            seat++;
         }
     };
 
@@ -56,7 +62,7 @@ public:
         RH_ScopedVirtualClass(CPedGroupDefaultTaskAllocatorSitInLeaderCar, 0x86C784, 2);
         RH_ScopedCategory("Tasks/Allocators/PedGroup");
 
-        RH_ScopedVMTInstall(AllocateDefaultTasks, 0x5F6FC0, { .reversed = false });
+        RH_ScopedVMTInstall(AllocateDefaultTasks, 0x5F6FC0);
         RH_ScopedVMTInstall(GetType, 0x5F6560);
     }
 };

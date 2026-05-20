@@ -1,6 +1,14 @@
 #include "StdInc.h"
 #include "TaskInteriorSitAtDesk.h"
 
+#include "Animation/AnimManager.h"
+#include "Animation/AnimBlendAssociation.h"
+#include "CarEnterExit.h"
+#include "General.h"
+#include "Interior/InteriorInfo_t.h"
+#include "Interior/InteriorManager_c.h"
+#include "Timer.h"
+
 void CTaskInteriorSitAtDesk::InjectHooks() {
     RH_ScopedVirtualClass(CTaskInteriorSitAtDesk, 0x87035c, 9);
     RH_ScopedCategory("Tasks/TaskTypes/Interior");
@@ -14,7 +22,7 @@ void CTaskInteriorSitAtDesk::InjectHooks() {
     RH_ScopedVMTInstall(Clone, 0x6760E0);
     RH_ScopedVMTInstall(GetTaskType, 0x676070);
     RH_ScopedVMTInstall(MakeAbortable, 0x676150);
-    RH_ScopedVMTInstall(ProcessPed, 0x677920, { .reversed = false });
+    RH_ScopedVMTInstall(ProcessPed, 0x677920);
 }
 
 // 0x676010

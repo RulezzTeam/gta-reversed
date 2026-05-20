@@ -9,6 +9,8 @@ public:
     CEntity* m_Entity;
 
 public:
+    static void InjectHooks();
+
     static constexpr auto Type = TASK_COMPLEX_EVASIVE_STEP;
 
     CTaskComplexEvasiveStep(CEntity* entity, const CVector& pos);

@@ -6,6 +6,7 @@ void CTaskComplexKillPedOnFoot::InjectHooks() {
     RH_ScopedVirtualClass(CTaskComplexKillPedOnFoot, 0x86D894, 11);
     RH_ScopedCategory("Tasks/TaskTypes");
     RH_ScopedInstall(Constructor, 0x620E30);
+    RH_ScopedVMTInstall(MakeAbortable, 0x625E40);
 }
 
 CTaskComplexKillPedOnFoot::CTaskComplexKillPedOnFoot(
@@ -40,8 +41,14 @@ CTaskComplexKillPedOnFoot* CTaskComplexKillPedOnFoot::Constructor(CPed* target, 
     return this;
 }
 
+// 0x625E40
 bool CTaskComplexKillPedOnFoot::MakeAbortable(CPed* ped, eAbortPriority priority, const CEvent* event) {
-    return plugin::CallMethodAndReturn<bool, 0x625E40, CTaskComplexKillPedOnFoot*, CPed*, eAbortPriority, const CEvent*>(this, ped, priority, event);
+    // libGTASA: inline AbortIK(ped) - clears the bDontAcceptIKLookAts flag on the ped
+    ped->bDontAcceptIKLookAts = false;
+    if (m_pSubTask) {
+        return m_pSubTask->MakeAbortable(ped, priority, event);
+    }
+    return true;
 }
 
 CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* ped) {

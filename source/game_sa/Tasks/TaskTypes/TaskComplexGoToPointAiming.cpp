@@ -1,6 +1,8 @@
 #include "StdInc.h"
 
 #include "TaskComplexGoToPointAiming.h"
+#include "TaskComplexGoToPointAndStandStill.h"
+#include "TaskSimpleGunControl.h"
 
 void CTaskComplexGoToPointAiming::InjectHooks() {
     RH_ScopedVirtualClass(CTaskComplexGoToPointAiming, 0x86fe00, 11);
@@ -8,7 +10,7 @@ void CTaskComplexGoToPointAiming::InjectHooks() {
 
     RH_ScopedInstall(Constructor, 0x668790);
     RH_ScopedInstall(Destructor, 0x668870);
-    RH_ScopedInstall(CreateSubTask, 0x6688D0, { .reversed = false });
+    RH_ScopedInstall(CreateSubTask, 0x6688D0);
 
     RH_ScopedVMTInstall(Clone, 0x66CD80);
     RH_ScopedVMTInstall(GetTaskType, 0x668860);
@@ -55,7 +57,34 @@ CTaskComplexGoToPointAiming::~CTaskComplexGoToPointAiming() {
 
 // 0x6688D0
 CTask* CTaskComplexGoToPointAiming::CreateSubTask(eTaskType taskType) {
-    return plugin::CallMethodAndReturn<CTask*, 0x6688D0, CTaskComplexGoToPointAiming*, int32>(this, taskType);
+    switch (taskType) {
+    case TASK_SIMPLE_GUN_CTRL: {
+        // If `this` is actually a CTaskComplexGoToPointShooting (overridden GetTaskType), use FIREBURST,
+        // otherwise plain aiming. Polymorphic dispatch matches the binary's vtable[5] call.
+        const auto firingTask = GetTaskType() == TASK_COMPLEX_GO_TO_POINT_SHOOTING
+                              ? eGunCommand::FIREBURST
+                              : eGunCommand::NONE;
+        constexpr int32 LEISURE_DURATION_MS = 600'000;
+        constexpr int16 BURST_AMMO_COUNT    = 1;
+        return new CTaskSimpleGunControl{
+            m_aimAtEntity,
+            m_aimPos,
+            CVector{},  // moveTarget: null in the binary, zero-vector in the C++ ctor wrapper
+            firingTask,
+            BURST_AMMO_COUNT,
+            LEISURE_DURATION_MS
+        };
+    }
+    case TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        return new CTaskComplexGoToPointAndStandStill{
+            m_moveState,
+            m_movePos,
+            m_moveTargetRadius,
+            m_slowDownDistance
+        };
+    default:
+        return nullptr;
+    }
 }
 
 // 0x66DD70
