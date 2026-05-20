@@ -41,14 +41,24 @@ void CDecision::From(const CDecision& rhs) {
     *this = rhs;
 }
 
-// 0x600570
+// 0x600570 — Windows FUN_00600570. Truncates float `probs` to uint8 and the int `bools` to bool.
+// `facialProbs` is unused by Windows; kept in the signature for source compatibility.
 void CDecision::Set(
     notsa::mdarray<int32, MAX_NUM_CHOICES>&    tasks,
     notsa::mdarray<float, MAX_NUM_CHOICES, 4>& probs,
     notsa::mdarray<int32, MAX_NUM_CHOICES, 2>& bools,
-    notsa::mdarray<float, MAX_NUM_CHOICES, 6>& facialProbs
+    notsa::mdarray<float, MAX_NUM_CHOICES, 6>& /*facialProbs*/
 ) {
-    plugin::CallMethod<0x600570>(this, &tasks, &probs, &bools, &facialProbs);
+    // Layout-direct write into m_Bools to mirror the Windows byte stream regardless of mdarray order.
+    auto* const boolsAsBytes = reinterpret_cast<bool*>(&m_Bools);
+    for (int32 i = 0; i < MAX_NUM_CHOICES; i++) {
+        m_Tasks[i] = static_cast<eTaskType>(tasks[i]);
+        for (int32 j = 0; j < 4; j++) {
+            m_Probs[i][j] = static_cast<uint8>(probs[i][j]);
+        }
+        boolsAsBytes[i * 2 + 0] = bools[i][0] != 0;
+        boolsAsBytes[i * 2 + 1] = bools[i][1] != 0;
+    }
 }
 
 /*
