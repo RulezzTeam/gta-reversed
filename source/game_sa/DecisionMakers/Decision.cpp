@@ -4,6 +4,8 @@
 
 #include "Enums/eTaskType.h"
 
+#include <cmath>
+
 void CDecision::InjectHooks() {
     RH_ScopedClass(CDecision);
     RH_ScopedCategory("DecisionMakers");
@@ -41,8 +43,12 @@ void CDecision::From(const CDecision& rhs) {
     *this = rhs;
 }
 
-// 0x600570 — Windows FUN_00600570. Truncates float `probs` to uint8 and the int `bools` to bool.
+// 0x600570 — Windows FUN_00600570. Rounds float `probs` to uint8 and the int `bools` to bool.
 // `facialProbs` is unused by Windows; kept in the signature for source compatibility.
+//
+// IMPORTANT: Windows calls the FPU rounding helper FUN_00821b40 (`(uint8)round(probs[i][j])`)
+// for each float — *not* a plain truncating static_cast. Truncating would lose the half-way
+// rounding the original game uses (e.g. 50.5 → 51, not 50).
 void CDecision::Set(
     notsa::mdarray<int32, MAX_NUM_CHOICES>&    tasks,
     notsa::mdarray<float, MAX_NUM_CHOICES, 4>& probs,
@@ -54,7 +60,7 @@ void CDecision::Set(
     for (int32 i = 0; i < MAX_NUM_CHOICES; i++) {
         m_Tasks[i] = static_cast<eTaskType>(tasks[i]);
         for (int32 j = 0; j < 4; j++) {
-            m_Probs[i][j] = static_cast<uint8>(probs[i][j]);
+            m_Probs[i][j] = static_cast<uint8>(std::lroundf(probs[i][j]));
         }
         boolsAsBytes[i * 2 + 0] = bools[i][0] != 0;
         boolsAsBytes[i * 2 + 1] = bools[i][1] != 0;
