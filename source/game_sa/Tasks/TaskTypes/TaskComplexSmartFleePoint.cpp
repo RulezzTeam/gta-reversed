@@ -55,10 +55,7 @@ void CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir(CPed* ped) {
         ped->GetIntelligence()->GetTaskManager().GetTaskPrimary(TASK_PRIMARY_DEFAULT)
     );
     if (pTaskDefault && pTaskDefault->GetTaskType() == TASK_COMPLEX_WANDER) {
-        // CTaskComplexWander::ContinueFrom @ 0x669D50 (not yet restored in this project)
-        plugin::CallMethod<0x669D50, CTaskComplexWander*, CTaskComplexWander*>(
-            pTaskDefault, static_cast<CTaskComplexWander*>(m_pSubTask)
-        );
+        pTaskDefault->ContinueFrom(static_cast<CTaskComplexWander*>(m_pSubTask));
     }
 }
 
@@ -177,8 +174,7 @@ CTask* CTaskComplexSmartFleePoint::ControlSubTask(CPed* ped) {
         const auto newDir = ComputeFleeDir(ped);
         if (m_fleeDir != newDir) {
             m_fleeDir = newDir;
-            // CTaskComplexWander::SetDir @ 0x669D30 (not yet restored in this project)
-            plugin::CallMethod<0x669D30, CTaskComplexWander*, uint32>(pWanderFlee, newDir);
+            pWanderFlee->SetDir(newDir);
         }
         pReturnTask = m_pSubTask;
     } else if (m_timer.m_bStarted && m_timer.IsOutOfTime()) {

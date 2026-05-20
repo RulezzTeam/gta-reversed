@@ -59,6 +59,15 @@ public:
     virtual void UpdatePathNodes(const CPed* ped, uint8 dir, CNodeAddress& originNode, CNodeAddress& targetNode, uint8& outDir);
 
     CTask* CreateSubTask(CPed* ped, eTaskType taskType);
+
+    /// libGTASA: void SetDir(CTaskComplexWander * this, int iDir) @ 0x736c68.
+    /// Update m_nDir if it changed; flag m_bNewDir.
+    void SetDir(uint32 dir);
+
+    /// libGTASA: void ContinueFrom(CTaskComplexWander * this, CTaskComplexWander * other) @ 0x736c88.
+    /// Copy last/next node + direction from another wander task if they differ; flag m_bNewNodes.
+    void ContinueFrom(CTaskComplexWander* other);
+
     void ComputeTargetPos(const CPed* ped, CVector& outTargetPos, const CNodeAddress& targetNodeAddress);
     float ComputeTargetHeading(CPed* ped);
     [[nodiscard]] bool ValidNodes() const;
