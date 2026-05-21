@@ -624,12 +624,20 @@ void CProjectileInfo::Update() {
             info.m_nDestroyTime != 0 && static_cast<uint32>(info.m_nDestroyTime) < CTimer::GetTimeInMS();
 
         if (expired) {
-            if (wt == WEAPON_REMOTE_SATCHEL_CHARGE && info.m_pCreator && info.m_pCreator->GetIsTypePed()) {
-                auto* ped = info.m_pCreator->AsPed();
-                if (ped->IsPlayer()) {
-                    const int32 slot = ped->GetWeaponSlot(WEAPON_DETONATOR);
-                    if (ped->GetWeaponInSlot(slot).GetType() != WEAPON_DETONATOR || ped->GetWeaponInSlot(slot).GetTotalAmmo() == 0) {
-                        info.m_nDestroyTime = 0;
+            // Windows FUN_00738b20:211-225 — the SATCHEL gate is on the weapon type alone, with NO
+            // RemoveProjectile fallback. The previous code combined the ped-creator check into the
+            // outer predicate, which routed SATCHELs spawned by vehicles (or with cleared creator
+            // reference) into the RemoveProjectile else-branch. Match Windows: SATCHELs never
+            // self-destruct on expiration; only reset the destroy timer if a player creator no
+            // longer carries the detonator.
+            if (wt == WEAPON_REMOTE_SATCHEL_CHARGE) {
+                if (info.m_pCreator && info.m_pCreator->GetIsTypePed()) {
+                    auto* ped = info.m_pCreator->AsPed();
+                    if (ped->IsPlayer()) {
+                        const int32 slot = ped->GetWeaponSlot(WEAPON_DETONATOR);
+                        if (ped->GetWeaponInSlot(slot).GetType() != WEAPON_DETONATOR || ped->GetWeaponInSlot(slot).GetTotalAmmo() == 0) {
+                            info.m_nDestroyTime = 0;
+                        }
                     }
                 }
             } else {
@@ -687,9 +695,22 @@ void CProjectileInfo::Update() {
                 CWorld::pIgnoreEntity = nullptr;
                 proj->SetUsesCollision(true);
                 physical->m_pEntityIgnoredCollision = info.m_pCreator;
+                // Windows FUN_00738b20:247-264 — after a LoS-blocked rocket the binary does NOT
+                // unconditionally remove. It then inspects the projectile's m_apCollidedEntities[0]
+                // and only removes when there are zero collided entities, or the first one is null,
+                // or the first one is neither the creator nor a MISSILE model. Without this gate,
+                // a rocket fired from a vehicle/by another rocket would be destroyed on the very
+                // frame its LoS was momentarily blocked by its own launcher.
                 if (!los) {
-                    RemoveProjectile(&info, proj);
-                    continue;
+                    CEntity* colEntNoGrav = nullptr;
+                    if (physical->m_nNumEntitiesCollided > 0) {
+                        colEntNoGrav = physical->m_apCollidedEntities[0];
+                    }
+                    if (physical->m_nNumEntitiesCollided == 0 || !colEntNoGrav
+                        || (colEntNoGrav != info.m_pCreator && colEntNoGrav->m_nModelIndex != MODEL_MISSILE)) {
+                        RemoveProjectile(&info, proj);
+                        continue;
+                    }
                 }
             } else {
                 CEntity* colEnt = nullptr;
@@ -818,9 +839,20 @@ void CProjectileInfo::Update() {
                 CWorld::pIgnoreEntity = nullptr;
                 proj->SetUsesCollision(true);
                 physical->m_pEntityIgnoredCollision = info.m_pCreator;
+                // Windows FUN_00738b20 (LAB_007396bb mirror of the ROCKET path): after a LoS-blocked
+                // heat-seeking rocket the binary still checks m_apCollidedEntities[0] before
+                // destroying — same gating as the gravity branch below. Without this check, a HS
+                // rocket fired from a vehicle gets killed any time its LoS clips the launcher.
                 if (!los) {
-                    RemoveProjectile(&info, proj);
-                    continue;
+                    CEntity* colEntNoGrav = nullptr;
+                    if (physical->m_nNumEntitiesCollided > 0) {
+                        colEntNoGrav = physical->m_apCollidedEntities[0];
+                    }
+                    if (physical->m_nNumEntitiesCollided == 0 || !colEntNoGrav
+                        || (colEntNoGrav != info.m_pCreator && colEntNoGrav->m_nModelIndex != MODEL_MISSILE)) {
+                        RemoveProjectile(&info, proj);
+                        continue;
+                    }
                 }
             } else {
                 CEntity* colEnt = nullptr;
