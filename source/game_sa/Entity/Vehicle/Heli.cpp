@@ -570,7 +570,11 @@ void CHeli::BlowUpCar(CEntity* damager, bool bHideExplosion) {
         CDarkel::RegisterCarBlownUpByPlayer(*this, 0);
 
         const auto explType = isRc ? eExplosionType::EXPLOSION_RC_VEHICLE : eExplosionType::EXPLOSION_AIRCRAFT;
-        CExplosion::AddExplosion(this, damager, explType, GetPosition(), 0, 1, -1.0f, static_cast<uint8>(bHideExplosion));
+        // Both Android `CHeli::BlowUpCar` and the CPlane sibling pass `'\0'` (hard-coded 0) as the
+        // final AddExplosion argument, regardless of the `bInACutscene` / `bHideExplosion` flag.
+        // The previous translation forwarded `bHideExplosion`, which would suppress the explosion
+        // VFX during cutscenes — a visible deviation from the original game.
+        CExplosion::AddExplosion(this, damager, explType, GetPosition(), 0, 1, -1.0f, 0);
     } else {
         m_autoPilot.SetCarMission(MISSION_HELI_CRASH_AND_BURN);
         m_fHealth = 0.0f;
