@@ -80,10 +80,16 @@ int32 Interior_c::Init(const CVector& pos) {
     ResetTiles();
 
     // Windows FUN_00593bf0:53-58 — unconditional entity matrix allocation/refresh.
+    // The original game calls CSimpleTransform::UpdateMatrix (FUN_0054f1b0) which writes the
+    // placement state (m_vPosn / m_fHeading) INTO the freshly-allocated CMatrix. The previous
+    // restoration mistakenly called `entity->UpdateRwMatrix()`, which goes the opposite direction
+    // (pushes the existing CMatrix into the RwFrame). For a just-allocated zero-initialised
+    // matrix, that would push garbage into the RwFrame instead of initialising the matrix from
+    // the placement transform.
     CEntity* const entity = m_pGroup->GetEntity();
     if (entity->m_matrix == nullptr) {
         entity->AllocateMatrix();
-        entity->UpdateRwMatrix();
+        entity->m_placement.UpdateMatrix(entity->m_matrix);
     }
     // Local CMatrix copy is constructed but the Windows reference only uses it for the destructor
     // (`FUN_0059bcf0(entity->m_matrix)` followed by `FUN_0059acd0()` at end). Keep parity with the
@@ -471,16 +477,16 @@ void Interior_c::CalcMatrix(CVector* translation) {
     RwMatrix baked = rw;
 
     // Windows FUN_005914d0:44-49 — entity is taken unconditionally; the gate is on the RwObject of the
-    // entity (the parent frame). When the entity has no RwObject the multiply is invoked with a NULL
-    // parent (effectively a copy).
+    // entity (the parent frame). When the entity has no RwObject the multiply is still invoked, just
+    // with a NULL parent (RwMatrixMultiply updates the destination's internal type/optimization flags
+    // even when one operand is NULL, so we cannot replace the call with a plain copy without
+    // diverging from binary semantics).
     CEntity* const ent       = m_pGroup->GetEntity();
     RwMatrix* const parentLw = ent->m_pRwObject ? ent->GetModellingMatrix() : nullptr;
 
-    if (parentLw != nullptr) {
-        RwMatrixMultiply(&m_matrix, &baked, parentLw);
-    } else {
-        m_matrix = baked;
-    }
+    // Aliasing-safe: `baked` is a stack copy of m_matrix taken before the multiply, so this works
+    // even when parentLw points to m_matrix itself.
+    RwMatrixMultiply(&m_matrix, &baked, parentLw);
 }
 
 // 0x591590
