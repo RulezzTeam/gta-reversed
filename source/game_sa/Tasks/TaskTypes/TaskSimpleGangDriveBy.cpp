@@ -407,6 +407,13 @@ void CTaskSimpleGangDriveBy::FireGun(CPed* ped) {
         if (mode != MODE_AIMWEAPON_FROMCAR && mode != MODE_TWOPLAYER_IN_CAR_AND_SHOOTING)
             return;
 
+        // Windows FUN_006e9174 line 214 zeroes the player's attack-button counter inside the
+        // player branch (right after the camera-mode gate). Without this reset the auto-aim
+        // helper accumulates an ever-larger value and biases subsequent target picks.
+        if (auto* const pd = ped->GetPlayerData()) {
+            pd->m_fAttackButtonCounter = 0.f;
+        }
+
         float dist = 20.f;
         if (mode == MODE_TWOPLAYER_IN_CAR_AND_SHOOTING) {
             dist = (ped->GetPosition() - TheCamera.GetActiveCam().m_vecSource).Magnitude() + 20.f;
@@ -607,7 +614,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* ped) {
         float startT = m_pWeaponInfo->m_fAnimLoopStart;
         float endT = m_pWeaponInfo->m_fAnimLoopEnd;
 
-        if (pa->IsPartial()
+        if (pa->IsPlaying()
             && pa->m_CurrentTime > fireT
             && (pa->m_CurrentTime - pa->m_TimeStep <= fireT)
             && ((m_nLastCommand & ~1) == 2)) {
@@ -615,7 +622,10 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* ped) {
             pa = m_pAnimAssoc;
         }
 
-        bool u = pa && pa->IsPartial();
+        // Windows FUN_006e8270 checks `(m_bitsFlag & 1) != 0` — ANIMATION_IS_PLAYING (bit 0),
+        // not ANIMATION_IS_PARTIAL (bit 4). The previous `IsPartial()` confused the two flags;
+        // see AnimBlendAssociation.h:21,25 for definitions.
+        bool u = pa && pa->IsPlaying();
         if ((!u && m_nAttackTimer > 0)
             || ((m_nNextCommand & ~1) != 2
                 || (pa->m_BlendHier && pa->m_CurrentTime <= pa->m_BlendHier->m_fTotalTime && pa->m_BlendDelta < 0.f))) {
@@ -627,7 +637,7 @@ bool CTaskSimpleGangDriveBy::ProcessPed(CPed* ped) {
                     m_nLastCommand = tmp;
                 } else if ((int)m_nRequiredAnimID != (int)pa->m_AnimId) {
                     pa->m_Flags |= 1u;
-                } else if (m_nLastCommand == 1 && pa->IsPartial() && (int)m_nRequiredAnimID == (int)pa->m_AnimId
+                } else if (m_nLastCommand == 1 && pa->IsPlaying() && (int)m_nRequiredAnimID == (int)pa->m_AnimId
                            && pa->m_CurrentTime > startT && (pa->m_CurrentTime - pa->m_TimeStep <= startT)) {
                     pa->m_Flags &= ~ANIMATION_IS_PLAYING;
                     pa->SetCurrentTime(startT);
