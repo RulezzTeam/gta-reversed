@@ -228,7 +228,11 @@ bool CProjectileInfo::AddProjectile(CEntity* creator, eWeaponType projectileType
         velocity.y = throwSpeed * c;
         velocity.z = (force + 1.f) * 0.4f * throwSpeed;
         if (creator->m_nModelIndex == MODEL_GANGRL3) {
-            velocity += creator->GetForward();
+            // Windows FUN_00737c87:151-155 adds the creator's m_vecMoveSpeed (CPhysical offset
+            // 0x44/0x48/0x4c), NOT its matrix forward axis. The previous code mistakenly used
+            // GetForward(); for a stationary creator that gave a unit vector boost where Windows
+            // gave zero, and for a moving creator the wrong direction entirely.
+            velocity += creator->AsPhysical()->m_vecMoveSpeed;
         }
         elasticity = projectileType == WEAPON_REMOTE_SATCHEL_CHARGE ? 0.03f : 0.5f;
         break;
@@ -325,7 +329,12 @@ bool CProjectileInfo::AddProjectile(CEntity* creator, eWeaponType projectileType
         destroyTime = static_cast<int32>(time + 2'000'000);
         velocity    = CVector{};
         if (const auto t = creator->GetType(); t == ENTITY_TYPE_VEHICLE || t == ENTITY_TYPE_PED || t == ENTITY_TYPE_OBJECT) {
-            velocity = creator->GetForward();
+            // Windows FUN_00737c87:298-309 inherits the creator's m_vecMoveSpeed (CPhysical
+            // offset 0x44/0x48/0x4c), not its matrix forward axis. The old `GetForward()`
+            // turned every dropped bomb into a unit-vector velocity in whatever direction the
+            // creator was facing, instead of inheriting the launcher's motion as a real bomb-
+            // drop should.
+            velocity = creator->AsPhysical()->m_vecMoveSpeed;
         }
         if (!creator->m_matrix) {
             creator->AllocateMatrix();
@@ -341,7 +350,9 @@ bool CProjectileInfo::AddProjectile(CEntity* creator, eWeaponType projectileType
         destroyTime = static_cast<int32>(time + 10000);
         velocity    = CVector{};
         if (const auto t = creator->GetType(); t == ENTITY_TYPE_VEHICLE || t == ENTITY_TYPE_PED || t == ENTITY_TYPE_OBJECT) {
-            velocity = creator->GetForward();
+            // Windows FUN_00737c87 (FLARE branch, same pattern as FREEFALL_BOMB) inherits the
+            // creator's m_vecMoveSpeed. Previous `GetForward()` produced a unit-vector velocity.
+            velocity = creator->AsPhysical()->m_vecMoveSpeed;
         }
         if (!creator->m_matrix) {
             creator->AllocateMatrix();
@@ -613,12 +624,20 @@ void CProjectileInfo::Update() {
             info.m_nDestroyTime != 0 && static_cast<uint32>(info.m_nDestroyTime) < CTimer::GetTimeInMS();
 
         if (expired) {
-            if (wt == WEAPON_REMOTE_SATCHEL_CHARGE && info.m_pCreator && info.m_pCreator->GetIsTypePed()) {
-                auto* ped = info.m_pCreator->AsPed();
-                if (ped->IsPlayer()) {
-                    const int32 slot = ped->GetWeaponSlot(WEAPON_DETONATOR);
-                    if (ped->GetWeaponInSlot(slot).GetType() != WEAPON_DETONATOR || ped->GetWeaponInSlot(slot).GetTotalAmmo() == 0) {
-                        info.m_nDestroyTime = 0;
+            // Windows FUN_00738b20:211-225 — the SATCHEL gate is on the weapon type alone, with NO
+            // RemoveProjectile fallback. The previous code combined the ped-creator check into the
+            // outer predicate, which routed SATCHELs spawned by vehicles (or with cleared creator
+            // reference) into the RemoveProjectile else-branch. Match Windows: SATCHELs never
+            // self-destruct on expiration; only reset the destroy timer if a player creator no
+            // longer carries the detonator.
+            if (wt == WEAPON_REMOTE_SATCHEL_CHARGE) {
+                if (info.m_pCreator && info.m_pCreator->GetIsTypePed()) {
+                    auto* ped = info.m_pCreator->AsPed();
+                    if (ped->IsPlayer()) {
+                        const int32 slot = ped->GetWeaponSlot(WEAPON_DETONATOR);
+                        if (ped->GetWeaponInSlot(slot).GetType() != WEAPON_DETONATOR || ped->GetWeaponInSlot(slot).GetTotalAmmo() == 0) {
+                            info.m_nDestroyTime = 0;
+                        }
                     }
                 }
             } else {
@@ -676,9 +695,22 @@ void CProjectileInfo::Update() {
                 CWorld::pIgnoreEntity = nullptr;
                 proj->SetUsesCollision(true);
                 physical->m_pEntityIgnoredCollision = info.m_pCreator;
+                // Windows FUN_00738b20:247-264 — after a LoS-blocked rocket the binary does NOT
+                // unconditionally remove. It then inspects the projectile's m_apCollidedEntities[0]
+                // and only removes when there are zero collided entities, or the first one is null,
+                // or the first one is neither the creator nor a MISSILE model. Without this gate,
+                // a rocket fired from a vehicle/by another rocket would be destroyed on the very
+                // frame its LoS was momentarily blocked by its own launcher.
                 if (!los) {
-                    RemoveProjectile(&info, proj);
-                    continue;
+                    CEntity* colEntNoGrav = nullptr;
+                    if (physical->m_nNumEntitiesCollided > 0) {
+                        colEntNoGrav = physical->m_apCollidedEntities[0];
+                    }
+                    if (physical->m_nNumEntitiesCollided == 0 || !colEntNoGrav
+                        || (colEntNoGrav != info.m_pCreator && colEntNoGrav->m_nModelIndex != MODEL_MISSILE)) {
+                        RemoveProjectile(&info, proj);
+                        continue;
+                    }
                 }
             } else {
                 CEntity* colEnt = nullptr;
@@ -807,9 +839,20 @@ void CProjectileInfo::Update() {
                 CWorld::pIgnoreEntity = nullptr;
                 proj->SetUsesCollision(true);
                 physical->m_pEntityIgnoredCollision = info.m_pCreator;
+                // Windows FUN_00738b20 (LAB_007396bb mirror of the ROCKET path): after a LoS-blocked
+                // heat-seeking rocket the binary still checks m_apCollidedEntities[0] before
+                // destroying — same gating as the gravity branch below. Without this check, a HS
+                // rocket fired from a vehicle gets killed any time its LoS clips the launcher.
                 if (!los) {
-                    RemoveProjectile(&info, proj);
-                    continue;
+                    CEntity* colEntNoGrav = nullptr;
+                    if (physical->m_nNumEntitiesCollided > 0) {
+                        colEntNoGrav = physical->m_apCollidedEntities[0];
+                    }
+                    if (physical->m_nNumEntitiesCollided == 0 || !colEntNoGrav
+                        || (colEntNoGrav != info.m_pCreator && colEntNoGrav->m_nModelIndex != MODEL_MISSILE)) {
+                        RemoveProjectile(&info, proj);
+                        continue;
+                    }
                 }
             } else {
                 CEntity* colEnt = nullptr;
@@ -919,7 +962,10 @@ void CProjectileInfo::RemoveAllProjectiles() {
         }
 
         info.m_bActive = false;
-        info.RemoveFXSystem(false);
+        // Windows FUN_007399b9:32 calls CFxManager::DestroyFxSystem (0x4a9810) — instant kill —
+        // not CFxSystem::Kill (which fades out). For end-of-mission cleanup we need the instant
+        // path; otherwise the FX system lingers for a frame on stale ms_apProjectile slots.
+        info.RemoveFXSystem(true);
 
         if (const auto handle = CPools::GetObjectRef(proj); handle >= 0) {
             CRadar::ClearBlipForEntity(BLIP_OBJECT, handle);
