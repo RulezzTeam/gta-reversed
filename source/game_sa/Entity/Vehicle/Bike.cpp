@@ -12,6 +12,7 @@
 #include "Bike.h"
 
 #include "ModelIndices.h"
+#include "Replay.h"
 #include "Buoyancy.h"
 #include "CarAI.h"
 #include "CarCtrl.h"
@@ -1429,7 +1430,16 @@ void CBike::ProcessControl() {
   this->m_bLeanMatrixCalculated = false;
   this->m_nBrakesOn = 0;
   this->nBikeFlags = (uint8)((uint8)this->nBikeFlags & 0xdf);
-  this->m_nVehicleUpperFlags = (uint64)((uint32)vehicleUpperFlagsSnapshot & 0xfffffffdffffdfff);
+  // Windows FUN_006b9250 line 150: clears bit 13 of m_nVehicleUpperFlags (= bWarnedPeds) via
+  // `*(byte*)(this + 0x429) &= 0xdf`. The previous code masked m_nVehicleUpperFlags with a
+  // `0xfffffffdffffdfff` literal cast through `(uint64)((uint32)snapshot & ...)`, which truncated
+  // the mask to its lower 32 bits — that happened to still clear bit 13 correctly. We replicate
+  // the same observable effect with a direct bit-field write for clarity.
+  this->vehicleFlags.bWarnedPeds = false;
+  // Windows line 155-158: bail out early when the replay subsystem is in playback mode.
+  if (CReplay::Mode == MODE_PLAYBACK) {
+      return;
+  }
   this->ProcessCarAlarm();
   this->ActivateBombWhenEntered();
   this->UpdateClumpAlpha();
