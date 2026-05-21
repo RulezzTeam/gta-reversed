@@ -1290,12 +1290,16 @@ bool CPhysical::ApplySpringDampeningOld(float fDampeningScalar, float fSpringFor
 // 0x544280
 void CPhysical::RemoveRefsToEntity(CEntity* entity)
 {
+    // Windows FUN_00544286 (the body of 0x544280) shifts entries down and decrements
+    // the count, WITHOUT zeroing the now-out-of-range trailing slot. The previous
+    // version added `m_apCollidedEntities[count-1] = nullptr;` which is a divergence
+    // from the binary — the trailing slot is logically out of bounds and stays as
+    // stale data per the original implementation. Removed for strict parity.
     uint8 i = 0;
     while (i < m_nNumEntitiesCollided) {
         if (m_apCollidedEntities[i] == entity) {
             for (uint8 j = i; j < m_nNumEntitiesCollided - 1; ++j)
                 m_apCollidedEntities[j] = m_apCollidedEntities[j + 1];
-            m_apCollidedEntities[m_nNumEntitiesCollided - 1] = nullptr;
             --m_nNumEntitiesCollided;
         } else {
             ++i;
@@ -2256,8 +2260,13 @@ float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, f
     const float fSavedElasticity = m_fElasticity;
     m_fElasticity                = fElasticity;
 
+    // Android CPhysical::ApplyScriptCollision @ 0x5e9e10 dispatches to the 3-arg
+    // ApplyCollision(CEntity*, CColPoint&, float&) overload (Windows 0x5435C0),
+    // which writes ONE damage-impulse output. The previous code resolved to the
+    // 4-arg Physical-vs-Physical overload (0x548680) that treats `this` as both
+    // attacker and defender and writes two outputs — completely wrong dispatch.
     float fImpulseMag = 0.0f;
-    const bool bHit   = ApplyCollision(static_cast<CEntity*>(this), colPoint, fImpulseMag, fImpulseMag);
+    const bool bHit   = ApplyCollision(static_cast<CEntity*>(this), colPoint, fImpulseMag);
 
     if (fAdhesiveLimit > 0.0f && bHit)
         ApplyFriction(fAdhesiveLimit, colPoint);
