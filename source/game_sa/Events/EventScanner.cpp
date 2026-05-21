@@ -67,7 +67,13 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
     }
 
     const auto& vehMat = threatVehicle->GetMatrix();
-    const CVector n{ vehMat.GetRight().z, vehMat.GetForward().z, vehMat.GetUp().z };
+    // Windows FUN_00603720 / Android 0x6b77e0 both build `n` from the vehicle's UP vector
+    // (m_up.x, m_up.y, m_up.z). The previous expression
+    // `{ GetRight().z, GetForward().z, GetUp().z }` instead produced the world-Z projections of
+    // the three basis vectors (the third column of the transposed matrix), which is a different
+    // vector entirely and made every subsequent vertical-slab dot product wrong, causing
+    // CEventPotentialWalkIntoVehicle to be raised for the wrong geometry.
+    const CVector n = vehMat.GetUp();
 
     const CVector pedPos = ped.GetPosition();
 
@@ -84,7 +90,10 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
     const float distSq = delta.Dot(delta);
 
     const bool secondPlane = (-n).Dot(pedPos) - (-n).Dot(worldMin) < 0.5f;
-    const bool nearEnough = ped.bIsNearCar || distSq < avoidDist * avoidDist;
+    // Windows FUN_00603720 and Android 0x6b77e0 both read `bHasJustLeftCar` (bit 67 of
+    // CPed flag bits, byte 0x474 mask 0x08) here, NOT `bIsNearCar` (bit 12, byte 0x46D mask 0x10).
+    // The previous use of `bIsNearCar` inverted the early-exit semantics of the proximity test.
+    const bool nearEnough = ped.bHasJustLeftCar || distSq < avoidDist * avoidDist;
     if (!(secondPlane && nearEnough)) {
         return;
     }
