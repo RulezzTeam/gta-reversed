@@ -503,9 +503,13 @@ void CTrain::ProcessControl() {
                                 }
                             }
                         } else if (trainFlags.bStoppedAtStation) {
+                            // Android `CTrain::ProcessControl` 0x7a0a20:562-568 writes the flag on
+                            // each iterated carriage (`pCVar25->m_nTrainFlags`), not on `this`.
+                            // The previous code stayed on the head carriage's bit-field through
+                            // the loop, leaving every trailing carriage stale.
                             CTrain* trainCarriage = this;
                             do {
-                                trainFlags.bStoppedAtStation = false;
+                                trainCarriage->trainFlags.bStoppedAtStation = false;
                                 trainCarriage->m_nPassengersGenerationState = TRAIN_PASSENGERS_GENERATION_FINISHED;
                                 trainCarriage = trainCarriage->m_pNextCarriage;
                             } while (trainCarriage);
@@ -513,9 +517,10 @@ void CTrain::ProcessControl() {
                     } else {
                         fStopAtStationSpeed = 0.0f;
                         if (trainFlags.bStoppedAtStation) {
+                            // Android 0x7a0a20:576-582 — per-carriage write.
                             CTrain* trainCarriage = this;
                             do {
-                                trainFlags.bPassengersCanEnterAndLeave = false;
+                                trainCarriage->trainFlags.bPassengersCanEnterAndLeave = false;
                                 trainCarriage->m_nPassengersGenerationState = TRAIN_PASSENGERS_GENERATION_FINISHED;
                                 trainCarriage = trainCarriage->m_pNextCarriage;
                             } while (trainCarriage);
@@ -524,10 +529,11 @@ void CTrain::ProcessControl() {
                 } else {
                     fStopAtStationSpeed = 0.0f;
                     if (!trainFlags.bStoppedAtStation) {
+                        // Android 0x7a0a20:591-597 — per-carriage write of both flags.
                         CTrain* trainCarriage = this;
                         do {
-                            trainFlags.bStoppedAtStation = true;
-                            trainFlags.bPassengersCanEnterAndLeave = true;
+                            trainCarriage->trainFlags.bStoppedAtStation         = true;
+                            trainCarriage->trainFlags.bPassengersCanEnterAndLeave = true;
                             trainCarriage->m_nPassengersGenerationState = TRAIN_PASSENGERS_QUERY_NUM_PASSENGERS_TO_LEAVE;
                             trainCarriage = trainCarriage->m_pNextCarriage;
                         } while (trainCarriage);
