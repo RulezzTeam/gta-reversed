@@ -417,11 +417,23 @@ CVehicle::~CVehicle() {
         m_vehicleSpecialColIndex = -1;
     }
 
-    for (auto particle : { m_pOverheatParticle, m_pFireParticle, m_pDustParticle }) {
-        if (particle) {
-            g_fxMan.DestroyFxSystem(particle);
-            particle = nullptr;
-        }
+    // The previous code used `for (auto particle : { ... }) { ...; particle = nullptr; }` —
+    // the initialiser_list copies the three pointer values into temporaries, so the
+    // `particle = nullptr` assignment only writes through the local; the member fields
+    // (m_pOverheatParticle / m_pFireParticle / m_pDustParticle) are left dangling, which
+    // means subsequent code on the same object can re-enter destroyed FX systems via these
+    // pointers. Android `~CVehicle` explicitly writes nullptr to each member; do the same.
+    if (m_pOverheatParticle) {
+        g_fxMan.DestroyFxSystem(m_pOverheatParticle);
+        m_pOverheatParticle = nullptr;
+    }
+    if (m_pFireParticle) {
+        g_fxMan.DestroyFxSystem(m_pFireParticle);
+        m_pFireParticle = nullptr;
+    }
+    if (m_pDustParticle) {
+        g_fxMan.DestroyFxSystem(m_pDustParticle);
+        m_pDustParticle = nullptr;
     }
 
     if (m_pCustomCarPlate) {
@@ -3765,14 +3777,23 @@ void CVehicle::InflictDamage(CEntity* damager, eWeaponType weapon, float intensi
                 const CVector worldCap = m_matrix ? GetMatrix().TransformPoint(localCap) : GetPosition() + localCap;
                 const CVector delta = coords - worldCap;
                 if (delta.Magnitude() < 0.25f) {
-                    intensity = std::min(intensity, std::min(m_fHealth, 800.f));
+                    // Android 0x7a7848 unconditionally overwrites the damage with
+                    // `damage = min(m_fHealth, 1100.f)` (constant 0x44898000 = 1100.0). The
+                    // previous code mistakenly capped at 800.f AND kept an outer `min(intensity, …)`
+                    // wrapper — both wrong (lower cap + wrong combinator).
+                    intensity = std::min(m_fHealth, 1100.f);
                 }
             }
         }
     }
 
     const uint32 w = static_cast<uint32>(weapon);
-    if ((IsHeli() || IsPlane()) && IsMissionVehicle()
+    // Android 0x7a7848 checks `-1 < (char)(vehicleFlags.field_4)`, i.e. the high bit of byte 4 of
+    // the vehicle-flag dword cleared = `!bIsRCVehicle`. The previous code used `IsMissionVehicle()`
+    // (m_nCreatedBy == MISSION_VEHICLE), which is a completely different predicate — RC vehicles
+    // would have been incorrectly damage-scaled, and mission-created non-RC helis/planes would
+    // have been spared the scaling that the original applies.
+    if ((IsHeli() || IsPlane()) && !vehicleFlags.bIsRCVehicle
         && w != 0x33u && w != 0x10u && w != 0x13u && w != 0x14u) {
         intensity *= 0.4f;
     }
