@@ -1706,31 +1706,38 @@ void CBike::ProcessControl() {
     }
   }
   forceProcessControlWorld = CWorld::bForceProcessControl;
-  groundPhysical = this->m_aGroundPhysicalPtrs[0];
-  if (((((groundPhysical == nullptr) ||
-        (this->m_nVehicleUpperFlags =
-              (uint64)((uint32)this->m_nVehicleUpperFlags | 0x200000000),
-        forceProcessControlWorld == '\0')) || ((*(uint8 *)&groundPhysical->m_nFlags >> 5 & 1) == 0)) &&
-      (((groundPhysical = this->m_aGroundPhysicalPtrs[1], groundPhysical == nullptr ||
-        (this->m_nVehicleUpperFlags =
-              (uint64)((uint32)this->m_nVehicleUpperFlags | 0x200000000),
-        forceProcessControlWorld == '\0')) || ((*(uint8 *)&groundPhysical->m_nFlags >> 5 & 1) == 0)))) &&
-     (((groundPhysical = this->m_aGroundPhysicalPtrs[2], groundPhysical == nullptr ||
-       (this->m_nVehicleUpperFlags =
-             (uint64)((uint32)this->m_nVehicleUpperFlags | 0x200000000),
-       forceProcessControlWorld == '\0')) || ((*(uint8 *)&groundPhysical->m_nFlags >> 5 & 1) == 0)))) {
-    groundPhysical = this->m_aGroundPhysicalPtrs[3];
-    vehicleUpperFlagsSnapshot = this->m_nVehicleUpperFlags;
-    if (groundPhysical != nullptr) {
-      vehicleUpperFlagsSnapshot = (uint64)((uint32)vehicleUpperFlagsSnapshot | 0x200000000);
-      this->m_nVehicleUpperFlags = vehicleUpperFlagsSnapshot;
-      if ((forceProcessControlWorld != '\0') && ((*(uint8 *)&groundPhysical->m_nFlags >> 5 & 1) != 0)) {
-        this->m_nFlags =
-             (uint32)((uint32)this->m_nFlags | 0x40);
-        return;
+  // Windows FUN_006b9250 lines 343-356 iterate through m_aGroundPhysicalPtrs[0..3]; each non-null
+  // entry sets `bRestingOnPhysical` (via byte 0x10b |= 2). If CWorld::bForceProcessControl is set
+  // AND that ground physical has bit 5 of its m_nFlags set, the bike short-circuits with
+  // m_nFlags |= 0x40 and returns. The previous Ghidra-output translation used
+  // `m_nVehicleUpperFlags = (uint64)((uint32)m_nVehicleUpperFlags | 0x200000000)`, but the cast
+  // to uint32 truncates the 64-bit OR mask so the bit never lands in the persistent field — the
+  // downstream `bVar15`/`m_nFakePhysics` reset below depends on observing this flag, so the bug
+  // was visible. Mirroring CAutomobile::ProcessControl (line 529-537), we use the bit-field
+  // accessor directly and a regular for-loop.
+  bool earlyReturn = false;
+  for (auto* const physPtr : this->m_aGroundPhysicalPtrs) {
+      if (!physPtr) {
+          continue;
       }
-    }
-    if (((uint32)vehicleUpperFlagsSnapshot >> 0x21 & 1) != 0) {
+      this->vehicleFlags.bRestingOnPhysical = true;
+      if (forceProcessControlWorld != '\0' && ((*(uint8*)&physPtr->m_nFlags >> 5 & 1) != 0)) {
+          this->m_nFlags = (uint32)((uint32)this->m_nFlags | 0x40);
+          earlyReturn = true;
+          break;
+      }
+  }
+  if (earlyReturn) {
+      return;
+  }
+  // Re-snapshot for downstream use; the bRestingOnPhysical bit is mirrored into the snapshot's
+  // bit 33 so existing reads like `(snapshot >> 0x21) & 1` keep working.
+  vehicleUpperFlagsSnapshot = static_cast<uint64>(this->m_nVehicleUpperFlags);
+  if (this->vehicleFlags.bRestingOnPhysical) {
+      vehicleUpperFlagsSnapshot |= 0x200000000ull;
+  }
+  {
+    if (this->vehicleFlags.bRestingOnPhysical) {
       bVar15 = false;
       this->m_nFakePhysics = '\0';
     }
@@ -3132,11 +3139,10 @@ void CBike::ProcessControl() {
       }
     }
   }
-  else {
-                    
-    this->m_nFlags =
-         (uint32)((uint32)this->m_nFlags | 0x40);
-  }
+  // The previous `else { m_nFlags |= 0x40; }` branch was the false-side of the giant if-chain that
+  // was refactored above into a for-loop with early-return. The `m_nFlags |= 0x40` write is now
+  // performed inside the for-loop's `earlyReturn` block (mirroring Windows lines 347-352, which
+  // do the OR + return in a single tight block per iteration). No orphan else needed here.
 }
 // NOLINTEND(readability-function-cognitive-complexity, bugprone-narrowing-conversions,
 //           cppcoreguidelines-narrowing-conversions, cppcoreguidelines-pro-type-cstyle-cast)
