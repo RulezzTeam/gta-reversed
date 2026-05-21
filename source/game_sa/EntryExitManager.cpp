@@ -319,11 +319,15 @@ void CEntryExitManager::LinkEntryExit(CEntryExit* enex) {
 
     if (const auto linkedEnEx{ mp_poolEntryExits->GetAt(linkedEnExIdx) }) {
         enex->m_pLink = linkedEnEx;
-        if (linkedEnEx->m_pLink) {
+        // Android `CEntryExitManager::LinkEntryExit` (0x4cba48 line 102) writes
+        // `pCVar1->pLink = pEntryExit;` only when `pCVar1->pLink == 0` — i.e. set the back-link
+        // ONLY when the target enex has no existing link. The previous predicate was inverted
+        // (`if (linkedEnEx->m_pLink)`), which effectively disabled back-linking for fresh pairs
+        // (the most common case) and re-wrote an already-set link.
+        if (!linkedEnEx->m_pLink) {
             linkedEnEx->m_pLink = enex;
         }
-        // ?????
-        linkedEnEx->m_nTimeOn = 0;
+        linkedEnEx->m_nTimeOn  = 0;
         linkedEnEx->m_nTimeOff = 24;
     }
 }
