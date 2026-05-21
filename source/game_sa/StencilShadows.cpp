@@ -246,7 +246,14 @@ void CStencilShadows::SunSetPositionFromEntity(const CEntity* entity) {
 
 // 0x710B50
 void CStencilShadows::RenderBuffer(const CVector& pos) {
-    s_SunPosNrm = pos.Normalized(); 
+    // Windows FUN_00710b50 captures `pos.x/y/z` into locals BEFORE calling Normalise on the
+    // caller's vector (FUN_0059c910), then writes the PRE-normalize values into s_SunPosNrm.
+    // The recovered code mistakenly stored `pos.Normalized()`. The global's initial value of
+    // `(1.0, 1.0, -2.0)` is NOT unit-length either — the name `s_SunPosNrm` is misleading;
+    // it actually holds raw shadow-direction components, not a normalised vector. The caller
+    // (Game.cpp:831) passes a temporary, so the in-place Normalise side-effect Windows applies
+    // is unobservable; storing the raw input is sufficient to match observable behaviour.
+    s_SunPosNrm = pos;
 }
 
 // 0x710CC0
