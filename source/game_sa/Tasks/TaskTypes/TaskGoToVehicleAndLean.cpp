@@ -95,7 +95,16 @@ bool CTaskGoToVehicleAndLean::MakeAbortable(CPed* ped, eAbortPriority priority, 
 
 // 0x664590
 CTask* CTaskGoToVehicleAndLean::CreateNextSubTask(CPed* ped) {
-    if (!m_Vehicle || !m_pSubTask) {
+    // Android `CTaskGoToVehicleAndLean::CreateNextSubTask` (0x72e768) keeps the per-frame work-block
+    // under `if (m_pVehicle != nullptr)`, but ALWAYS falls through to the trailing
+    // `MakeAbortable(IMMEDIATE)` cleanup on m_pSubTask. The previous code short-circuited via
+    // `if (!m_Vehicle || !m_pSubTask) return nullptr;`, skipping the cleanup whenever m_Vehicle
+    // was null — leaving the sub-task dangling instead of properly tearing it down.
+    if (!m_pSubTask) {
+        return nullptr;
+    }
+    if (!m_Vehicle) {
+        m_pSubTask->MakeAbortable(ped, ABORT_PRIORITY_IMMEDIATE, nullptr);
         return nullptr;
     }
 
@@ -154,7 +163,14 @@ CTask* CTaskGoToVehicleAndLean::CreateFirstSubTask(CPed* ped) {
 
 // 0x664E60
 CTask* CTaskGoToVehicleAndLean::ControlSubTask(CPed* ped) {
+    // Android `CTaskGoToVehicleAndLean::ControlSubTask` (0x72eb28) falls through to a
+    // `MakeAbortable(IMMEDIATE)` cleanup on m_pSubTask even when m_pVehicle is null. The
+    // previous `if (!m_Vehicle) return nullptr;` skipped that cleanup, leaking the active
+    // sub-task on vehicle teardown.
     if (!m_Vehicle) {
+        if (m_pSubTask) {
+            m_pSubTask->MakeAbortable(ped, ABORT_PRIORITY_IMMEDIATE, nullptr);
+        }
         return nullptr;
     }
 
