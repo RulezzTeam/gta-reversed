@@ -120,11 +120,13 @@ int32 CPed::ProcessEntityCollision(CEntity* entity, CColPoint* colPoint) {
                 && (GetIntelligence()->GetTaskUseGun()->m_WeaponInfo->m_nFlags >> 1u & 1u) != 0
                 && TheCamera.GetActiveCam().m_nMode == MODE_AIMWEAPON)
             {
-                if (!m_matrix) {
-                    fHeadingBackup = GetHeading();
-                } else {
-                    fHeadingBackup = std::atan2f(-m_matrix->GetRight().x, m_matrix->GetRight().y);
-                }
+                // Windows FUN_005e2530 calls FUN_00441db0 (= CPlaceable::GetHeading) which reads the
+                // matrix FORWARD vector (offset 0x10/0x14) — NOT the RIGHT vector. The previous
+                // expression `atan2f(-m_matrix->GetRight().x, m_matrix->GetRight().y)` used the
+                // wrong axis, computing a heading 90° off from the original game. The single
+                // GetHeading() call already dispatches between the matrix and placement-transform
+                // paths internally, so we don't need the explicit `if (!m_matrix)` split here.
+                fHeadingBackup = GetHeading();
                 const CVector& camFront   = TheCamera.GetActiveCam().m_vecFront;
                 const float    camHeading = std::atan2f(-camFront.x, camFront.y);
                 if (!m_matrix) {
