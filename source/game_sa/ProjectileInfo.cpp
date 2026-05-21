@@ -228,7 +228,11 @@ bool CProjectileInfo::AddProjectile(CEntity* creator, eWeaponType projectileType
         velocity.y = throwSpeed * c;
         velocity.z = (force + 1.f) * 0.4f * throwSpeed;
         if (creator->m_nModelIndex == MODEL_GANGRL3) {
-            velocity += creator->GetForward();
+            // Windows FUN_00737c87:151-155 adds the creator's m_vecMoveSpeed (CPhysical offset
+            // 0x44/0x48/0x4c), NOT its matrix forward axis. The previous code mistakenly used
+            // GetForward(); for a stationary creator that gave a unit vector boost where Windows
+            // gave zero, and for a moving creator the wrong direction entirely.
+            velocity += creator->AsPhysical()->m_vecMoveSpeed;
         }
         elasticity = projectileType == WEAPON_REMOTE_SATCHEL_CHARGE ? 0.03f : 0.5f;
         break;
@@ -325,7 +329,12 @@ bool CProjectileInfo::AddProjectile(CEntity* creator, eWeaponType projectileType
         destroyTime = static_cast<int32>(time + 2'000'000);
         velocity    = CVector{};
         if (const auto t = creator->GetType(); t == ENTITY_TYPE_VEHICLE || t == ENTITY_TYPE_PED || t == ENTITY_TYPE_OBJECT) {
-            velocity = creator->GetForward();
+            // Windows FUN_00737c87:298-309 inherits the creator's m_vecMoveSpeed (CPhysical
+            // offset 0x44/0x48/0x4c), not its matrix forward axis. The old `GetForward()`
+            // turned every dropped bomb into a unit-vector velocity in whatever direction the
+            // creator was facing, instead of inheriting the launcher's motion as a real bomb-
+            // drop should.
+            velocity = creator->AsPhysical()->m_vecMoveSpeed;
         }
         if (!creator->m_matrix) {
             creator->AllocateMatrix();
@@ -341,7 +350,9 @@ bool CProjectileInfo::AddProjectile(CEntity* creator, eWeaponType projectileType
         destroyTime = static_cast<int32>(time + 10000);
         velocity    = CVector{};
         if (const auto t = creator->GetType(); t == ENTITY_TYPE_VEHICLE || t == ENTITY_TYPE_PED || t == ENTITY_TYPE_OBJECT) {
-            velocity = creator->GetForward();
+            // Windows FUN_00737c87 (FLARE branch, same pattern as FREEFALL_BOMB) inherits the
+            // creator's m_vecMoveSpeed. Previous `GetForward()` produced a unit-vector velocity.
+            velocity = creator->AsPhysical()->m_vecMoveSpeed;
         }
         if (!creator->m_matrix) {
             creator->AllocateMatrix();
@@ -919,7 +930,10 @@ void CProjectileInfo::RemoveAllProjectiles() {
         }
 
         info.m_bActive = false;
-        info.RemoveFXSystem(false);
+        // Windows FUN_007399b9:32 calls CFxManager::DestroyFxSystem (0x4a9810) — instant kill —
+        // not CFxSystem::Kill (which fades out). For end-of-mission cleanup we need the instant
+        // path; otherwise the FX system lingers for a frame on stale ms_apProjectile slots.
+        info.RemoveFXSystem(true);
 
         if (const auto handle = CPools::GetObjectRef(proj); handle >= 0) {
             CRadar::ClearBlipForEntity(BLIP_OBJECT, handle);
