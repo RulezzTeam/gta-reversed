@@ -15,6 +15,11 @@ CAEScriptAudioEntity::CAEScriptAudioEntity() : CAEAudioEntity() {
     m_Speed = 1.0f;
     field_7D = 0;
     field_8C = 0.0f;
+    // Windows FUN_005074d0 writes 0 to ECX[0x44] (= m_Physical at +0x110 inside this class; the
+    // raw byte offset reflects the original game's class layout). Without this, mission audio
+    // attached to a crane via AttachMissionAudioToPhysical observes whatever garbage the
+    // freshly-allocated CAEScriptAudioEntity slot held.
+    m_Physical = nullptr;
 }
 
 // 0x5B9B60
@@ -30,7 +35,11 @@ void CAEScriptAudioEntity::Reset() {
         ClearMissionAudio(i);
     }
     field_7C = 0;
-    m_Entity = nullptr;
+    // Windows FUN_004ec150 writes 0 to ECX[0x44] = the derived class's `m_Physical` field
+    // (CPhysical*) at offset 0x110 — NOT the inherited `m_Entity` (CEntity*) at offset 0x4.
+    // The previous code stomped the audio-entity owner pointer; mission cranes / attached
+    // physicals were left dangling.
+    m_Physical = nullptr;
     field_7D = 0;
     field_8C = 2.0f;
 }

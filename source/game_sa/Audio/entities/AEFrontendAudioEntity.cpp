@@ -17,6 +17,20 @@ void CAEFrontendAudioEntity::Initialise() {
     AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME);
     AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_BULLET_PASS_1, SND_BANK_SLOT_BULLET_PASS);
 
+    // Windows FUN_005b9ab0 writes 8 fields the C++ port was missing — these get read in
+    // AddAudioEvent (e.g. m_BulletPassBank at multiple sites). Since neither the header has
+    // default initialisers nor anything else calls Reset() before the first AddAudioEvent,
+    // skipping these writes leaves the cross-fade / counters / last-frame stamps reading
+    // uninitialised heap memory.
+    m_f7E                              = -1;
+    m_BulletPassCount                  = 0;
+    m_BulletPassBank                   = SND_BANK_GENRL_BULLET_PASS_1;
+    m_nLastFrameGeneral_or_nFrameCount = 0;
+    m_nLastFrameMissionComplete        = 0;
+    m_nLastFrameBulletPass             = 0;
+    m_nLastTimeCarRespray              = 0;
+    m_nLatestTimerCount                = 0;
+
     m_nbLoadingTuneSeed = CAEAudioUtility::GetRandomNumberInRange(0, 3);
     AEAudioHardware.LoadSound(SND_BANK_GENRL_LOADING, 2 * m_nbLoadingTuneSeed + 0, SND_BANK_SLOT_COLLISIONS);
     AEAudioHardware.LoadSound(SND_BANK_GENRL_LOADING, 2 * m_nbLoadingTuneSeed + 1, SND_BANK_SLOT_WEAPON_GEN);
