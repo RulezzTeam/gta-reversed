@@ -500,7 +500,11 @@ CTaskAllocator* CGroupEventHandler::ComputeResponsLeaderQuitEnteringCar(const CE
                 continue;
             }
 
-            const int32 leaveDelay = delayMs + CGeneral::GetRandomNumberInRange(0, 500) + 250;
+            // Windows binary computes `(delayMs - rand[0,500)) + 250` — pcode 0x5f9651 emits an
+            // INT_SUB (r0 = r12 - r0 ; r0 += 0xFA), Ghidra renders this as `(iVar5 - iVar4) + 0xfa`.
+            // Android decompilation shows addition (`delayMs + rand + 250`), but per project rule
+            // "Windows wins for PC logic" we hook the Windows-binary form to preserve hook parity.
+            const int32 leaveDelay = delayMs - CGeneral::GetRandomNumberInRange(0, 500) + 250;
             intel.SetEventResponseTask(
                 pPed,
                 CTaskComplexLeaveCar{ targetVehicle, 0, leaveDelay, false, false }
