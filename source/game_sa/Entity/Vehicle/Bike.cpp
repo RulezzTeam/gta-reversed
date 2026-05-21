@@ -2817,11 +2817,20 @@ void CBike::ProcessControl() {
           (pRVar26 = this->m_pRwObject,
           pRVar26 != nullptr)) &&
          (this->m_pFireParticle == nullptr)) {
-                    
-        auto* pExhaustPos = (RwV3d*)((char*)CModelInfo::GetModelInfo(this->m_nModelIndex) + 0x54);
-        const CVector fireBikeFxPos{pExhaustPos->x, pExhaustPos->y, pExhaustPos->z};
+
+        // Windows FUN_006b9250 lines 1224, 1227-1230:
+        //   iVar5  = *(int*)(this->m_pRwObject + 4) + 0x10;             // &(parent->modelling)
+        //   iVar15 = *(int*)((&CModelInfo::ms_modelInfoPtrs)[modelIdx] + 0x5c); // m_pVehicleStruct
+        //   pos    = *(CVector*)(iVar15 + 0x54);                        // m_avDummyPos[DUMMY_ENGINE=7]
+        // The previous restoration used `+ 0x54` directly on the CBaseModelInfo pointer (skipping the
+        // CVehicleModelInfo::m_pVehicleStruct indirection — read garbage from the model-info area)
+        // and `+ 0x20` on the RwFrame (pointed into the middle of the modelling matrix). Both fixed.
+        const auto* const vehStruct = static_cast<CVehicleModelInfo*>(
+            CModelInfo::GetModelInfo(this->m_nModelIndex))->m_pVehicleStruct;
+        const CVector fireBikeFxPos = vehStruct->m_avDummyPos[DUMMY_ENGINE];
+        auto* const parentFrame = static_cast<RwFrame*>(pRVar26->parent);
         pFVar22 = g_fxMan.CreateFxSystem("fire_bike", fireBikeFxPos,
-                             (RwMatrix *)((char*)pRVar26->parent + 0x20),false);
+                             RwFrameGetMatrix(parentFrame), false);
         this->m_pFireParticle = pFVar22;
         if (pFVar22 != nullptr) {
                     
