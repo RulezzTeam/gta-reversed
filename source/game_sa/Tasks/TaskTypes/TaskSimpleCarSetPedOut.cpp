@@ -59,7 +59,11 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* ped) {
     CCarEnterExit::RemoveCarSitAnim(ped);
     ped->RestartNonPartialAnims();
 
-    if (!m_bKnockedOffBike && !m_bFallingOutOfCar && m_pTargetVehicle && m_pTargetVehicle->m_nVehicleType != VEHICLE_TYPE_PLANE) {
+    // Windows FUN_00647d10 reads `*(int*)(m_pTargetVehicle + 0x594)` and compares against 5
+    // (= VEHICLE_TYPE_BOAT). Offset 0x594 is `m_nVehicleSubType`, not `m_nVehicleType` (which is
+    // at 0x590). The previous code compared `m_nVehicleType != VEHICLE_TYPE_PLANE`, which both
+    // zeroed MoveSpeed for boats (wrong) and skipped zeroing for planes (also wrong).
+    if (!m_bKnockedOffBike && !m_bFallingOutOfCar && m_pTargetVehicle && m_pTargetVehicle->m_nVehicleSubType != VEHICLE_TYPE_BOAT) {
         ped->m_vecMoveSpeed = CVector{};
     }
 
@@ -89,10 +93,14 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed* ped) {
 
         CVector pos = ped->GetPosition();
         if (CGarages::IsPointWithinAnyGarage(pos)) {
+            // Windows FUN_00647d10 only clears the two packed bytes at +0x4A8 (& 0xE7) and +0x428
+            // (& 0xBF). The `bConsideredByPlayer = false` write below was an extraneous addition
+            // not present in the original binary — bConsideredByPlayer lives at +0x42E (different
+            // byte), so writing it here observably changes the vehicle's player-consideration flag
+            // when the original game does not.
             CVehicle* gv = ped->m_pVehicle;
             gv->ClearPackedLightScriptByteForGaragePedExit();
             gv->ClearGarageRelatedPackedByteAt0x4A8();
-            gv->vehicleFlags.bConsideredByPlayer = false;
         }
     }
 

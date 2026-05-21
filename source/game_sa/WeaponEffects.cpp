@@ -146,7 +146,11 @@ void CWeaponEffects::Render() {
         auto& ch         = gCrossHair[i];
         auto& animScalar = gCrossHairAnimScale[i];
 
-        if (ch.m_nTimeWhenToDeactivate != 0 && static_cast<uint32>(ch.m_nTimeWhenToDeactivate) < timeMs && !ch.m_bClearImmediately) {
+        // Windows FUN_00742cf0:93-97 deactivates the cross-hair purely on the timer expiry —
+        // there is no `m_bClearImmediately` guard. Adding the extra `&& !ch.m_bClearImmediately`
+        // condition observably prevented deactivation for cross-hairs flagged for immediate clear,
+        // diverging from the binary.
+        if (ch.m_nTimeWhenToDeactivate != 0 && static_cast<uint32>(ch.m_nTimeWhenToDeactivate) < timeMs) {
             ch.m_bActive               = false;
             ch.m_nTimeWhenToDeactivate = 0;
             animScalar                 = 0.f;
@@ -164,7 +168,11 @@ void CWeaponEffects::Render() {
             continue;
         }
 
-        const bool lockOnVisual = (ch.field_20 & 0xFF) == 1;
+        // Windows FUN_00742cf0 reads `*(char*)(pfVar12 + 6)` = offset 0x28 inside the cross-hair
+        // struct, which is `m_bClearImmediately` (not `field_20`). The previous code read
+        // `field_20 & 0xFF` — a field that's never written anywhere, making the lock-on visual
+        // branch unreachable in practice.
+        const bool lockOnVisual = ch.m_bClearImmediately == 1;
 
         if (lockOnVisual) {
             RwV3d  screenPos{};
