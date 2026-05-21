@@ -468,6 +468,11 @@ bool FxSystem_c::Update(RwCamera* camera, float timeDelta) {
 
     const float cullDist = static_cast<float>(m_SystemBP->m_nCullDist) * (1.0f / 256.0f);
 
+    // Cache the previous frame's camera distance before overwriting it — required by the
+    // playMode-3 auto-restart guard below (Windows FUN_004aaf70 only restarts when the system
+    // crossed the cull-distance boundary, not whenever the FX_STOPPED state happens to coincide
+    // with the camera being in-range this frame).
+    const float prevCameraDistance = m_fCameraDistance;
     m_fCameraDistance = RwV3dLength(&toCam);
 
     const auto advanceTimeAndPrims = [&](bool advanceTime) {
@@ -560,13 +565,23 @@ bool FxSystem_c::Update(RwCamera* camera, float timeDelta) {
         }
     }
 
-    if (m_nPlayStatus == eFxSystemPlayStatus::FX_STOPPED && m_SystemBP->m_nPlayMode == 3 && m_fCameraDistance < cullDist) {
+    // Windows FUN_004aaf70: only auto-restart a FX_STOPPED playMode-3 system on the *rising* edge of
+    // range-entry — i.e. the previous frame's m_fCameraDistance must have been at or beyond cullDist.
+    // Without this guard, the inline restart re-fires whenever any external caller manually set
+    // FX_STOPPED while the system was already in range, which is a visible behaviour difference.
+    if (m_nPlayStatus == eFxSystemPlayStatus::FX_STOPPED && m_SystemBP->m_nPlayMode == 3 && m_fCameraDistance < cullDist && cullDist <= prevCameraDistance) {
         m_fCurrentTime = 0.0f;
         for (auto* prim : GetPrims()) {
             prim->Reset();
         }
         m_nPlayStatus = eFxSystemPlayStatus::FX_PLAYING;
         m_nKillStatus = FX_NOT_KILLED;
+        // Windows Play() (FUN_004aa2f0) clears the packed state byte at +0x62 with `& 0xe7`, which
+        // also resets m_stopParticleCreation (bit 3) and m_prevCulled (bit 4). The bit-4 write is
+        // immediately overridden by the m_prevCulled = culled write below, but bit-3 must be
+        // reset here or a previously stopped emission stays suppressed on the restarted frame.
+        m_stopParticleCreation = false;
+        m_prevCulled           = false;
         const float r = static_cast<float>(CGeneral::GetRandomNumber() % 10'000) * 0.0001f;
         m_LoopInterval = m_SystemBP->m_fLoopIntervalMin + (m_SystemBP->m_fLoopLength - m_SystemBP->m_fLoopIntervalMin) * r;
     }
